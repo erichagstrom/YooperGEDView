@@ -459,7 +459,9 @@ why, and what the alternative was.
     what the program used to see: asked for under another name, the link leads to the site's own address.
     PHP's built-in server, which the smoke test uses, never took the name from the request, so the same
     check there passes on the old code too; the smoke test does show that a site with no address mails
-    no link.
+    no link. The image check, which lets nothing of the request's name into the message, also found
+    that name in two places the link was not: the name the site gives the mail server, and the id of the
+    message. The mail library took both from the request. They come from the site's address now.
 
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless

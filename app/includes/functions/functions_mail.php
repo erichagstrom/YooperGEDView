@@ -146,7 +146,9 @@ function pgvMail($to, $from, $subject, $message, $bulkMail=false, $fromFullName=
 		}
 		$mail_object->Host = $PGV_SMTP_HOST;
 		$mail_object->Port = $PGV_SMTP_PORT;
-		$mail_object->Hostname = $PGV_SMTP_HELO;
+		// The name this site gives the mail server, and puts in each message's id.  Left empty, the mail library
+		// takes it from the request, which can name any host: so it is the site's own address instead.
+		$mail_object->Hostname = !empty($PGV_SMTP_HELO) ? $PGV_SMTP_HELO : (string)parse_url(PGV_SERVER_NAME, PHP_URL_HOST);
 		$mail_object->From = $from;
 		if ($bulkMail) {
 			if (!empty($PGV_SMTP_FROM_NAME)) {
