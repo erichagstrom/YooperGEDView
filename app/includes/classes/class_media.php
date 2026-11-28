@@ -163,7 +163,7 @@ class Media extends GedcomRecord {
 	 * @return string
 	 */
 	function getMediatype() {
-		$mediaType = strtolower(get_gedcom_value('FORM:TYPE', 2, $this->gedrec));
+		$mediaType = strtolower((string)get_gedcom_value('FORM:TYPE', 2, $this->gedrec));
 		return $mediaType;
 	}
 
