@@ -443,7 +443,9 @@ why, and what the alternative was.
     is sent, which the README and the upgrade report now say. *Alternative:* a mail program in the image
     (one more thing to keep patched, and mail sent straight from a home address is refused nearly
     everywhere). *Tested* in the image job with a stand-in mail server (`tests/smtp-sink.php`): the link
-    goes out, to the user, from `MAIL_FROM`.
+    goes out, to the user, from `MAIL_FROM`. That test found one more thing: on a site with no tree yet, the
+    lost-password page sent everyone to the page for adding a tree, the administrator who needs the link
+    included. It is now let through, as the sign-in page is.
 
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
