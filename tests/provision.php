@@ -72,6 +72,19 @@ function createAdministrator(array $settings): void
     }
 }
 
+/**
+ * A record of the sample tree, as it is in the file.
+ */
+function recordOf(string $id): string
+{
+    $tree = (string) file_get_contents(__DIR__ . '/fixtures/' . TREE_FILE);
+    if (preg_match('/^0 @' . preg_quote($id, '/') . '@ .*?(?=^0 )/ms', $tree, $match) !== 1) {
+        fail('no record ' . $id . ' in the sample tree');
+    }
+
+    return rtrim($match[0]);
+}
+
 function treeIsImported(PDO $database): bool
 {
     $statement = $database->query("SELECT setting_value FROM pgv_gedcom_setting WHERE setting_name = 'imported'");
@@ -134,10 +147,19 @@ for ($step = 0; $step < 10 && !treeIsImported($database); $step++) {
     $form = formDefaults($page, 'configform');
     $page = request($baseUrl . $form['action'], $cookieJar, $form['fields']);
 }
-unlink($cookieJar);
-
 if (!treeIsImported($database)) {
     fail('the sample tree was not imported');
 }
+
+if ($oldRelease) {
+    // An edit that waits for an administrator to accept it, made on PhpGedView itself: the pending changes file
+    // that the upgrade has to read is then one that release wrote, quotes and letters outside ASCII included.
+    $record = recordOf('I2') . "\n1 NOTE It's \"Eino\", say the Bj\xC3\xB6rks; added on the old site";
+    $answer = request($baseUrl . 'edit_interface.php', $cookieJar, ['action' => 'updateraw', 'pid' => 'I2', 'newgedrec' => $record]);
+    if (!str_contains($answer, 'Update successful')) {
+        fail('the old site did not take the edit');
+    }
+}
+unlink($cookieJar);
 $people = $database->query('SELECT COUNT(*) FROM pgv_individuals');
 echo 'provisioned: ' . ($people === false ? '?' : (string) $people->fetchColumn()) . " people imported\n";
