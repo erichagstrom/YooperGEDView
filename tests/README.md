@@ -2,7 +2,10 @@
 
 Everything here uses made-up data. `fixtures/sample.ged` is an invented family: three generations, with people who
 are dead and people who would still be living, so the privacy rules have something to hide, and one family with
-only a mother recorded. Its one source has an
+only a mother recorded. A second, unrelated family has the shapes a real tree has and a tidy one lacks: names and
+places outside ASCII, dates that are approximate, ranges, a year only or in the Hebrew calendar, a child dated before
+a parent, people with no dates, no given name or no sex recorded, two marriages and a divorce, an adopted child, a note
+and a repository of their own, a source cited with a page, and a picture whose file is missing. Its one source has an
 author written in a form that PHP would run as code if the text were ever made part of a line of PHP; the smoke
 test checks that it comes out as written.
 

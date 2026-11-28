@@ -1213,7 +1213,7 @@ class IndividualControllerRoot extends BaseController {
 					<?php //echo "<span class=\"details_label\">", $factarray["NCHI"], ": </span>", $family->getNumberOfChildren(), "<br />";?>
 					<?php
 					if ($date && $date->isOK() || $place) {
-						$marr_type = "MARR_".strtoupper($family->getMarriageType());
+						$marr_type = "MARR_".strtoupper((string)$family->getMarriageType());
 						if (isset($factarray[$marr_type])) {
 							echo "<span class=\"details_label\">", $factarray[$marr_type], ": </span>";
 						} else {
@@ -1249,7 +1249,7 @@ class IndividualControllerRoot extends BaseController {
 					} else {
 						$factdetail = explode(' ', trim($family->getMarriageRecord()));
 						if ($family->getMarriageType()) {
-							$marr_type = "MARR_".strtoupper($family->getMarriageType());
+							$marr_type = "MARR_".strtoupper((string)$family->getMarriageType());
 						} else {
 							$marr_type = "MARR";
 						}
