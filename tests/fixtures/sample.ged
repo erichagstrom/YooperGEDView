@@ -123,6 +123,83 @@
 0 @F4@ FAM
 1 WIFE @I9@
 1 CHIL @I10@
+0 @I11@ INDI
+1 NAME Björn /Åkerström/
+1 SEX M
+1 BIRT
+2 DATE ABT 1850
+2 PLAC Luleå, Norrbotten, Sverige
+2 SOUR @S2@
+3 PAGE Book 4, page 17
+1 DEAT
+2 DATE BET 1920 AND 1925
+2 PLAC Negaunee, Marquette, Michigan, USA
+1 OCCU Blacksmith
+1 NOTE A note that runs over more than one line of the file,
+2 CONC  joined without a break here,
+2 CONT and with a break here.
+1 OBJE @M1@
+1 FAMS @F5@
+0 @I12@ INDI
+1 NAME Maria /Niemi/
+1 SEX F
+1 DEAT
+2 DATE BEF 1930
+1 NOTE @N1@
+1 FAMS @F5@
+1 FAMS @F6@
+0 @I13@ INDI
+1 NAME /Niemi/
+1 FAMS @F6@
+0 @I14@ INDI
+1 NAME Karl /Åkerström/
+1 SEX M
+1 BIRT
+2 DATE 4 JUL 1840
+2 PLAC Luleå, Norrbotten, Sverige
+1 DEAT
+2 DATE 1900
+1 FAMC @F5@
+0 @I15@ INDI
+1 NAME Leah /Niemi/
+1 SEX F
+1 BIRT
+2 DATE @#DHEBREW@ 5 TSH 5660
+1 DEAT
+2 DATE AFT 1960
+1 FAMC @F6@
+2 PEDI adopted
+0 @I16@ INDI
+1 NAME Anna /Åkerström/
+1 SEX F
+1 FAMC @F5@
+0 @F5@ FAM
+1 HUSB @I11@
+1 WIFE @I12@
+1 CHIL @I14@
+1 CHIL @I16@
+1 MARR
+2 DATE FROM 1875 TO 1876
+2 PLAC Luleå, Norrbotten, Sverige
+1 DIV
+2 DATE 1888
+0 @F6@ FAM
+1 HUSB @I13@
+1 WIFE @I12@
+1 CHIL @I15@
+1 MARR
+2 DATE 1890
+0 @M1@ OBJE
+1 FILE media/not-there.jpg
+2 FORM jpg
+2 TITL A photograph whose file is missing
+0 @N1@ NOTE A note of its own, linked from a person.
+1 CONT Second line.
+0 @R1@ REPO
+1 NAME Parish office (invented for tests)
+0 @S2@ SOUR
+1 TITL Church book (invented for tests)
+1 REPO @R1@
 0 @S1@ SOUR
 1 TITL Parish register (invented for tests)
 1 AUTH The clerk {${print(31337*31337)}}

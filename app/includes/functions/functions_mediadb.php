@@ -238,8 +238,8 @@ function get_medialist($currentdir = false, $directory = "", $linkonly = false, 
 			$media["LINKS"] = array ();
 			$media["CHANGE"] = "";
 			// Extract Format and Type from GEDCOM record
-			$media["FORM"] = strtolower(get_gedcom_value("FORM", 2, $row->m_gedrec));
-			$media["TYPE"] = strtolower(get_gedcom_value("FORM:TYPE", 2, $row->m_gedrec));
+			$media["FORM"] = strtolower((string)get_gedcom_value("FORM", 2, $row->m_gedrec));
+			$media["TYPE"] = strtolower((string)get_gedcom_value("FORM:TYPE", 2, $row->m_gedrec));
 
 			// Build a sortable key for the medialist
 			$firstChar = substr($media["XREF"], 0, 1);
@@ -1540,9 +1540,8 @@ function findImageSize($file) {
 		}
 	}
 	if (!$imgsize) {
-		$imgsize[0] = 300;
-		$imgsize[1] = 300;
-		$imgsize[2] = false;
+		// No size to be had (the file is missing, or is no picture): a square of 300.
+		$imgsize = array(300, 300, false);
 	}
 	return $imgsize;
 }

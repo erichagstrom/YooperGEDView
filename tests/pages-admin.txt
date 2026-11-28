@@ -113,3 +113,47 @@ indilist.php?alpha=M
 medialist.php?action=filter&search=yes&folder=ALL&max=all&sortby=title&ged=sample.ged
 descendancy.php?pid=I1&chart_style=1&generations=4
 descendancy.php?pid=I9&chart_style=1&generations=4
+# Shapes of data a real tree has and the first sample lacked: names and places outside ASCII, dates that are
+# approximate, ranges, a year only or in another calendar, a child dated before a parent, a person with no dates,
+# no given name or no sex recorded, two marriages, a divorce, an adopted child, a note and a repository of their
+# own, a source cited with a page, and a picture whose file is missing.
+individual.php?pid=I11
+individual.php?action=ajax&pid=I11&tab=0
+individual.php?action=ajax&pid=I11&tab=1
+individual.php?action=ajax&pid=I11&tab=2
+individual.php?action=ajax&pid=I11&tab=3
+individual.php?action=ajax&pid=I11&tab=4
+individual.php?pid=I12
+individual.php?action=ajax&pid=I12&tab=0
+individual.php?action=ajax&pid=I12&tab=2
+individual.php?action=ajax&pid=I12&tab=5
+individual.php?pid=I13
+individual.php?pid=I14
+individual.php?action=ajax&pid=I14&tab=0
+individual.php?pid=I15
+individual.php?action=ajax&pid=I15&tab=0
+individual.php?pid=I16
+family.php?famid=F5
+family.php?famid=F6
+source.php?sid=S2
+repo.php?rid=R1
+note.php?nid=N1
+mediaviewer.php?mid=M1
+indilist.php?alpha=%C3%85
+indilist.php?alpha=N&surname_sublist=no
+famlist.php?alpha=%C3%85
+placelist.php?action=show&parent[0]=Sverige&level=1
+pedigree.php?rootid=I14
+pedigree.php?rootid=I15
+ancestry.php?rootid=I14&chart_style=1
+ancestry.php?rootid=I16
+descendancy.php?pid=I11&chart_style=1&generations=3
+descendancy.php?pid=I12&chart_style=2&generations=3
+hourglass.php?pid=I12
+familybook.php?pid=I11
+timeline.php?pids[]=I11&pids[]=I14
+relationship.php?pid1=I14&pid2=I15
+compact.php?rootid=I16
+calendar.php?cal=%40%23DHEBREW%40&day=5&month=TSH&year=5660&action=today
+search.php?action=general&query=%C3%85kerstr%C3%B6m&srindi=yes
+search.php?action=soundex&firstname=Bjorn&soundex=DaitchM
