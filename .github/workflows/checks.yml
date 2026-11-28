@@ -111,7 +111,7 @@ jobs:
           persist-credentials: false
       - run: cp .env.example .env
       # Mail goes to a stand-in server that a later step starts inside the web container.
-      - run: printf 'SMTP_HOST=127.0.0.1\nSMTP_PORT=2525\nSMTP_SECURITY=none\nMAIL_FROM=tree@example.org\n' >> .env
+      - run: printf 'SITE_URL=http://127.0.0.1:8080/\nSMTP_HOST=127.0.0.1\nSMTP_PORT=2525\nSMTP_SECURITY=none\nMAIL_FROM=tree@example.org\n' >> .env
       - run: docker compose up --build --detach --wait --wait-timeout 300
       - name: Static file is served, settings folder is not, the installer is gone
         run: |
@@ -176,13 +176,18 @@ jobs:
           docker compose cp tests/smtp-sink.php web:/tmp/smtp-sink.php
           docker compose exec -d web php /tmp/smtp-sink.php 2525 /tmp/mail.txt
           sleep 2
-          curl -s -o page.txt -A "$agent" -b lost.txt -c lost.txt "http://127.0.0.1:8080/login_register.php?action=pwlost"
+          # Asked for under another site's name, form and all, as someone would who wants the link in the mail to
+          # lead to them. The session cookie is carried by hand: curl keeps cookies by the name in the address.
+          curl -s -D lost-headers.txt -o page.txt -A "$agent" -H "Host: elsewhere.example" "http://127.0.0.1:8080/login_register.php?action=pwlost"
+          cookie=$(grep -i '^set-cookie: PHPSESSID=' lost-headers.txt | tail -n 1 | sed 's/^[^:]*: *//; s/;.*//')
           csrf=$(grep -o 'name="csrf" value="[0-9a-f]*"' page.txt | head -n 1 | cut -d'"' -f4)
-          curl -s -o body.txt -A "$agent" -b lost.txt -c lost.txt --data "action=requestpw&user_name=ci-admin&csrf=$csrf" http://127.0.0.1:8080/login_register.php
+          curl -s -o body.txt -A "$agent" -H "Host: elsewhere.example" -H "Cookie: $cookie" --data "action=requestpw&user_name=ci-admin&csrf=$csrf" http://127.0.0.1:8080/login_register.php
           docker compose exec -T web cat /tmp/mail.txt > mail.txt || true
           # What the program's own log says, for when a check below fails.
           explain() { cat mail.txt; docker compose exec -T web sh -c 'tail -n 5 /var/www/yooper/app/index/pgv-*.log'; }
           grep -q 'action=resetpw&token=[0-9a-f]\{64\}' mail.txt || { echo "expected a message with a password link"; explain; exit 1; }
+          grep -q 'http://127.0.0.1:8080/login_register.php?action=resetpw' mail.txt || { echo "expected the link to lead to the site's own address"; explain; exit 1; }
+          if grep -q 'elsewhere.example' mail.txt; then echo "the name the request gave must not be in the message"; explain; exit 1; fi
           grep -qi '^RCPT TO:<ci-admin@example.org>' mail.txt || { echo "expected the message to go to the user's address"; explain; exit 1; }
           grep -qi '^MAIL FROM:<tree@example.org>' mail.txt || { echo "expected the message to come from MAIL_FROM"; explain; exit 1; }
           grep -qi '^From: .*tree@example.org' mail.txt || { echo "expected MAIL_FROM in the From line"; explain; exit 1; }

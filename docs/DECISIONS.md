@@ -446,6 +446,22 @@ why, and what the alternative was.
     goes out, to the user, from `MAIL_FROM`. That test found one more thing: on a site with no tree yet, the
     lost-password page sent everyone to the page for adding a tree, the administrator who needs the link
     included. It is now let through, as the sign-in page is.
+100. **Links in mail are built from the site's own address, never from the request.** Reported from the
+    trial: the address in a password link was whatever the request said the site was called. Someone who
+    can reach the site and knows a user name could ask for a link under another site's name; the user would
+    get a real message from the site whose link leads elsewhere, and following it hands over the key to a
+    new password. The site's address is now a setting (`SITE_URL`), and when it is set every link the
+    program builds comes from it. When it is not set, no password link is mailed, and the log says why:
+    a wrong link is worse than none, and an administrator can still set a password on the server.
+    *Alternatives:* redirect every request that names another host (the program has such a setting, but
+    it loops behind a proxy that listens on another port); a list of allowed host names (two settings to
+    keep in step where one will do). *Tested* on the image, behind Apache, where the request's name is
+    what the program used to see: asked for under another name, the link leads to the site's own address.
+    PHP's built-in server, which the smoke test uses, never took the name from the request, so the same
+    check there passes on the old code too; the smoke test does show that a site with no address mails
+    no link. The image check, which lets nothing of the request's name into the message, also found
+    that name in two places the link was not: the name the site gives the mail server, and the id of the
+    message. The mail library took both from the request. They come from the site's address now.
 
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless

@@ -5,6 +5,9 @@ $DBHOST = getenv('DB_HOST');
 $DBNAME = getenv('DB_NAME');
 $DBUSER = getenv('DB_USER');
 $DBPASS = getenv('DB_PASSWORD');
+// The address people open the site by, such as https://tree.example.org/. Links in mail are built from it.
+// Without it no password link is mailed: the only other source is the request, which can name any address.
+$PGV_SITE_URL = (string) getenv('SITE_URL');
 // Outgoing mail goes through the SMTP server named in the environment. The image has no mail program of its
 // own, so without SMTP_HOST nothing is sent: no password links, no messages.
 $PGV_SMTP_HOST = (string) getenv('SMTP_HOST');
