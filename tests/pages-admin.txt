@@ -105,6 +105,7 @@ source.php?sid=NOPE
 family.php?famid=F4
 individual.php?action=ajax&pid=I1&tab=
 individual.php?action=ajax&pid=I1&tab=10
+individual.php?action=ajax&pid=I2&tab=2
 # Found by a sweep of a real tree: unknown surnames, a page size that is not a number, a descendancy chart of people with no parents recorded
 famlist.php?alpha=%40
 famlist.php?alpha=P

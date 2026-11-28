@@ -73,8 +73,8 @@ expect visitor "family.php?famid=F3" lacks "June 1970"
 expect visitor "admin.php" lacks "useradmin.php"
 # The edit made on the old site waits here for the administrator, as it was written; a visitor does not see it.
 expect admin "edit_changes.php" has "I2"
-expect admin "individual.php?pid=I2" has "say the Björks"
-expect visitor "individual.php?pid=I2" lacks "say the Björks"
+expect admin "individual.php?action=ajax&pid=I2&tab=2" has "say the Björks"
+expect visitor "individual.php?action=ajax&pid=I2&tab=2" lacks "say the Björks"
 
 # Every table, the ones this program added on its first page included, under the same rules.
 # shellcheck disable=SC2016
