@@ -98,6 +98,9 @@ switch ($action) {
 			AddToLog("New password requested for user ".$user_name." that does not exist");
 		} elseif (get_user_setting($user_id, 'email')=='') {
 			AddToLog("Unable to send a password link to user ".$user_name." because they do not have an email address");
+		} elseif (!PGV_SITE_URL_IS_SET) {
+			// The link would have to be built from what this request says the site's address is, and a request can say anything.
+			AddToLog("Password link for user ".$user_name." not sent: the site's own address is not set (SITE_URL)");
 		} else {
 			$reset_token=passwordReset()->request((int)$user_id, time());
 			if ($reset_token===null) {

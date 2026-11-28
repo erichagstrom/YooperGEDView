@@ -150,26 +150,38 @@ $start_time=microtime(true);
 // PGV_SCRIPT_NAME  = script.php  (already defined in the calling script)
 // PGV_QUERY_STRING = ?var=value (still TODO - need to refactor REQUEST_URI and QUERY_STRING)
 
-define('PGV_SERVER_NAME',
-	(empty($_SERVER['HTTPS']) || !in_array($_SERVER['HTTPS'], array('1', 'on', 'On', 'ON')) ?  'http://' : 'https://').
-	(empty($_SERVER['SERVER_NAME']) ? '' : $_SERVER['SERVER_NAME']).
-	(empty($_SERVER['SERVER_PORT']) || $_SERVER['SERVER_PORT']==80 ? '' : ':'.$_SERVER['SERVER_PORT'])
-);
-
-// SCRIPT_NAME should always be correct, but is not always present.
-// PHP_SELF should always be present, but may have trailing path: /path/to/script.php/FOO/BAR
-if (!empty($_SERVER['SCRIPT_NAME'])) {
-	// PHP 5.3 only
-	//define('PGV_SCRIPT_PATH', stristr($_SERVER['SCRIPT_NAME'], PGV_SCRIPT_NAME, true));
-	define('PGV_SCRIPT_PATH', substr($_SERVER['SCRIPT_NAME'], 0, stripos($_SERVER['SCRIPT_NAME'], PGV_SCRIPT_NAME)));
-} elseif (!empty($_SERVER['PHP_SELF'])) {
-	// PHP 5.3 only
-	//define('PGV_SCRIPT_PATH', stristr($_SERVER['PHP_SELF'], PGV_SCRIPT_NAME, true));
-	define('PGV_SCRIPT_PATH', substr($_SERVER['PHP_SELF'], 0, stripos($_SERVER['PHP_SELF'], PGV_SCRIPT_NAME)));
+// The site's own address, when it has been given (SITE_URL in the container image), comes before anything the
+// request says.  A request can name any host it likes, and a link mailed to a user, with the key to a new
+// password in it, would lead there.
+$pgv_site_url=empty($PGV_SITE_URL) ? false : parse_url($PGV_SITE_URL);
+if (is_array($pgv_site_url) && isset($pgv_site_url['scheme'], $pgv_site_url['host']) && in_array($pgv_site_url['scheme'], array('http', 'https'), true)) {
+	define('PGV_SITE_URL_IS_SET', true);
+	define('PGV_SERVER_NAME', $pgv_site_url['scheme'].'://'.$pgv_site_url['host'].(isset($pgv_site_url['port']) ? ':'.$pgv_site_url['port'] : ''));
+	define('PGV_SCRIPT_PATH', rtrim(isset($pgv_site_url['path']) ? $pgv_site_url['path'] : '', '/').'/');
 } else {
-	// No server settings - probably running as a command line script
-	define('PGV_SCRIPT_PATH', '/');
+	define('PGV_SITE_URL_IS_SET', false);
+	define('PGV_SERVER_NAME',
+		(empty($_SERVER['HTTPS']) || !in_array($_SERVER['HTTPS'], array('1', 'on', 'On', 'ON')) ?  'http://' : 'https://').
+		(empty($_SERVER['SERVER_NAME']) ? '' : $_SERVER['SERVER_NAME']).
+		(empty($_SERVER['SERVER_PORT']) || $_SERVER['SERVER_PORT']==80 ? '' : ':'.$_SERVER['SERVER_PORT'])
+	);
+
+	// SCRIPT_NAME should always be correct, but is not always present.
+	// PHP_SELF should always be present, but may have trailing path: /path/to/script.php/FOO/BAR
+	if (!empty($_SERVER['SCRIPT_NAME'])) {
+		// PHP 5.3 only
+		//define('PGV_SCRIPT_PATH', stristr($_SERVER['SCRIPT_NAME'], PGV_SCRIPT_NAME, true));
+		define('PGV_SCRIPT_PATH', substr($_SERVER['SCRIPT_NAME'], 0, stripos($_SERVER['SCRIPT_NAME'], PGV_SCRIPT_NAME)));
+	} elseif (!empty($_SERVER['PHP_SELF'])) {
+		// PHP 5.3 only
+		//define('PGV_SCRIPT_PATH', stristr($_SERVER['PHP_SELF'], PGV_SCRIPT_NAME, true));
+		define('PGV_SCRIPT_PATH', substr($_SERVER['PHP_SELF'], 0, stripos($_SERVER['PHP_SELF'], PGV_SCRIPT_NAME)));
+	} else {
+		// No server settings - probably running as a command line script
+		define('PGV_SCRIPT_PATH', '/');
+	}
 }
+unset($pgv_site_url);
 
 // If we have a preferred URL (e.g. https instead of http, or www.example.com instead of
 // www.isp.com/~example), then redirect to it.

@@ -229,9 +229,13 @@ if signed_in "$work/admin"; then result other "an idle session is signed out"; e
 # A lost password. This comes after everything else: it changes the administrator's password.
 # ask_for_link <user>: fill in the "lost password" form; the answer is in $work/body.
 ask_for_link() {
-  local csrf
-  csrf=$(token "$work/lost")
-  curl -s -o "$work/body" -A "$agent" -b "$work/lost" -c "$work/lost" --data-urlencode "user_name=$1" --data "action=requestpw&csrf=$csrf" "$base/login_register.php"
+  local csrf cookie
+  # Asked for under another site's name, form and all, as someone would who wants the link in the mail to lead
+  # to them. The session cookie is carried by hand: curl keeps cookies by the name in the address.
+  curl -s -D "$work/lost-headers" -o "$work/token-page" -A "$agent" -H "Host: elsewhere.example" "$base/login_register.php?action=pwlost"
+  cookie=$(grep -i '^set-cookie: PHPSESSID=' "$work/lost-headers" | tail -n 1 | sed 's/^[^:]*: *//; s/;.*//')
+  csrf=$(grep -a -o 'name="csrf" value="[0-9a-f]*"' "$work/token-page" | head -n 1 | cut -d'"' -f4)
+  curl -s -o "$work/body" -A "$agent" -H "Host: elsewhere.example" -H "Cookie: $cookie" --data-urlencode "user_name=$1" --data "action=requestpw&csrf=$csrf" "$base/login_register.php"
 }
 # choose_password <link token> <password> <password again>: send the form behind the link; the answer is in $work/body.
 choose_password() {
@@ -251,6 +255,9 @@ answer_known=$(grep -a -c "a message has been sent" "$work/body")
 link=$(grep -a -o 'login_register.php?action=resetpw&token=[0-9a-f]\{64\}' "$work/site/mail" | head -n 1)
 if [ "$answer_unknown" = 1 ] && [ "$answer_known" = 1 ] && [ "$(grep -a -c 'action=resetpw' "$work/site/mail")" = 1 ]; then result ok "asking for a password link answers the same for any name and mails only a real user"
 else result other "asking for a password link answers the same for any name and mails only a real user"; fi
+# The link leads to the site's own address, whatever name the request came under.
+if grep -a -q "$base/login_register.php?action=resetpw" "$work/site/mail" && ! grep -a -q "elsewhere.example" "$work/site/mail"; then result ok "the link in the message leads to the site's own address, not to the one the request named"
+else result other "the link in the message leads to the site's own address, not to the one the request named"; fi
 if grep -a -q "test-admin-password" "$work/site/mail" || ! signed_in "$work/elsewhere"; then result other "asking for a link changes nothing and mails no password"
 else result ok "asking for a link changes nothing and mails no password"; fi
 ask_for_link admin
@@ -304,6 +311,21 @@ if grep -a -q "I3" "$work/body" && ! grep -a -qE '(Warning|Deprecated|Notice|Fat
 else result other "after the move, the pending edit from the old site is there to accept"; fi
 check moved "individual.php?pid=I1"
 check moved "index.php"
+
+# A site that has not been told its own address mails no password link: the only address it could put in one is
+# the one the request names. A second site, started without SITE_URL, shows that.
+kill $server 2>/dev/null
+SITE_URL='' "$here/serve.sh" "$port" "$work/unnamed" >"$work/unnamed.log" 2>&1 &
+server=$!
+for _ in $(seq 50); do curl -s -o /dev/null "$base/GPL.txt" && break; sleep 0.2; done
+if php "$here/provision.php" "$base" "$work/unnamed/app" > /dev/null 2>&1; then
+  rm -f "$work/lost"
+  csrf=$(token "$work/lost")
+  curl -s -o "$work/body" -A "$agent" -b "$work/lost" -c "$work/lost" --data "user_name=admin&action=requestpw&csrf=$csrf" "$base/login_register.php"
+  if grep -a -q "a message has been sent" "$work/body" && ! grep -a -q "resetpw" "$work/unnamed/mail" 2>/dev/null && grep -a -q "the site's own address is not set" "$work/unnamed/app/index/"pgv-*.log; then
+    result ok "a site that does not know its own address mails no password link, and its log says why"
+  else result other "a site that does not know its own address mails no password link, and its log says why"; fi
+else result other "a second site, without an address of its own, could not be set up"; fi
 
 # Repeat the failures at the end, where they are easy to find.
 grep "^FAIL" "$log" || true

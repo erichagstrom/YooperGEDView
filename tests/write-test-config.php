@@ -29,6 +29,11 @@ if (getenv('DB_TYPE') === 'mysql') {
     }
 }
 
+// The site's own address, which links in mail are built from. Left out when SITE_URL is not given.
+if (getenv('SITE_URL') !== false) {
+    $database .= '$PGV_SITE_URL = ' . var_export((string) getenv('SITE_URL'), true) . ";\n";
+}
+
 $settings = $database . <<<'PHP'
     $USE_REGISTRATION_MODULE = false;
     $MAX_VIEWS = "100000";

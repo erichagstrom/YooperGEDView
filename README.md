@@ -46,6 +46,11 @@ that step rewrites every table and can take minutes.
 
 This has been tried on made-up sites only. Try it on a copy of a real one before relying on it.
 
+## The site's own address
+Set `SITE_URL` (see `.env.example`) to the address people open the site by, such as `https://tree.example.org/`.
+Links in mail are built from it. Without it the site mails no password link at all, and says so in its log: the
+only other place to take the address from is the request, and a request can name any address it likes.
+
 ## Outgoing mail
 The site mails password links and messages between users through an SMTP server. The container image has no
 mail program of its own: until `SMTP_HOST` is set (see `.env.example`), nothing is sent, and a user who has lost

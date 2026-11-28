@@ -12,7 +12,7 @@ if [ ! -f "$root/vendor/autoload.php" ]; then echo "no vendor/ folder: run compo
 mkdir -p "$work/app" "$work/sessions"
 cp -a "$root/app/." "$work/app/"
 if [ ! -e "$work/vendor" ]; then ln -s "$root/vendor" "$work/vendor"; fi
-php "$root/tests/write-test-config.php" "$work/app"
+SITE_URL=${SITE_URL-http://127.0.0.1:$port/} php "$root/tests/write-test-config.php" "$work/app"
 echo "serving $work/app on http://127.0.0.1:$port" >&2
 exec php -d display_errors=1 -d error_reporting=E_ALL -d session.save_path="$work/sessions" \
   -d sendmail_path="/usr/bin/tee -a $work/mail" -S "127.0.0.1:$port" -t "$work/app"
