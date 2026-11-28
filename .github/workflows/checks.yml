@@ -108,6 +108,8 @@ jobs:
         with:
           persist-credentials: false
       - run: cp .env.example .env
+      # Mail goes to a stand-in server that a later step starts inside the web container.
+      - run: printf 'SMTP_HOST=127.0.0.1\nSMTP_PORT=2525\nSMTP_SECURITY=none\nMAIL_FROM=tree@example.org\n' >> .env
       - run: docker compose up --build --detach --wait --wait-timeout 300
       - name: Static file is served, settings folder is not, the installer is gone
         run: |
@@ -165,6 +167,23 @@ jobs:
           grep -q "Too many failed attempts" body.txt || { echo "expected the eleventh attempt to be refused by the limit"; explain; exit 1; }
           count=$(echo "SELECT COUNT(*) FROM pgv_sign_in_attempt WHERE user_name = 'ci-admin' AND success = 0" | sql)
           test "$count" = 10 || { echo "expected 10 recorded failures, found $count"; exit 1; }
+      - name: A lost-password link goes out through the SMTP server named in the environment
+        run: |
+          set -eu
+          agent="Mozilla/5.0 (X11; Linux x86_64) Gecko/20100101 Firefox/100.0"
+          docker compose cp tests/smtp-sink.php web:/tmp/smtp-sink.php
+          docker compose exec -d web php /tmp/smtp-sink.php 2525 /tmp/mail.txt
+          sleep 2
+          curl -s -o page.txt -A "$agent" -b lost.txt -c lost.txt "http://127.0.0.1:8080/login_register.php?action=pwlost"
+          csrf=$(grep -o 'name="csrf" value="[0-9a-f]*"' page.txt | head -n 1 | cut -d'"' -f4)
+          curl -s -o body.txt -A "$agent" -b lost.txt -c lost.txt --data "action=requestpw&user_name=ci-admin&csrf=$csrf" http://127.0.0.1:8080/login_register.php
+          docker compose exec -T web cat /tmp/mail.txt > mail.txt || true
+          # What the program's own log says, for when a check below fails.
+          explain() { cat mail.txt; docker compose exec -T web sh -c 'tail -n 5 /var/www/yooper/app/index/pgv-*.log'; }
+          grep -q 'action=resetpw&token=[0-9a-f]\{64\}' mail.txt || { echo "expected a message with a password link"; explain; exit 1; }
+          grep -qi '^RCPT TO:<ci-admin@example.org>' mail.txt || { echo "expected the message to go to the user's address"; explain; exit 1; }
+          grep -qi '^MAIL FROM:<tree@example.org>' mail.txt || { echo "expected the message to come from MAIL_FROM"; explain; exit 1; }
+          grep -qi '^From: .*tree@example.org' mail.txt || { echo "expected MAIL_FROM in the From line"; explain; exit 1; }
       # Run last: it adds a failed sign-in from another address.
       - name: A reverse proxy is believed about the visitor, and nobody else is
         run: |

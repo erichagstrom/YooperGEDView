@@ -434,6 +434,16 @@ why, and what the alternative was.
     have what a server of its time had (picture and calendar libraries), or the comparison finds the server,
     not the program. One such gap remains and is in the list: no FreeType in the old image, so no circle
     diagram there.
+99. **Outgoing mail is set in the environment.** On the first trial with a copy of a real site, the
+    lost-password link was asked for and no mail came: the image has no mail program, the program's SMTP
+    settings could only be set by editing `config.php`, and the sender address was made up from the address
+    the site was opened by, which no mail server takes. The image now reads `SMTP_HOST`, `SMTP_PORT`,
+    `SMTP_SECURITY`, `SMTP_USER`, `SMTP_PASSWORD` and `MAIL_FROM`. `MAIL_FROM` comes before the sender address
+    in a tree's settings, because it is the one the site's mail server accepts. Without `SMTP_HOST` nothing
+    is sent, which the README and the upgrade report now say. *Alternative:* a mail program in the image
+    (one more thing to keep patched, and mail sent straight from a home address is refused nearly
+    everywhere). *Tested* in the image job with a stand-in mail server (`tests/smtp-sink.php`): the link
+    goes out, to the user, from `MAIL_FROM`.
 
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless

@@ -485,7 +485,11 @@ try {
 // Set our gedcom selection as a default for the next page
 $_SESSION['GEDCOM']=PGV_GEDCOM;
 
-if (empty($PHPGEDVIEW_EMAIL)) {
+// The sender of the site's own mail.  An address given for the whole site (MAIL_FROM, in the container image)
+// comes before the one in a tree's settings: it is the one the site's mail server accepts.
+if (!empty($PGV_MAIL_FROM)) {
+	$PHPGEDVIEW_EMAIL=$PGV_MAIL_FROM;
+} elseif (empty($PHPGEDVIEW_EMAIL)) {
 	$PHPGEDVIEW_EMAIL='phpgedview-noreply@'.preg_replace('/^www\./i', '', $_SERVER['SERVER_NAME']);
 }
 
