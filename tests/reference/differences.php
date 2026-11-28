@@ -32,6 +32,15 @@ return [
     ['side' => 'new', 'page' => '~^individual\.php\?action=ajax&pid=I1&tab=10$~', 'line' => '~^No tab found$~',
         'why' => 'What this program says instead of failing.'],
 
+    ['side' => 'old', 'page' => '~^individual\.php\?action=ajax&pid=I\d+&tab=0$~', 'line' => '~Undefined offset|^\d Error occurred on|^\d called from line~',
+        'why' => 'PhpGedView counts tabs from one and looks for the one before the first; the rest of the page is the same.'],
+    ['side' => 'old', 'page' => '~^medialist\.php\?action=filter&search=yes&folder=ALL&max=all~', 'line' => '~Division by zero|^\d Error occurred on|^Page 1 of 0$~',
+        'why' => 'PhpGedView divides by a page size that is not a number, and then lists nothing.'],
+    ['side' => 'new', 'page' => '~^medialist\.php\?action=filter&search=yes&folder=ALL&max=all~', 'line' => '~^(Page 1 of 1|A photograph whose file is missing \(M1\)|media/not-there\.jpg|File not found\. media/not-there\.jpg|View Person -- Björn Åkerström \(I11\))$~',
+        'why' => 'The same: this program takes "all" to mean every object on one page, and lists the one there is.'],
+    ['side' => 'old', 'page' => '~^individual\.php\?action=ajax&pid=I\d+&tab=5$~', 'line' => '~^Link remote person$~',
+        'why' => 'Linking to people on other PhpGedView sites was removed.'],
+
     // The two test sites, not the two programs.
     ['side' => 'new', 'line' => '~^Circle Diagram$~',
         'why' => 'The reference site\'s picture library has no FreeType, which cannot be added to that old image; PhpGedView then leaves the circle diagram out of its menus.'],
