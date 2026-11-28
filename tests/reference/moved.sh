@@ -39,12 +39,14 @@ said "2 have a password stored the way PhpGedView stored it" "the dry run finds 
 said "1 user chose a language other than English" "the dry run finds the user with another language"
 said "tables hold text in a character set other than utf8mb4" "the dry run finds the latin1 tables"
 said "sample.ged_conf.php: settings only." "the settings file PhpGedView wrote is taken for what it is"
+said "1 pending changes to 1 records would be carried over" "the dry run reads the pending edit that PhpGedView wrote"
 said "Nothing has been changed." "the dry run changes nothing"
 no_warnings "the dry run has no warnings"
 
 yooper upgrade-from-pgv --index="$work/site/app/index" --apply > "$work/report" 2>&1
 cat "$work/report"
 said "have been converted to utf8mb4_swedish_ci." "the tables are converted"
+said "1 pending changes to 1 records have been carried over" "the pending edit is carried over"
 said "The changes above have been made." "the changes are made"
 no_warnings "making the changes has no warnings"
 
@@ -69,6 +71,10 @@ expect visitor "individual.php?pid=I1" has "March 1890"
 expect visitor "individual.php?pid=I8" lacks "February 1975"
 expect visitor "family.php?famid=F3" lacks "June 1970"
 expect visitor "admin.php" lacks "useradmin.php"
+# The edit made on the old site waits here for the administrator, as it was written; a visitor does not see it.
+expect admin "edit_changes.php" has "I2"
+expect admin "individual.php?action=ajax&pid=I2&tab=2" has "say the Björks"
+expect visitor "individual.php?action=ajax&pid=I2&tab=2" lacks "say the Björks"
 
 # Every table, the ones this program added on its first page included, under the same rules.
 # shellcheck disable=SC2016

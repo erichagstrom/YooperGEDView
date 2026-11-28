@@ -92,6 +92,8 @@ jobs:
           cd "$RUNNER_TEMP/old-site"
           ls -l index
           test -f index/sample.ged_conf.php
+          # The pending edit, in the file the old release keeps them in and runs as PHP.
+          grep -c 'added on the old site' index/pgv_changes.php
           grep -c 'ENGINE=MyISAM DEFAULT CHARSET=latin1' database.sql
           test "$(grep -c 'ENGINE=MyISAM DEFAULT CHARSET=latin1' database.sql)" -ge 25
           # The administrator's password as PhpGedView stored it: MD5-crypt.
