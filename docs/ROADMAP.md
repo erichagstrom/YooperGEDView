@@ -184,7 +184,7 @@ All of it uses made-up data (`tests/fixtures/sample.ged`), so it can live in thi
 | Page comparison | Same requests against the reference site and the current code; differences must be explained | In CI, blocking (`tests/reference/compare.php`, explanations in `differences.php`): the words on the smoke test's pages, as visitor and administrator. Still to add: more pages and more shapes of data |
 | Privacy tests | Who can see which person in the sample tree, as visitor, member and administrator | To build |
 | Upgrade test | `upgrade-from-pgv` on a made-up old site (unit tests), and on the test site made to look old (smoke test): the old password is refused, the administrator gets in with `set-password`, the carried-over pending edit is there | In CI, blocking |
-| Upgrade test on real 4.3.0 data | `upgrade-from-pgv` on the reference dump, then the smoke test's pages and its checks of what a visitor may see, on the result | In CI, blocking (`tests/reference/moved.sh`). Still to add: a pending edit made on 4.3.0, the privacy tests |
+| Upgrade test on real 4.3.0 data | `upgrade-from-pgv` on the reference dump, then the smoke test's pages and its checks of what a visitor may see, on the result | In CI, blocking (`tests/reference/moved.sh`). The old site includes a pending edit made on 4.3.0 itself. Still to add: the privacy tests |
 
 ## Who uses what
 - **This repository** is the product: what gets released and deployed.
