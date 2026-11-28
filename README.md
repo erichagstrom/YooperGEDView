@@ -46,6 +46,14 @@ that step rewrites every table and can take minutes.
 
 This has been tried on made-up sites only. Try it on a copy of a real one before relying on it.
 
+## Outgoing mail
+The site mails password links and messages between users through an SMTP server. The container image has no
+mail program of its own: until `SMTP_HOST` is set (see `.env.example`), nothing is sent, and a user who has lost
+their password can get a new one only from an administrator on the server (`bin/yooper set-password`).
+`MAIL_FROM` is the address the site's mail comes from, and should be one the SMTP server accepts from that
+user; without it the site makes one up from its own address, which most mail servers refuse. When a message
+cannot be sent, the reason is in the site's log (`index/pgv-<year><month>.log`), not on the page.
+
 ## Layout
 - `app/`: the program. The first commit that adds it is the untouched upstream release, so
   `git diff <that commit> -- app` shows every change made since.

@@ -81,6 +81,7 @@ final readonly class UpgradeFromPgv
                 $was = $this->kindOfPassword($user['hash']) === 'none' ? ' (no password stored)' : '';
                 $report[] = '    ' . $user['name'] . ($user['administrator'] ? ' (administrator)' : '') . $was . ': ' . $how;
             }
+            $report[] = '  The link comes by mail, so the site must be able to send mail: see "Outgoing mail" in the README.';
             $report[] = '  An administrator can always be given one with: bin/yooper set-password <user-name>';
         }
 
