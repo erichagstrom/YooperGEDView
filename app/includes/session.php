@@ -153,6 +153,9 @@ $start_time=microtime(true);
 // The site's own address, when it has been given (SITE_URL in the container image), comes before anything the
 // request says.  A request can name any host it likes, and a link mailed to a user, with the key to a new
 // password in it, would lead there.
+// Whether this request came over HTTPS is still the request's to say (by way of a trusted proxy, if there is
+// one): the session cookie and the browser's rules follow it, as well as the address the site was given.
+define('PGV_REQUEST_IS_HTTPS', !empty($_SERVER['HTTPS']) && in_array($_SERVER['HTTPS'], array('1', 'on', 'On', 'ON')));
 $pgv_site_url=empty($PGV_SITE_URL) ? false : parse_url($PGV_SITE_URL);
 if (is_array($pgv_site_url) && isset($pgv_site_url['scheme'], $pgv_site_url['host']) && in_array($pgv_site_url['scheme'], array('http', 'https'), true)) {
 	define('PGV_SITE_URL_IS_SET', true);
@@ -316,7 +319,7 @@ require_once PGV_ROOT.'../vendor/autoload.php';
 define('PGV_REGEX_PASSWORD', '.{'.\YooperGEDView\Security\PasswordPolicy::MIN_LENGTH.','.\YooperGEDView\Security\PasswordPolicy::MAX_LENGTH.'}');
 
 // What the browser may do with pages from this site (SecurityHeaders)
-foreach ((new \YooperGEDView\Security\SecurityHeaders())->forPage(strpos(PGV_SERVER_NAME, 'https://')===0) as $security_header_name=>$security_header_value) {
+foreach ((new \YooperGEDView\Security\SecurityHeaders())->forPage((PGV_REQUEST_IS_HTTPS || strpos(PGV_SERVER_NAME, 'https://')===0)) as $security_header_name=>$security_header_value) {
 	header($security_header_name.': '.$security_header_value);
 }
 unset($security_header_name, $security_header_value);
@@ -343,7 +346,7 @@ require PGV_ROOT.'includes/session_spider.php';
 
 // Start the php session
 $PGV_SESSION_POLICY = new \YooperGEDView\Security\SessionPolicy($PGV_SESSION_TIME>0 ? (int)$PGV_SESSION_TIME : 7200);
-session_set_cookie_params($PGV_SESSION_POLICY->cookieOptions(PGV_SCRIPT_PATH, strpos(PGV_SERVER_NAME, 'https://')===0));
+session_set_cookie_params($PGV_SESSION_POLICY->cookieOptions(PGV_SCRIPT_PATH, (PGV_REQUEST_IS_HTTPS || strpos(PGV_SERVER_NAME, 'https://')===0)));
 // The session id comes from the cookie only, and only an id this site issued is accepted.
 // Search engines are the exception: session_spider.php gives each one a fixed id of its own.
 ini_set('session.use_only_cookies', '1');
