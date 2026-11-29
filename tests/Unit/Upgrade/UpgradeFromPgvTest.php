@@ -42,6 +42,8 @@ final class UpgradeFromPgvTest extends TestCase
 
     private const string SETTINGS = "<?php\nif (!defined('PGV_PHPGEDVIEW')) {\n\theader('HTTP/1.0 403 Forbidden');\n\texit;\n}\n\$LANGUAGE = \"english\";\n\$PEDIGREE_GENERATIONS = 4;\n";
 
+    private const string PRIVACY = "<?php\nif (!defined('PGV_PHPGEDVIEW')) {\n\theader('HTTP/1.0 403 Forbidden');\n\texit;\n}\n\$SHOW_LIVING_NAMES = PGV_PRIV_USER;\n\$person_privacy = array();\n\$person_privacy['I1'] = PGV_PRIV_NONE;\n";
+
     private string $folder;
 
     private PDO $database;
@@ -67,7 +69,7 @@ final class UpgradeFromPgvTest extends TestCase
 
         file_put_contents($folder . '/index/pgv_changes.php', self::CHANGES);
         file_put_contents($folder . '/index/sample.ged_conf.php', self::SETTINGS);
-        file_put_contents($folder . '/index/sample.ged_priv.php', self::SETTINGS);
+        file_put_contents($folder . '/index/sample.ged_priv.php', self::PRIVACY);
     }
 
     protected function tearDown(): void
@@ -155,7 +157,7 @@ final class UpgradeFromPgvTest extends TestCase
         self::assertStringContainsString('2 users chose a language other than English', $output);
         self::assertStringContainsString('1 pending changes to 1 records would be carried over', $output);
         self::assertStringContainsString('sample.ged_conf.php: settings only.', $output);
-        self::assertStringContainsString('sample.ged_priv.php: settings only.', $output);
+        self::assertStringContainsString('sample.ged_priv.php: privacy settings only. They are taken into the database', $output);
         self::assertStringContainsString('Nothing has been changed.', $output);
 
         self::assertSame(['anna' => self::OLD_HASH, 'bertil' => self::OLD_HASH, 'cecilia' => $this->newHash], $this->passwords());

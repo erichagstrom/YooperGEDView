@@ -350,7 +350,8 @@ why, and what the alternative was.
     left alone, with a note that it may show the old site was tampered with (79). A good file is written
     out as `pgv_changes.json` and renamed.
 89. **Each tree's settings files are read and anything beyond settings is pointed out, with its line.** The
-    program still loads `*_conf.php` and `*_priv.php` as PHP (until settings move to the database), so code
+    program still loads `*_conf.php` as PHP (until those settings move to the database; `*_priv.php` has, see
+    104), so code
     in them would run. The check knows the five functions PhpGedView's own templates call and reports any
     other call, `include`, `eval`, backticks and the like. It reports; it does not block or edit. It is a
     reading aid: a determined author could hide code from it, so a file from an untrusted site should be
@@ -504,6 +505,29 @@ why, and what the alternative was.
     stops early, because the pages are compared with PhpGedView's right after it. All six sets of settings
     give the same 528 answers on PHP 8.3 as on PHP 5.6. Left out on purpose: a lower age for being taken to be
     dead, whose answers would change from one year to the next.
+
+104. **A tree's privacy settings are data.** PhpGedView kept them as `index/<tree>_priv.php`: the settings page
+    put what the form sent between the lines of a PHP file, unchecked, and every page ran that file. An
+    administrator, or anyone who could write to the index folder, could so run code on the server; and a slip in
+    the file took the site down. Now the settings are a checked value (`YooperGEDView\Privacy\PrivacySettings`:
+    four levels, on or off, whole numbers in a range, rules under names that can be record ids, user names and
+    kinds of fact) kept as JSON in a table of their own, one row a tree (schema 17). The settings page builds
+    that value from the form and saves it, or says what was wrong and changes nothing. *Why a table of its own:*
+    the tree settings table holds 255 characters a value, and rules for single people do not fit. *Why JSON in
+    one row and not a row a setting:* the inherited code wants the whole set at once on every page, and nothing
+    asks for one setting across trees. *A file left by PhpGedView* is read as text, token by token
+    (`LegacyPrivacyFile`), the first time the tree's settings are wanted, and saved; after that the file is not
+    looked at and can be deleted. It must hold only what the old settings page wrote; with anything else in it,
+    it is not used, the log says so, and the tree is shown to administrators only until one of them saves its
+    settings. *Why closed and not the defaults:* the defaults show the dead and the names of the living to
+    everyone, and a site whose owner had chosen less would be showing more than they chose without anyone
+    noticing. Showing too little gets noticed and put right. The same holds for a stored value that cannot be
+    read. *Tested* by the privacy tests of 101 and 103, which now run through this storage and still give the
+    answers of PhpGedView 4.3.0 under all six sets of settings, on SQLite and, for a site moved from 4.3.0, on
+    MariaDB; by unit tests of what is refused; and in the smoke test by a file the old page wrote (taken over,
+    then deleted, the settings stay) and one with a line of code added (not run, tree closed, log written). *Not
+    done:* a tree's other settings (`_conf.php`, some 150 of them) and `config.php` are still PHP files; the
+    settings page still cannot add a rule for one user from a browser (see below).
 
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless

@@ -122,7 +122,6 @@ function search_ID_details($checkVar, $outputVar) {
 }
 
 
-$PRIVACY_MODULE = get_privacy_file(PGV_GED_ID);
 
 print_header($pgv_lang["privacy_header"]);
 
@@ -132,7 +131,6 @@ if ($ENABLE_AUTOCOMPLETE) require PGV_ROOT.'js/autocomplete.js.htm';
 	<tr>
 		<td colspan="2" class="facts_label"><?php
 			print "<h2>".$pgv_lang["edit_privacy_title"]." - ".PrintReady(strip_tags(get_gedcom_setting(get_id_from_gedcom($ged), 'title'))). "</h2>";
-			print "(" . getLRM() . $PRIVACY_MODULE.")";
 			print "<br /><br /><a href=\"editgedcoms.php\"><b>";
 			print $pgv_lang["lang_back_manage_gedcoms"];
 			print "</b></a><br /><br />"; ?>
@@ -141,125 +139,119 @@ if ($ENABLE_AUTOCOMPLETE) require PGV_ROOT.'js/autocomplete.js.htm';
 </table>
 <?php
 if ($action=="update") {
-	$boolarray = array();
-	$boolarray["yes"] = "true";
-	$boolarray["no"] = "false";
-	$boolarray[false] = "false";
-	$boolarray[true] = "true";
+	// YooperGEDView: the settings are checked and saved as data (YooperGEDView\Privacy\PrivacySettings).
+	// PhpGedView wrote what the form sent into a PHP file, and ran that file on every page.
+	$privacy_levels = \YooperGEDView\Privacy\PrivacySettings::LEVELS;
+	$privacy_ged_id = get_id_from_gedcom($ged);
+	$privacy_old = get_privacy_settings($privacy_ged_id);
+	$privacy_new = $privacy_old->toArray();
+	$privacy_error = '';
 	print "<table class=\"facts_table $TEXT_DIRECTION\">";
 	print "<tr><td class=\"descriptionbox\">";
 	print $pgv_lang["performing_update"];
 	print "<br />";
-	$configtext = implode('', file("privacy.php"));
 	print $pgv_lang["config_file_read"];
 	print "</td></tr></table>\n";
-	$configtext = preg_replace('/\$SHOW_DEAD_PEOPLE\s*=\s*.*;/', "\$SHOW_DEAD_PEOPLE = ".$_POST["v_SHOW_DEAD_PEOPLE"].";", $configtext);
-	$configtext = preg_replace('/\$SHOW_LIVING_NAMES\s*=\s*.*;/', "\$SHOW_LIVING_NAMES = ".$_POST["v_SHOW_LIVING_NAMES"].";", $configtext);
-	$configtext = preg_replace('/\$SHOW_SOURCES\s*=\s*.*;/', "\$SHOW_SOURCES = ".$_POST["v_SHOW_SOURCES"].";", $configtext);
-	$configtext = preg_replace('/\$MAX_ALIVE_AGE\s*=\s*".*";/', "\$MAX_ALIVE_AGE = \"".$_POST["v_MAX_ALIVE_AGE"]."\";", $configtext);
-	if ($MAX_ALIVE_AGE!=$_POST["v_MAX_ALIVE_AGE"]) reset_isdead(get_id_from_gedcom($ged));
+
+	$privacy_fields = array('SHOW_DEAD_PEOPLE', 'SHOW_LIVING_NAMES', 'SHOW_SOURCES', 'SHOW_MULTISITE_SEARCH', 'ENABLE_CLIPPINGS_CART');
 	if (file_exists(PGV_ROOT.'modules/research_assistant.php')) {
-		$configtext = preg_replace('/\$SHOW_RESEARCH_ASSISTANT\s*=\s*.*;/', "\$SHOW_RESEARCH_ASSISTANT = ".$_POST["v_SHOW_RESEARCH_ASSISTANT"].";", $configtext);
+		$privacy_fields[] = 'SHOW_RESEARCH_ASSISTANT';
 	}
-	$configtext = preg_replace('/\$SHOW_MULTISITE_SEARCH\s*=\s*.*;/', "\$SHOW_MULTISITE_SEARCH = ".$_POST["v_SHOW_MULTISITE_SEARCH"].";", $configtext);
-	$configtext = preg_replace('/\$ENABLE_CLIPPINGS_CART\s*=\s*.*;/', "\$ENABLE_CLIPPINGS_CART = ".$_POST["v_ENABLE_CLIPPINGS_CART"].";", $configtext);
-	$configtext = preg_replace('/\$PRIVACY_BY_YEAR\s*=\s*.*;/', "\$PRIVACY_BY_YEAR = ".$boolarray[$_POST["v_PRIVACY_BY_YEAR"]].";", $configtext);
-	$configtext = preg_replace('/\$PRIVACY_BY_RESN\s*=\s*.*;/', "\$PRIVACY_BY_RESN = ".$boolarray[$_POST["v_PRIVACY_BY_RESN"]].";", $configtext);
-	$configtext = preg_replace('/\$SHOW_DEAD_PEOPLE\s*=\s*.*;/', "\$SHOW_DEAD_PEOPLE = ".$_POST["v_SHOW_DEAD_PEOPLE"].";", $configtext);
-	$configtext = preg_replace('/\$USE_RELATIONSHIP_PRIVACY\s*=\s*.*;/', "\$USE_RELATIONSHIP_PRIVACY = ".$boolarray[$_POST["v_USE_RELATIONSHIP_PRIVACY"]].";", $configtext);
-	$configtext = preg_replace('/\$MAX_RELATION_PATH_LENGTH\s*=\s*.*;/', "\$MAX_RELATION_PATH_LENGTH = \"".$_POST["v_MAX_RELATION_PATH_LENGTH"]."\";", $configtext);
-	$configtext = preg_replace('/\$CHECK_MARRIAGE_RELATIONS\s*=\s*.*;/', "\$CHECK_MARRIAGE_RELATIONS = ".$boolarray[$_POST["v_CHECK_MARRIAGE_RELATIONS"]].";", $configtext);
-	$configtext = preg_replace('/\$SHOW_PRIVATE_RELATIONSHIPS\s*=\s*.*;/', "\$SHOW_PRIVATE_RELATIONSHIPS = ".$boolarray[$_POST["v_SHOW_PRIVATE_RELATIONSHIPS"]].";", $configtext);
+	foreach ($privacy_fields as $privacy_field) {
+		$privacy_value = safe_POST('v_'.$privacy_field, array_keys($privacy_levels));
+		if (is_null($privacy_value)) $privacy_error = $privacy_field;
+		else $privacy_new[$privacy_field] = $privacy_levels[$privacy_value];
+	}
+	foreach (array('PRIVACY_BY_YEAR', 'PRIVACY_BY_RESN', 'USE_RELATIONSHIP_PRIVACY', 'CHECK_MARRIAGE_RELATIONS', 'SHOW_PRIVATE_RELATIONSHIPS') as $privacy_field) {
+		$privacy_value = safe_POST('v_'.$privacy_field, array('yes', 'no'));
+		if (is_null($privacy_value)) $privacy_error = $privacy_field;
+		else $privacy_new[$privacy_field] = ($privacy_value=='yes');
+	}
+	foreach (array('MAX_ALIVE_AGE', 'MAX_RELATION_PATH_LENGTH') as $privacy_field) {
+		$privacy_value = safe_POST('v_'.$privacy_field, '\d{1,3}');
+		if (is_null($privacy_value)) $privacy_error = $privacy_field;
+		else $privacy_new[$privacy_field] = (int)$privacy_value;
+	}
 
 	//-- Update the "Person Privacy" section
-	$configtext_beg = substr($configtext, 0, strpos($configtext, "//-- start person privacy --//"));
-	$configtext_end = substr($configtext, strpos($configtext, "//-- end person privacy --//"));
-	$person_privacy_text = "//-- start person privacy --//\n\$person_privacy = array();\n";
+	$privacy_rules = array();
 	if (!isset($v_person_privacy) || !is_array($v_person_privacy)) $v_person_privacy = array();
 	foreach ($person_privacy as $key=>$value) {
 		if (isset($v_person_privacy_del[$key]) || $key==$v_new_person_privacy_access_ID) continue;
-		if (isset($v_person_privacy[$key])) $person_privacy_text .= "\$person_privacy['$key'] = ".$v_person_privacy[$key].";\n";
-		else $person_privacy_text .= "\$person_privacy['$key'] = ".$PRIVACY_CONSTANTS[$value].";\n";
+		if (isset($v_person_privacy[$key])) $privacy_rules[$key] = $privacy_levels[$v_person_privacy[$key]];
+		else $privacy_rules[$key] = $value;
 	}
 	if ($v_new_person_privacy_access_ID && $v_new_person_privacy_access_option) {
 		$gedobj = new GedcomRecord(find_gedcom_record($v_new_person_privacy_access_ID, PGV_GED_ID));
 		$v_new_person_privacy_access_ID = $gedobj->getXref();
-		if ($v_new_person_privacy_access_ID) $person_privacy_text .= "\$person_privacy['$v_new_person_privacy_access_ID'] = ".$v_new_person_privacy_access_option.";\n";
+		if ($v_new_person_privacy_access_ID) $privacy_rules[$v_new_person_privacy_access_ID] = $privacy_levels[$v_new_person_privacy_access_option];
 	}
-	$configtext = $configtext_beg . $person_privacy_text . $configtext_end;
+	$privacy_new['person_privacy'] = $privacy_rules;
 
 	//-- Update the "User Privacy" section
-	$configtext_beg = substr($configtext, 0, strpos($configtext, "//-- start user privacy --//"));
-	$configtext_end = substr($configtext, strpos($configtext, "//-- end user privacy --//"));
-	$person_privacy_text = "//-- start user privacy --//\n\$user_privacy = array();\n";
+	$privacy_rules = array();
 	if (!isset($v_user_privacy) || !is_array($v_user_privacy)) $v_user_privacy = array();
 	foreach ($user_privacy as $key=>$value) {
 		foreach ($value as $id=>$setting) {
 			if (isset($v_user_privacy_del[$key][$id]) || ($key==$v_new_user_privacy_username && $id==$v_new_user_privacy_access_ID)) continue;
-			if (isset($v_user_privacy[$key][$id])) $person_privacy_text .= "\$user_privacy['$key']['$id'] = ".$v_user_privacy[$key][$id].";\n";
-			else $person_privacy_text .= "\$user_privacy['$key']['$id'] = ".$PRIVACY_CONSTANTS[$setting].";\n";
+			if (isset($v_user_privacy[$key][$id]) && isset($privacy_levels[$v_user_privacy[$key][$id]])) $privacy_rules[$key][$id] = $privacy_levels[$v_user_privacy[$key][$id]];
+			else $privacy_rules[$key][$id] = $setting;
 		}
 	}
 	if ($v_new_user_privacy_username && $v_new_user_privacy_access_ID && $v_new_user_privacy_access_option) {
 		$gedobj = new GedcomRecord(find_gedcom_record($v_new_user_privacy_access_ID, PGV_GED_ID));
 		$v_new_user_privacy_access_ID = $gedobj->getXref();
-		if ($v_new_user_privacy_access_ID) $person_privacy_text .= "\$user_privacy['$v_new_user_privacy_username']['$v_new_user_privacy_access_ID'] = ".$v_new_user_privacy_access_option.";\n";
+		if ($v_new_user_privacy_access_ID) $privacy_rules[$v_new_user_privacy_username][$v_new_user_privacy_access_ID] = $privacy_levels[$v_new_user_privacy_access_option];
 	}
-	$configtext = $configtext_beg . $person_privacy_text . $configtext_end;
+	$privacy_new['user_privacy'] = $privacy_rules;
 
 	//-- Update the "Global Facts Privacy" section
-	$configtext_beg = substr($configtext, 0, strpos($configtext, "//-- start global facts privacy --//"));
-	$configtext_end = substr($configtext, strpos($configtext, "//-- end global facts privacy --//"));
-	$person_privacy_text = "//-- start global facts privacy --//\n\$global_facts = array();\n";
+	$privacy_rules = array();
 	if (!isset($v_global_facts) || !is_array($v_global_facts)) $v_global_facts = array();
 	foreach ($global_facts as $tag=>$value) {
 		foreach ($value as $key=>$setting) {
 			if (isset($v_global_facts_del[$tag][$key]) || ($tag==$v_new_global_facts_abbr && $key==$v_new_global_facts_choice)) continue;
-			if (isset($v_global_facts[$tag][$key])) $person_privacy_text .= "\$global_facts['$tag']['$key'] = ".$v_global_facts[$tag][$key].";\n";
-			else $person_privacy_text .= "\$global_facts['$tag']['$key'] = ".$PRIVACY_CONSTANTS[$setting].";\n";
+			if (isset($v_global_facts[$tag][$key]) && isset($privacy_levels[$v_global_facts[$tag][$key]])) $privacy_rules[$tag][$key] = $privacy_levels[$v_global_facts[$tag][$key]];
+			else $privacy_rules[$tag][$key] = $setting;
 		}
 	}
 	if ($v_new_global_facts_abbr && $v_new_global_facts_choice && $v_new_global_facts_access_option) {
-		$person_privacy_text .= "\$global_facts['$v_new_global_facts_abbr']['$v_new_global_facts_choice'] = ".$v_new_global_facts_access_option.";\n";
+		$privacy_rules[$v_new_global_facts_abbr][$v_new_global_facts_choice] = $privacy_levels[$v_new_global_facts_access_option];
 	}
-	$configtext = $configtext_beg . $person_privacy_text . $configtext_end;
+	$privacy_new['global_facts'] = $privacy_rules;
 
 	//-- Update the "Person Facts Privacy" section
-	$configtext_beg = substr($configtext, 0, strpos($configtext, "//-- start person facts privacy --//"));
-	$configtext_end = substr($configtext, strpos($configtext, "//-- end person facts privacy --//"));
-	$person_privacy_text = "//-- start person facts privacy --//\n\$person_facts = array();\n";
+	$privacy_rules = array();
 	if (!isset($v_person_facts) || !is_array($v_person_facts)) $v_person_facts = array();
 	foreach ($person_facts as $id=>$value) {
 		foreach ($value as $tag=>$value1) {
 			foreach ($value1 as $key=>$setting) {
 				if (isset($v_person_facts_del[$id][$tag][$key]) || ($id==$v_new_person_facts_access_ID && $tag==$v_new_person_facts_abbr && $key==$v_new_person_facts_choice)) continue;
-				if (isset($v_person_facts[$id][$tag][$key])) $person_privacy_text .= "\$person_facts['$id']['$tag']['$key'] = ".$v_person_facts[$id][$tag][$key].";\n";
-				else $person_privacy_text .= "\$person_facts['$id']['$tag']['$key'] = ".$PRIVACY_CONSTANTS[$setting].";\n";
+				if (isset($v_person_facts[$id][$tag][$key]) && isset($privacy_levels[$v_person_facts[$id][$tag][$key]])) $privacy_rules[$id][$tag][$key] = $privacy_levels[$v_person_facts[$id][$tag][$key]];
+				else $privacy_rules[$id][$tag][$key] = $setting;
 			}
 		}
 	}
 	if ($v_new_person_facts_access_ID && $v_new_person_facts_abbr && $v_new_global_facts_choice && $v_new_global_facts_access_option) {
 		$gedobj = new GedcomRecord(find_gedcom_record($v_new_person_facts_access_ID, PGV_GED_ID));
 		$v_new_person_facts_access_ID = $gedobj->getXref();
-		if ($v_new_person_facts_access_ID) $person_privacy_text .= "\$person_facts['$v_new_person_facts_access_ID']['$v_new_person_facts_abbr']['$v_new_person_facts_choice'] = ".$v_new_person_facts_access_option.";\n";
+		if ($v_new_person_facts_access_ID) $privacy_rules[$v_new_person_facts_access_ID][$v_new_person_facts_abbr][$v_new_person_facts_choice] = $privacy_levels[$v_new_person_facts_access_option];
 	}
-	$configtext = $configtext_beg . $person_privacy_text . $configtext_end;
+	$privacy_new['person_facts'] = $privacy_rules;
 
-	$PRIVACY_MODULE = $INDEX_DIRECTORY.$GEDCOM."_priv.php";
-	$fp = @fopen($PRIVACY_MODULE, "wb");
-	if (!$fp) {
-		global $whichFile;
-		$whichFile = $PRIVACY_MODULE;
-		print "<span class=\"error\">".print_text("gedcom_config_write_error",0,1)."<br /></span>\n";
-	} else {
-		fwrite($fp, $configtext);
-		fclose($fp);
+	try {
+		if ($privacy_error) {
+			throw new InvalidArgumentException($privacy_error.' was not sent, or not as the form offers it.');
+		}
+		$privacy_settings = \YooperGEDView\Privacy\PrivacySettings::fromArray($privacy_new);
+		set_privacy_settings($privacy_ged_id, $privacy_settings);
+		if ($privacy_settings->maxAliveAge()!=$privacy_old->maxAliveAge()) reset_isdead($privacy_ged_id);
+		// NOTE: load the new variables
+		load_privacy_file($privacy_ged_id);
+		AddToLog("Privacy settings of $GEDCOM updated");
+	} catch (InvalidArgumentException $ex) {
+		print "<span class=\"error\">".htmlspecialchars($ex->getMessage())." ".$pgv_lang["privacy_not_saved"]."<br /></span>\n";
 	}
-	// NOTE: load the new variables
-	require $INDEX_DIRECTORY.$GEDCOM.'_priv.php';
-	$logline = AddToLog("Privacy file $PRIVACY_MODULE updated");
- 	$gedcomprivname = $GEDCOM."_priv.php";
- 	check_in($logline, $gedcomprivname, $INDEX_DIRECTORY);
 
  	//-- delete the cache files for the welcome page blocks
 	require_once PGV_ROOT.'includes/index_cache.php';

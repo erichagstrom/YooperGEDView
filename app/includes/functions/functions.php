@@ -299,15 +299,65 @@ function load_privacy_file($ged_id=PGV_GED_ID) {
 	// Load default settings
 	require PGV_ROOT.'privacy.php';
 
-	// Load settings for the specified gedcom
-	$privacy_file=get_privacy_file($ged_id);
-	if (
-		$privacy_file &&
-		file_exists($privacy_file) &&
-		version_compare(get_privacy_file_version($privacy_file), PGV_REQUIRED_PRIVACY_VERSION)>=0
-	) {
-		require $privacy_file;
+	// YooperGEDView: the settings of the tree are data in the database.  PhpGedView kept them as a PHP file
+	// in the index folder, written by the settings page, and ran that file here.
+	foreach (get_privacy_settings($ged_id)->forInheritedCode() as $privacy_name=>$privacy_value) {
+		$$privacy_name=$privacy_value;
 	}
+}
+
+/**
+ * The privacy settings of a tree.
+ *
+ * A tree with none saved has the defaults, unless PhpGedView left a privacy file for it: that file is then
+ * read as text, never run, and its settings are saved as the tree's.  A file or a stored value that is not a
+ * set of privacy settings leaves the tree open to administrators only, and says so in the log.
+ *
+ * @param int $ged_id
+ * @return \YooperGEDView\Privacy\PrivacySettings
+ */
+function get_privacy_settings($ged_id=PGV_GED_ID) {
+	global $TBLPREFIX, $PGV_PRIVACY_SETTINGS;
+
+	// Asked for many times on one page: lists that span trees load each tree's settings in turn.
+	if (isset($PGV_PRIVACY_SETTINGS[$ged_id])) {
+		return $PGV_PRIVACY_SETTINGS[$ged_id];
+	}
+	$repository=new \YooperGEDView\Privacy\PrivacySettingsRepository(PGV_DB::getPDO(), $TBLPREFIX);
+	try {
+		$settings=$repository->find((int)$ged_id);
+		if ($settings===null) {
+			$privacy_file=get_privacy_file($ged_id);
+			if ($privacy_file=='privacy.php') {
+				$settings=\YooperGEDView\Privacy\PrivacySettings::defaults();
+			} else {
+				$settings=(new \YooperGEDView\Privacy\LegacyPrivacyFile())->read((string)file_get_contents($privacy_file));
+				$repository->save((int)$ged_id, $settings);
+			}
+		}
+		return $PGV_PRIVACY_SETTINGS[$ged_id]=$settings;
+	} catch (\YooperGEDView\Privacy\UnreadableSettings $ex) {
+		static $logged=array();
+		if (!isset($logged[$ged_id]) && function_exists('AddToLog')) {
+			$logged[$ged_id]=true;
+			AddToLog("Privacy settings of tree {$ged_id} cannot be read; only administrators are shown anything. ".$ex->getMessage());
+		}
+		return \YooperGEDView\Privacy\PrivacySettings::closed();
+	}
+}
+
+/**
+ * Save the privacy settings of a tree.
+ *
+ * @param int $ged_id
+ * @param \YooperGEDView\Privacy\PrivacySettings $settings
+ */
+function set_privacy_settings($ged_id, $settings) {
+	global $TBLPREFIX, $PGV_PRIVACY_SETTINGS;
+
+	$repository=new \YooperGEDView\Privacy\PrivacySettingsRepository(PGV_DB::getPDO(), $TBLPREFIX);
+	$repository->save((int)$ged_id, $settings);
+	$PGV_PRIVACY_SETTINGS[$ged_id]=$settings;
 }
 
 // Save the languages the user has chosen to have active on the website

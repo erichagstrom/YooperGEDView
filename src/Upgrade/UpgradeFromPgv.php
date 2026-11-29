@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace YooperGEDView\Upgrade;
 
 use PDOException;
+use YooperGEDView\Privacy\LegacyPrivacyFile;
+use YooperGEDView\Privacy\UnreadableSettings;
 use YooperGEDView\Security\PasswordHasher;
 
 /**
@@ -27,6 +29,7 @@ final readonly class UpgradeFromPgv
         private PhpFileInspector $inspector = new PhpFileInspector(),
         private PasswordHasher $hasher = new PasswordHasher(),
         private ?CharacterSetConverter $characterSets = null,
+        private LegacyPrivacyFile $privacyFile = new LegacyPrivacyFile(),
     ) {}
 
     /**
@@ -113,8 +116,9 @@ final readonly class UpgradeFromPgv
 
         $report[] = '';
         $report[] = 'Settings files of the trees';
-        $settingsFiles = array_merge($this->filesMatching('*_conf.php'), $this->filesMatching('*_priv.php'));
-        if ($settingsFiles === []) {
+        $settingsFiles = $this->filesMatching('*_conf.php');
+        $privacyFiles = $this->filesMatching('*_priv.php');
+        if ($settingsFiles === [] && $privacyFiles === []) {
             $report[] = '  None found in ' . $this->indexFolder . '.';
         }
         foreach ($settingsFiles as $file) {
@@ -126,6 +130,18 @@ final readonly class UpgradeFromPgv
                 foreach ($findings as $finding) {
                     $report[] = '      ' . $finding;
                 }
+            }
+        }
+
+        // A tree's privacy settings are no longer a file that is run. The program reads the file as text the
+        // first time it needs the tree's settings and keeps them in the database from then on.
+        foreach ($privacyFiles as $file) {
+            try {
+                $this->privacyFile->read((string) file_get_contents($file));
+                $report[] = '  ' . basename($file) . ': privacy settings only. They are taken into the database the first time the site is opened; the file is not used after that.';
+            } catch (UnreadableSettings $exception) {
+                $report[] = '  ! ' . basename($file) . ' is not a privacy file as PhpGedView writes one: ' . $exception->getMessage();
+                $report[] = '      It is never run. Until an administrator saves this tree\'s privacy settings again, only administrators are shown anything of it.';
             }
         }
 
