@@ -13,6 +13,8 @@ use YooperGEDView\Console\Yooper;
 use YooperGEDView\Database\ConnectionFactory;
 use YooperGEDView\Security\PasswordHasher;
 use YooperGEDView\Security\PasswordPolicy;
+use YooperGEDView\Security\PasswordReset;
+use YooperGEDView\Security\PasswordResetRepository;
 use YooperGEDView\User\Administrator;
 use YooperGEDView\User\AdministratorRepository;
 use YooperGEDView\User\UserRepository;
@@ -261,6 +263,105 @@ final class YooperTest extends TestCase
         $hash->execute([$userName]);
 
         return (string) $hash->fetchColumn();
+    }
+
+    /**
+     * A site with the user "anna", who has an old password, and the table of one-time links as
+     * app/includes/db_schema/db_schema_15_16.php creates it.
+     */
+    private function siteWithAnna(): PDO
+    {
+        $database = $this->database();
+        $database->exec("INSERT INTO pgv_user (user_name, password) VALUES ('anna', 'as-it-was')");
+        $database->exec(
+            'CREATE TABLE pgv_password_reset (token_hash VARCHAR(64) NOT NULL PRIMARY KEY, user_id INTEGER NOT NULL,'
+            . ' created_time INTEGER NOT NULL)',
+        );
+
+        return $database;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function withSite(string $address = 'https://tree.example.org/'): array
+    {
+        return ['DB_TYPE' => 'sqlite', 'DB_NAME' => $this->file, 'SITE_URL' => $address];
+    }
+
+    public function testPasswordLinkPrintsALinkOnTheSitesOwnAddressThatLeadsToTheUser(): void
+    {
+        $database = $this->siteWithAnna();
+
+        $code = $this->yooper(['password-link', 'anna'], '', $this->withSite());
+
+        self::assertSame(Yooper::OK, $code, $this->errors);
+        self::assertSame(1, preg_match('~^  https://tree\.example\.org/login_register\.php\?action=resetpw&token=([0-9a-f]{64})$~m', $this->output, $match));
+        $reset = new PasswordReset(new PasswordResetRepository($database, 'pgv_'));
+        self::assertSame(1, $reset->userFor($match[1], self::NOW + 24 * 3600));
+        self::assertNull($reset->userFor($match[1], self::NOW + 24 * 3600 + 1));
+        self::assertStringContainsString('until ' . gmdate('j F Y, H:i', self::NOW + 24 * 3600) . ' UTC', $this->output);
+        // Nothing about the account changes until the link is used, and the link itself is not kept.
+        self::assertSame('as-it-was', $this->storedHash($database, 'anna'));
+        self::assertSame(0, (int) $database->query("SELECT COUNT(*) FROM pgv_password_reset WHERE token_hash = '" . $match[1] . "'")?->fetchColumn());
+    }
+
+    public function testPasswordLinkWorksForAsManyHoursAsAsked(): void
+    {
+        $database = $this->siteWithAnna();
+
+        self::assertSame(Yooper::OK, $this->yooper(['password-link', '--hours=72', 'anna'], '', $this->withSite('http://127.0.0.1:8081/tree')), $this->errors);
+
+        self::assertSame(1, preg_match('~^  http://127\.0\.0\.1:8081/tree/login_register\.php\?action=resetpw&token=([0-9a-f]{64})$~m', $this->output, $match));
+        $reset = new PasswordReset(new PasswordResetRepository($database, 'pgv_'));
+        self::assertSame(1, $reset->userFor($match[1], self::NOW + 72 * 3600));
+        self::assertNull($reset->userFor($match[1], self::NOW + 72 * 3600 + 1));
+    }
+
+    public function testPasswordLinkNeedsTheSitesOwnAddress(): void
+    {
+        $database = $this->siteWithAnna();
+
+        self::assertSame(Yooper::FAILED, $this->yooper(['password-link', 'anna'], ''));
+        self::assertStringContainsString('SITE_URL is not set', $this->errors);
+        self::assertSame(Yooper::FAILED, $this->yooper(['password-link', 'anna'], '', $this->withSite('tree.example.org')));
+        self::assertSame(Yooper::FAILED, $this->yooper(['password-link', 'anna'], '', $this->withSite('https://tree.example.org/?next=https://elsewhere.example')));
+        self::assertSame(0, (int) $database->query('SELECT COUNT(*) FROM pgv_password_reset')?->fetchColumn());
+    }
+
+    public function testPasswordLinkForAUserWhoIsNotThere(): void
+    {
+        $this->siteWithAnna();
+
+        self::assertSame(Yooper::FAILED, $this->yooper(['password-link', 'nobody'], '', $this->withSite()));
+        self::assertStringContainsString('There is no user called "nobody".', $this->errors);
+    }
+
+    /**
+     * @return array<string, array{list<string>}>
+     */
+    public static function wrongWaysToAskForALink(): array
+    {
+        return [
+            'no user name' => [['password-link']],
+            'two user names' => [['password-link', 'anna', 'bertil']],
+            'no hours' => [['password-link', 'anna', '--hours=0']],
+            'more than a week' => [['password-link', 'anna', '--hours=169']],
+            'hours that are not a number' => [['password-link', 'anna', '--hours=soon']],
+            'another option' => [['password-link', 'anna', '--forever']],
+        ];
+    }
+
+    /**
+     * @param list<string> $arguments
+     */
+    #[DataProvider('wrongWaysToAskForALink')]
+    public function testPasswordLinkAskedForWronglyMakesNoLink(array $arguments): void
+    {
+        $database = $this->siteWithAnna();
+
+        self::assertSame(Yooper::WRONG_USE, $this->yooper($arguments, '', $this->withSite()));
+        self::assertSame(0, (int) $database->query('SELECT COUNT(*) FROM pgv_password_reset')?->fetchColumn());
     }
 
     public function testSetPasswordReplacesAPasswordStoredTheOldWay(): void

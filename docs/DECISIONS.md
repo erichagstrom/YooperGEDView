@@ -539,6 +539,21 @@ why, and what the alternative was.
     much in use. What it also shows: the made-up old site and the reference site are both 4.3.0 from the start,
     and a real site has files older than its program.
 
+106. **`bin/yooper password-link <user-name>` prints a one-time link for the administrator to pass on.** A site
+    moved from PhpGedView has no usable passwords, and the way back in is the link by mail. Some users have no
+    mail address on the site, or one that no longer works. `set-password` covers them, but then the
+    administrator chooses the password and has to tell it to them. This prints the same kind of link the site
+    would mail: the user chooses the password, and the administrator never knows it. It works once, for 24 hours
+    unless `--hours` says otherwise, up to a week: a link sent by text message to a relative is not opened
+    within the hour a mailed one gets. The link is built from `SITE_URL` and nothing else, as mailed ones are
+    (100), and only its hash is kept. *Why on the command line and not a button for administrators on the site:*
+    whoever can run it can already set any password, so it adds no new power; a button would let a signed-in
+    administrator's browser mint links, which wants the audit log first. *How the longer life is kept:* the
+    table has the time a link was made and no column for how long it lasts, so a link handed out is recorded as
+    made later, by as much as it outlasts an hour. A user who has one can still ask for a link by mail, which
+    replaces it. Also here: where visitors may not ask for an account, the sign-in page no longer tells them to
+    apply with "the appropriate link below", which is not there; it says how to get a new password.
+
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
   the media firewall is switched on for the tree. The container image does not run PHP in that folder; another

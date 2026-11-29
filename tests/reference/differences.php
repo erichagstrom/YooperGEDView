@@ -13,6 +13,10 @@ return [
     // Meant changes of this program.
     ['side' => 'new', 'page' => '~^login\.php~', 'line' => '~^(Account Information|Lost your password\?|Request new password)$~',
         'why' => 'The lost-password link is shown also when visitors may not ask for an account; on a moved site it is how users set a password.'],
+    ['side' => 'old', 'page' => '~^login\.php~', 'line' => '~you can apply for one by clicking on the appropriate link below\.$|^After verifying your application, the site administrator will activate your account\.~',
+        'why' => 'The test sites do not let visitors ask for an account, and PhpGedView tells them all the same to apply with a link that is not there.'],
+    ['side' => 'new', 'page' => '~^login\.php~', 'line' => '~you can ask for a new one with the link below\.$|^If you don\'t have a user account, please ask the site administrator for one\.$~',
+        'why' => 'The other half of the same: what this program says there instead.'],
     ['side' => 'old', 'page' => '~^admin\.php~', 'line' => '~^(PHP information|Configuration help|Configuration|Cleanup Index directory|User Information Migration tool|Backup)$~',
         'why' => 'Pages that showed the server\'s settings, or changed and copied files on the server from the browser, were removed.'],
     ['side' => 'old', 'page' => '~^admin\.php~', 'line' => '~^(Configure supported languages|You have not configured the languages your site will support\.|PhpGedView will use its default actions\.|Add files and settings for a new language|Translator tools)$~',

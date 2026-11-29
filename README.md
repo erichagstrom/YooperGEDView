@@ -35,7 +35,10 @@ Work on a copy of the site's database and of its `index` folder, never on the si
 bin/yooper upgrade-from-pgv --index=/path/to/copy/of/index            # looks, reports, changes nothing
 bin/yooper upgrade-from-pgv --index=/path/to/copy/of/index --apply    # makes the changes
 bin/yooper set-password <administrator> < password-file               # old passwords no longer work
+bin/yooper password-link <user-name>                                  # for a user with no mail address
 ```
+`password-link` prints a link on which that user chooses a password themselves. It works once, for 24 hours
+(`--hours=72` for longer, up to a week), and needs `SITE_URL`. Pass it on in a way only they will see.
 The database is given through the same environment variables as for `install`. The report says what each user
 has to do, and points out anything in the old site's files that is not what PhpGedView wrote. Before the old site
 is copied, accept or reject its pending changes if you can: fewer things to carry.
@@ -54,7 +57,8 @@ only other place to take the address from is the request, and a request can name
 ## Outgoing mail
 The site mails password links and messages between users through an SMTP server. The container image has no
 mail program of its own: until `SMTP_HOST` is set (see `.env.example`), nothing is sent, and a user who has lost
-their password can get a new one only from an administrator on the server (`bin/yooper set-password`).
+their password can get a new one only from an administrator on the server (`bin/yooper password-link`, or
+`bin/yooper set-password`).
 `MAIL_FROM` is the address the site's mail comes from, and should be one the SMTP server accepts from that
 user; without it the site makes one up from its own address, which most mail servers refuse. When a message
 cannot be sent, the reason is in the site's log (`index/pgv-<year><month>.log`), not on the page.
