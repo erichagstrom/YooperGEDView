@@ -107,6 +107,15 @@ else result other "the refused requests are in the log"; fi
 if php "$here/privacy.php" "$base" "test-admin-password" > "$work/privacy" 2>&1; then result ok "each kind of user is shown what PhpGedView would show them: $(tail -n 1 "$work/privacy")"
 else result other "each kind of user is shown what PhpGedView would show them"; cat "$work/privacy"; fi
 
+# An administrator approves a user on that user's page, and the site tells the user by mail. PhpGedView read a
+# value there that the page had not set, and showed an error in place of the list of users.
+php "$here/approve-user.php" "$base" "test-admin-password" "$work/site/app/index/test.sqlite" member > "$work/body" 2> "$work/approve-errors"
+if grep -a -q "Approval of account" "$work/site/mail" && ! grep -a -qE 'ERROR [0-9]+:|Warning|headers already sent' "$work/body" && ! grep -a -q "bulkMail" "$work/site/app/index/"pgv-*.log && [ ! -s "$work/approve-errors" ]; then
+  result ok "approving a user tells them by mail, with no error on the page or in the log"
+else result other "approving a user tells them by mail, with no error on the page or in the log: $(grep -a -m1 -o 'ERROR [0-9]*: .\{0,40\}bulkMail' "$work/site/app/index/"pgv-*.log) $(head -n 1 "$work/approve-errors")"; fi
+sign_in "$work/approved" member "test-member-password"
+if signed_in "$work/approved"; then result ok "the approved user signs in"; else result other "the approved user signs in"; fi
+
 # Every report, as a web page.
 report_options="output=HTML&vars[pid]=I1&vars[famid]=F1&vars[sources]=1&vars[notes]=1&vars[pageSize]=A4&vars[maxgen]=3&vars[fonts]=dejavusans"
 report_options="$report_options&vars[name]=&vars[sortby]=NAME&vars[relatives]=child-family&type[pid]=INDI&type[famid]=FAM"

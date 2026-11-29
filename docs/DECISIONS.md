@@ -558,6 +558,9 @@ why, and what the alternative was.
   decoded, so a search for `50%` or `a;b` gets a 403. It goes when output is escaped by templates (Phase 4).
 - The same check refuses any program that does not call itself a browser or a known search engine (`curl`,
   `Wget`, `Python`, an empty name). A monitoring probe has to name a browser.
+- The site's log holds errors that no page shows. One run of the smoke test leaves `Undefined array key
+  "merge_records"` from `edit_merge.php` there, and there may be more: the smoke test reads pages, not the log.
+  A check that the log is clean after a run would find them all.
 - A rule for one user cannot be made in a browser. The settings page lists users by number and sends the
   number, and accepts only a user name, so the rule is dropped without a word. PhpGedView 4.3.0 does the same.
   The privacy test sends the name, which the page takes, to try the rule itself.
