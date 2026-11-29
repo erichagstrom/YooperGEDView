@@ -529,6 +529,16 @@ why, and what the alternative was.
     done:* a tree's other settings (`_conf.php`, some 150 of them) and `config.php` are still PHP files; the
     settings page still cannot add a rule for one user from a browser (see below).
 
+105. **The reader of old privacy files knows the older opening guard too.** The first trial on a copy of a real
+    site refused its privacy file, which would have left the tree shown to administrators only: the file opened
+    with the guard of PhpGedView releases of about 2009 (a test of the script's name, and "Naughty, Naughty,
+    Naughty!"), not the one 4.3.0 writes. The old settings page only ever rewrote the lines below the guard, so
+    a file keeps the guard of the release that first made it. Both exact shapes are now passed over; nothing in
+    them is run or used, and the same words anywhere else in the file are refused as before. That it failed
+    closed is what 104 chose, and it is why the trial site showed too little for a moment in a test and not too
+    much in use. What it also shows: the made-up old site and the reference site are both 4.3.0 from the start,
+    and a real site has files older than its program.
+
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
   the media firewall is switched on for the tree. The container image does not run PHP in that folder; another

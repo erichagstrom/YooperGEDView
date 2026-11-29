@@ -16,6 +16,11 @@ final class LegacyPrivacyFileTest extends TestCase
 {
     private const string GUARD = "<?php\nif (!defined('PGV_PHPGEDVIEW')) {\n\theader('HTTP/1.0 403 Forbidden');\n\texit;\n}\n";
 
+    /** The guard of PhpGedView releases of about 2009, as it still stands in files kept through upgrades. */
+    private const string OLDER_GUARD = "<?php\nif (stristr(\$_SERVER[\"SCRIPT_NAME\"], \"/\".basename(__FILE__))!==false) {\n\tprint \"Naughty, Naughty, Naughty!\";\n\texit;\n}\n\nglobal \$PRIV_HIDE, \$PRIV_PUBLIC, \$PRIV_USER, \$PRIV_NONE;\n";
+
+    private const string SETTINGS = "\$PRIVACY_VERSION = \"3.2\";\n\$SHOW_LIVING_NAMES = \$PRIV_USER;\n\$MAX_ALIVE_AGE = \"100\";\n\$person_privacy = array();\n\$person_privacy['I7'] = \$PRIV_NONE;\n?>\n";
+
     private function read(string $php): PrivacySettings
     {
         return (new LegacyPrivacyFile())->read($php);
@@ -57,6 +62,30 @@ final class LegacyPrivacyFileTest extends TestCase
         self::assertSame(['SSN' => ['show' => -1]], $settings['global_facts']);
     }
 
+    public function testAFileKeptSinceAnOlderReleaseIsReadPastItsOlderGuard(): void
+    {
+        $settings = $this->read(self::OLDER_GUARD . self::SETTINGS)->toArray();
+
+        self::assertSame(1, $settings['SHOW_LIVING_NAMES']);
+        self::assertSame(100, $settings['MAX_ALIVE_AGE']);
+        self::assertSame(['I7' => 0], $settings['person_privacy']);
+    }
+
+    public function testLineEndingsOfEitherKindAreRead(): void
+    {
+        foreach ([self::GUARD, self::OLDER_GUARD] as $guard) {
+            $settings = $this->read(str_replace("\n", "\r\n", $guard . self::SETTINGS))->toArray();
+
+            self::assertSame(1, $settings['SHOW_LIVING_NAMES']);
+            self::assertSame(['I7' => 0], $settings['person_privacy']);
+        }
+    }
+
+    public function testTheOlderGuardGivesTheSameSettingsAsTheNewerOne(): void
+    {
+        self::assertSame($this->read(self::GUARD . self::SETTINGS)->toArray(), $this->read(self::OLDER_GUARD . self::SETTINGS)->toArray());
+    }
+
     public function testAnEmptiedListOfRulesStaysEmpty(): void
     {
         $settings = $this->read(self::GUARD . "\$global_facts = array();\n")->toArray();
@@ -82,6 +111,11 @@ final class LegacyPrivacyFileTest extends TestCase
             'a rule four deep' => ["\$person_facts['I1']['BIRT']['show']['x'] = PGV_PRIV_NONE;\n"],
             'a statement that does not end' => ["\$SHOW_SOURCES = PGV_PRIV_USER"],
             'a second guard' => ["if (!defined('X')) {\n\theader('x');\n\texit;\n}\n"],
+            'the older guard after the newer one' => ["if (stristr(\$_SERVER[\"SCRIPT_NAME\"], \"/\".basename(__FILE__))!==false) {\n\tprint \"x\";\n\texit;\n}\n"],
+            'the older guard with something else in it' => ["if (stristr(\$_SERVER[\"SCRIPT_NAME\"], \"/\".basename(__FILE__))!==false) {\n\tsystem('id');\n\texit;\n}\n"],
+            'a use of what the older guard is made of' => ["\$MAX_ALIVE_AGE = __FILE__;\n"],
+            'a print' => ["print \"x\";\n"],
+            'the request where a value goes' => ["\$MAX_ALIVE_AGE = \$_SERVER[\"SCRIPT_NAME\"];\n"],
         ];
     }
 
