@@ -476,6 +476,26 @@ why, and what the alternative was.
     on every such page. The check for break-in attempts takes the `?` for an attack. 4.3.0 does this too. The
     three places now leave the `?` out when nothing follows it. The check itself is not changed here.
 
+102. **The check for break-in attempts refuses a request; it no longer shuts anyone out.** PhpGedView answered a
+    match in `session_spider.php`, or a module name that does not exist, by banning the caller's address for an
+    hour. The matches were wide: any address with `set`, `select`, `cast`, `drop`, `join`, `insert`, `declare`,
+    `md5`, `benchmark` or `sleep` in it as a word, so a search for a person called Cast or for "sleep" was an
+    attack. And the address banned is the one the server sees, which behind a proxy that is not named in the
+    settings is the proxy's: one such search shut the site for everyone. Now a match gets a 403 and three lines
+    in the log, and the next request is judged on its own. The list of SQL words stays, but one word alone no
+    longer counts: it takes two different ones, or one with a quote, a parenthesis or the start of a comment.
+    Why not drop the list: the first plan was to, on the grounds that queries bind their values, and a look
+    showed that several hundred build their text by joining values into it. Most of those values are the
+    program's own, but nobody has checked each one, so the crude filter keeps its place until the repository
+    classes of Phase 3 own the SQL. `union` joins the list. Gone are the tests for an address that is merely
+    untidy (`??`, `?&`, `&&`, a `?` or `&` at the end), which is what other sites' links and old bookmarks look
+    like. What else stays: markup characters, another site's address inside the address, `//`, a quote at the
+    edge of a value, `../`, and the list of programs that are not browsers. They are a second line behind
+    escaping that is still done by hand in 692 places. *Alternative:* keep the ban but only after several
+    matches from one address; that needs a count per address and still shuts out everyone behind one proxy. An
+    administrator can still ban an address, for good or until a time, on the "Manage sites" page; bans already
+    in the table run out as before.
+
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
   the media firewall is switched on for the tree. The container image does not run PHP in that folder; another
@@ -491,11 +511,10 @@ why, and what the alternative was.
   deletion.
 
 ### Found on the way, not changed (for Phase 2)
-- Calling `module.php` with a bad module name bans the caller's IP address for an hour, administrators included.
-- The check for break-in attempts (`session_spider.php`) looks for single words and marks anywhere in an address
-  (`set`, `select`, `sleep`, `;`, a `?` at the end) and answers a match by shutting the caller's address out for
-  an hour. A search for a person called Seth is fine; one for "sleep" is not. Behind a proxy that is not named
-  in the settings, the address shut out is the proxy's, which is everyone. See 101.
+- The check for break-in attempts still refuses any address that holds `<`, `>`, `"`, `%`, `{`, `}` or `;` once
+  decoded, so a search for `50%` or `a;b` gets a 403. It goes when output is escaped by templates (Phase 4).
+- The same check refuses any program that does not call itself a browser or a known search engine (`curl`,
+  `Wget`, `Python`, an empty name). A monitoring probe has to name a browser.
 - A member who is shown living people only when they are close relatives, and is not shown a niece, is still
   shown the family she is a child of, with her in it (`relative`, F4 and I10 in `tests/fixtures/privacy.txt`).
   PhpGedView 4.3.0 does the same.

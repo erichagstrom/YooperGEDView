@@ -194,13 +194,17 @@ $quitReason = "";
 
 while (true) {
 	// check for SQL injection
-	if (preg_match('~\b(join|select|insert|cast|set|declare|drop|md5|benchmark)\b~is', $requestURI)) {
+	// YooperGEDView: one of these words alone is also a name or an ordinary word that people search for.
+	// It takes two different ones, or one together with a quote, a parenthesis or the start of a comment.
+	preg_match_all('~\b(join|select|insert|cast|set|declare|drop|md5|benchmark|sleep|union)\b~i', $requestURI, $sqlWords);
+	$sqlWords = count(array_unique(array_map('strtolower', $sqlWords[1])));
+	if ($sqlWords >= 2 || ($sqlWords == 1 && preg_match("~['()]|--|/\*~", $requestURI))) {
 		$quitReason = 'SQL injection detected';
 		break;
 	}
 
 	// check for script injection
-	if (preg_match('~[<>"\%{};]~', $requestURI) || preg_match('~sleep~i', $requestURI)) {
+	if (preg_match('~[<>"\%{};]~', $requestURI) || preg_match('~sleep\s*\(~i', $requestURI)) {
 		$quitReason = 'Script injection detected';
 		break;
 	}
@@ -212,7 +216,7 @@ while (true) {
 	}
 
 	// check for improperly formed URI
-	if (preg_match("~(//|\?\?|\?&|&&|\?'|&'|'&|'$|\?$|&$)~s", $requestURI)) {
+	if (preg_match("~(//|\?'|&'|'&|'$)~s", $requestURI)) {
 		$quitReason = 'Improperly formed URI';
 		break;
 	}
@@ -269,18 +273,10 @@ if ($quitReason != "") {
 			$requestURI
 		);
 
-		AddToLog("MSG>{$quitReason}; script terminated; IP address blocked for 1 hour.");
+		// YooperGEDView: the request is refused and logged, and the address is no longer shut out for an hour.
+		AddToLog("MSG>{$quitReason}; script terminated.");
 		AddToLog("UA>{$ua}<");
 		AddToLog("URI>{$requestURI}<");		// Use the human-readable URI instead of the incoming raw one
-		//-- Block further access from this IP address for the next hour
-		$address = $_SERVER['REMOTE_ADDR'];
-		$comment = date('Y.m.d@H:i', time()+60*60);
-		PGV_DB::prepare(
-			"DELETE FROM {$TBLPREFIX}ip_address WHERE ip_address=? AND category='timedban'"
-		)->execute(array($address));
-		PGV_DB::prepare(
-			"INSERT INTO {$TBLPREFIX}ip_address (ip_address, category, comment) VALUES (?, ?, ?)"
-		)->execute(array($address, 'timedban', $comment));
 	}
 	header("HTTP/1.0 403 Forbidden");
 	print "You are not welcome here.";
