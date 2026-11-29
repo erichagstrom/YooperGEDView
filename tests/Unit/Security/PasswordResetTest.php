@@ -97,6 +97,45 @@ final class PasswordResetTest extends TestCase
         self::assertNotNull($this->reset->request(self::BERTIL, self::NOW + 299));
     }
 
+    public function testALinkHandedOutByAnAdministratorWorksForAsLongAsAsked(): void
+    {
+        $token = $this->reset->issue(self::ANNA, self::NOW, 48 * 3600);
+
+        self::assertMatchesRegularExpression('/^[0-9a-f]{64}$/', $token);
+        self::assertSame(self::ANNA, $this->reset->userFor($token, self::NOW));
+        self::assertSame(self::ANNA, $this->reset->userFor($token, self::NOW + 48 * 3600));
+        self::assertNull($this->reset->userFor($token, self::NOW + 48 * 3600 + 1));
+    }
+
+    public function testALinkHandedOutWorksOnceAndReplacesEarlierOnes(): void
+    {
+        $mailed = $this->token(self::ANNA);
+        $handed = $this->reset->issue(self::ANNA, self::NOW + 10, 24 * 3600);
+
+        self::assertNull($this->reset->userFor($mailed, self::NOW + 10));
+        self::assertSame(self::ANNA, $this->reset->complete($handed, self::NOW + 3600 * 5));
+        self::assertNull($this->reset->complete($handed, self::NOW + 3600 * 5));
+    }
+
+    public function testALinkHandedOutIsNotLostWhenOthersRunOut(): void
+    {
+        $handed = $this->reset->issue(self::ANNA, self::NOW, 72 * 3600);
+        // A day later someone else asks for a link, which clears away those that have run out.
+        $this->token(self::BERTIL, self::NOW + 24 * 3600);
+
+        self::assertSame(self::ANNA, $this->reset->userFor($handed, self::NOW + 24 * 3600));
+    }
+
+    public function testAUserWithALinkHandedOutCanStillAskForOneByMail(): void
+    {
+        $handed = $this->reset->issue(self::ANNA, self::NOW, 24 * 3600);
+        $mailed = $this->reset->request(self::ANNA, self::NOW + 60);
+
+        self::assertNotNull($mailed);
+        self::assertNull($this->reset->userFor($handed, self::NOW + 60));
+        self::assertSame(self::ANNA, $this->reset->userFor($mailed, self::NOW + 60));
+    }
+
     public function testANewTokenReplacesTheUsersEarlierOne(): void
     {
         $first = $this->token(self::ANNA);
