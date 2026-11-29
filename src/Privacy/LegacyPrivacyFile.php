@@ -24,8 +24,20 @@ final class LegacyPrivacyFile
 {
     private const array IGNORED = [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT, T_OPEN_TAG, T_CLOSE_TAG];
 
-    /** What every such file starts with: it answers 403 when asked for directly. */
-    private const string GUARD = 'if ( ! word:defined ( text ) ) { word:header ( text ) ; exit ; } ';
+    /**
+     * What such a file starts with, so that it does nothing when asked for directly. The first is what PhpGedView
+     * 4.3.0 writes. The second is from releases of about 2009, and is still at the top of a file that has been
+     * kept through upgrades since then: the settings page only ever rewrote the lines below it.
+     *
+     *     if (!defined('PGV_PHPGEDVIEW')) { header('HTTP/1.0 403 Forbidden'); exit; }
+     *     if (stristr($_SERVER["SCRIPT_NAME"], "/".basename(__FILE__))!==false) { print "Naughty, Naughty, Naughty!"; exit; }
+     *
+     * Only these exact shapes are passed over, and nothing in them is run or used.
+     */
+    private const array GUARDS = [
+        'if ( ! word:defined ( text ) ) { word:header ( text ) ; exit ; } ',
+        'if ( word:stristr ( $_SERVER [ text ] , text . word:basename ( __FILE__ ) ) !== word:false ) { print text ; exit ; } ',
+    ];
 
     private const array LISTS = ['person_privacy', 'user_privacy', 'global_facts', 'person_facts'];
 
@@ -108,6 +120,9 @@ final class LegacyPrivacyFile
                     T_IF => 'if',
                     T_EXIT => 'exit',
                     T_GLOBAL => 'global',
+                    T_FILE => '__FILE__',
+                    T_IS_NOT_IDENTICAL => '!==',
+                    T_PRINT => 'print',
                     default => throw new UnreadableSettings('Line ' . $line . ' holds "' . trim($source) . '", which PhpGedView does not write in a privacy file.'),
                 };
             } else {
@@ -118,8 +133,10 @@ final class LegacyPrivacyFile
             $lines[] = $line;
         }
         $start = 0;
-        if (str_starts_with(implode(' ', $kinds) . ' ', self::GUARD)) {
-            $start = substr_count(self::GUARD, ' ');
+        foreach (self::GUARDS as $guard) {
+            if (str_starts_with(implode(' ', $kinds) . ' ', $guard)) {
+                $start = substr_count($guard, ' ');
+            }
         }
 
         $statements = [];
