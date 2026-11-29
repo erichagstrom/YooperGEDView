@@ -24,6 +24,11 @@ return [
     ['side' => 'old', 'page' => '~^statistics\.php~', 'line' => '~^(Individual distribution chart|Highest population|Lowest population|Nobody at all)$~',
         'why' => 'The map of where people lived was drawn by sending the tree\'s numbers to Google; that was removed.'],
 
+    ['side' => 'old', 'page' => '~^(editgedcoms|edit_privacy)\.php~', 'line' => '~^(Privacy file|\(?\x{200E}?\./index/sample\.ged_priv\.php\)?)$~u',
+        'why' => 'A tree\'s privacy settings are no longer a PHP file in the index folder that the settings page writes and every page runs.'],
+    ['side' => 'new', 'page' => '~^editgedcoms\.php~', 'line' => '~^(Privacy settings|Kept in the database)$~',
+        'why' => 'The other half of the same: the list of trees says where the settings are now.'],
+
     // The old release fails on these pages and shows its own error text; this program does not.
     ['side' => 'old', 'page' => '~^medialist\.php\?action=filter$~', 'line' => '~usort\(\)|^\d Error occurred on|^\d called from line~',
         'why' => 'PhpGedView sorts a list it never made when no media matches.'],

@@ -20,6 +20,7 @@ test checks that it comes out as written.
 | `smtp-sink.php <port> <file>` | A stand-in mail server: writes down what it is handed and delivers nothing. Run inside the web container by the image job in CI | PHP |
 | `proxy-check.sh` | Run inside the web container by the image job in CI: acts as a reverse proxy would | the container image |
 | `make-site-old.php` | Makes the test site look as PhpGedView 4.3.0 would have left it, for trying the upgrade; used by `smoke.sh` | PHP `pdo_sqlite` |
+| `old-privacy-file.php` | Leaves the test site's tree with nothing saved for its privacy settings and a privacy file in the index folder, as a tree moved from PhpGedView is found; `fixtures/customised_priv.php.txt` is such a file, written by the old settings page. Used by `smoke.sh` | PHP `pdo_sqlite` |
 | `rename-user.php` | Changes a user name in the test site; used by `smoke.sh` | PHP `pdo_sqlite` |
 | `checks.sh` | The check functions that `smoke.sh` and `reference/moved.sh` share | sourced, not run |
 | `reference/up.sh <folder>` | Builds and starts the reference site: PhpGedView 4.3.0 exactly as released (taken from this repository's history), on PHP 5.6 and MariaDB with latin1 tables, at `127.0.0.1:8098`. Loads the sample tree through its own pages, makes one edit that waits to be accepted, and saves a database dump and the index folder: the "old site" | Docker, the full git history, PHP `pdo_mysql` |

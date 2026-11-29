@@ -368,6 +368,40 @@ else result other "after the move, the pending edit from the old site is there t
 check moved "individual.php?pid=I1"
 check moved "index.php"
 
+# A tree's privacy settings were a PHP file that PhpGedView wrote and ran. Left behind by the old site, it is read
+# as text the first time the tree's settings are wanted, and they are kept in the database from then on. The file
+# here was written by the old settings page: names of the living for members only, one living person shown to
+# all, one dead person to administrators only.
+index="$work/site/app/index"
+old_privacy() { php "$here/old-privacy-file.php" "$index/test.sqlite" "$index" "$1"; }
+old_privacy "$here/fixtures/customised_priv.php.txt"
+yooper upgrade-from-pgv --index="$index" > "$work/upgrade-look" 2>&1
+if grep -q "sample.ged_priv.php: privacy settings only" "$work/upgrade-look"; then result ok "upgrade-from-pgv takes the old privacy file for what it is"
+else result other "upgrade-from-pgv takes the old privacy file for what it is"; fi
+expect visitor "individual.php?pid=I8" lacks "Erik Peterson"
+expect visitor "individual.php?pid=I9" has "July 1979"
+expect visitor "individual.php?pid=I2" lacks "June 1886"
+expect visitor "individual.php?pid=I11" has "Björn Åkerström"
+# From here on the file is not looked at: without it, the settings are still the ones it held.
+rm "$index/sample.ged_priv.php"
+expect visitor "individual.php?pid=I8" lacks "Erik Peterson"
+
+# A privacy file with anything in it but settings is not run and not used, and until an administrator saves the
+# tree's settings only administrators are shown anything of the tree. An editor of the old site could not write
+# this file, but whoever could write to its index folder could.
+{ grep -v '^?>' "$here/fixtures/customised_priv.php.txt"; echo "file_put_contents(__DIR__ . '/it-ran', 'x');"; } > "$work/hostile_priv.php"
+old_privacy "$work/hostile_priv.php"
+yooper upgrade-from-pgv --index="$index" > "$work/upgrade-look" 2>&1
+if grep -q "! sample.ged_priv.php is not a privacy file as PhpGedView writes one" "$work/upgrade-look"; then result ok "upgrade-from-pgv points out a privacy file with code in it"
+else result other "upgrade-from-pgv points out a privacy file with code in it"; fi
+expect visitor "individual.php?pid=I11" lacks "1850"
+expect visitor "individual.php?pid=I11" lacks "Björn Åkerström"
+expect moved "individual.php?pid=I11" has "1850"
+if [ ! -e "$index/it-ran" ] && grep -a -q "Privacy settings of tree .* cannot be read" "$index/"pgv-*.log; then result ok "the code in that file did not run, and the log says the settings could not be read"
+else result other "the code in that file did not run, and the log says the settings could not be read"; fi
+old_privacy --none
+expect visitor "individual.php?pid=I11" has "1850"
+
 # A site that has not been told its own address mails no password link: the only address it could put in one is
 # the one the request names. A second site, started without SITE_URL, shows that.
 kill $server 2>/dev/null

@@ -245,12 +245,12 @@ if ($action=="update") {
 	if (copy($gedcom_config, $INDEX_DIRECTORY.$FILE."_conf.php")) {
 		$gedcom_config = "\${INDEX_DIRECTORY}".$FILE."_conf.php";
 	}
-	if (!file_exists($INDEX_DIRECTORY.$FILE."_priv.php")) {
-		if (copy($gedcom_privacy, $INDEX_DIRECTORY.$FILE."_priv.php")) {
-			$gedcom_privacy = "\${INDEX_DIRECTORY}".$FILE."_priv.php";
-		}
-	} else {
+	// YooperGEDView: no privacy file is made for a tree: its privacy settings are kept in the database.
+	// A file that PhpGedView left is still named here, so that its settings can be taken over.
+	if (file_exists($INDEX_DIRECTORY.$FILE."_priv.php")) {
 		$gedcom_privacy = "\${INDEX_DIRECTORY}".$FILE."_priv.php";
+	} else {
+		$gedcom_privacy = "privacy.php";
 	}
 
 	if (empty($gedcom_title)) {
