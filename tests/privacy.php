@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Usage: php privacy.php <address of the site> <its administrator's password> [--answers-only]
+// Usage: php privacy.php <address of the site> <its administrator's password> [--answers-only | --show]
 // Asks a site what it shows of every person and family in the sample tree to each kind of user: a visitor, a
 // member, a member who is shown living people only when they are close relatives, and the administrator
 // (tests/provision.php makes the users). The answers must be the ones written down in fixtures/privacy.txt.
@@ -10,7 +10,12 @@ declare(strict_types=1);
 // what that release decides, on PHP 5, and not what this program happens to do today.
 //
 // Then, unless --answers-only is given, each user who has something hidden from them asks for the smoke test's
-// pages and for the page of every person and family, and no page may hold a date from a hidden record.
+// pages and for the page of every person and family, and no page may hold a date from a record that is private
+// to them, or the name of a person whose name is hidden from them.
+//
+// All of that is asked once for each set of privacy settings in SETTINGS below, which the test makes on the
+// site's own settings page as the administrator, and takes back afterwards. --show prints the answers in the form
+// of fixtures/privacy.txt and compares nothing: run against PhpGedView 4.3.0, that is how the file is made.
 //
 // What this is for: PHP 8 changed the meaning of some comparisons without raising any error, and the rules for
 // who is taken to be alive, and who may see whom, are made of such comparisons.
@@ -20,6 +25,27 @@ require __DIR__ . '/browser.php';
 const TREE = __DIR__ . '/fixtures/sample.ged';
 const ANSWERS = __DIR__ . '/fixtures/privacy.txt';
 const MEMBER_PASSWORD = 'test-member-password';
+// The privacy settings each round of questions is asked under: what to change on the settings page, starting
+// from the settings as PhpGedView ships them. Each entry of a list is the form sent once.
+const SETTINGS = [
+    'default' => [],
+    // Names of the living are for members only.
+    'names for members' => [['v_SHOW_LIVING_NAMES' => 'PGV_PRIV_USER']],
+    // Nothing of anyone without signing in: the dead are for members too.
+    'the dead for members' => [['v_SHOW_DEAD_PEOPLE' => 'PGV_PRIV_USER', 'v_SHOW_LIVING_NAMES' => 'PGV_PRIV_USER']],
+    // The dead stay private until long enough after a death, a marriage or a birth.
+    'by year' => [['v_PRIVACY_BY_YEAR' => 'yes']],
+    // Every member is shown the living only when related closely enough.
+    'relatives only' => [['v_USE_RELATIONSHIP_PRIVACY' => 'yes', 'v_MAX_RELATION_PATH_LENGTH' => '2']],
+    // Rules for single records: a living person shown to all, a dead one and a family to administrators only,
+    // and one living person kept from one member.
+    'rules for one record' => [
+        ['v_new_person_privacy_access_ID' => 'I9', 'v_new_person_privacy_access_option' => 'PGV_PRIV_PUBLIC'],
+        ['v_new_person_privacy_access_ID' => 'I2', 'v_new_person_privacy_access_option' => 'PGV_PRIV_NONE'],
+        ['v_new_person_privacy_access_ID' => 'F5', 'v_new_person_privacy_access_option' => 'PGV_PRIV_NONE'],
+        ['v_new_user_privacy_username' => 'member', 'v_new_user_privacy_access_ID' => 'I7', 'v_new_user_privacy_access_option' => 'PGV_PRIV_NONE'],
+    ],
+];
 const MONTHS = [
     'JAN' => 'January', 'FEB' => 'February', 'MAR' => 'March', 'APR' => 'April', 'MAY' => 'May', 'JUN' => 'June',
     'JUL' => 'July', 'AUG' => 'August', 'SEP' => 'September', 'OCT' => 'October', 'NOV' => 'November', 'DEC' => 'December',
@@ -119,6 +145,21 @@ function datesOf(string $record): array
 }
 
 /**
+ * A person's name, the two ways a page writes it: "Erik Peterson" and "Peterson, Erik". Nothing for a person
+ * with only one of the two parts, which would be found in other people's names.
+ *
+ * @return list<string>
+ */
+function namesOf(string $record): array
+{
+    if (preg_match('~^1 NAME (\S.*?) */(.+)/~m', $record, $name) !== 1) {
+        return [];
+    }
+
+    return [$name[1] . ' ' . $name[2], $name[2] . ', ' . $name[1]];
+}
+
+/**
  * @return list<string>
  */
 function pages(string $file): array
@@ -128,46 +169,117 @@ function pages(string $file): array
     return $lines === false ? fail('cannot read ' . $file) : array_values(array_filter($lines, static fn(string $line): bool => !str_starts_with($line, '#')));
 }
 
-if ($argc < 3 || $argc > 4 || ($argc === 4 && $argv[3] !== '--answers-only')) {
-    fail('usage: php privacy.php <address of the site> <administrator password> [--answers-only]');
+/**
+ * The tree's privacy settings as the settings page shows them: the fields its form would send.
+ *
+ * @return array<string, string>
+ */
+function settingsForm(string $base, string $adminJar): array
+{
+    return formDefaults(request($base . 'edit_privacy.php?ged=sample.ged', $adminJar), 'editprivacyform')['fields'];
 }
+
+/**
+ * Changes the tree's privacy settings the way an administrator does, on the settings page. Each step is the form
+ * sent once: the page takes one new rule for a person, and one for a user, at a time.
+ *
+ * @param list<array<string, string>> $steps the fields to change in each sending of the form
+ */
+function changeSettings(string $base, string $adminJar, array $steps): void
+{
+    foreach ($steps as $step) {
+        $answer = request($base . 'edit_privacy.php', $adminJar, $step + settingsForm($base, $adminJar));
+        if (preg_match('/class="error"|Warning<\/b>|Notice<\/b>/', $answer) === 1) {
+            fail('the settings page did not take ' . json_encode($step));
+        }
+    }
+}
+
+/**
+ * Puts the settings back as they were found, and takes away every rule for one person or one user.
+ *
+ * @param array<string, string> $found the fields of the settings form before anything was changed
+ */
+function restoreSettings(string $base, string $adminJar, array $found): void
+{
+    $fields = $found;
+    foreach (array_keys(settingsForm($base, $adminJar)) as $name) {
+        if (preg_match('/^v_(person|user)_privacy(\[.+\])$/', $name, $rule) === 1) {
+            $fields['v_' . $rule[1] . '_privacy_del' . $rule[2]] = '1';
+        }
+    }
+    unset($fields['csrf']);
+    request($base . 'edit_privacy.php', $adminJar, $fields + settingsForm($base, $adminJar));
+    $now = settingsForm($base, $adminJar);
+    unset($now['csrf'], $found['csrf']);
+    if ($now !== $found) {
+        fail('the privacy settings of ' . $base . ' could not be put back as they were found');
+    }
+}
+
+if ($argc < 3 || $argc > 4 || ($argc === 4 && !in_array($argv[3], ['--answers-only', '--show'], true))) {
+    fail('usage: php privacy.php <address of the site> <administrator password> [--answers-only | --show]');
+}
+$show = ($argv[3] ?? '') === '--show';
 $base = rtrim($argv[1], '/') . '/';
 $records = records();
 
 $expected = [];
 foreach (pages('fixtures/privacy.txt') as $line) {
-    [$user, $id, $answer] = array_map(trim(...), explode('|', $line) + ['', '', '']);
-    $expected[$user][$id] = $answer;
+    [$settings, $user, $id, $answer] = array_map(trim(...), explode('|', $line) + ['', '', '', '']);
+    $expected[$settings][$user][$id] = $answer;
 }
+
+$jars = [];
+foreach (['visitor', 'member', 'relative', 'admin'] as $user) {
+    $jars[$user] = sessionOf($base, $user, $argv[2]);
+}
+$found = settingsForm($base, $jars['admin']);
+// Whatever happens, the site is left with the settings it had: other tests use it after this one.
+$changed = false;
+register_shutdown_function(static function () use ($base, &$jars, $found, &$changed): void {
+    if ($changed && $jars !== []) {
+        $changed = false;
+        restoreSettings($base, $jars['admin'], $found);
+    }
+});
+
+$addresses = array_merge(pages('pages-visitor.txt'), pages('pages-admin.txt'));
+foreach (array_keys($records) as $id) {
+    $addresses[] = ($id[0] === 'I' ? 'individual.php?pid=' : 'family.php?famid=') . $id;
+}
+$addresses = array_values(array_unique($addresses));
 
 $failures = 0;
 $answers = 0;
-$jars = [];
-/** @var array<string, list<string>> $private user => the records that are private to them */
-$private = [];
-foreach (['visitor', 'member', 'relative', 'admin'] as $user) {
-    $jars[$user] = sessionOf($base, $user, $argv[2]);
-    foreach ($records as $id => $record) {
-        $answer = shown($base, $jars[$user], $id, $record);
-        $answers++;
-        if (str_starts_with($answer, 'private')) {
-            $private[$user][] = $id;
-        }
-        if ($answer !== ($expected[$user][$id] ?? null)) {
-            $failures++;
-            echo 'DIFF  ', $user, ' is shown of ', $id, ': ', $answer, "\n      and ", ANSWERS, ' says: ', $expected[$user][$id] ?? '(nothing)', "\n";
-        }
-    }
-}
-
 $looked = 0;
-if ($argc === 3) {
-    $addresses = array_merge(pages('pages-visitor.txt'), pages('pages-admin.txt'));
-    foreach (array_keys($records) as $id) {
-        $addresses[] = ($id[0] === 'I' ? 'individual.php?pid=' : 'family.php?famid=') . $id;
+foreach (SETTINGS as $settings => $steps) {
+    $changed = true;
+    changeSettings($base, $jars['admin'], $steps);
+    /** @var array<string, list<string>> $private user => the records that are private to them */
+    $private = [];
+    /** @var array<string, list<string>> $nameless user => the people whose names are hidden from them */
+    $nameless = [];
+    foreach (array_keys($jars) as $user) {
+        foreach ($records as $id => $record) {
+            $answer = shown($base, $jars[$user], $id, $record);
+            $answers++;
+            if (str_starts_with($answer, 'private')) {
+                $private[$user][] = $id;
+            }
+            if ($answer === 'private, name hidden') {
+                $nameless[$user][] = $id;
+            }
+            if ($show) {
+                printf("%-20s | %-8s | %-3s | %s\n", $settings, $user, $id, $answer);
+            } elseif ($answer !== ($expected[$settings][$user][$id] ?? null)) {
+                $failures++;
+                echo 'DIFF  with settings "', $settings, '", ', $user, ' is shown of ', $id, ': ', $answer, "\n      and ", ANSWERS, ' says: ', $expected[$settings][$user][$id] ?? '(nothing)', "\n";
+            }
+        }
     }
-    $addresses = array_values(array_unique($addresses));
-    foreach ($private as $user => $ids) {
+
+    foreach ($argc === 3 ? $private : [] as $user => $ids) {
         // A date that a record this user may see has too says nothing when it is found.
         $open = [];
         foreach (array_diff_key($records, array_flip($ids)) as $record) {
@@ -176,25 +288,36 @@ if ($argc === 3) {
         $hidden = [];
         foreach ($ids as $id) {
             foreach (array_diff(datesOf($records[$id]), $open) as $date) {
-                $hidden[$date] = $id;
+                $hidden[$date] = 'a date of ' . $id . ', which is private to them';
             }
         }
-        if ($hidden === []) {
-            fail('nothing to look for: no private record has a date for ' . $user);
+        foreach ($nameless[$user] ?? [] as $id) {
+            foreach (namesOf($records[$id]) as $name) {
+                $hidden[$name] = 'the name of ' . $id . ', which is hidden from them';
+            }
         }
-        foreach ($addresses as $address) {
+        foreach ($hidden === [] ? [] : $addresses as $address) {
             $page = request($base . $address, $jars[$user]);
             $looked++;
-            foreach ($hidden as $date => $id) {
-                if (str_contains($page, $date)) {
+            foreach ($hidden as $text => $what) {
+                if (str_contains($page, $text)) {
                     $failures++;
-                    echo 'SHOWN ', $user, ' reads "', $date, '" on ', $address, ': a date of ', $id, ", which is private to them\n";
+                    echo 'SHOWN with settings "', $settings, '", ', $user, ' reads "', $text, '" on ', $address, ': ', $what, "\n";
                 }
             }
         }
     }
+    restoreSettings($base, $jars['admin'], $found);
+    $changed = false;
+}
+if ($argc === 3 && $looked === 0) {
+    fail('nothing to look for: no private record has a date');
 }
 array_map(unlink(...), $jars);
+$jars = [];
+if ($show) {
+    exit(0);
+}
 
-echo $answers, ' answers to who is shown what', $looked > 0 ? ', ' . $looked . ' pages read for dates of private records' : '', ': ', $failures, " not as they should be\n";
+echo $answers, ' answers to who is shown what under ', count(SETTINGS), ' sets of settings', $looked > 0 ? ', ' . $looked . ' pages read for private dates and hidden names' : '', ': ', $failures, " not as they should be\n";
 exit($failures === 0 ? 0 : 1);

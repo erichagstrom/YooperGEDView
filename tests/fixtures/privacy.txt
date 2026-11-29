@@ -1,97 +1,542 @@
-# What each kind of user is shown of every person and family in sample.ged, as PhpGedView 4.3.0 decides it with
-# its default privacy settings. One line each: user | record | the kinds of fact shown, or that it is private.
+# What each kind of user is shown of every person and family in sample.ged, as PhpGedView 4.3.0 decides it, under
+# each set of privacy settings that tests/privacy.php makes (SETTINGS there says what each one changes).
+# One line each: settings | user | record | the kinds of fact shown, or that it is private.
 # tests/privacy.php holds a site against this file; tests/reference/moved.sh holds PhpGedView 4.3.0 against it.
+# Made with: php tests/privacy.php <the reference site> <password> --show
 #
 # visitor: not signed in. member: signed in, may see the tree. relative: the same, but is Erik Peterson (I8) and
 # is shown living people only one step away in the tree. admin: the administrator.
 #
 # Who is taken to be alive: I6 to I10. Nobody else has a date of death but I13 and I16, who have no dates at
 # all and are taken to be dead from the dates of a husband and of parents.
-visitor  | I1  | NAME SEX BIRT DEAT FAMS
-visitor  | I2  | NAME SEX BIRT DEAT OCCU FAMS
-visitor  | I3  | NAME SEX BIRT DEAT FAMC FAMS
-visitor  | I4  | NAME SEX BIRT DEAT FAMC
-visitor  | I5  | NAME SEX BIRT DEAT FAMS
-visitor  | I6  | private, name shown
-visitor  | I7  | private, name shown
-visitor  | I8  | private, name shown
-visitor  | I9  | private, name shown
-visitor  | I10 | private, name shown
-visitor  | I11 | NAME SEX BIRT DEAT OCCU NOTE OBJE FAMS
-visitor  | I12 | NAME SEX DEAT NOTE FAMS FAMS
-visitor  | I13 | NAME FAMS
-visitor  | I14 | NAME SEX BIRT DEAT FAMC
-visitor  | I15 | NAME SEX BIRT DEAT FAMC
-visitor  | I16 | NAME SEX FAMC
-visitor  | F1  | HUSB WIFE CHIL CHIL MARR SOUR
-visitor  | F2  | HUSB WIFE CHIL MARR
-visitor  | F3  | private
-visitor  | F4  | private
-visitor  | F5  | HUSB WIFE CHIL CHIL MARR DIV
-visitor  | F6  | HUSB WIFE CHIL MARR
-member   | I1  | NAME SEX BIRT DEAT FAMS
-member   | I2  | NAME SEX BIRT DEAT OCCU FAMS
-member   | I3  | NAME SEX BIRT DEAT FAMC FAMS
-member   | I4  | NAME SEX BIRT DEAT FAMC
-member   | I5  | NAME SEX BIRT DEAT FAMS
-member   | I6  | NAME SEX BIRT FAMC FAMS
-member   | I7  | NAME SEX BIRT FAMS
-member   | I8  | NAME SEX BIRT FAMC
-member   | I9  | NAME SEX BIRT FAMC FAMS
-member   | I10 | NAME SEX BIRT FAMC
-member   | I11 | NAME SEX BIRT DEAT OCCU NOTE OBJE FAMS
-member   | I12 | NAME SEX DEAT NOTE FAMS FAMS
-member   | I13 | NAME FAMS
-member   | I14 | NAME SEX BIRT DEAT FAMC
-member   | I15 | NAME SEX BIRT DEAT FAMC
-member   | I16 | NAME SEX FAMC
-member   | F1  | HUSB WIFE CHIL CHIL MARR SOUR
-member   | F2  | HUSB WIFE CHIL MARR
-member   | F3  | HUSB WIFE CHIL CHIL MARR
-member   | F4  | WIFE CHIL
-member   | F5  | HUSB WIFE CHIL CHIL MARR DIV
-member   | F6  | HUSB WIFE CHIL MARR
-relative | I1  | NAME SEX BIRT DEAT FAMS
-relative | I2  | NAME SEX BIRT DEAT OCCU FAMS
-relative | I3  | NAME SEX BIRT DEAT FAMC FAMS
-relative | I4  | NAME SEX BIRT DEAT FAMC
-relative | I5  | NAME SEX BIRT DEAT FAMS
-relative | I6  | NAME SEX BIRT FAMC FAMS
-relative | I7  | NAME SEX BIRT FAMS
-relative | I8  | NAME SEX BIRT FAMC
-relative | I9  | NAME SEX BIRT FAMC FAMS
-relative | I10 | private, name shown
-relative | I11 | NAME SEX BIRT DEAT OCCU NOTE OBJE FAMS
-relative | I12 | NAME SEX DEAT NOTE FAMS FAMS
-relative | I13 | NAME FAMS
-relative | I14 | NAME SEX BIRT DEAT FAMC
-relative | I15 | NAME SEX BIRT DEAT FAMC
-relative | I16 | NAME SEX FAMC
-relative | F1  | HUSB WIFE CHIL CHIL MARR SOUR
-relative | F2  | HUSB WIFE CHIL MARR
-relative | F3  | HUSB WIFE CHIL CHIL MARR
-relative | F4  | WIFE CHIL
-relative | F5  | HUSB WIFE CHIL CHIL MARR DIV
-relative | F6  | HUSB WIFE CHIL MARR
-admin    | I1  | NAME SEX BIRT DEAT FAMS
-admin    | I2  | NAME SEX BIRT DEAT OCCU FAMS
-admin    | I3  | NAME SEX BIRT DEAT FAMC FAMS
-admin    | I4  | NAME SEX BIRT DEAT FAMC
-admin    | I5  | NAME SEX BIRT DEAT FAMS
-admin    | I6  | NAME SEX BIRT FAMC FAMS
-admin    | I7  | NAME SEX BIRT FAMS
-admin    | I8  | NAME SEX BIRT FAMC
-admin    | I9  | NAME SEX BIRT FAMC FAMS
-admin    | I10 | NAME SEX BIRT FAMC
-admin    | I11 | NAME SEX BIRT DEAT OCCU NOTE OBJE FAMS
-admin    | I12 | NAME SEX DEAT NOTE FAMS FAMS
-admin    | I13 | NAME FAMS
-admin    | I14 | NAME SEX BIRT DEAT FAMC
-admin    | I15 | NAME SEX BIRT DEAT FAMC
-admin    | I16 | NAME SEX FAMC
-admin    | F1  | HUSB WIFE CHIL CHIL MARR SOUR
-admin    | F2  | HUSB WIFE CHIL MARR
-admin    | F3  | HUSB WIFE CHIL CHIL MARR
-admin    | F4  | WIFE CHIL
-admin    | F5  | HUSB WIFE CHIL CHIL MARR DIV
-admin    | F6  | HUSB WIFE CHIL MARR
+#
+# The answers hold as the years pass until 2040: under "by year" a person stays private for 95 years after
+# their death, and Toivo Maki (I4), who died in 1944, is the first to come out.
+default              | visitor  | I1  | NAME SEX BIRT DEAT FAMS
+default              | visitor  | I2  | NAME SEX BIRT DEAT OCCU FAMS
+default              | visitor  | I3  | NAME SEX BIRT DEAT FAMC FAMS
+default              | visitor  | I4  | NAME SEX BIRT DEAT FAMC
+default              | visitor  | I5  | NAME SEX BIRT DEAT FAMS
+default              | visitor  | I6  | private, name shown
+default              | visitor  | I7  | private, name shown
+default              | visitor  | I8  | private, name shown
+default              | visitor  | I9  | private, name shown
+default              | visitor  | I10 | private, name shown
+default              | visitor  | I11 | NAME SEX BIRT DEAT OCCU NOTE OBJE FAMS
+default              | visitor  | I12 | NAME SEX DEAT NOTE FAMS FAMS
+default              | visitor  | I13 | NAME FAMS
+default              | visitor  | I14 | NAME SEX BIRT DEAT FAMC
+default              | visitor  | I15 | NAME SEX BIRT DEAT FAMC
+default              | visitor  | I16 | NAME SEX FAMC
+default              | visitor  | F1  | HUSB WIFE CHIL CHIL MARR SOUR
+default              | visitor  | F2  | HUSB WIFE CHIL MARR
+default              | visitor  | F3  | private
+default              | visitor  | F4  | private
+default              | visitor  | F5  | HUSB WIFE CHIL CHIL MARR DIV
+default              | visitor  | F6  | HUSB WIFE CHIL MARR
+default              | member   | I1  | NAME SEX BIRT DEAT FAMS
+default              | member   | I2  | NAME SEX BIRT DEAT OCCU FAMS
+default              | member   | I3  | NAME SEX BIRT DEAT FAMC FAMS
+default              | member   | I4  | NAME SEX BIRT DEAT FAMC
+default              | member   | I5  | NAME SEX BIRT DEAT FAMS
+default              | member   | I6  | NAME SEX BIRT FAMC FAMS
+default              | member   | I7  | NAME SEX BIRT FAMS
+default              | member   | I8  | NAME SEX BIRT FAMC
+default              | member   | I9  | NAME SEX BIRT FAMC FAMS
+default              | member   | I10 | NAME SEX BIRT FAMC
+default              | member   | I11 | NAME SEX BIRT DEAT OCCU NOTE OBJE FAMS
+default              | member   | I12 | NAME SEX DEAT NOTE FAMS FAMS
+default              | member   | I13 | NAME FAMS
+default              | member   | I14 | NAME SEX BIRT DEAT FAMC
+default              | member   | I15 | NAME SEX BIRT DEAT FAMC
+default              | member   | I16 | NAME SEX FAMC
+default              | member   | F1  | HUSB WIFE CHIL CHIL MARR SOUR
+default              | member   | F2  | HUSB WIFE CHIL MARR
+default              | member   | F3  | HUSB WIFE CHIL CHIL MARR
+default              | member   | F4  | WIFE CHIL
+default              | member   | F5  | HUSB WIFE CHIL CHIL MARR DIV
+default              | member   | F6  | HUSB WIFE CHIL MARR
+default              | relative | I1  | NAME SEX BIRT DEAT FAMS
+default              | relative | I2  | NAME SEX BIRT DEAT OCCU FAMS
+default              | relative | I3  | NAME SEX BIRT DEAT FAMC FAMS
+default              | relative | I4  | NAME SEX BIRT DEAT FAMC
+default              | relative | I5  | NAME SEX BIRT DEAT FAMS
+default              | relative | I6  | NAME SEX BIRT FAMC FAMS
+default              | relative | I7  | NAME SEX BIRT FAMS
+default              | relative | I8  | NAME SEX BIRT FAMC
+default              | relative | I9  | NAME SEX BIRT FAMC FAMS
+default              | relative | I10 | private, name shown
+default              | relative | I11 | NAME SEX BIRT DEAT OCCU NOTE OBJE FAMS
+default              | relative | I12 | NAME SEX DEAT NOTE FAMS FAMS
+default              | relative | I13 | NAME FAMS
+default              | relative | I14 | NAME SEX BIRT DEAT FAMC
+default              | relative | I15 | NAME SEX BIRT DEAT FAMC
+default              | relative | I16 | NAME SEX FAMC
+default              | relative | F1  | HUSB WIFE CHIL CHIL MARR SOUR
+default              | relative | F2  | HUSB WIFE CHIL MARR
+default              | relative | F3  | HUSB WIFE CHIL CHIL MARR
+default              | relative | F4  | WIFE CHIL
+default              | relative | F5  | HUSB WIFE CHIL CHIL MARR DIV
+default              | relative | F6  | HUSB WIFE CHIL MARR
+default              | admin    | I1  | NAME SEX BIRT DEAT FAMS
+default              | admin    | I2  | NAME SEX BIRT DEAT OCCU FAMS
+default              | admin    | I3  | NAME SEX BIRT DEAT FAMC FAMS
+default              | admin    | I4  | NAME SEX BIRT DEAT FAMC
+default              | admin    | I5  | NAME SEX BIRT DEAT FAMS
+default              | admin    | I6  | NAME SEX BIRT FAMC FAMS
+default              | admin    | I7  | NAME SEX BIRT FAMS
+default              | admin    | I8  | NAME SEX BIRT FAMC
+default              | admin    | I9  | NAME SEX BIRT FAMC FAMS
+default              | admin    | I10 | NAME SEX BIRT FAMC
+default              | admin    | I11 | NAME SEX BIRT DEAT OCCU NOTE OBJE FAMS
+default              | admin    | I12 | NAME SEX DEAT NOTE FAMS FAMS
+default              | admin    | I13 | NAME FAMS
+default              | admin    | I14 | NAME SEX BIRT DEAT FAMC
+default              | admin    | I15 | NAME SEX BIRT DEAT FAMC
+default              | admin    | I16 | NAME SEX FAMC
+default              | admin    | F1  | HUSB WIFE CHIL CHIL MARR SOUR
+default              | admin    | F2  | HUSB WIFE CHIL MARR
+default              | admin    | F3  | HUSB WIFE CHIL CHIL MARR
+default              | admin    | F4  | WIFE CHIL
+default              | admin    | F5  | HUSB WIFE CHIL CHIL MARR DIV
+default              | admin    | F6  | HUSB WIFE CHIL MARR
+names for members    | visitor  | I1  | NAME SEX BIRT DEAT FAMS
+names for members    | visitor  | I2  | NAME SEX BIRT DEAT OCCU FAMS
+names for members    | visitor  | I3  | NAME SEX BIRT DEAT FAMC FAMS
+names for members    | visitor  | I4  | NAME SEX BIRT DEAT FAMC
+names for members    | visitor  | I5  | NAME SEX BIRT DEAT FAMS
+names for members    | visitor  | I6  | private, name hidden
+names for members    | visitor  | I7  | private, name hidden
+names for members    | visitor  | I8  | private, name hidden
+names for members    | visitor  | I9  | private, name hidden
+names for members    | visitor  | I10 | private, name hidden
+names for members    | visitor  | I11 | NAME SEX BIRT DEAT OCCU NOTE OBJE FAMS
+names for members    | visitor  | I12 | NAME SEX DEAT NOTE FAMS FAMS
+names for members    | visitor  | I13 | NAME FAMS
+names for members    | visitor  | I14 | NAME SEX BIRT DEAT FAMC
+names for members    | visitor  | I15 | NAME SEX BIRT DEAT FAMC
+names for members    | visitor  | I16 | NAME SEX FAMC
+names for members    | visitor  | F1  | HUSB WIFE CHIL CHIL MARR SOUR
+names for members    | visitor  | F2  | HUSB WIFE CHIL MARR
+names for members    | visitor  | F3  | private
+names for members    | visitor  | F4  | private
+names for members    | visitor  | F5  | HUSB WIFE CHIL CHIL MARR DIV
+names for members    | visitor  | F6  | HUSB WIFE CHIL MARR
+names for members    | member   | I1  | NAME SEX BIRT DEAT FAMS
+names for members    | member   | I2  | NAME SEX BIRT DEAT OCCU FAMS
+names for members    | member   | I3  | NAME SEX BIRT DEAT FAMC FAMS
+names for members    | member   | I4  | NAME SEX BIRT DEAT FAMC
+names for members    | member   | I5  | NAME SEX BIRT DEAT FAMS
+names for members    | member   | I6  | NAME SEX BIRT FAMC FAMS
+names for members    | member   | I7  | NAME SEX BIRT FAMS
+names for members    | member   | I8  | NAME SEX BIRT FAMC
+names for members    | member   | I9  | NAME SEX BIRT FAMC FAMS
+names for members    | member   | I10 | NAME SEX BIRT FAMC
+names for members    | member   | I11 | NAME SEX BIRT DEAT OCCU NOTE OBJE FAMS
+names for members    | member   | I12 | NAME SEX DEAT NOTE FAMS FAMS
+names for members    | member   | I13 | NAME FAMS
+names for members    | member   | I14 | NAME SEX BIRT DEAT FAMC
+names for members    | member   | I15 | NAME SEX BIRT DEAT FAMC
+names for members    | member   | I16 | NAME SEX FAMC
+names for members    | member   | F1  | HUSB WIFE CHIL CHIL MARR SOUR
+names for members    | member   | F2  | HUSB WIFE CHIL MARR
+names for members    | member   | F3  | HUSB WIFE CHIL CHIL MARR
+names for members    | member   | F4  | WIFE CHIL
+names for members    | member   | F5  | HUSB WIFE CHIL CHIL MARR DIV
+names for members    | member   | F6  | HUSB WIFE CHIL MARR
+names for members    | relative | I1  | NAME SEX BIRT DEAT FAMS
+names for members    | relative | I2  | NAME SEX BIRT DEAT OCCU FAMS
+names for members    | relative | I3  | NAME SEX BIRT DEAT FAMC FAMS
+names for members    | relative | I4  | NAME SEX BIRT DEAT FAMC
+names for members    | relative | I5  | NAME SEX BIRT DEAT FAMS
+names for members    | relative | I6  | NAME SEX BIRT FAMC FAMS
+names for members    | relative | I7  | NAME SEX BIRT FAMS
+names for members    | relative | I8  | NAME SEX BIRT FAMC
+names for members    | relative | I9  | NAME SEX BIRT FAMC FAMS
+names for members    | relative | I10 | private, name shown
+names for members    | relative | I11 | NAME SEX BIRT DEAT OCCU NOTE OBJE FAMS
+names for members    | relative | I12 | NAME SEX DEAT NOTE FAMS FAMS
+names for members    | relative | I13 | NAME FAMS
+names for members    | relative | I14 | NAME SEX BIRT DEAT FAMC
+names for members    | relative | I15 | NAME SEX BIRT DEAT FAMC
+names for members    | relative | I16 | NAME SEX FAMC
+names for members    | relative | F1  | HUSB WIFE CHIL CHIL MARR SOUR
+names for members    | relative | F2  | HUSB WIFE CHIL MARR
+names for members    | relative | F3  | HUSB WIFE CHIL CHIL MARR
+names for members    | relative | F4  | WIFE CHIL
+names for members    | relative | F5  | HUSB WIFE CHIL CHIL MARR DIV
+names for members    | relative | F6  | HUSB WIFE CHIL MARR
+names for members    | admin    | I1  | NAME SEX BIRT DEAT FAMS
+names for members    | admin    | I2  | NAME SEX BIRT DEAT OCCU FAMS
+names for members    | admin    | I3  | NAME SEX BIRT DEAT FAMC FAMS
+names for members    | admin    | I4  | NAME SEX BIRT DEAT FAMC
+names for members    | admin    | I5  | NAME SEX BIRT DEAT FAMS
+names for members    | admin    | I6  | NAME SEX BIRT FAMC FAMS
+names for members    | admin    | I7  | NAME SEX BIRT FAMS
+names for members    | admin    | I8  | NAME SEX BIRT FAMC
+names for members    | admin    | I9  | NAME SEX BIRT FAMC FAMS
+names for members    | admin    | I10 | NAME SEX BIRT FAMC
+names for members    | admin    | I11 | NAME SEX BIRT DEAT OCCU NOTE OBJE FAMS
+names for members    | admin    | I12 | NAME SEX DEAT NOTE FAMS FAMS
+names for members    | admin    | I13 | NAME FAMS
+names for members    | admin    | I14 | NAME SEX BIRT DEAT FAMC
+names for members    | admin    | I15 | NAME SEX BIRT DEAT FAMC
+names for members    | admin    | I16 | NAME SEX FAMC
+names for members    | admin    | F1  | HUSB WIFE CHIL CHIL MARR SOUR
+names for members    | admin    | F2  | HUSB WIFE CHIL MARR
+names for members    | admin    | F3  | HUSB WIFE CHIL CHIL MARR
+names for members    | admin    | F4  | WIFE CHIL
+names for members    | admin    | F5  | HUSB WIFE CHIL CHIL MARR DIV
+names for members    | admin    | F6  | HUSB WIFE CHIL MARR
+the dead for members | visitor  | I1  | private, name hidden
+the dead for members | visitor  | I2  | private, name hidden
+the dead for members | visitor  | I3  | private, name hidden
+the dead for members | visitor  | I4  | private, name hidden
+the dead for members | visitor  | I5  | private, name hidden
+the dead for members | visitor  | I6  | private, name hidden
+the dead for members | visitor  | I7  | private, name hidden
+the dead for members | visitor  | I8  | private, name hidden
+the dead for members | visitor  | I9  | private, name hidden
+the dead for members | visitor  | I10 | private, name hidden
+the dead for members | visitor  | I11 | private, name hidden
+the dead for members | visitor  | I12 | private, name hidden
+the dead for members | visitor  | I13 | private, name hidden
+the dead for members | visitor  | I14 | private, name hidden
+the dead for members | visitor  | I15 | private, name hidden
+the dead for members | visitor  | I16 | private, name hidden
+the dead for members | visitor  | F1  | private
+the dead for members | visitor  | F2  | private
+the dead for members | visitor  | F3  | private
+the dead for members | visitor  | F4  | private
+the dead for members | visitor  | F5  | private
+the dead for members | visitor  | F6  | private
+the dead for members | member   | I1  | NAME SEX BIRT DEAT FAMS
+the dead for members | member   | I2  | NAME SEX BIRT DEAT OCCU FAMS
+the dead for members | member   | I3  | NAME SEX BIRT DEAT FAMC FAMS
+the dead for members | member   | I4  | NAME SEX BIRT DEAT FAMC
+the dead for members | member   | I5  | NAME SEX BIRT DEAT FAMS
+the dead for members | member   | I6  | NAME SEX BIRT FAMC FAMS
+the dead for members | member   | I7  | NAME SEX BIRT FAMS
+the dead for members | member   | I8  | NAME SEX BIRT FAMC
+the dead for members | member   | I9  | NAME SEX BIRT FAMC FAMS
+the dead for members | member   | I10 | NAME SEX BIRT FAMC
+the dead for members | member   | I11 | NAME SEX BIRT DEAT OCCU NOTE OBJE FAMS
+the dead for members | member   | I12 | NAME SEX DEAT NOTE FAMS FAMS
+the dead for members | member   | I13 | NAME FAMS
+the dead for members | member   | I14 | NAME SEX BIRT DEAT FAMC
+the dead for members | member   | I15 | NAME SEX BIRT DEAT FAMC
+the dead for members | member   | I16 | NAME SEX FAMC
+the dead for members | member   | F1  | HUSB WIFE CHIL CHIL MARR SOUR
+the dead for members | member   | F2  | HUSB WIFE CHIL MARR
+the dead for members | member   | F3  | HUSB WIFE CHIL CHIL MARR
+the dead for members | member   | F4  | WIFE CHIL
+the dead for members | member   | F5  | HUSB WIFE CHIL CHIL MARR DIV
+the dead for members | member   | F6  | HUSB WIFE CHIL MARR
+the dead for members | relative | I1  | NAME SEX BIRT DEAT FAMS
+the dead for members | relative | I2  | NAME SEX BIRT DEAT OCCU FAMS
+the dead for members | relative | I3  | NAME SEX BIRT DEAT FAMC FAMS
+the dead for members | relative | I4  | NAME SEX BIRT DEAT FAMC
+the dead for members | relative | I5  | NAME SEX BIRT DEAT FAMS
+the dead for members | relative | I6  | NAME SEX BIRT FAMC FAMS
+the dead for members | relative | I7  | NAME SEX BIRT FAMS
+the dead for members | relative | I8  | NAME SEX BIRT FAMC
+the dead for members | relative | I9  | NAME SEX BIRT FAMC FAMS
+the dead for members | relative | I10 | private, name shown
+the dead for members | relative | I11 | NAME SEX BIRT DEAT OCCU NOTE OBJE FAMS
+the dead for members | relative | I12 | NAME SEX DEAT NOTE FAMS FAMS
+the dead for members | relative | I13 | NAME FAMS
+the dead for members | relative | I14 | NAME SEX BIRT DEAT FAMC
+the dead for members | relative | I15 | NAME SEX BIRT DEAT FAMC
+the dead for members | relative | I16 | NAME SEX FAMC
+the dead for members | relative | F1  | HUSB WIFE CHIL CHIL MARR SOUR
+the dead for members | relative | F2  | HUSB WIFE CHIL MARR
+the dead for members | relative | F3  | HUSB WIFE CHIL CHIL MARR
+the dead for members | relative | F4  | WIFE CHIL
+the dead for members | relative | F5  | HUSB WIFE CHIL CHIL MARR DIV
+the dead for members | relative | F6  | HUSB WIFE CHIL MARR
+the dead for members | admin    | I1  | NAME SEX BIRT DEAT FAMS
+the dead for members | admin    | I2  | NAME SEX BIRT DEAT OCCU FAMS
+the dead for members | admin    | I3  | NAME SEX BIRT DEAT FAMC FAMS
+the dead for members | admin    | I4  | NAME SEX BIRT DEAT FAMC
+the dead for members | admin    | I5  | NAME SEX BIRT DEAT FAMS
+the dead for members | admin    | I6  | NAME SEX BIRT FAMC FAMS
+the dead for members | admin    | I7  | NAME SEX BIRT FAMS
+the dead for members | admin    | I8  | NAME SEX BIRT FAMC
+the dead for members | admin    | I9  | NAME SEX BIRT FAMC FAMS
+the dead for members | admin    | I10 | NAME SEX BIRT FAMC
+the dead for members | admin    | I11 | NAME SEX BIRT DEAT OCCU NOTE OBJE FAMS
+the dead for members | admin    | I12 | NAME SEX DEAT NOTE FAMS FAMS
+the dead for members | admin    | I13 | NAME FAMS
+the dead for members | admin    | I14 | NAME SEX BIRT DEAT FAMC
+the dead for members | admin    | I15 | NAME SEX BIRT DEAT FAMC
+the dead for members | admin    | I16 | NAME SEX FAMC
+the dead for members | admin    | F1  | HUSB WIFE CHIL CHIL MARR SOUR
+the dead for members | admin    | F2  | HUSB WIFE CHIL MARR
+the dead for members | admin    | F3  | HUSB WIFE CHIL CHIL MARR
+the dead for members | admin    | F4  | WIFE CHIL
+the dead for members | admin    | F5  | HUSB WIFE CHIL CHIL MARR DIV
+the dead for members | admin    | F6  | HUSB WIFE CHIL MARR
+by year              | visitor  | I1  | private, name shown
+by year              | visitor  | I2  | private, name shown
+by year              | visitor  | I3  | private, name shown
+by year              | visitor  | I4  | private, name shown
+by year              | visitor  | I5  | private, name shown
+by year              | visitor  | I6  | private, name shown
+by year              | visitor  | I7  | private, name shown
+by year              | visitor  | I8  | private, name shown
+by year              | visitor  | I9  | private, name shown
+by year              | visitor  | I10 | private, name shown
+by year              | visitor  | I11 | NAME SEX BIRT DEAT OCCU NOTE OBJE FAMS
+by year              | visitor  | I12 | NAME SEX DEAT NOTE FAMS FAMS
+by year              | visitor  | I13 | NAME FAMS
+by year              | visitor  | I14 | NAME SEX BIRT DEAT FAMC
+by year              | visitor  | I15 | private, name shown
+by year              | visitor  | I16 | NAME SEX FAMC
+by year              | visitor  | F1  | private
+by year              | visitor  | F2  | private
+by year              | visitor  | F3  | private
+by year              | visitor  | F4  | private
+by year              | visitor  | F5  | HUSB WIFE CHIL CHIL MARR DIV
+by year              | visitor  | F6  | HUSB WIFE CHIL MARR
+by year              | member   | I1  | NAME SEX BIRT DEAT FAMS
+by year              | member   | I2  | NAME SEX BIRT DEAT OCCU FAMS
+by year              | member   | I3  | NAME SEX BIRT DEAT FAMC FAMS
+by year              | member   | I4  | NAME SEX BIRT DEAT FAMC
+by year              | member   | I5  | NAME SEX BIRT DEAT FAMS
+by year              | member   | I6  | NAME SEX BIRT FAMC FAMS
+by year              | member   | I7  | NAME SEX BIRT FAMS
+by year              | member   | I8  | NAME SEX BIRT FAMC
+by year              | member   | I9  | NAME SEX BIRT FAMC FAMS
+by year              | member   | I10 | NAME SEX BIRT FAMC
+by year              | member   | I11 | NAME SEX BIRT DEAT OCCU NOTE OBJE FAMS
+by year              | member   | I12 | NAME SEX DEAT NOTE FAMS FAMS
+by year              | member   | I13 | NAME FAMS
+by year              | member   | I14 | NAME SEX BIRT DEAT FAMC
+by year              | member   | I15 | NAME SEX BIRT DEAT FAMC
+by year              | member   | I16 | NAME SEX FAMC
+by year              | member   | F1  | HUSB WIFE CHIL CHIL MARR SOUR
+by year              | member   | F2  | HUSB WIFE CHIL MARR
+by year              | member   | F3  | HUSB WIFE CHIL CHIL MARR
+by year              | member   | F4  | WIFE CHIL
+by year              | member   | F5  | HUSB WIFE CHIL CHIL MARR DIV
+by year              | member   | F6  | HUSB WIFE CHIL MARR
+by year              | relative | I1  | NAME SEX BIRT DEAT FAMS
+by year              | relative | I2  | NAME SEX BIRT DEAT OCCU FAMS
+by year              | relative | I3  | NAME SEX BIRT DEAT FAMC FAMS
+by year              | relative | I4  | NAME SEX BIRT DEAT FAMC
+by year              | relative | I5  | NAME SEX BIRT DEAT FAMS
+by year              | relative | I6  | NAME SEX BIRT FAMC FAMS
+by year              | relative | I7  | NAME SEX BIRT FAMS
+by year              | relative | I8  | NAME SEX BIRT FAMC
+by year              | relative | I9  | NAME SEX BIRT FAMC FAMS
+by year              | relative | I10 | private, name shown
+by year              | relative | I11 | NAME SEX BIRT DEAT OCCU NOTE OBJE FAMS
+by year              | relative | I12 | NAME SEX DEAT NOTE FAMS FAMS
+by year              | relative | I13 | NAME FAMS
+by year              | relative | I14 | NAME SEX BIRT DEAT FAMC
+by year              | relative | I15 | NAME SEX BIRT DEAT FAMC
+by year              | relative | I16 | NAME SEX FAMC
+by year              | relative | F1  | HUSB WIFE CHIL CHIL MARR SOUR
+by year              | relative | F2  | HUSB WIFE CHIL MARR
+by year              | relative | F3  | HUSB WIFE CHIL CHIL MARR
+by year              | relative | F4  | WIFE CHIL
+by year              | relative | F5  | HUSB WIFE CHIL CHIL MARR DIV
+by year              | relative | F6  | HUSB WIFE CHIL MARR
+by year              | admin    | I1  | NAME SEX BIRT DEAT FAMS
+by year              | admin    | I2  | NAME SEX BIRT DEAT OCCU FAMS
+by year              | admin    | I3  | NAME SEX BIRT DEAT FAMC FAMS
+by year              | admin    | I4  | NAME SEX BIRT DEAT FAMC
+by year              | admin    | I5  | NAME SEX BIRT DEAT FAMS
+by year              | admin    | I6  | NAME SEX BIRT FAMC FAMS
+by year              | admin    | I7  | NAME SEX BIRT FAMS
+by year              | admin    | I8  | NAME SEX BIRT FAMC
+by year              | admin    | I9  | NAME SEX BIRT FAMC FAMS
+by year              | admin    | I10 | NAME SEX BIRT FAMC
+by year              | admin    | I11 | NAME SEX BIRT DEAT OCCU NOTE OBJE FAMS
+by year              | admin    | I12 | NAME SEX DEAT NOTE FAMS FAMS
+by year              | admin    | I13 | NAME FAMS
+by year              | admin    | I14 | NAME SEX BIRT DEAT FAMC
+by year              | admin    | I15 | NAME SEX BIRT DEAT FAMC
+by year              | admin    | I16 | NAME SEX FAMC
+by year              | admin    | F1  | HUSB WIFE CHIL CHIL MARR SOUR
+by year              | admin    | F2  | HUSB WIFE CHIL MARR
+by year              | admin    | F3  | HUSB WIFE CHIL CHIL MARR
+by year              | admin    | F4  | WIFE CHIL
+by year              | admin    | F5  | HUSB WIFE CHIL CHIL MARR DIV
+by year              | admin    | F6  | HUSB WIFE CHIL MARR
+relatives only       | visitor  | I1  | NAME SEX BIRT DEAT FAMS
+relatives only       | visitor  | I2  | NAME SEX BIRT DEAT OCCU FAMS
+relatives only       | visitor  | I3  | NAME SEX BIRT DEAT FAMC FAMS
+relatives only       | visitor  | I4  | NAME SEX BIRT DEAT FAMC
+relatives only       | visitor  | I5  | NAME SEX BIRT DEAT FAMS
+relatives only       | visitor  | I6  | private, name shown
+relatives only       | visitor  | I7  | private, name shown
+relatives only       | visitor  | I8  | private, name shown
+relatives only       | visitor  | I9  | private, name shown
+relatives only       | visitor  | I10 | private, name shown
+relatives only       | visitor  | I11 | NAME SEX BIRT DEAT OCCU NOTE OBJE FAMS
+relatives only       | visitor  | I12 | NAME SEX DEAT NOTE FAMS FAMS
+relatives only       | visitor  | I13 | NAME FAMS
+relatives only       | visitor  | I14 | NAME SEX BIRT DEAT FAMC
+relatives only       | visitor  | I15 | NAME SEX BIRT DEAT FAMC
+relatives only       | visitor  | I16 | NAME SEX FAMC
+relatives only       | visitor  | F1  | HUSB WIFE CHIL CHIL MARR SOUR
+relatives only       | visitor  | F2  | HUSB WIFE CHIL MARR
+relatives only       | visitor  | F3  | private
+relatives only       | visitor  | F4  | private
+relatives only       | visitor  | F5  | HUSB WIFE CHIL CHIL MARR DIV
+relatives only       | visitor  | F6  | HUSB WIFE CHIL MARR
+relatives only       | member   | I1  | NAME SEX BIRT DEAT FAMS
+relatives only       | member   | I2  | NAME SEX BIRT DEAT OCCU FAMS
+relatives only       | member   | I3  | NAME SEX BIRT DEAT FAMC FAMS
+relatives only       | member   | I4  | NAME SEX BIRT DEAT FAMC
+relatives only       | member   | I5  | NAME SEX BIRT DEAT FAMS
+relatives only       | member   | I6  | private, name shown
+relatives only       | member   | I7  | private, name shown
+relatives only       | member   | I8  | private, name shown
+relatives only       | member   | I9  | private, name shown
+relatives only       | member   | I10 | private, name shown
+relatives only       | member   | I11 | NAME SEX BIRT DEAT OCCU NOTE OBJE FAMS
+relatives only       | member   | I12 | NAME SEX DEAT NOTE FAMS FAMS
+relatives only       | member   | I13 | NAME FAMS
+relatives only       | member   | I14 | NAME SEX BIRT DEAT FAMC
+relatives only       | member   | I15 | NAME SEX BIRT DEAT FAMC
+relatives only       | member   | I16 | NAME SEX FAMC
+relatives only       | member   | F1  | HUSB WIFE CHIL CHIL MARR SOUR
+relatives only       | member   | F2  | HUSB WIFE CHIL MARR
+relatives only       | member   | F3  | private
+relatives only       | member   | F4  | private
+relatives only       | member   | F5  | HUSB WIFE CHIL CHIL MARR DIV
+relatives only       | member   | F6  | HUSB WIFE CHIL MARR
+relatives only       | relative | I1  | NAME SEX BIRT DEAT FAMS
+relatives only       | relative | I2  | NAME SEX BIRT DEAT OCCU FAMS
+relatives only       | relative | I3  | NAME SEX BIRT DEAT FAMC FAMS
+relatives only       | relative | I4  | NAME SEX BIRT DEAT FAMC
+relatives only       | relative | I5  | NAME SEX BIRT DEAT FAMS
+relatives only       | relative | I6  | NAME SEX BIRT FAMC FAMS
+relatives only       | relative | I7  | NAME SEX BIRT FAMS
+relatives only       | relative | I8  | NAME SEX BIRT FAMC
+relatives only       | relative | I9  | NAME SEX BIRT FAMC FAMS
+relatives only       | relative | I10 | private, name shown
+relatives only       | relative | I11 | NAME SEX BIRT DEAT OCCU NOTE OBJE FAMS
+relatives only       | relative | I12 | NAME SEX DEAT NOTE FAMS FAMS
+relatives only       | relative | I13 | NAME FAMS
+relatives only       | relative | I14 | NAME SEX BIRT DEAT FAMC
+relatives only       | relative | I15 | NAME SEX BIRT DEAT FAMC
+relatives only       | relative | I16 | NAME SEX FAMC
+relatives only       | relative | F1  | HUSB WIFE CHIL CHIL MARR SOUR
+relatives only       | relative | F2  | HUSB WIFE CHIL MARR
+relatives only       | relative | F3  | HUSB WIFE CHIL CHIL MARR
+relatives only       | relative | F4  | WIFE CHIL
+relatives only       | relative | F5  | HUSB WIFE CHIL CHIL MARR DIV
+relatives only       | relative | F6  | HUSB WIFE CHIL MARR
+relatives only       | admin    | I1  | NAME SEX BIRT DEAT FAMS
+relatives only       | admin    | I2  | NAME SEX BIRT DEAT OCCU FAMS
+relatives only       | admin    | I3  | NAME SEX BIRT DEAT FAMC FAMS
+relatives only       | admin    | I4  | NAME SEX BIRT DEAT FAMC
+relatives only       | admin    | I5  | NAME SEX BIRT DEAT FAMS
+relatives only       | admin    | I6  | NAME SEX BIRT FAMC FAMS
+relatives only       | admin    | I7  | NAME SEX BIRT FAMS
+relatives only       | admin    | I8  | NAME SEX BIRT FAMC
+relatives only       | admin    | I9  | NAME SEX BIRT FAMC FAMS
+relatives only       | admin    | I10 | NAME SEX BIRT FAMC
+relatives only       | admin    | I11 | NAME SEX BIRT DEAT OCCU NOTE OBJE FAMS
+relatives only       | admin    | I12 | NAME SEX DEAT NOTE FAMS FAMS
+relatives only       | admin    | I13 | NAME FAMS
+relatives only       | admin    | I14 | NAME SEX BIRT DEAT FAMC
+relatives only       | admin    | I15 | NAME SEX BIRT DEAT FAMC
+relatives only       | admin    | I16 | NAME SEX FAMC
+relatives only       | admin    | F1  | HUSB WIFE CHIL CHIL MARR SOUR
+relatives only       | admin    | F2  | HUSB WIFE CHIL MARR
+relatives only       | admin    | F3  | HUSB WIFE CHIL CHIL MARR
+relatives only       | admin    | F4  | WIFE CHIL
+relatives only       | admin    | F5  | HUSB WIFE CHIL CHIL MARR DIV
+relatives only       | admin    | F6  | HUSB WIFE CHIL MARR
+rules for one record | visitor  | I1  | NAME SEX BIRT DEAT FAMS
+rules for one record | visitor  | I2  | private, name hidden
+rules for one record | visitor  | I3  | NAME SEX BIRT DEAT FAMC FAMS
+rules for one record | visitor  | I4  | NAME SEX BIRT DEAT FAMC
+rules for one record | visitor  | I5  | NAME SEX BIRT DEAT FAMS
+rules for one record | visitor  | I6  | private, name shown
+rules for one record | visitor  | I7  | private, name shown
+rules for one record | visitor  | I8  | private, name shown
+rules for one record | visitor  | I9  | NAME SEX BIRT FAMC FAMS
+rules for one record | visitor  | I10 | private, name shown
+rules for one record | visitor  | I11 | NAME SEX BIRT DEAT OCCU NOTE OBJE FAMS
+rules for one record | visitor  | I12 | NAME SEX DEAT NOTE FAMS FAMS
+rules for one record | visitor  | I13 | NAME FAMS
+rules for one record | visitor  | I14 | NAME SEX BIRT DEAT FAMC
+rules for one record | visitor  | I15 | NAME SEX BIRT DEAT FAMC
+rules for one record | visitor  | I16 | NAME SEX FAMC
+rules for one record | visitor  | F1  | private
+rules for one record | visitor  | F2  | HUSB WIFE CHIL MARR
+rules for one record | visitor  | F3  | private
+rules for one record | visitor  | F4  | WIFE CHIL
+rules for one record | visitor  | F5  | private
+rules for one record | visitor  | F6  | HUSB WIFE CHIL MARR
+rules for one record | member   | I1  | NAME SEX BIRT DEAT FAMS
+rules for one record | member   | I2  | private, name hidden
+rules for one record | member   | I3  | NAME SEX BIRT DEAT FAMC FAMS
+rules for one record | member   | I4  | NAME SEX BIRT DEAT FAMC
+rules for one record | member   | I5  | NAME SEX BIRT DEAT FAMS
+rules for one record | member   | I6  | NAME SEX BIRT FAMC FAMS
+rules for one record | member   | I7  | private, name hidden
+rules for one record | member   | I8  | NAME SEX BIRT FAMC
+rules for one record | member   | I9  | NAME SEX BIRT FAMC FAMS
+rules for one record | member   | I10 | NAME SEX BIRT FAMC
+rules for one record | member   | I11 | NAME SEX BIRT DEAT OCCU NOTE OBJE FAMS
+rules for one record | member   | I12 | NAME SEX DEAT NOTE FAMS FAMS
+rules for one record | member   | I13 | NAME FAMS
+rules for one record | member   | I14 | NAME SEX BIRT DEAT FAMC
+rules for one record | member   | I15 | NAME SEX BIRT DEAT FAMC
+rules for one record | member   | I16 | NAME SEX FAMC
+rules for one record | member   | F1  | private
+rules for one record | member   | F2  | HUSB WIFE CHIL MARR
+rules for one record | member   | F3  | private
+rules for one record | member   | F4  | WIFE CHIL
+rules for one record | member   | F5  | private
+rules for one record | member   | F6  | HUSB WIFE CHIL MARR
+rules for one record | relative | I1  | NAME SEX BIRT DEAT FAMS
+rules for one record | relative | I2  | private, name hidden
+rules for one record | relative | I3  | NAME SEX BIRT DEAT FAMC FAMS
+rules for one record | relative | I4  | NAME SEX BIRT DEAT FAMC
+rules for one record | relative | I5  | NAME SEX BIRT DEAT FAMS
+rules for one record | relative | I6  | NAME SEX BIRT FAMC FAMS
+rules for one record | relative | I7  | NAME SEX BIRT FAMS
+rules for one record | relative | I8  | NAME SEX BIRT FAMC
+rules for one record | relative | I9  | NAME SEX BIRT FAMC FAMS
+rules for one record | relative | I10 | private, name shown
+rules for one record | relative | I11 | NAME SEX BIRT DEAT OCCU NOTE OBJE FAMS
+rules for one record | relative | I12 | NAME SEX DEAT NOTE FAMS FAMS
+rules for one record | relative | I13 | NAME FAMS
+rules for one record | relative | I14 | NAME SEX BIRT DEAT FAMC
+rules for one record | relative | I15 | NAME SEX BIRT DEAT FAMC
+rules for one record | relative | I16 | NAME SEX FAMC
+rules for one record | relative | F1  | private
+rules for one record | relative | F2  | HUSB WIFE CHIL MARR
+rules for one record | relative | F3  | HUSB WIFE CHIL CHIL MARR
+rules for one record | relative | F4  | WIFE CHIL
+rules for one record | relative | F5  | private
+rules for one record | relative | F6  | HUSB WIFE CHIL MARR
+rules for one record | admin    | I1  | NAME SEX BIRT DEAT FAMS
+rules for one record | admin    | I2  | NAME SEX BIRT DEAT OCCU FAMS
+rules for one record | admin    | I3  | NAME SEX BIRT DEAT FAMC FAMS
+rules for one record | admin    | I4  | NAME SEX BIRT DEAT FAMC
+rules for one record | admin    | I5  | NAME SEX BIRT DEAT FAMS
+rules for one record | admin    | I6  | NAME SEX BIRT FAMC FAMS
+rules for one record | admin    | I7  | NAME SEX BIRT FAMS
+rules for one record | admin    | I8  | NAME SEX BIRT FAMC
+rules for one record | admin    | I9  | NAME SEX BIRT FAMC FAMS
+rules for one record | admin    | I10 | NAME SEX BIRT FAMC
+rules for one record | admin    | I11 | NAME SEX BIRT DEAT OCCU NOTE OBJE FAMS
+rules for one record | admin    | I12 | NAME SEX DEAT NOTE FAMS FAMS
+rules for one record | admin    | I13 | NAME FAMS
+rules for one record | admin    | I14 | NAME SEX BIRT DEAT FAMC
+rules for one record | admin    | I15 | NAME SEX BIRT DEAT FAMC
+rules for one record | admin    | I16 | NAME SEX FAMC
+rules for one record | admin    | F1  | HUSB WIFE CHIL CHIL MARR SOUR
+rules for one record | admin    | F2  | HUSB WIFE CHIL MARR
+rules for one record | admin    | F3  | HUSB WIFE CHIL CHIL MARR
+rules for one record | admin    | F4  | WIFE CHIL
+rules for one record | admin    | F5  | HUSB WIFE CHIL CHIL MARR DIV
+rules for one record | admin    | F6  | HUSB WIFE CHIL MARR
