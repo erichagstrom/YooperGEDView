@@ -563,6 +563,11 @@ function addMessage($message) {
 
 	$user_id_from=get_user_id($message['from']);
 	$user_id_to  =get_user_id($message['to']);
+	// YooperGEDView: only the message page says whether a message goes to many users at once.  The message that
+	// tells a user their account is approved did not, and what was read below was not there.
+	if (!isset($message['bulkMail'])) {
+		$message['bulkMail']=false;
+	}
 
 	require_once PGV_ROOT.'includes/functions/functions_mail.php';
 
