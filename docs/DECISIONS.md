@@ -496,6 +496,15 @@ why, and what the alternative was.
     administrator can still ban an address, for good or until a time, on the "Manage sites" page; bans already
     in the table run out as before.
 
+103. **The privacy tests change the settings the way an administrator does.** The other privacy settings are
+    tried by sending the form of the settings page (`edit_privacy.php`) as the administrator, asking the same
+    questions, and sending the form again to put things back. Why not write the settings file from the test:
+    the reference site keeps its file inside a container and the moved site somewhere else, while the page is
+    the same on all three; and the page is then tested too. The test puts the settings back even when it
+    stops early, because the pages are compared with PhpGedView's right after it. All six sets of settings
+    give the same 528 answers on PHP 8.3 as on PHP 5.6. Left out on purpose: a lower age for being taken to be
+    dead, whose answers would change from one year to the next.
+
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
   the media firewall is switched on for the tree. The container image does not run PHP in that folder; another
@@ -515,6 +524,9 @@ why, and what the alternative was.
   decoded, so a search for `50%` or `a;b` gets a 403. It goes when output is escaped by templates (Phase 4).
 - The same check refuses any program that does not call itself a browser or a known search engine (`curl`,
   `Wget`, `Python`, an empty name). A monitoring probe has to name a browser.
+- A rule for one user cannot be made in a browser. The settings page lists users by number and sends the
+  number, and accepts only a user name, so the rule is dropped without a word. PhpGedView 4.3.0 does the same.
+  The privacy test sends the name, which the page takes, to try the rule itself.
 - A member who is shown living people only when they are close relatives, and is not shown a niece, is still
   shown the family she is a child of, with her in it (`relative`, F4 and I10 in `tests/fixtures/privacy.txt`).
   PhpGedView 4.3.0 does the same.
