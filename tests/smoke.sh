@@ -51,6 +51,32 @@ expect visitor "individual.php?pid=I8" lacks "February 1975"
 expect visitor "family.php?famid=F3" lacks "June 1970"
 expect visitor "admin.php" lacks "useradmin.php"
 
+# The addresses the program makes itself must pass its own check for break-in attempts, which shuts the caller's
+# address out for an hour. PhpGedView's way to the sign-in page and its "contact" link did not: on a page asked
+# for with nothing after its name, they ended in a "?" that the check takes for an attack.
+# followed <who> <page>: the status and the address a browser ends up at.
+followed() { curl -s -g -L -m 120 -o /dev/null -w '%{http_code} %{url_effective}' -A "$agent" -b "$work/$1" -c "$work/$1" "$base/$2"; }
+went=$(followed visitor useradmin.php)
+if [ "$went" = "200 $base/login.php?url=useradmin.php" ]; then result ok "a visitor who asks for the user page is sent to sign in"
+else result other "a visitor who asks for the user page is sent to sign in: $went"; fi
+contact=$(curl -s -A "$agent" -b "$work/visitor" -c "$work/visitor" "$base/index.php" | grep -a -o "url==\"\")) url='[^']*'" | cut -d"'" -f2)
+went=$(followed visitor "message.php?to=admin&method=messaging2&url=$contact&subject=")
+if [ "$contact" = "index.php" ] && [ "${went%% *}" = 200 ]; then result ok "the contact link on the first page opens the message form"
+else result other "the contact link on the first page opens the message form: '$contact', $went"; fi
+# The same on a site where everyone must sign in before seeing anything.
+sed -i 's/^\(.REQUIRE_AUTHENTICATION = \)false;/\1true;/' "$work/site/app/index/sample.ged_conf.php"
+went=$(followed visitor indilist.php)
+if [ "$went" = "200 $base/login.php?url=indilist.php" ]; then result ok "where everyone must sign in, a visitor is sent to sign in"
+else result other "where everyone must sign in, a visitor is sent to sign in: $went"; fi
+sed -i 's/^\(.REQUIRE_AUTHENTICATION = \)true;/\1false;/' "$work/site/app/index/sample.ged_conf.php"
+went=$(followed visitor indilist.php)
+if [ "$went" = "200 $base/indilist.php" ]; then result ok "none of that shut the visitor out"; else result other "none of that shut the visitor out: $went"; fi
+
+# Who is shown what: every person and family of the sample tree, to a visitor, to two kinds of member and to the
+# administrator, as PhpGedView 4.3.0 decides it (tests/fixtures/privacy.txt); and no page holds a private date.
+if php "$here/privacy.php" "$base" "test-admin-password" > "$work/privacy" 2>&1; then result ok "each kind of user is shown what PhpGedView would show them: $(tail -n 1 "$work/privacy")"
+else result other "each kind of user is shown what PhpGedView would show them"; cat "$work/privacy"; fi
+
 # Every report, as a web page.
 report_options="output=HTML&vars[pid]=I1&vars[famid]=F1&vars[sources]=1&vars[notes]=1&vars[pageSize]=A4&vars[maxgen]=3&vars[fonts]=dejavusans"
 report_options="$report_options&vars[name]=&vars[sortby]=NAME&vars[relatives]=child-family&type[pid]=INDI&type[famid]=FAM"

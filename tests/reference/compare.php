@@ -23,6 +23,8 @@ const NOT_COMPARED = [
     // The time of day, and a full time stamp.
     '/\b\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:\d\d\b/' => 'TIMESTAMP',
     '/\b\d{1,2}:\d\d:\d\d ?[ap]m\b/i' => 'TIME',
+    // How long ago a user last signed in.
+    '/\b\d+ (?:second|minute|hour)s?(?:, \d+ (?:minute|second)s?)* ago\b/' => 'A WHILE AGO',
     // The made-up identifier each calendar entry gets when it is asked for.
     '/\bUID:PhpGedView-[0-9a-f-]{36}\b/' => 'UID',
     // Where on the server the site's index folder is.

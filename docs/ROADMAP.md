@@ -51,7 +51,8 @@ Each phase ends with the test suite passing, and with a site that still works.
 - [x] CI on every push: syntax check, static analysis, dependency audit (`.github/workflows/checks.yml`); tests join when they exist
 - [x] Sample tree, local server and smoke test (`tests/`)
 - [x] Reference site and page comparison (see "Test infrastructure")
-- [ ] Unit tests for the privacy rules (`functions_privacy.php`) before anything touches them
+- [x] Tests of the privacy rules from outside, before anything touches them: who is shown what, held against 4.3.0 (see "Test infrastructure")
+- [ ] Unit tests for the privacy rules (`functions_privacy.php`), when they become a service of their own (Phase 3)
 
 ### Phase 1. Run on a supported PHP (8.3)
 Done as far as the tests reach. Details and reasons are in `DECISIONS.md`.
@@ -179,12 +180,12 @@ All of it uses made-up data (`tests/fixtures/sample.ged`), so it can live in thi
 | Unit tests (`composer test`) | PHPUnit tests of the new code in `src/` | In CI, blocking |
 | Local server (`tests/serve.sh`) | Run the program on PHP 8.3 with SQLite; no Docker or database server needed | Works |
 | Container image | Builds, starts with MariaDB, creates its tables, refuses the settings folder, sets up an administrator with `bin/yooper install`, limits sign-ins | In CI, blocking |
-| Smoke test (`tests/smoke.sh`) | 224 checks on a freshly set-up site: about 115 pages and all 19 reports as visitor and administrator, no PHP error or warning, every POST form carrying its token, nothing loaded from another site; what each may see; exports; sign-in, session and forged-request rules | In CI, blocking |
+| Smoke test (`tests/smoke.sh`) | 276 checks on a freshly set-up site: about 115 pages and all 19 reports as visitor and administrator, no PHP error or warning, every POST form carrying its token, nothing loaded from another site; what each may see; exports; sign-in, session and forged-request rules | In CI, blocking |
 | Reference site | The untouched 4.3.0 release on PHP 5.6 + MariaDB in CI, loaded with the sample tree; its database dump is the "old site" every upgrade test starts from | Done (`tests/reference/`) |
 | Page comparison | Same requests against the reference site and the current code; differences must be explained | In CI, blocking (`tests/reference/compare.php`, explanations in `differences.php`): the words on the smoke test's pages, as visitor and administrator. Still to add: more pages and more shapes of data |
-| Privacy tests | Who can see which person in the sample tree, as visitor, member and administrator | To build |
+| Privacy tests | What every person and family of the sample tree shows to a visitor, a member, a member limited to close relatives and the administrator. The answers are written down (`tests/fixtures/privacy.txt`) and 4.3.0 itself is held against them. Then every page of the smoke test is read as each user for a date of a record private to them | In CI, blocking (`tests/privacy.php`, run by the smoke test and by `tests/reference/moved.sh`). Default privacy settings only. Still to add: the other settings (names of the living hidden, privacy by year, `RESN`, rules for one person or one user), and a tree with people on the border of being taken for dead |
 | Upgrade test | `upgrade-from-pgv` on a made-up old site (unit tests), and on the test site made to look old (smoke test): the old password is refused, the administrator gets in with `set-password`, the carried-over pending edit is there | In CI, blocking |
-| Upgrade test on real 4.3.0 data | `upgrade-from-pgv` on the reference dump, then the smoke test's pages and its checks of what a visitor may see, on the result | In CI, blocking (`tests/reference/moved.sh`). The old site includes a pending edit made on 4.3.0 itself. Still to add: the privacy tests |
+| Upgrade test on real 4.3.0 data | `upgrade-from-pgv` on the reference dump, then the smoke test's pages and its checks of what a visitor may see, on the result | In CI, blocking (`tests/reference/moved.sh`). The old site includes a pending edit made on 4.3.0 itself, and the privacy tests run on the result |
 
 ## Who uses what
 - **This repository** is the product: what gets released and deployed.
