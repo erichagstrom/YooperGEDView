@@ -57,18 +57,10 @@ function logHacker($quitReason) {
 	if (empty($quitReason)) return;		// Nothing to log
 	// Log the hack attempt
 	$ua = isset($_SERVER['HTTP_USER_AGENT']) ? $_SERVER['HTTP_USER_AGENT'] : "";
-	AddToLog("MSG>{$quitReason}; script terminated; IP address blocked for 1 hour.");
+	// YooperGEDView: the request is refused and logged, and the address is no longer shut out for an hour.
+	AddToLog("MSG>{$quitReason}; script terminated.");
 	AddToLog("UA>{$ua}<");
 	AddToLog("URI>{$_SERVER["REQUEST_URI"]}<");
-	//-- Block further access from this IP address for the next hour
-	$address = $_SERVER['REMOTE_ADDR'];
-	$comment = date('Y.m.d@H:i', time()+60*60);
-	PGV_DB::prepare(
-		"DELETE FROM {$TBLPREFIX}ip_address WHERE ip_address=? AND category='timedban'"
-	)->execute(array($address));
-	PGV_DB::prepare(
-		"INSERT INTO {$TBLPREFIX}ip_address (ip_address, category, comment) VALUES (?, ?, ?)"
-	)->execute(array($address, 'timedban', $comment));
 	header('HTTP/1.1 403 Access Denied');
 	print "Hackers are not welcome here.";
 	exit;

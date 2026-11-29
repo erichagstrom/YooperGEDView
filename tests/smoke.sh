@@ -72,6 +72,36 @@ sed -i 's/^\(.REQUIRE_AUTHENTICATION = \)true;/\1false;/' "$work/site/app/index/
 went=$(followed visitor indilist.php)
 if [ "$went" = "200 $base/indilist.php" ]; then result ok "none of that shut the visitor out"; else result other "none of that shut the visitor out: $went"; fi
 
+# The check for break-in attempts refuses a request and no more. PhpGedView shut the caller's address out for
+# an hour, and took for an attack any address with a word of SQL in it, which are also names and ordinary words.
+# One such word alone is now let through.
+# status <page> [browser]: the HTTP status a visitor gets.
+status() { curl -s -g -m 120 -o /dev/null -w '%{http_code}' -A "${2:-$agent}" -b "$work/visitor" -c "$work/visitor" "$base/$1"; }
+for query in Set sleep Cast Drop Join; do
+  if [ "$(status "search.php?action=general&query=$query&srindi=yes")" = 200 ]; then result ok "a search for '$query' is answered"
+  else result other "a search for '$query' is answered"; fi
+done
+if [ "$(status "indilist.php?")" = 200 ] && [ "$(status "indilist.php?surname=Maki&")" = 200 ]; then result ok "an address that ends in ? or & is answered"
+else result other "an address that ends in ? or & is answered"; fi
+# What is still refused, each followed by an ordinary request that must be answered: nobody is shut out.
+# refused <what> <page> [browser]
+refused() {
+  local first second
+  first=$(status "$2" "${3:-}"); second=$(status "index.php")
+  if [ "$first" = 403 ] && [ "$second" = 200 ]; then result ok "$1 is refused, and the next request is answered"
+  else result other "$1 is refused, and the next request is answered (HTTP $first, then $second)"; fi
+}
+refused "markup in an address" "search.php?action=general&query=%3Cscript%3E"
+refused "two words of SQL in an address" "search.php?action=general&query=1+union+select+password"
+refused "a word of SQL with a quote in an address" "individual.php?pid=I1'+or+sleep+and+'1"
+refused "a word of SQL with a parenthesis in an address" "individual.php?pid=I1+and+benchmark(1000000,1)"
+refused "another site's address in an address" "login.php?url=https://example.com/"
+refused "a way out of the program's folder" "index.php?file=..%2F..%2Fetc%2Fpasswd"
+refused "a module that does not exist" "module.php?mod=nothere"
+refused "a program that is not a browser" "index.php" "curl/8.5.0"
+if grep -a -q -F "MSG>Script injection detected; script terminated." "$work/site/app/index/"pgv-*.log && ! grep -a -q "blocked for 1 hour" "$work/site/app/index/"pgv-*.log; then result ok "the refused requests are in the log"
+else result other "the refused requests are in the log"; fi
+
 # Who is shown what: every person and family of the sample tree, to a visitor, to two kinds of member and to the
 # administrator, as PhpGedView 4.3.0 decides it (tests/fixtures/privacy.txt); and no page holds a private date.
 if php "$here/privacy.php" "$base" "test-admin-password" > "$work/privacy" 2>&1; then result ok "each kind of user is shown what PhpGedView would show them: $(tail -n 1 "$work/privacy")"

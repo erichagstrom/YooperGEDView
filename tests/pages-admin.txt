@@ -1,5 +1,5 @@
 # Further pages requested as the administrator only. One per line.
-# Not listed: module.php without a module name, which makes the program ban the caller's address for an hour.
+# Not listed: module.php without a module name, which the program refuses (tests/smoke.sh checks that).
 sourcelist.php
 source.php?sid=S1
 placelist.php
