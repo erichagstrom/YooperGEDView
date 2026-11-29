@@ -697,7 +697,7 @@ if (PGV_SCRIPT_NAME!='editconfig_help.php') {
 			if (PGV_SCRIPT_NAME=='index.php') {
 				$url='index.php?ctype=gedcom&ged='.PGV_GEDCOM;
 			} else {
-				$url=PGV_SCRIPT_NAME.'?'.$QUERY_STRING;
+				$url=PGV_SCRIPT_NAME.($QUERY_STRING=='' ? '' : '?'.$QUERY_STRING);
 			}
 			if ($LOGIN_URL) {
 				// Specify an absolute URL, as $LOGIN_URL could be anywhere

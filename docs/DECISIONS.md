@@ -463,6 +463,19 @@ why, and what the alternative was.
     that name in two places the link was not: the name the site gives the mail server, and the id of the
     message. The mail library took both from the request. They come from the site's address now.
 
+101. **The privacy tests, and what they found on their first run.** `tests/privacy.php` asks a site what it
+    shows of every person and family in the sample tree to four kinds of user, and holds the answers against
+    a file that PhpGedView 4.3.0 itself is held against in CI. Why from outside and not as unit tests: the
+    rules are loose functions that read some twenty global variables, and what has to be protected is what a
+    page shows, whatever the functions return. It asks for the raw record (`gedrecord.php`), because that page
+    shows either the kinds of fact the user may see or that the record is private, with nothing to interpret.
+    The rules themselves came out the same on PHP 8.3 as on PHP 5.6. What the test found was beside them: its
+    visitor was shut out for an hour. PhpGedView sends someone who is not an administrator from the user page
+    to `login.php?url=useradmin.php%3F`, and the "contact" link on any page asked for with nothing after its
+    name opens `message.php?...&url=index.php%3F&...`; with sign-in required for everything, the same happens
+    on every such page. The check for break-in attempts takes the `?` for an attack. 4.3.0 does this too. The
+    three places now leave the `?` out when nothing follows it. The check itself is not changed here.
+
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
   the media firewall is switched on for the tree. The container image does not run PHP in that folder; another
@@ -479,6 +492,13 @@ why, and what the alternative was.
 
 ### Found on the way, not changed (for Phase 2)
 - Calling `module.php` with a bad module name bans the caller's IP address for an hour, administrators included.
+- The check for break-in attempts (`session_spider.php`) looks for single words and marks anywhere in an address
+  (`set`, `select`, `sleep`, `;`, a `?` at the end) and answers a match by shutting the caller's address out for
+  an hour. A search for a person called Seth is fine; one for "sleep" is not. Behind a proxy that is not named
+  in the settings, the address shut out is the proxy's, which is everyone. See 101.
+- A member who is shown living people only when they are close relatives, and is not shown a niece, is still
+  shown the family she is a child of, with her in it (`relative`, F4 and I10 in `tests/fixtures/privacy.txt`).
+  PhpGedView 4.3.0 does the same.
 - By default, names of living people are shown to visitors (`$SHOW_LIVING_NAMES = $PRIV_PUBLIC`); only their
   details are hidden. A safer default would hide the names too.
 
@@ -486,4 +506,4 @@ why, and what the alternative was.
 Item 8 is one case of a wider change: in PHP 8, `0 == ''` and `0 == 'abc'` are false where PHP 5 said true. Such
 code raises no error or warning; it just takes the other branch. There is no reliable automatic finder. The
 defence is the page comparison against the reference site (the 4.3.0 release on PHP 5.6), which is why that is
-the next piece of test infrastructure to build, and tests of the privacy rules in particular.
+the reference site was built, and after it the tests of the privacy rules (101).

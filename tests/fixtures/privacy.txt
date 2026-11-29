@@ -1,0 +1,97 @@
+# What each kind of user is shown of every person and family in sample.ged, as PhpGedView 4.3.0 decides it with
+# its default privacy settings. One line each: user | record | the kinds of fact shown, or that it is private.
+# tests/privacy.php holds a site against this file; tests/reference/moved.sh holds PhpGedView 4.3.0 against it.
+#
+# visitor: not signed in. member: signed in, may see the tree. relative: the same, but is Erik Peterson (I8) and
+# is shown living people only one step away in the tree. admin: the administrator.
+#
+# Who is taken to be alive: I6 to I10. Nobody else has a date of death but I13 and I16, who have no dates at
+# all and are taken to be dead from the dates of a husband and of parents.
+visitor  | I1  | NAME SEX BIRT DEAT FAMS
+visitor  | I2  | NAME SEX BIRT DEAT OCCU FAMS
+visitor  | I3  | NAME SEX BIRT DEAT FAMC FAMS
+visitor  | I4  | NAME SEX BIRT DEAT FAMC
+visitor  | I5  | NAME SEX BIRT DEAT FAMS
+visitor  | I6  | private, name shown
+visitor  | I7  | private, name shown
+visitor  | I8  | private, name shown
+visitor  | I9  | private, name shown
+visitor  | I10 | private, name shown
+visitor  | I11 | NAME SEX BIRT DEAT OCCU NOTE OBJE FAMS
+visitor  | I12 | NAME SEX DEAT NOTE FAMS FAMS
+visitor  | I13 | NAME FAMS
+visitor  | I14 | NAME SEX BIRT DEAT FAMC
+visitor  | I15 | NAME SEX BIRT DEAT FAMC
+visitor  | I16 | NAME SEX FAMC
+visitor  | F1  | HUSB WIFE CHIL CHIL MARR SOUR
+visitor  | F2  | HUSB WIFE CHIL MARR
+visitor  | F3  | private
+visitor  | F4  | private
+visitor  | F5  | HUSB WIFE CHIL CHIL MARR DIV
+visitor  | F6  | HUSB WIFE CHIL MARR
+member   | I1  | NAME SEX BIRT DEAT FAMS
+member   | I2  | NAME SEX BIRT DEAT OCCU FAMS
+member   | I3  | NAME SEX BIRT DEAT FAMC FAMS
+member   | I4  | NAME SEX BIRT DEAT FAMC
+member   | I5  | NAME SEX BIRT DEAT FAMS
+member   | I6  | NAME SEX BIRT FAMC FAMS
+member   | I7  | NAME SEX BIRT FAMS
+member   | I8  | NAME SEX BIRT FAMC
+member   | I9  | NAME SEX BIRT FAMC FAMS
+member   | I10 | NAME SEX BIRT FAMC
+member   | I11 | NAME SEX BIRT DEAT OCCU NOTE OBJE FAMS
+member   | I12 | NAME SEX DEAT NOTE FAMS FAMS
+member   | I13 | NAME FAMS
+member   | I14 | NAME SEX BIRT DEAT FAMC
+member   | I15 | NAME SEX BIRT DEAT FAMC
+member   | I16 | NAME SEX FAMC
+member   | F1  | HUSB WIFE CHIL CHIL MARR SOUR
+member   | F2  | HUSB WIFE CHIL MARR
+member   | F3  | HUSB WIFE CHIL CHIL MARR
+member   | F4  | WIFE CHIL
+member   | F5  | HUSB WIFE CHIL CHIL MARR DIV
+member   | F6  | HUSB WIFE CHIL MARR
+relative | I1  | NAME SEX BIRT DEAT FAMS
+relative | I2  | NAME SEX BIRT DEAT OCCU FAMS
+relative | I3  | NAME SEX BIRT DEAT FAMC FAMS
+relative | I4  | NAME SEX BIRT DEAT FAMC
+relative | I5  | NAME SEX BIRT DEAT FAMS
+relative | I6  | NAME SEX BIRT FAMC FAMS
+relative | I7  | NAME SEX BIRT FAMS
+relative | I8  | NAME SEX BIRT FAMC
+relative | I9  | NAME SEX BIRT FAMC FAMS
+relative | I10 | private, name shown
+relative | I11 | NAME SEX BIRT DEAT OCCU NOTE OBJE FAMS
+relative | I12 | NAME SEX DEAT NOTE FAMS FAMS
+relative | I13 | NAME FAMS
+relative | I14 | NAME SEX BIRT DEAT FAMC
+relative | I15 | NAME SEX BIRT DEAT FAMC
+relative | I16 | NAME SEX FAMC
+relative | F1  | HUSB WIFE CHIL CHIL MARR SOUR
+relative | F2  | HUSB WIFE CHIL MARR
+relative | F3  | HUSB WIFE CHIL CHIL MARR
+relative | F4  | WIFE CHIL
+relative | F5  | HUSB WIFE CHIL CHIL MARR DIV
+relative | F6  | HUSB WIFE CHIL MARR
+admin    | I1  | NAME SEX BIRT DEAT FAMS
+admin    | I2  | NAME SEX BIRT DEAT OCCU FAMS
+admin    | I3  | NAME SEX BIRT DEAT FAMC FAMS
+admin    | I4  | NAME SEX BIRT DEAT FAMC
+admin    | I5  | NAME SEX BIRT DEAT FAMS
+admin    | I6  | NAME SEX BIRT FAMC FAMS
+admin    | I7  | NAME SEX BIRT FAMS
+admin    | I8  | NAME SEX BIRT FAMC
+admin    | I9  | NAME SEX BIRT FAMC FAMS
+admin    | I10 | NAME SEX BIRT FAMC
+admin    | I11 | NAME SEX BIRT DEAT OCCU NOTE OBJE FAMS
+admin    | I12 | NAME SEX DEAT NOTE FAMS FAMS
+admin    | I13 | NAME FAMS
+admin    | I14 | NAME SEX BIRT DEAT FAMC
+admin    | I15 | NAME SEX BIRT DEAT FAMC
+admin    | I16 | NAME SEX FAMC
+admin    | F1  | HUSB WIFE CHIL CHIL MARR SOUR
+admin    | F2  | HUSB WIFE CHIL MARR
+admin    | F3  | HUSB WIFE CHIL CHIL MARR
+admin    | F4  | WIFE CHIL
+admin    | F5  | HUSB WIFE CHIL CHIL MARR DIV
+admin    | F6  | HUSB WIFE CHIL MARR

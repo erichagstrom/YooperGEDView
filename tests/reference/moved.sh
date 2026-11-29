@@ -35,7 +35,7 @@ export DB_TYPE=mysql DB_HOST=127.0.0.1 DB_PORT=${REFERENCE_DB_PORT:-3399} DB_NAM
 yooper upgrade-from-pgv --index="$work/site/app/index" > "$work/report" 2>&1
 cat "$work/report"
 said "The tables are at version 14." "the dry run finds the tables PhpGedView 4.3.0 made"
-said "2 have a password stored the way PhpGedView stored it" "the dry run finds the old passwords"
+said "4 have a password stored the way PhpGedView stored it" "the dry run finds the old passwords"
 said "1 user chose a language other than English" "the dry run finds the user with another language"
 said "tables hold text in a character set other than utf8mb4" "the dry run finds the latin1 tables"
 said "sample.ged_conf.php: settings only." "the settings file PhpGedView wrote is taken for what it is"
@@ -63,6 +63,10 @@ if printf 'moved-admin-password\n' | yooper set-password admin > "$work/report" 
 else result other "the administrator is given a new password: $(head -n 1 "$work/report")"; fi
 sign_in "$work/admin" admin "moved-admin-password"
 if signed_in "$work/admin"; then result ok "the administrator signs in with the new password"; else result other "the administrator signs in with the new password"; fi
+for member in member relative; do
+  if printf 'test-member-password\n' | yooper set-password "$member" > "$work/report" 2>&1; then result ok "$member is given a new password"
+  else result other "$member is given a new password: $(head -n 1 "$work/report")"; fi
+done
 
 for page in $(pages pages-visitor.txt); do check visitor "$page"; done
 for page in $(pages pages-visitor.txt) $(pages pages-admin.txt); do check admin "$page"; done
@@ -80,6 +84,14 @@ expect visitor "individual.php?action=ajax&pid=I2&tab=2" lacks "say the Björks"
 # shellcheck disable=SC2016
 collations=$(compose exec -T db sh -c 'MYSQL_PWD="$MARIADB_PASSWORD" mariadb -N -u"$MARIADB_USER" -e "SELECT DISTINCT TABLE_COLLATION FROM information_schema.TABLES WHERE TABLE_SCHEMA = \"moved\""' | tr '\n' ' ')
 if [ "$collations" = "utf8mb4_swedish_ci " ]; then result ok "every table is utf8mb4_swedish_ci"; else result other "every table is utf8mb4_swedish_ci: $collations"; fi
+
+# Who is shown what. First PhpGedView itself is held against the answers written down in tests/fixtures/privacy.txt:
+# what stands there is what that release decides. Then the moved site, whose pages are also read for private dates.
+# This comes before the pages are compared: the list of users says when each last signed in, and now each has, on both.
+if php "$here/privacy.php" "http://127.0.0.1:${REFERENCE_PORT:-8098}" "test-admin-password" --answers-only > "$work/privacy" 2>&1; then result ok "PhpGedView shows each kind of user what is written down: $(tail -n 1 "$work/privacy")"
+else result other "PhpGedView shows each kind of user what is written down"; cat "$work/privacy"; fi
+if php "$here/privacy.php" "$base" "moved-admin-password" > "$work/privacy" 2>&1; then result ok "the moved site shows each kind of user the same: $(tail -n 1 "$work/privacy")"
+else result other "the moved site shows each kind of user the same"; cat "$work/privacy"; fi
 
 # What a person reads on each page, here and on the reference site.
 if php "$here/reference/compare.php" "http://127.0.0.1:${REFERENCE_PORT:-8098}" "$base" "moved-admin-password"; then result ok "the pages read as they do on PhpGedView, but for the explained differences"

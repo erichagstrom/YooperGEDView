@@ -32,7 +32,7 @@ loadLangFile('pgv_confighelp');
 
 // Only admin users can access this page
 if (!PGV_USER_IS_ADMIN) {
-	$loginURL = "$LOGIN_URL?url=".urlencode(PGV_SCRIPT_NAME."?".$QUERY_STRING);
+	$loginURL = "$LOGIN_URL?url=".urlencode(PGV_SCRIPT_NAME.($QUERY_STRING=="" ? "" : "?".$QUERY_STRING));
 	header("Location: $loginURL");
 	exit;
 }

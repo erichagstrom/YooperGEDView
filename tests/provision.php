@@ -13,6 +13,9 @@ declare(strict_types=1);
 // tests/fixtures/sample.ged through the program's own pages, the way a person would.
 // Test credentials only: user "admin", password "test-admin-password". A second user, "legacy", has the same
 // password stored the way PhpGedView 4.3.0 stored it (MD5-crypt), which must no longer be accepted.
+// Two more users are not administrators and may see the tree: "member", and "relative", who is Erik Peterson
+// (I8) in the tree and is shown living people only when they are close relatives. Their password is
+// "test-member-password". tests/privacy.php asks the site what each of them is shown.
 
 use YooperGEDView\Console\Yooper;
 use YooperGEDView\Database\ConnectionFactory;
@@ -23,6 +26,15 @@ require __DIR__ . '/browser.php';
 const ADMIN_USER = 'admin';
 const ADMIN_PASSWORD = 'test-admin-password';
 const LEGACY_USER = 'legacy';
+const MEMBER_PASSWORD = 'test-member-password';
+// What makes each further user what they are: settings of the user, and settings of the user for the tree.
+const MEMBERS = [
+    'member' => [['firstname' => 'Test', 'lastname' => 'Member', 'email' => 'member@example.com'], []],
+    'relative' => [
+        ['firstname' => 'Test', 'lastname' => 'Relative', 'email' => 'relative@example.com', 'relationship_privacy' => 'Y', 'max_relation_path' => '1'],
+        ['gedcomid' => 'I8', 'rootid' => 'I8'],
+    ],
+];
 const TREE_FILE = 'sample.ged';
 
 function fail(string $message): never
@@ -36,14 +48,51 @@ function fail(string $message): never
  *
  * @param array<string, string> $settings further settings of the user, by name
  */
-function createLegacyUser(PDO $database, string $userName = LEGACY_USER, array $settings = []): void
+function createLegacyUser(PDO $database, string $userName = LEGACY_USER, array $settings = [], string $password = ADMIN_PASSWORD): string
 {
     $database->prepare('INSERT INTO pgv_user (user_name, password) VALUES (?, ?)')
-        ->execute([$userName, crypt(ADMIN_PASSWORD, '$1$padpadpa$')]);
-    $userId = $database->lastInsertId();
+        ->execute([$userName, crypt($password, '$1$padpadpa$')]);
+    $userId = (string) $database->lastInsertId();
     $insert = $database->prepare('INSERT INTO pgv_user_setting (user_id, setting_name, setting_value) VALUES (?, ?, ?)');
     foreach ($settings + ['canadmin' => 'Y', 'verified' => 'yes', 'verified_by_admin' => 'yes'] as $name => $value) {
         $insert->execute([$userId, $name, $value]);
+    }
+
+    return $userId;
+}
+
+/**
+ * The users who are not administrators and may see the tree. The old release takes the password as it is stored
+ * here; this program does not, so there each is given one the way an administrator would: "bin/yooper set-password".
+ *
+ * @param array<string, string>|null $settings where the site's database is, as bin/yooper takes it; null on the old release
+ */
+function createMembers(PDO $database, ?array $settings): void
+{
+    $tree = $database->query('SELECT gedcom_id FROM pgv_gedcom ORDER BY gedcom_id');
+    $treeId = $tree === false ? false : $tree->fetchColumn();
+    // An unfinished question keeps SQLite's file locked against "bin/yooper", which opens it a second time.
+    $tree = null;
+    if ($treeId === false) {
+        fail('there is no tree for the members to see');
+    }
+    $insert = $database->prepare('INSERT INTO pgv_user_gedcom_setting (user_id, gedcom_id, setting_name, setting_value) VALUES (?, ?, ?, ?)');
+    foreach (MEMBERS as $userName => [$ofUser, $forTree]) {
+        $userId = createLegacyUser($database, $userName, $ofUser + ['canadmin' => 'N', 'language' => 'english'], MEMBER_PASSWORD);
+        foreach ($forTree + ['canedit' => 'access'] as $name => $value) {
+            $insert->execute([$userId, $treeId, $name, $value]);
+        }
+        if ($settings !== null) {
+            $password = fopen('php://memory', 'r+');
+            if ($password === false) {
+                fail('cannot hold the password in memory');
+            }
+            fwrite($password, MEMBER_PASSWORD . "\n");
+            rewind($password);
+            if ((new Yooper(time()))->run(['set-password', $userName], $settings, $password, STDERR, STDERR) !== Yooper::OK) {
+                fail('bin/yooper set-password failed for ' . $userName);
+            }
+        }
     }
 }
 
@@ -88,8 +137,10 @@ function recordOf(string $id): string
 function treeIsImported(PDO $database): bool
 {
     $statement = $database->query("SELECT setting_value FROM pgv_gedcom_setting WHERE setting_name = 'imported'");
+    $imported = $statement !== false && (bool) $statement->fetchColumn();
+    $statement = null;
 
-    return $statement !== false && (bool) $statement->fetchColumn();
+    return $imported;
 }
 
 if ($argc !== 3) {
@@ -150,6 +201,8 @@ for ($step = 0; $step < 10 && !treeIsImported($database); $step++) {
 if (!treeIsImported($database)) {
     fail('the sample tree was not imported');
 }
+
+createMembers($database, $oldRelease ? null : $settings);
 
 if ($oldRelease) {
     // An edit that waits for an administrator to accept it, made on PhpGedView itself: the pending changes file
