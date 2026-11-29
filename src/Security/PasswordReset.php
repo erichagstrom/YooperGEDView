@@ -24,13 +24,32 @@ final readonly class PasswordReset
      */
     public function request(int $userId, int $now): ?string
     {
-        if ($now - $this->requests->newestTimeForUser($userId) < self::WAIT_SECONDS) {
+        // A link handed out by an administrator (see issue()) is recorded ahead of the clock, and is no reason
+        // to keep the user waiting.
+        $newest = $this->requests->newestTimeForUser($userId);
+        if ($newest <= $now && $now - $newest < self::WAIT_SECONDS) {
             return null;
         }
         $this->requests->deleteBefore($now - self::VALID_SECONDS);
         $this->requests->deleteForUser($userId);
         $token = bin2hex(random_bytes(32));
         $this->requests->add($userId, $this->hash($token), $now);
+
+        return $token;
+    }
+
+    /**
+     * Makes a token for the user that works for as long as is asked, and forgets their earlier ones. For a link
+     * that an administrator hands to a user in person, who may not open it within the hour. There is no wait:
+     * whoever can ask for this can set the password outright.
+     */
+    public function issue(int $userId, int $now, int $validSeconds): string
+    {
+        $this->requests->deleteBefore($now - self::VALID_SECONDS);
+        $this->requests->deleteForUser($userId);
+        $token = bin2hex(random_bytes(32));
+        // Kept as the time an ordinary link would have to be made at to run out when this one should.
+        $this->requests->add($userId, $this->hash($token), $now + $validSeconds - self::VALID_SECONDS);
 
         return $token;
     }

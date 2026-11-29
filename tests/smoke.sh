@@ -46,6 +46,9 @@ expect admin "family.php?famid=F1" has "(Age 83)"
 # The test site does not let visitors ask for an account, and the "lost password" link must be there all the same.
 expect visitor "login.php" has "login_register.php?action=pwlost"
 expect visitor "login.php" lacks "login_register.php?action=register"
+# Nor does the page tell them to apply for an account with a link that is not there: it says how to get a password.
+expect visitor "login.php" lacks "apply for one"
+expect visitor "login.php" has "ask for a new one with the link below"
 expect visitor "individual.php?pid=I1" has "March 1890"
 expect visitor "individual.php?pid=I8" lacks "February 1975"
 expect visitor "family.php?famid=F3" lacks "June 1970"
@@ -345,6 +348,20 @@ else result other "bin/yooper set-password runs"; fi
 sign_in "$work/after-command" admin "set-on-the-command-line"
 if signed_in "$work/after-command" && ! signed_in "$work/before-command"; then result ok "the password set on the command line works, and sessions from before it are ended"
 else result other "the password set on the command line works, and sessions from before it are ended"; fi
+
+# A user the site cannot send mail to is handed a link instead: the administrator makes it on the server and
+# passes it on. The user chooses the password, and the administrator never knows it.
+handed=$(SITE_URL="$base/" DB_TYPE=sqlite DB_NAME="$work/site/app/index/test.sqlite" "$here/../bin/yooper" password-link member --hours=48 | grep -o "$base/login_register.php?action=resetpw&token=[0-9a-f]\{64\}")
+rm -f "$work/lost"
+curl -s -o "$work/body" -A "$agent" -b "$work/lost" -c "$work/lost" "$handed"
+if [ -n "$handed" ] && grep -a -q 'name="user_password01"' "$work/body"; then result ok "bin/yooper password-link prints a link on the site's own address that offers a new password"
+else result other "bin/yooper password-link prints a link on the site's own address that offers a new password"; fi
+choose_password "${handed##*=}" "chosen-by-the-member-1" "chosen-by-the-member-1"
+if grep -a -q "Your password has been changed" "$work/body"; then result ok "the link handed out sets the password the user chose"; else result other "the link handed out sets the password the user chose"; fi
+sign_in "$work/handed" member "chosen-by-the-member-1"
+if signed_in "$work/handed"; then result ok "the user signs in with it"; else result other "the user signs in with it"; fi
+curl -s -o "$work/body" -A "$agent" -b "$work/lost" -c "$work/lost" "$handed"
+if grep -a -q "This link does not work any more" "$work/body"; then result ok "the link handed out works only once"; else result other "the link handed out works only once"; fi
 
 # Moving a PhpGedView site over. The test site is made to look as 4.3.0 would have left it, then upgraded.
 php "$here/make-site-old.php" "$work/site/app/index/test.sqlite" "$work/site/app/index"

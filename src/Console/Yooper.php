@@ -9,6 +9,8 @@ use PDOException;
 use YooperGEDView\Database\ConnectionFactory;
 use YooperGEDView\Security\PasswordHasher;
 use YooperGEDView\Security\PasswordPolicy;
+use YooperGEDView\Security\PasswordReset;
+use YooperGEDView\Security\PasswordResetRepository;
 use YooperGEDView\Upgrade\CharacterSetConverter;
 use YooperGEDView\Upgrade\LegacySiteRepository;
 use YooperGEDView\Upgrade\UpgradeFromPgv;
@@ -20,6 +22,7 @@ use YooperGEDView\User\UserRepository;
  * The command-line tool, bin/yooper. "install" creates the first administrator, which the web installer used
  * to do from a page that anyone could reach first. "set-password" gives an existing user a new password, for
  * when the link by mail cannot be used: no mail set up, or an account carried over without a usable password.
+ * "password-link" prints the same kind of link the site would mail, for the administrator to pass on.
  * "upgrade-from-pgv" prepares a copy of a PhpGedView site for this program.
  */
 final readonly class Yooper
@@ -31,10 +34,14 @@ final readonly class Yooper
     private const string USAGE = <<<'TEXT'
         Usage: bin/yooper install <user-name> --email=<address> [--first-name=<name>] [--last-name=<name>]
                bin/yooper set-password <user-name>
+               bin/yooper password-link <user-name> [--hours=<number>]
                bin/yooper upgrade-from-pgv --index=<folder> [--apply]
 
         install            Creates the site's first administrator.
         set-password       Gives an existing user a new password and signs them out everywhere.
+        password-link      Prints a link on which that user chooses a new password themselves. It works once,
+                           for 24 hours unless --hours says otherwise (1 to 168). For a user the site cannot
+                           send mail to: pass the link on yourself. Needs SITE_URL, the site's own address.
         upgrade-from-pgv   Looks over a copy of a PhpGedView 4.3.0 site (its database, and its "index" folder)
                            and says what moving it to this program involves. With --apply it makes the
                            changes that are needed before the program is started on it. Use a copy.
@@ -70,6 +77,7 @@ final readonly class Yooper
             $message = match ($arguments[0]) {
                 'install' => $this->install($this->administratorFrom(array_slice($arguments, 1)), $environment, $input),
                 'set-password' => $this->setPassword($this->userNameFrom(array_slice($arguments, 1)), $environment, $input),
+                'password-link' => $this->passwordLink(array_slice($arguments, 1), $environment),
                 'upgrade-from-pgv' => $this->upgradeFromPgv(array_slice($arguments, 1), $environment),
                 default => throw new InvalidArgumentException('Unknown command "' . $arguments[0] . '".'),
             };
@@ -133,6 +141,48 @@ final readonly class Yooper
         $users->setSetting($userId, 'session_mark', bin2hex(random_bytes(8)));
 
         return 'The password of "' . $userName . '" has been changed, and their open sessions are ended.';
+    }
+
+    /**
+     * @param list<string> $arguments
+     * @param array<string, string> $environment
+     */
+    private function passwordLink(array $arguments, array $environment): string
+    {
+        $hours = 24;
+        $userName = null;
+        foreach ($arguments as $argument) {
+            if (preg_match('/^--hours=(\d{1,3})$/', $argument, $match) === 1 && (int) $match[1] >= 1 && (int) $match[1] <= 168) {
+                $hours = (int) $match[1];
+            } elseif (str_starts_with($argument, '--') || $userName !== null) {
+                throw new InvalidArgumentException('password-link takes one user name, and --hours=<1 to 168> if wanted.');
+            } else {
+                $userName = $argument;
+            }
+        }
+        if ($userName === null) {
+            throw new InvalidArgumentException('password-link takes one user name, and --hours=<1 to 168> if wanted.');
+        }
+        // The link is built from the site's own address and from nothing else, as the ones sent by mail are.
+        $site = $environment['SITE_URL'] ?? '';
+        if (preg_match('~^https?://[^\s/?#]+(/[^\s?#]*)?$~', $site) !== 1) {
+            throw new CommandFailed('SITE_URL is not set to the site\'s own address (such as https://tree.example.org/), and a link cannot be made without it.');
+        }
+        $prefix = $this->tablePrefix($environment);
+        $database = $this->database($environment);
+        if (!(new AdministratorRepository($database, $prefix))->tablesExist()) {
+            throw new CommandFailed('The database has no tables yet. Open the site in a browser once, then run this again.');
+        }
+        $userId = (new UserRepository($database, $prefix))->idOf($userName);
+        if ($userId === null) {
+            throw new CommandFailed('There is no user called "' . $userName . '".');
+        }
+        $token = (new PasswordReset(new PasswordResetRepository($database, $prefix)))->issue($userId, $this->now, $hours * 3600);
+
+        return 'A link on which "' . $userName . '" chooses a new password. It works once, until '
+            . gmdate('j F Y, H:i', $this->now + $hours * 3600) . " UTC:\n\n  "
+            . rtrim($site, '/') . '/login_register.php?action=resetpw&token=' . $token
+            . "\n\nPass it on yourself. Whoever has it can set this account's password, so send it to them alone.";
     }
 
     /**

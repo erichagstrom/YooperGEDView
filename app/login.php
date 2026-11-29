@@ -153,17 +153,20 @@ if ($WELCOME_TEXT_AUTH_MODE!="0") {
 	loadLangFile("pgv_help");
 	print "<table class=\"center width60 ".$TEXT_DIRECTION."\"><tr><td>";
 	if (empty($help_message) || !isset($help_message)) {
+		// YooperGEDView: where visitors may not ask for an account, the text does not send them to a link
+		// that is not there; it says how to get a new password instead.
+		$welcome_text_kind = $USE_REGISTRATION_MODULE ? "" : "_closed";
 		switch ($WELCOME_TEXT_AUTH_MODE){
 			case "1":
-				$help_message = "welcome_text_auth_mode_1";
+				$help_message = "welcome_text_auth_mode_1".$welcome_text_kind;
 				print_text($help_message);
 				break;
 			case "2":
-				$help_message = "welcome_text_auth_mode_2";
+				$help_message = "welcome_text_auth_mode_2".$welcome_text_kind;
 				print_text($help_message);
 				break;
 			case "3":
-				$help_message = "welcome_text_auth_mode_3";
+				$help_message = "welcome_text_auth_mode_3".$welcome_text_kind;
 				print_text($help_message);
 				break;
 			case "4":
