@@ -7,6 +7,7 @@ namespace YooperGEDView\Console;
 use InvalidArgumentException;
 use PDOException;
 use YooperGEDView\Database\ConnectionFactory;
+use YooperGEDView\Log\SiteLog;
 use YooperGEDView\Security\PasswordHasher;
 use YooperGEDView\Security\PasswordPolicy;
 use YooperGEDView\Security\PasswordReset;
@@ -56,9 +57,28 @@ final readonly class Yooper
         The database is found through the environment: DB_TYPE (mysql, pgsql or sqlite), DB_HOST, DB_PORT,
         DB_NAME, DB_USER, DB_PASSWORD, and DB_PREFIX for the table prefix (pgv_ when not set).
 
+        set-password and password-link note what they did in the site's log (pgv-<year><month>.log in the
+        site's index folder), never the password or the link. YOOPER_INDEX names that folder when it is
+        not app/index beside this program.
+
         TEXT;
 
-    public function __construct(private int $now) {}
+    /**
+     * @param string|null $indexFolder the site's index folder, where its log is; null when what is done is not logged
+     */
+    public function __construct(private int $now, private ?string $indexFolder = null) {}
+
+    /**
+     * Notes in the site's log what was done here, and says so when that could not be written.
+     */
+    private function logged(string $what): string
+    {
+        if ($this->indexFolder === null || (new SiteLog($this->indexFolder))->add($what, $this->now)) {
+            return '';
+        }
+
+        return "\n\n(This could not be noted in the site's log.)";
+    }
 
     /**
      * @param list<string> $arguments the command line without the program's own name
@@ -142,7 +162,8 @@ final readonly class Yooper
         // A new mark ends every session the user has open: see endOtherSessions() in the program.
         $users->setSetting($userId, 'session_mark', bin2hex(random_bytes(8)));
 
-        return 'The password of "' . $userName . '" has been changed, and their open sessions are ended.';
+        return 'The password of "' . $userName . '" has been changed, and their open sessions are ended.'
+            . $this->logged('Password of user ' . $userName . ' was set on the command line (set-password)');
     }
 
     /**
@@ -190,7 +211,8 @@ final readonly class Yooper
         if (!$users->maySignIn($userId)) {
             if ($approve) {
                 $users->approve($userId);
-                $approval = "\n\n" . 'The account of "' . $userName . '" was not approved yet. It is now, so they can sign in once they have chosen a password.';
+                $approval .= $this->logged('User ' . $userName . ' was approved on the command line (password-link --approve)');
+                $approval = "\n\n" . 'The account of "' . $userName . '" was not approved yet. It is now, so they can sign in once they have chosen a password.' . $approval;
             } else {
                 $approval = "\n\n" . '! The account of "' . $userName . '" is not approved yet: with a new password they still cannot sign in.'
                     . "\n" . '  Approve it on the site (User administration, the user\'s page), or run this again with --approve,'
@@ -203,7 +225,8 @@ final readonly class Yooper
             . gmdate('j F Y, H:i', $this->now + $hours * 3600) . " UTC:\n\n  "
             . rtrim($site, '/') . '/login_register.php?action=resetpw&token=' . $token
             . "\n\nPass it on yourself. Whoever has it can set this account's password, so send it to them alone."
-            . $approval;
+            . $approval
+            . $this->logged('A link for choosing a new password was made for user ' . $userName . ' on the command line (password-link), good for ' . $hours . ' hours');
     }
 
     /**

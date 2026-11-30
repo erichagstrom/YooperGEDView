@@ -8,6 +8,8 @@ port=${PORT:-8099}
 base="http://127.0.0.1:$port"
 agent="Mozilla/5.0 (X11; Linux x86_64) Gecko/20100101 Firefox/100.0"
 work=$(mktemp -d)
+# What bin/yooper does is noted in the log of the site under test, not in this checkout's own app/index.
+export YOOPER_INDEX="$work/site/app/index"
 log="$work/results.txt"
 report() { echo "$1" | tee -a "$log"; }
 "$here/serve.sh" "$port" "$work/site" >"$work/server.log" 2>&1 &
@@ -391,6 +393,10 @@ if signed_in "$work/not-approved"; then result other "an account that is not app
 php "$here/failed-sign-ins.php" "$work/site/app/index/test.sqlite" relative --forget > /dev/null
 link_for relative --approve > "$work/link-text"
 if grep -q "It is now" "$work/link-text" && ! grep -q '^!' "$work/link-text"; then result ok "with --approve the command approves the account"; else result other "with --approve the command approves the account"; fi
+if grep -a -q "cli - bin/yooper - User relative was approved on the command line" "$work/site/app/index/"pgv-*.log && grep -a -q "cli - bin/yooper - A link for choosing a new password was made for user relative" "$work/site/app/index/"pgv-*.log; then result ok "the site's log says who was approved and that a link was made, on the command line"
+else result other "the site's log says who was approved and that a link was made, on the command line"; fi
+if grep -a -q "was changed through a link sent by mail" "$work/site/app/index/"pgv-*.log; then result other "the log does not call a link handed out one sent by mail"; else result ok "the log does not call a link handed out one sent by mail"; fi
+if grep -a -E -q "[0-9a-f]{64}|chosen-by-the" "$work/site/app/index/"pgv-*.log; then result other "neither a link nor a password is in the log"; else result ok "neither a link nor a password is in the log"; fi
 sign_in "$work/now-approved" relative "chosen-by-the-relative-1"
 if signed_in "$work/now-approved"; then result ok "and the user signs in with the password they chose"; else result other "and the user signs in with the password they chose"; fi
 link_for member > "$work/link-text"

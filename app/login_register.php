@@ -149,7 +149,7 @@ switch ($action) {
 					set_user_password($user_id, (new \YooperGEDView\Security\PasswordHasher())->hash($user_password01));
 					set_user_setting($user_id, 'pwrequested', '');
 					endOtherSessions($user_id);
-					AddToLog("Password of user ".get_user_name($user_id)." was changed through a link sent by mail");
+					AddToLog("Password of user ".get_user_name($user_id)." was changed through a one-time link (sent by mail, or made with bin/yooper password-link)");
 					print_header($pgv_lang['pw_reset_title']);
 					// YooperGEDView: a new password does not let an account in that no administrator has approved,
 					// and signing in would only say that it failed.  Whoever holds the link is told here.
