@@ -292,6 +292,7 @@ final class YooperTest extends TestCase
     public function testPasswordLinkPrintsALinkOnTheSitesOwnAddressThatLeadsToTheUser(): void
     {
         $database = $this->siteWithAnna();
+        $database->exec("INSERT INTO pgv_user_setting VALUES (1, 'verified', 'yes'), (1, 'verified_by_admin', 'yes')");
 
         $code = $this->yooper(['password-link', 'anna'], '', $this->withSite());
 
@@ -304,6 +305,56 @@ final class YooperTest extends TestCase
         // Nothing about the account changes until the link is used, and the link itself is not kept.
         self::assertSame('as-it-was', $this->storedHash($database, 'anna'));
         self::assertSame(0, (int) $database->query("SELECT COUNT(*) FROM pgv_password_reset WHERE token_hash = '" . $match[1] . "'")?->fetchColumn());
+    }
+
+    public function testPasswordLinkWarnsWhenTheAccountIsNotApprovedAndStillMakesTheLink(): void
+    {
+        $database = $this->siteWithAnna();
+        $database->exec("INSERT INTO pgv_user_setting VALUES (1, 'verified', 'yes'), (1, 'verified_by_admin', 'no')");
+
+        self::assertSame(Yooper::OK, $this->yooper(['password-link', 'anna'], '', $this->withSite()), $this->errors);
+
+        self::assertStringContainsString('! The account of "anna" is not approved yet', $this->output);
+        self::assertStringContainsString('--approve', $this->output);
+        self::assertMatchesRegularExpression('~resetpw&token=[0-9a-f]{64}$~m', $this->output);
+        self::assertSame('no', $this->settings($database)['verified_by_admin']);
+    }
+
+    public function testPasswordLinkWithApproveApprovesTheAccount(): void
+    {
+        $database = $this->siteWithAnna();
+
+        self::assertSame(Yooper::OK, $this->yooper(['password-link', 'anna', '--approve'], '', $this->withSite()), $this->errors);
+
+        self::assertStringContainsString('It is now, so they can sign in once they have chosen a password.', $this->output);
+        self::assertStringNotContainsString('!', $this->output);
+        self::assertSame('yes', $this->settings($database)['verified']);
+        self::assertSame('yes', $this->settings($database)['verified_by_admin']);
+        self::assertTrue((new UserRepository($database, 'pgv_'))->maySignIn(1));
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function accountsThatMaySignIn(): array
+    {
+        return [
+            'confirmed and approved' => ["(1, 'verified', 'yes'), (1, 'verified_by_admin', 'yes')"],
+            'an administrator, approved or not' => ["(1, 'canadmin', 'Y')"],
+        ];
+    }
+
+    #[DataProvider('accountsThatMaySignIn')]
+    public function testPasswordLinkSaysNothingOfApprovalForAnAccountThatMaySignIn(string $settings): void
+    {
+        $database = $this->siteWithAnna();
+        $database->exec('INSERT INTO pgv_user_setting VALUES ' . $settings);
+        $before = $this->settings($database);
+
+        self::assertSame(Yooper::OK, $this->yooper(['password-link', 'anna', '--approve'], '', $this->withSite()), $this->errors);
+
+        self::assertStringNotContainsString('approved', $this->output);
+        self::assertSame($before, $this->settings($database));
     }
 
     public function testPasswordLinkWorksForAsManyHoursAsAsked(): void
@@ -349,6 +400,7 @@ final class YooperTest extends TestCase
             'more than a week' => [['password-link', 'anna', '--hours=169']],
             'hours that are not a number' => [['password-link', 'anna', '--hours=soon']],
             'another option' => [['password-link', 'anna', '--forever']],
+            'approve with a value' => [['password-link', 'anna', '--approve=yes']],
         ];
     }
 

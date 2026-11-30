@@ -372,6 +372,30 @@ if signed_in "$work/handed"; then result ok "the user signs in with it"; else re
 curl -s -o "$work/body" -A "$agent" -b "$work/lost" -c "$work/lost" "$handed"
 if grep -a -q "This link does not work any more" "$work/body"; then result ok "the link handed out works only once"; else result other "the link handed out works only once"; fi
 
+# An account that no administrator has approved cannot sign in whatever its password, and signing in says only
+# that it failed. Accounts carried over from an older site are often like that. The command says so, the pages
+# behind the link say so, and with --approve the command approves the account as well.
+link_for() { SITE_URL="$base/" DB_TYPE=sqlite DB_NAME="$work/site/app/index/test.sqlite" "$here/../bin/yooper" password-link "$@"; }
+php "$here/unapprove-user.php" "$work/site/app/index/test.sqlite" relative
+link_for relative > "$work/link-text"
+handed=$(grep -o "$base/login_register.php?action=resetpw&token=[0-9a-f]\{64\}" "$work/link-text")
+if [ -n "$handed" ] && grep -q '! The account of "relative" is not approved yet' "$work/link-text"; then result ok "a link for an account that is not approved comes with a warning"
+else result other "a link for an account that is not approved comes with a warning"; fi
+rm -f "$work/lost"
+curl -s -o "$work/body" -A "$agent" -b "$work/lost" -c "$work/lost" "$handed"
+if grep -a -q "has not been approved by an administrator yet" "$work/body"; then result ok "the page behind that link says so before a password is chosen"; else result other "the page behind that link says so before a password is chosen"; fi
+choose_password "${handed##*=}" "chosen-by-the-relative-1" "chosen-by-the-relative-1"
+if grep -a -q "Your password has been changed" "$work/body" && grep -a -q "has not been approved by an administrator yet" "$work/body"; then result ok "and again once it is chosen"; else result other "and again once it is chosen"; fi
+sign_in "$work/not-approved" relative "chosen-by-the-relative-1"
+if signed_in "$work/not-approved"; then result other "an account that is not approved does not sign in"; else result ok "an account that is not approved does not sign in"; fi
+php "$here/failed-sign-ins.php" "$work/site/app/index/test.sqlite" relative --forget > /dev/null
+link_for relative --approve > "$work/link-text"
+if grep -q "It is now" "$work/link-text" && ! grep -q '^!' "$work/link-text"; then result ok "with --approve the command approves the account"; else result other "with --approve the command approves the account"; fi
+sign_in "$work/now-approved" relative "chosen-by-the-relative-1"
+if signed_in "$work/now-approved"; then result ok "and the user signs in with the password they chose"; else result other "and the user signs in with the password they chose"; fi
+link_for member > "$work/link-text"
+if grep -q "approved" "$work/link-text"; then result other "a link for an approved account says nothing of approval"; else result ok "a link for an approved account says nothing of approval"; fi
+
 # Moving a PhpGedView site over. The test site is made to look as 4.3.0 would have left it, then upgraded.
 php "$here/make-site-old.php" "$work/site/app/index/test.sqlite" "$work/site/app/index"
 yooper() { DB_TYPE=sqlite DB_NAME="$work/site/app/index/test.sqlite" "$here/../bin/yooper" "$@"; }
@@ -420,13 +444,14 @@ old_privacy "$work/hostile_priv.php"
 yooper upgrade-from-pgv --index="$index" > "$work/upgrade-look" 2>&1
 if grep -q "! sample.ged_priv.php is not a privacy file as PhpGedView writes one" "$work/upgrade-look"; then result ok "upgrade-from-pgv points out a privacy file with code in it"
 else result other "upgrade-from-pgv points out a privacy file with code in it"; fi
-expect visitor "individual.php?pid=I11" lacks "1850"
+# The whole date as the page writes it: four digits alone also turn up by chance in the tokens a page carries.
+expect visitor "individual.php?pid=I11" lacks "about 1850"
 expect visitor "individual.php?pid=I11" lacks "Björn Åkerström"
-expect moved "individual.php?pid=I11" has "1850"
+expect moved "individual.php?pid=I11" has "about 1850"
 if [ ! -e "$index/it-ran" ] && grep -a -q "Privacy settings of tree .* cannot be read" "$index/"pgv-*.log; then result ok "the code in that file did not run, and the log says the settings could not be read"
 else result other "the code in that file did not run, and the log says the settings could not be read"; fi
 old_privacy --none
-expect visitor "individual.php?pid=I11" has "1850"
+expect visitor "individual.php?pid=I11" has "about 1850"
 
 # A site that has not been told its own address mails no password link: the only address it could put in one is
 # the one the request names. A second site, started without SITE_URL, shows that.

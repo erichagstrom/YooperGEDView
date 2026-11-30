@@ -554,6 +554,18 @@ why, and what the alternative was.
     replaces it. Also here: where visitors may not ask for an account, the sign-in page no longer tells them to
     apply with "the appropriate link below", which is not there; it says how to get a new password.
 
+107. **A password link for an account that is not approved says so, three times.** Reported from the trial: a
+    link was made for an account no administrator had approved, the user chose a password, and signing in said
+    only "Unable to authenticate user". Signing in needs a confirmed mail address and an administrator's
+    approval as well as a password, and accounts carried over from an older site may lack them. Now `bin/yooper
+    password-link` warns when the account may not sign in, and with `--approve` approves it; and the page behind
+    any such link, mailed or handed out, tells the user before and after they choose the password. *Why the
+    command does not approve by itself:* approval is a decision about who gets into a tree of living people, and
+    making a link for someone is not that decision. *Why the sign-in page still says only that it failed:* that
+    message goes to anyone who types a name, and should not tell them which accounts exist and are waiting.
+    Behind a link the reader has already been given the account. The text for a link that no longer works also
+    stopped saying "more than an hour old", which is not so for one handed out.
+
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
   the media firewall is switched on for the tree. The container image does not run PHP in that folder; another

@@ -34,7 +34,7 @@ final readonly class Yooper
     private const string USAGE = <<<'TEXT'
         Usage: bin/yooper install <user-name> --email=<address> [--first-name=<name>] [--last-name=<name>]
                bin/yooper set-password <user-name>
-               bin/yooper password-link <user-name> [--hours=<number>]
+               bin/yooper password-link <user-name> [--hours=<number>] [--approve]
                bin/yooper upgrade-from-pgv --index=<folder> [--apply]
 
         install            Creates the site's first administrator.
@@ -42,6 +42,8 @@ final readonly class Yooper
         password-link      Prints a link on which that user chooses a new password themselves. It works once,
                            for 24 hours unless --hours says otherwise (1 to 168). For a user the site cannot
                            send mail to: pass the link on yourself. Needs SITE_URL, the site's own address.
+                           An account that no administrator has approved cannot sign in whatever its
+                           password: the command says so, and with --approve it approves the account too.
         upgrade-from-pgv   Looks over a copy of a PhpGedView 4.3.0 site (its database, and its "index" folder)
                            and says what moving it to this program involves. With --apply it makes the
                            changes that are needed before the program is started on it. Use a copy.
@@ -150,18 +152,22 @@ final readonly class Yooper
     private function passwordLink(array $arguments, array $environment): string
     {
         $hours = 24;
+        $approve = false;
         $userName = null;
+        $wrongUse = 'password-link takes one user name, and --hours=<1 to 168> and --approve if wanted.';
         foreach ($arguments as $argument) {
             if (preg_match('/^--hours=(\d{1,3})$/', $argument, $match) === 1 && (int) $match[1] >= 1 && (int) $match[1] <= 168) {
                 $hours = (int) $match[1];
+            } elseif ($argument === '--approve') {
+                $approve = true;
             } elseif (str_starts_with($argument, '--') || $userName !== null) {
-                throw new InvalidArgumentException('password-link takes one user name, and --hours=<1 to 168> if wanted.');
+                throw new InvalidArgumentException($wrongUse);
             } else {
                 $userName = $argument;
             }
         }
         if ($userName === null) {
-            throw new InvalidArgumentException('password-link takes one user name, and --hours=<1 to 168> if wanted.');
+            throw new InvalidArgumentException($wrongUse);
         }
         // The link is built from the site's own address and from nothing else, as the ones sent by mail are.
         $site = $environment['SITE_URL'] ?? '';
@@ -173,16 +179,31 @@ final readonly class Yooper
         if (!(new AdministratorRepository($database, $prefix))->tablesExist()) {
             throw new CommandFailed('The database has no tables yet. Open the site in a browser once, then run this again.');
         }
-        $userId = (new UserRepository($database, $prefix))->idOf($userName);
+        $users = new UserRepository($database, $prefix);
+        $userId = $users->idOf($userName);
         if ($userId === null) {
             throw new CommandFailed('There is no user called "' . $userName . '".');
+        }
+        // A password is no use to an account that may not sign in, and the site tells the user nothing more than
+        // that signing in failed. Accounts carried over from an older site are often in this state.
+        $approval = '';
+        if (!$users->maySignIn($userId)) {
+            if ($approve) {
+                $users->approve($userId);
+                $approval = "\n\n" . 'The account of "' . $userName . '" was not approved yet. It is now, so they can sign in once they have chosen a password.';
+            } else {
+                $approval = "\n\n" . '! The account of "' . $userName . '" is not approved yet: with a new password they still cannot sign in.'
+                    . "\n" . '  Approve it on the site (User administration, the user\'s page), or run this again with --approve,'
+                    . "\n" . '  which approves the account and prints a new link in place of this one.';
+            }
         }
         $token = (new PasswordReset(new PasswordResetRepository($database, $prefix)))->issue($userId, $this->now, $hours * 3600);
 
         return 'A link on which "' . $userName . '" chooses a new password. It works once, until '
             . gmdate('j F Y, H:i', $this->now + $hours * 3600) . " UTC:\n\n  "
             . rtrim($site, '/') . '/login_register.php?action=resetpw&token=' . $token
-            . "\n\nPass it on yourself. Whoever has it can set this account's password, so send it to them alone.";
+            . "\n\nPass it on yourself. Whoever has it can set this account's password, so send it to them alone."
+            . $approval;
     }
 
     /**
