@@ -444,13 +444,14 @@ old_privacy "$work/hostile_priv.php"
 yooper upgrade-from-pgv --index="$index" > "$work/upgrade-look" 2>&1
 if grep -q "! sample.ged_priv.php is not a privacy file as PhpGedView writes one" "$work/upgrade-look"; then result ok "upgrade-from-pgv points out a privacy file with code in it"
 else result other "upgrade-from-pgv points out a privacy file with code in it"; fi
-expect visitor "individual.php?pid=I11" lacks "1850"
+# The whole date as the page writes it: four digits alone also turn up by chance in the tokens a page carries.
+expect visitor "individual.php?pid=I11" lacks "about 1850"
 expect visitor "individual.php?pid=I11" lacks "Björn Åkerström"
-expect moved "individual.php?pid=I11" has "1850"
+expect moved "individual.php?pid=I11" has "about 1850"
 if [ ! -e "$index/it-ran" ] && grep -a -q "Privacy settings of tree .* cannot be read" "$index/"pgv-*.log; then result ok "the code in that file did not run, and the log says the settings could not be read"
 else result other "the code in that file did not run, and the log says the settings could not be read"; fi
 old_privacy --none
-expect visitor "individual.php?pid=I11" has "1850"
+expect visitor "individual.php?pid=I11" has "about 1850"
 
 # A site that has not been told its own address mails no password link: the only address it could put in one is
 # the one the request names. A second site, started without SITE_URL, shows that.
