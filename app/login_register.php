@@ -151,7 +151,10 @@ switch ($action) {
 					endOtherSessions($user_id);
 					AddToLog("Password of user ".get_user_name($user_id)." was changed through a link sent by mail");
 					print_header($pgv_lang['pw_reset_title']);
-					print "<div class=\"center\"><table class=\"center facts_table\"><tr><td class=\"wrap ".$TEXT_DIRECTION."\">".$pgv_lang["pw_reset_done"]."<br /><br /><a href=\"login.php\">".$pgv_lang["login"]."</a></td></tr></table></div>";
+					// YooperGEDView: a new password does not let an account in that no administrator has approved,
+					// and signing in would only say that it failed.  Whoever holds the link is told here.
+					$pw_reset_may_sign_in=(get_user_setting($user_id, 'verified')=='yes' && get_user_setting($user_id, 'verified_by_admin')=='yes' || get_user_setting($user_id, 'canadmin')=='Y');
+					print "<div class=\"center\"><table class=\"center facts_table\"><tr><td class=\"wrap ".$TEXT_DIRECTION."\">".$pgv_lang["pw_reset_done"].($pw_reset_may_sign_in ? "" : "<br /><br /><span class=\"warning\">".$pgv_lang["pw_reset_not_approved"]."</span>")."<br /><br /><a href=\"login.php\">".$pgv_lang["login"]."</a></td></tr></table></div>";
 					break;
 				}
 			}
@@ -166,6 +169,13 @@ switch ($action) {
 			<input type="hidden" name="action" value="setpw" />
 			<input type="hidden" name="token" value="<?php print $reset_token; ?>" />
 			<span class="warning"><?php print $message?></span>
+			<?php
+			// YooperGEDView: said before the password is chosen too, to whoever holds a link that works.
+			$pw_reset_user=passwordReset()->userFor((string)$reset_token, time());
+			if (!(get_user_setting($pw_reset_user, 'verified')=='yes' && get_user_setting($pw_reset_user, 'verified_by_admin')=='yes' || get_user_setting($pw_reset_user, 'canadmin')=='Y')) {
+				print "<p class=\"warning\">".$pgv_lang["pw_reset_not_approved"]."</p>";
+			}
+			?>
 			<table class="center facts_table width25">
 				<tr><td class="topbottombar" colspan="2"><?php print $pgv_lang["pw_reset_title"];?></td></tr>
 				<tr><td class="descriptionbox wrap <?php print $TEXT_DIRECTION; ?>"><?php print $pgv_lang["password"]?></td><td class="optionbox <?php print $TEXT_DIRECTION; ?>"><input type="password" name="user_password01" value="" autocomplete="new-password" /></td></tr>

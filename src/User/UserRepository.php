@@ -40,6 +40,39 @@ final readonly class UserRepository
         return is_numeric($id) ? (int) $id : null;
     }
 
+    /**
+     * One of the user's settings; null when it has no value.
+     */
+    public function setting(int $userId, string $name): ?string
+    {
+        $statement = $this->database->prepare('SELECT setting_value FROM ' . $this->settingTable . ' WHERE user_id = ? AND setting_name = ?');
+        $statement->execute([$userId, $name]);
+        $value = $statement->fetchColumn();
+        $statement->closeCursor();
+
+        return is_string($value) ? $value : null;
+    }
+
+    /**
+     * Whether signing in is open to the user once they have a password: an administrator always, anyone else
+     * when their mail address is confirmed and an administrator has approved the account. The same rule as the
+     * site's sign-in applies (authenticateUser() in the program).
+     */
+    public function maySignIn(int $userId): bool
+    {
+        return $this->setting($userId, 'canadmin') === 'Y'
+            || ($this->setting($userId, 'verified') === 'yes' && $this->setting($userId, 'verified_by_admin') === 'yes');
+    }
+
+    /**
+     * Marks the account as confirmed and approved, as an administrator does on the user's page.
+     */
+    public function approve(int $userId): void
+    {
+        $this->setSetting($userId, 'verified', 'yes');
+        $this->setSetting($userId, 'verified_by_admin', 'yes');
+    }
+
     public function setPasswordHash(int $userId, string $passwordHash): void
     {
         $this->database

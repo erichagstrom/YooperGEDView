@@ -39,6 +39,9 @@ bin/yooper password-link <user-name>                                  # for a us
 ```
 `password-link` prints a link on which that user chooses a password themselves. It works once, for 24 hours
 (`--hours=72` for longer, up to a week), and needs `SITE_URL`. Pass it on in a way only they will see.
+An account that no administrator has approved cannot sign in whatever its password, and accounts carried over
+from an older site are often like that: the command says so when it meets one, and with `--approve` it approves
+the account as well.
 The database is given through the same environment variables as for `install`. The report says what each user
 has to do, and points out anything in the old site's files that is not what PhpGedView wrote. Before the old site
 is copied, accept or reject its pending changes if you can: fewer things to carry.
