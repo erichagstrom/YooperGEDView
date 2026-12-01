@@ -566,6 +566,21 @@ why, and what the alternative was.
     Behind a link the reader has already been given the account. The text for a link that no longer works also
     stopped saying "more than an hour old", which is not so for one handed out.
 
+108. **What `bin/yooper` does to an account is noted in the site's log.** Found in testing: `password-link
+    --approve` approved an account and the site's log recorded nothing, and a password chosen through a link
+    made on the command line was logged as changed "through a link sent by mail". `set-password` and
+    `password-link` now add a line each to the log in the site's index folder, in the shape of the site's own
+    lines, with `cli` where the address goes and `bin/yooper` where the user goes: that a password was set, that
+    a link was made and for how long, that an account was approved. Never the password or the link. The site's
+    line for a password chosen through a link says "a one-time link (sent by mail, or made with bin/yooper
+    password-link)": the table of links does not record how one was made, and need not. *Where the log is:*
+    `app/index` beside the program, as it is installed and in the image, or the folder `YOOPER_INDEX` names.
+    *Run as root*, as in the image, a log file the command creates is handed to the owner of the index folder,
+    or the site could add nothing to its own log for the rest of the month. *When the log cannot be written* the
+    command still does what was asked and says the note could not be made: a password link not made because a
+    log file was missing would be the worse failure. This is not the audit log of the roadmap, which is a table
+    and a page to read it on; when that exists these lines go there.
+
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
   the media firewall is switched on for the tree. The container image does not run PHP in that folder; another

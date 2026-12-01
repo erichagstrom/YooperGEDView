@@ -11,6 +11,7 @@ use PHPUnit\Framework\TestCase;
 use YooperGEDView\Console\CommandFailed;
 use YooperGEDView\Console\Yooper;
 use YooperGEDView\Database\ConnectionFactory;
+use YooperGEDView\Log\SiteLog;
 use YooperGEDView\Security\PasswordHasher;
 use YooperGEDView\Security\PasswordPolicy;
 use YooperGEDView\Security\PasswordReset;
@@ -26,6 +27,7 @@ use YooperGEDView\User\UserRepository;
 #[CoversClass(UserRepository::class)]
 #[CoversClass(PasswordPolicy::class)]
 #[CoversClass(CommandFailed::class)]
+#[CoversClass(SiteLog::class)]
 final class YooperTest extends TestCase
 {
     private const string PASSWORD = 'a long enough password';
@@ -34,6 +36,9 @@ final class YooperTest extends TestCase
     private string $file;
 
     private string $output = '';
+
+    /** The site's index folder, where its log is; null for a run that is not to be logged. */
+    private ?string $indexFolder = null;
 
     private string $errors = '';
 
@@ -47,6 +52,24 @@ final class YooperTest extends TestCase
     protected function tearDown(): void
     {
         unlink($this->file);
+        if ($this->indexFolder !== null && is_dir($this->indexFolder)) {
+            array_map(unlink(...), glob($this->indexFolder . '/*') ?: []);
+            rmdir($this->indexFolder);
+        }
+    }
+
+    /**
+     * Gives the run an index folder of its own, and so a log.
+     */
+    private function withLog(): void
+    {
+        $this->indexFolder = $this->file . '-index';
+        mkdir($this->indexFolder);
+    }
+
+    private function log(): string
+    {
+        return (string) file_get_contents($this->indexFolder . '/pgv-' . date('Ym', self::NOW) . '.log');
     }
 
     /**
@@ -84,7 +107,7 @@ final class YooperTest extends TestCase
         fwrite($in, $input);
         rewind($in);
 
-        $code = (new Yooper(self::NOW))->run(
+        $code = (new Yooper(self::NOW, $this->indexFolder))->run(
             $arguments,
             $environment ?? ['DB_TYPE' => 'sqlite', 'DB_NAME' => $this->file],
             $in,
@@ -355,6 +378,47 @@ final class YooperTest extends TestCase
 
         self::assertStringNotContainsString('approved', $this->output);
         self::assertSame($before, $this->settings($database));
+    }
+
+    public function testWhatIsDoneOnTheCommandLineIsNotedInTheSitesLog(): void
+    {
+        $this->siteWithAnna();
+        $this->withLog();
+
+        self::assertSame(Yooper::OK, $this->yooper(['password-link', 'anna', '--approve', '--hours=48'], '', $this->withSite()), $this->errors);
+        self::assertSame(Yooper::OK, $this->yooper(['set-password', 'anna']), $this->errors);
+
+        $log = $this->log();
+        self::assertStringContainsString(date('d.m.Y H:i:s', self::NOW) . ' - cli - bin/yooper - User anna was approved on the command line (password-link --approve)', $log);
+        self::assertStringContainsString(' - A link for choosing a new password was made for user anna on the command line (password-link), good for 48 hours', $log);
+        self::assertStringContainsString(' - Password of user anna was set on the command line (set-password)', $log);
+        self::assertSame(3, substr_count($log, "\n"));
+        // Neither the link nor the password is in the log.
+        self::assertDoesNotMatchRegularExpression('/[0-9a-f]{64}/', $log);
+        self::assertStringNotContainsString(self::PASSWORD, $log);
+        self::assertStringNotContainsString('could not be noted', $this->output);
+    }
+
+    public function testAnApprovalThatWasNotNeededIsNotLoggedAsOne(): void
+    {
+        $database = $this->siteWithAnna();
+        $database->exec("INSERT INTO pgv_user_setting VALUES (1, 'verified', 'yes'), (1, 'verified_by_admin', 'yes')");
+        $this->withLog();
+
+        self::assertSame(Yooper::OK, $this->yooper(['password-link', 'anna', '--approve'], '', $this->withSite()), $this->errors);
+
+        self::assertStringNotContainsString('approved', $this->log());
+    }
+
+    public function testWithNoLogToWriteToTheCommandStillWorksAndSaysSo(): void
+    {
+        $this->siteWithAnna();
+        $this->indexFolder = $this->file . '-not-there';
+
+        self::assertSame(Yooper::OK, $this->yooper(['password-link', 'anna'], '', $this->withSite()), $this->errors);
+
+        self::assertMatchesRegularExpression('~resetpw&token=[0-9a-f]{64}$~m', $this->output);
+        self::assertStringContainsString("(This could not be noted in the site's log.)", $this->output);
     }
 
     public function testPasswordLinkWorksForAsManyHoursAsAsked(): void

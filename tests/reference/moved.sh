@@ -30,6 +30,7 @@ compose exec -T db sh -c 'MYSQL_PWD="$MARIADB_ROOT_PASSWORD" mariadb -uroot -e "
 compose exec -T db sh -c 'MYSQL_PWD="$MARIADB_PASSWORD" mariadb -u"$MARIADB_USER" moved' < "$saved/database.sql" || exit 1
 mkdir -p "$work/site/app/index"
 cp -R "$saved/index/." "$work/site/app/index/"
+export YOOPER_INDEX="$work/site/app/index"
 export DB_TYPE=mysql DB_HOST=127.0.0.1 DB_PORT=${REFERENCE_DB_PORT:-3399} DB_NAME=moved DB_USER=pgv DB_PASSWORD=for-tests-only
 
 yooper upgrade-from-pgv --index="$work/site/app/index" > "$work/report" 2>&1

@@ -18,4 +18,8 @@ require __DIR__ . '/../vendor/autoload.php';
 
 /** @var list<string> $arguments */
 $arguments = array_slice($argv, 1);
-exit((new Yooper(time()))->run($arguments, getenv(), STDIN, STDOUT, STDERR));
+// What is done here is noted in the site's log, which is in its index folder: beside this folder, as the program
+// is installed, unless YOOPER_INDEX names another one.
+$indexFolder = getenv('YOOPER_INDEX');
+exit((new Yooper(time(), is_string($indexFolder) && $indexFolder !== '' ? $indexFolder : dirname(__DIR__) . '/app/index'))
+    ->run($arguments, getenv(), STDIN, STDOUT, STDERR));
