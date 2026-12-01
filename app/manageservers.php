@@ -44,14 +44,10 @@ if (!PGV_USER_GEDCOM_ADMIN) {
 	exit;
 }
 
+// YooperGEDView: banned.php and search_engines.php in the index folder are not run.  They were how releases
+// before PhpGedView 4.3.0 kept these lists, which have been in the database since.
 $banned = array();
-if (file_exists($INDEX_DIRECTORY.'banned.php')) {
-	require($INDEX_DIRECTORY.'banned.php');
-}
 $search_engines = array();
-if (file_exists($INDEX_DIRECTORY."search_engines.php")) {
-	require($INDEX_DIRECTORY.'search_engines.php');
-}
 
 $action = safe_GET('action');
 if (empty($action)) $action = safe_POST('action');
@@ -59,7 +55,7 @@ $address = safe_GET('address');
 if (empty($address)) $address = safe_POST('address');
 $comment = safe_GET('comment');
 if (empty($comment)) $comment = safe_POST('comment');
-$comment = str_replace(array("\\", "\$", "\""), array("\\\\", "\\\$", "\\\""), $comment);
+$comment = str_replace(array("\\", "\$", "\""), array("\\\\", "\\\$", "\\\""), (string)$comment);
 
 $deleteBanned = safe_POST('deleteBanned');
 if (!empty($deleteBanned)) { // A "remove banned IP" button was pushed

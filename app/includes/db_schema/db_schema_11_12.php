@@ -109,35 +109,9 @@ if (!self::table_exists("{$TBLPREFIX}user_gedcom_setting")) {
 	);
 }
 
-// Migrate the data from gedcoms.php to these new tables
-global $INDEX_DIRECTORY;
-if (file_exists("{$INDEX_DIRECTORY}gedcoms.php")) {
-	require_once "{$INDEX_DIRECTORY}gedcoms.php";
-	if (isset($GEDCOMS) && is_array($GEDCOMS)) {
-		foreach ($GEDCOMS as $array) {
-			try {
-				self::prepare("INSERT INTO {$TBLPREFIX}gedcom (gedcom_id, gedcom_name) VALUES (?,?)")
-					->execute(array($array['id'], $array['gedcom']));
-			} catch (PDOException $ex) {
-				// Ignore duplicates
-			}
-			// insert gedcom
-			foreach ($array as $key=>$value) {
-				if ($key!='id' && $key!='gedcom' && $key!='commonsurnames') {
-					try {
-						self::prepare("INSERT INTO {$TBLPREFIX}gedcom_setting (gedcom_id, setting_name, setting_value) VALUES (?,?, ?)")
-							->execute(array($array['id'], $key, $value));
-					} catch (PDOException $ex) {
-						// Ignore duplicates
-					}
-				}
-			}
-		}
-	}
-	// TODO: Uncomment these lines before the next release
-	//@unlink("{$INDEX_DIRECTORY}gedcoms.php.delete");
-	//@rename("{$INDEX_DIRECTORY}gedcoms.php", "{$INDEX_DIRECTORY}gedcoms.php.delete");
-}
+// YooperGEDView: the list of trees is not taken from gedcoms.php in the index folder, which was done by
+// running that file.  A site older than PhpGedView 4.3.0 is opened once on 4.3.0, which does this, before it
+// is moved here ("bin/yooper upgrade-from-pgv" says so when it meets one).
 
 // Migrate the data from pgv_users into pgv_user/pgv_user_setting/pgv_user_gedcom_setting
 try {

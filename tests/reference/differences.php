@@ -33,6 +33,9 @@ return [
     ['side' => 'new', 'page' => '~^editgedcoms\.php~', 'line' => '~^(Privacy settings|Kept in the database)$~',
         'why' => 'The other half of the same: the list of trees says where the settings are now.'],
 
+    ['side' => 'old', 'page' => '~^manageservers\.php~', 'line' => '~^(Remote Servers|Add new site|Title:|Site URL/IP|Example: http://www\.remotesite\.com/phpGedView/genservice\.php\?wsdl|Database ID:|Username|Password|\[Add\])$~',
+        'why' => 'Linking to people on other PhpGedView sites was removed, and with it the form for adding such a site.'],
+
     // The old release fails on these pages and shows its own error text; this program does not.
     ['side' => 'old', 'page' => '~^medialist\.php\?action=filter$~', 'line' => '~usort\(\)|^\d Error occurred on|^\d called from line~',
         'why' => 'PhpGedView sorts a list it never made when no media matches.'],

@@ -121,6 +121,17 @@ else result other "approving a user tells them by mail, with no error on the pag
 sign_in "$work/approved" member "test-member-password"
 if signed_in "$work/approved"; then result ok "the approved user signs in"; else result other "the approved user signs in"; fi
 
+# Nothing in the index folder is run. PhpGedView ran lang_settings.php from there on every page, and banned.php
+# and search_engines.php on the page for managing sites; an old site's folder may still hold them, and whoever
+# can write to that folder could put them there.
+for name in lang_settings banned search_engines; do
+  printf '<?php file_put_contents(__DIR__ . "/%s-ran", "x");\n' "$name" > "$work/site/app/index/$name.php"
+done
+check visitor "index.php"
+check admin "manageservers.php"
+if ls "$work/site/app/index/"*-ran > /dev/null 2>&1; then result other "no PHP file in the index folder is run: $(cd "$work/site/app/index" && echo *-ran)"; else result ok "no PHP file in the index folder is run"; fi
+rm -f "$work/site/app/index/lang_settings.php" "$work/site/app/index/banned.php" "$work/site/app/index/search_engines.php"
+
 # Every report, as a web page.
 report_options="output=HTML&vars[pid]=I1&vars[famid]=F1&vars[sources]=1&vars[notes]=1&vars[pageSize]=A4&vars[maxgen]=3&vars[fonts]=dejavusans"
 report_options="$report_options&vars[name]=&vars[sortby]=NAME&vars[relatives]=child-family&type[pid]=INDI&type[famid]=FAM"

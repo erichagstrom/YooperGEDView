@@ -204,23 +204,9 @@ if (!isset($_SERVER['REQUEST_URI']))  {
 //-- load file for language settings
 require PGV_ROOT.'includes/lang_settings_std.php';
 $Languages_Default = true;
-if (file_exists($INDEX_DIRECTORY.'lang_settings.php')) {
-	$DefaultSettings = $language_settings; // Save default settings, so we can merge properly
-	require $INDEX_DIRECTORY.'lang_settings.php';
-	$ConfiguredSettings = $language_settings; // Save configured settings, same reason
-	$language_settings = array_merge($DefaultSettings, $ConfiguredSettings); // Copy new langs into config
-	// Now copy new language settings into existing configuration
-	foreach ($DefaultSettings as $lang => $settings) {
-		foreach ($settings as $key => $value) {
-			if (!isset($language_settings[$lang][$key])) {
-				$language_settings[$lang][$key] = $value;
-			}
-		}
-	}
-	unset($DefaultSettings);
-	unset($ConfiguredSettings); // We don't need these any more
-	$Languages_Default = false;
-}
+// YooperGEDView: a lang_settings.php in the index folder is not run.  PhpGedView wrote one there when an
+// administrator chose which languages a site offers, and ran it on every page; this program has English only
+// and no page that writes the file, so one that is there was left by an old site or put there by someone else.
 
 //-- build array of active languages (required for config override check)
 $pgv_lang_use = array();
