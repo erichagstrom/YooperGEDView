@@ -350,8 +350,7 @@ why, and what the alternative was.
     left alone, with a note that it may show the old site was tampered with (79). A good file is written
     out as `pgv_changes.json` and renamed.
 89. **Each tree's settings files are read and anything beyond settings is pointed out, with its line.** The
-    program still loads `*_conf.php` as PHP (until those settings move to the database; `*_priv.php` has, see
-    104), so code
+    program loaded `*_conf.php` and `*_priv.php` as PHP when this was written (it no longer does: 104, 109), so code
     in them would run. The check knows the five functions PhpGedView's own templates call and reports any
     other call, `include`, `eval`, backticks and the like. It reports; it does not block or edit. It is a
     reading aid: a determined author could hide code from it, so a file from an untrusted site should be
@@ -580,6 +579,31 @@ why, and what the alternative was.
     command still does what was asked and says the note could not be made: a password link not made because a
     log file was missing would be the worse failure. This is not the audit log of the roadmap, which is a table
     and a page to read it on; when that exists these lines go there.
+
+109. **A tree's settings are data, like its privacy settings (104).** `index/<tree>_conf.php` was the bigger of
+    the two: the settings page built it with 142 text replacements that put what the form sent between the
+    quotes of a PHP file, and thirteen places ran the file. A quote in a welcome text took the site down;
+    anything after the quote ran. Now the settings are a checked value (`YooperGEDView\Tree\TreeSettings`) kept
+    as JSON in a table of their own (schema 18), and the thirteen places are handed the values. *Which settings
+    there are, and of what kind,* comes from the file the program ships with the defaults (`config_gedcom.php`,
+    147 settings: 83 texts, 63 on or off, one level), read as text by the same reader as the old files. A
+    setting added there is a setting everywhere; a name that is no longer a setting is dropped when read. *The
+    settings page still builds its text the old way, and the text is then read, not run.* Rewriting 142 lines of
+    form handling by hand, with no request object yet, would have been the larger risk; reading the text back
+    token by token checks every value and refuses anything that is not a setting, so a form can no longer put
+    code anywhere, and a quote in a text is an error on the page with nothing saved. The form handling goes with
+    the request object (Phase 2, open). *A file left by PhpGedView* is read the first time the tree's settings
+    are wanted, and saved. It must hold settings, each a plain value, and the few fixed lines both guards and
+    the release wrote around them. With anything else in it, it is not used: the tree has the program's defaults
+    with everything behind a sign-in, and the log says so. *Why the defaults behind a sign-in:* there is no
+    stricter setting for a tree than requiring a sign-in, and unlike the privacy file's case the rest of the
+    defaults have to be used for the pages to work at all. *Tested* by the smoke test, whose test site is set up
+    through the settings page; by a file that PhpGedView 4.3.0 itself wrote, taken over on the moved site with
+    every compared page reading as before; by a file with a line of code added (not run, tree behind a sign-in,
+    log written); and by unit tests of what is refused. *Found on the way and fixed:* with the shipped defaults
+    as a tree's settings, the contact link passed nothing where a text was wanted, a deprecation on PHP 8.1 and
+    later. *Not done:* `config.php`, the site's own settings, is still a PHP file; the old `_conf.php` files are
+    left where they are.
 
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless

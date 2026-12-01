@@ -277,7 +277,8 @@ final class UpgradeFromPgvTest extends TestCase
 
         [, $output] = $this->upgrade();
 
-        self::assertStringContainsString('! other.ged_conf.php holds more than settings.', $output);
+        self::assertStringContainsString('! other.ged_conf.php holds more than settings: Line 8 ', $output);
+        self::assertStringContainsString('It is never run.', $output);
         self::assertStringContainsString('line 8: calls system()', $output);
         self::assertStringContainsString('sample.ged_conf.php: settings only.', $output);
     }

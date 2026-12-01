@@ -92,7 +92,7 @@ class stats_ui extends stats
 				}
 				else {
 					if(displayDetailsById($favorite['gid'], $favorite['type'])) {
-						require $INDEX_DIRECTORY.$GEDCOM.'_conf.php';
+						foreach (tree_settings_for_code(get_id_from_gedcom($GEDCOM)) as $tree_setting_name=>$tree_setting_value) { $$tree_setting_name=$tree_setting_value; }
 
 						switch($favorite['type']) {
 							case 'INDI':
@@ -124,7 +124,7 @@ class stats_ui extends stats
 						}
 						if(!$isged) {
 							$GEDCOM = $mygedcom;
-							require $INDEX_DIRECTORY.$GEDCOM.'_conf.php';
+							foreach (tree_settings_for_code(get_id_from_gedcom($GEDCOM)) as $tree_setting_name=>$tree_setting_value) { $$tree_setting_name=$tree_setting_value; }
 						}
 					}
 				}

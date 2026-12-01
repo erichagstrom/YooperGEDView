@@ -28,8 +28,8 @@ return [
     ['side' => 'old', 'page' => '~^statistics\.php~', 'line' => '~^(Individual distribution chart|Highest population|Lowest population|Nobody at all)$~',
         'why' => 'The map of where people lived was drawn by sending the tree\'s numbers to Google; that was removed.'],
 
-    ['side' => 'old', 'page' => '~^(editgedcoms|edit_privacy)\.php~', 'line' => '~^(Privacy file|\(?\x{200E}?\./index/sample\.ged_priv\.php\)?)$~u',
-        'why' => 'A tree\'s privacy settings are no longer a PHP file in the index folder that the settings page writes and every page runs.'],
+    ['side' => 'old', 'page' => '~^(editgedcoms|edit_privacy)\.php~', 'line' => '~^(Privacy file|\(?\x{200E}?\./index/sample\.ged_(priv|conf)\.php\)?)$~u',
+        'why' => 'A tree\'s settings and privacy settings are no longer PHP files in the index folder that the settings pages write and every page runs.'],
     ['side' => 'new', 'page' => '~^editgedcoms\.php~', 'line' => '~^(Privacy settings|Kept in the database)$~',
         'why' => 'The other half of the same: the list of trees says where the settings are now.'],
 

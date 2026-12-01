@@ -111,7 +111,7 @@ function print_user_favorites($block, $config, $side, $index) {
 				$content .= "<a href=\"".$favorite["url"]."\">".PrintReady($favorite["title"])."</a>";
 				$content .= "<br />".PrintReady($favorite["note"]);
 			} else {
-				require $INDEX_DIRECTORY.$GEDCOM.'_conf.php';
+				foreach (tree_settings_for_code(get_id_from_gedcom($GEDCOM)) as $tree_setting_name=>$tree_setting_value) { $$tree_setting_name=$tree_setting_value; }
 				$indirec = find_gedcom_record($favorite["gid"], PGV_GED_ID);
 				if ($favorite["type"]=="INDI") {
 					$content .= "<div id=\"box".$favorite["gid"].".0\" class=\"person_box";
@@ -139,7 +139,7 @@ function print_user_favorites($block, $config, $side, $index) {
 			$content .= "</div>";
 			$content .= "</td></tr>";
 			$GEDCOM = $mygedcom;
-			require $INDEX_DIRECTORY.$GEDCOM.'_conf.php';
+			foreach (tree_settings_for_code(get_id_from_gedcom($GEDCOM)) as $tree_setting_name=>$tree_setting_value) { $$tree_setting_name=$tree_setting_value; }
 		}
 		$content .= "</table>";
 	}

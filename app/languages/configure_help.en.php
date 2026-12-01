@@ -190,6 +190,7 @@ $pgv_lang["ged_config"]			= "Configuration file";
 $pgv_lang["ged_search"]			= "SearchLog files";
 $pgv_lang["ged_change"]			= "ChangeLog files";
 $pgv_lang["ged_privacy"]		= "Privacy settings";
+$pgv_lang["settings_in_database"]	= "Kept in the database";
 $pgv_lang["privacy_in_database"]	= "Kept in the database";
 $pgv_lang["disabled"]			= "Disabled";
 $pgv_lang["mouseover"]			= "On Mouse Over";

@@ -48,7 +48,7 @@ define('PGV_DEBUG_PRIV', false);
 define('PGV_ERROR_LEVEL', 2); // 0=none, 1=minimal, 2=full
 
 // Required version of database tables/columns/indexes/etc.
-define('PGV_SCHEMA_VERSION', 17);
+define('PGV_SCHEMA_VERSION', 18);
 
 // Environmental requirements
 define('PGV_REQUIRED_PHP_VERSION',     '8.3.0');
@@ -489,7 +489,8 @@ try {
 	define('PGV_GEDCOM', $GEDCOM);
 	define('PGV_GED_ID', $ged_id);
 	load_privacy_file(PGV_GED_ID);
-	require get_config_file(PGV_GED_ID); // Load current gedcom settings
+	// YooperGEDView: the tree's settings are data in the database, not a PHP file that is run here.
+	foreach (tree_settings_for_code(PGV_GED_ID) as $tree_setting_name=>$tree_setting_value) { $$tree_setting_name=$tree_setting_value; }
 } catch (PDOException $ex) {
 	// No DB available?
 	require 'privacy.php';

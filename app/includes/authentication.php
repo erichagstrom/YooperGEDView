@@ -477,7 +477,7 @@ function AddToSearchLog($LogString, $allgeds) {
 	foreach ($allgeds as $ged_id=>$ged_name) {
 		if (count($all_geds)) {
 			// If we have more than one gedcom, then need to load the settings
-			require get_config_file($ged_id); // Note: load locally, not globally
+			foreach (tree_settings_for_code($ged_id) as $tree_setting_name=>$tree_setting_value) { $$tree_setting_name=$tree_setting_value; } // Note: load locally, not globally
 		}
 		switch ($SEARCHLOG_CREATE) {
 		case 'none':
@@ -526,7 +526,7 @@ function AddToChangeLog($LogString, $ged="") {
 	$oldged = $GEDCOM;
 	$GEDCOM = $ged;
 	if ($ged!=$oldged)
-		include(get_config_file());
+		foreach (tree_settings_for_code(PGV_GED_ID) as $tree_setting_name=>$tree_setting_value) { $$tree_setting_name=$tree_setting_value; }
 	if ($CHANGELOG_CREATE != "none") {
 		$REMOTE_ADDR = $_SERVER['REMOTE_ADDR'];
 		if (empty($CHANGELOG_CREATE))
@@ -551,7 +551,7 @@ function AddToChangeLog($LogString, $ged="") {
 	}
 	$GEDCOM = $oldged;
 	if ($ged!=$oldged)
-		include(get_config_file());
+		foreach (tree_settings_for_code(PGV_GED_ID) as $tree_setting_name=>$tree_setting_value) { $$tree_setting_name=$tree_setting_value; }
 }
 
 //----------------------------------- addMessage
