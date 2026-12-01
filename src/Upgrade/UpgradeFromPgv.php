@@ -8,6 +8,8 @@ use PDOException;
 use YooperGEDView\Privacy\LegacyPrivacyFile;
 use YooperGEDView\Privacy\UnreadableSettings;
 use YooperGEDView\Security\PasswordHasher;
+use YooperGEDView\Tree\LegacyTreeSettingsFile;
+use YooperGEDView\Tree\UnreadableTreeSettings;
 
 /**
  * Looks over a copy of a PhpGedView 4.3.0 site, says what moving it to this program involves, and, when told
@@ -30,6 +32,7 @@ final readonly class UpgradeFromPgv
         private PasswordHasher $hasher = new PasswordHasher(),
         private ?CharacterSetConverter $characterSets = null,
         private LegacyPrivacyFile $privacyFile = new LegacyPrivacyFile(),
+        private LegacyTreeSettingsFile $settingsFile = new LegacyTreeSettingsFile(),
     ) {}
 
     /**
@@ -121,20 +124,22 @@ final readonly class UpgradeFromPgv
         if ($settingsFiles === [] && $privacyFiles === []) {
             $report[] = '  None found in ' . $this->indexFolder . '.';
         }
+        // A tree's settings and its privacy settings are no longer files that are run. The program reads each as
+        // text the first time it needs the tree's settings and keeps them in the database from then on.
         foreach ($settingsFiles as $file) {
-            $findings = $this->inspector->findings((string) file_get_contents($file));
-            if ($findings === []) {
-                $report[] = '  ' . basename($file) . ': settings only.';
-            } else {
-                $report[] = '  ! ' . basename($file) . ' holds more than settings. This program loads the file, so read it before going on:';
-                foreach ($findings as $finding) {
+            $text = (string) file_get_contents($file);
+            try {
+                $this->settingsFile->read($text);
+                $report[] = '  ' . basename($file) . ': settings only. They are taken into the database the first time the site is opened; the file is not used after that.';
+            } catch (UnreadableTreeSettings $exception) {
+                $report[] = '  ! ' . basename($file) . ' holds more than settings: ' . $exception->getMessage();
+                $report[] = '      It is never run. Until an administrator saves this tree\'s settings again, the tree has the program\'s defaults, with everything behind a sign-in.';
+                foreach ($this->inspector->findings($text) as $finding) {
                     $report[] = '      ' . $finding;
                 }
             }
         }
 
-        // A tree's privacy settings are no longer a file that is run. The program reads the file as text the
-        // first time it needs the tree's settings and keeps them in the database from then on.
         foreach ($privacyFiles as $file) {
             try {
                 $this->privacyFile->read((string) file_get_contents($file));

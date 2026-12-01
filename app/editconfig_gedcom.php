@@ -204,6 +204,7 @@ if (isset($ged)) {
 			$gedcom_title = get_gedcom_setting($ged_id, 'title');
 		}
 		$gedcom_config = get_config_file($ged_id);
+		$gedcom_settings_ged_id = $ged_id;
 		$gedcom_privacy = get_privacy_file($ged_id);
 		$FILE = $ged;
 		$oldged = $ged;
@@ -225,7 +226,12 @@ if (isset($ged)) {
 }
 $USERLANG = $LANGUAGE;
 $temp = $THEME_DIR;
-require $gedcom_config;
+// YooperGEDView: a tree's settings come from the database; only the defaults are still a file, the program's own.
+if (isset($gedcom_settings_ged_id)) {
+	foreach (tree_settings_for_code($gedcom_settings_ged_id) as $tree_setting_name=>$tree_setting_value) { $$tree_setting_name=$tree_setting_value; }
+} else {
+	require 'config_gedcom.php';
+}
 if (!isset($_POST["GEDCOMLANG"])) {
 	$GEDCOMLANG = $LANGUAGE;
 } else {
@@ -241,9 +247,12 @@ if ($action=="update") {
 	$errors = false;
 	$FILE=$GEDFILENAME;
 	$newgedcom=false;
-	$gedcom_config="config_gedcom.php";
-	if (copy($gedcom_config, $INDEX_DIRECTORY.$FILE."_conf.php")) {
+	// YooperGEDView: no settings file is made for a tree: its settings are kept in the database.
+	// A file that PhpGedView left is still named here, so that its settings can be taken over.
+	if (file_exists($INDEX_DIRECTORY.$FILE."_conf.php")) {
 		$gedcom_config = "\${INDEX_DIRECTORY}".$FILE."_conf.php";
+	} else {
+		$gedcom_config = "config_gedcom.php";
 	}
 	// YooperGEDView: no privacy file is made for a tree: its privacy settings are kept in the database.
 	// A file that PhpGedView left is still named here, so that its settings can be taken over.
@@ -490,19 +499,15 @@ if ($action=="update") {
 		$errors = true;
 	}
 	$configtext = preg_replace('/\$TIME_LIMIT\s*=\s*".*";/', "\$TIME_LIMIT = \"".$_POST["NEW_TIME_LIMIT"]."\";", $configtext);
-	$whichFile = $INDEX_DIRECTORY.$FILE."_conf.php";
-	if (!is_writable($whichFile)) {
+	// YooperGEDView: PhpGedView wrote this text to a PHP file in the index folder and ran that file on every
+	// page.  The text is now read as text, token by token: it must hold settings and nothing else, each of the
+	// kind it should be.  What it holds is saved in the database; anything else is refused and nothing changes.
+	try {
+		$tree_settings_written = (new \YooperGEDView\Tree\LegacyTreeSettingsFile())->read($configtext);
+		set_tree_settings($ged_id, \YooperGEDView\Tree\TreeSettings::fromLegacyFile($tree_settings_written, get_tree_settings_defaults()));
+	} catch (RuntimeException | InvalidArgumentException $ex) {
 		$errors = true;
-		$error_msg .= "<span class=\"error\"><b>".print_text("gedcom_config_write_error", 0, 1)."</b></span><br />";
-	}
-	$fp = @fopen($whichFile, "wb");
-	if (!$fp) {
-		$errors = true;
-		$error_msg .= "<span class=\"error\">".print_text("gedcom_config_write_error", 0, 1)."</span><br />\n";
-	}
-	else {
-		fwrite($fp, $configtext);
-		fclose($fp);
+		$error_msg .= "<span class=\"error\"><b>".$pgv_lang["settings_not_saved"]."</b> ".htmlspecialchars($ex->getMessage())."</span><br />\n";
 	}
 
 
@@ -590,9 +595,7 @@ if ($action=="update") {
 	require_once PGV_ROOT.'includes/index_cache.php';
 	clearCache();
 
-	$logline = AddToLog("Gedcom configuration ".$INDEX_DIRECTORY.$FILE."_conf.php"." updated");
-	$gedcomconfname = $FILE."_conf.php";
-	check_in($logline, $gedcomconfname, $INDEX_DIRECTORY);
+	AddToLog("Gedcom configuration of ".$FILE." updated");
 	if (!$errors) {
 		$gednews = getUserNews($FILE);
 		if (count($gednews)==0) {

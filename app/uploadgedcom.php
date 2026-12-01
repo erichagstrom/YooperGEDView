@@ -898,7 +898,7 @@ $temp = $THEME_DIR;
 $GEDCOM_FILE = get_gedcom_setting($ged_id, 'path');
 $FILE = $ged;
 $TITLE = get_gedcom_setting($ged_id, 'title');
-require get_config_file($ged_id);
+foreach (tree_settings_for_code($ged_id) as $tree_setting_name=>$tree_setting_value) { $$tree_setting_name=$tree_setting_value; }
 if ($LANGUAGE <> $_SESSION["CLANGUAGE"])
 $LANGUAGE = $_SESSION["CLANGUAGE"];
 

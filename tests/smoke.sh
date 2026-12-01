@@ -69,11 +69,11 @@ went=$(followed visitor "message.php?to=admin&method=messaging2&url=$contact&sub
 if [ "$contact" = "index.php" ] && [ "${went%% *}" = 200 ]; then result ok "the contact link on the first page opens the message form"
 else result other "the contact link on the first page opens the message form: '$contact', $went"; fi
 # The same on a site where everyone must sign in before seeing anything.
-sed -i 's/^\(.REQUIRE_AUTHENTICATION = \)false;/\1true;/' "$work/site/app/index/sample.ged_conf.php"
+php "$here/tree-setting.php" "$work/site/app/index/test.sqlite" REQUIRE_AUTHENTICATION true
 went=$(followed visitor indilist.php)
 if [ "$went" = "200 $base/login.php?url=indilist.php" ]; then result ok "where everyone must sign in, a visitor is sent to sign in"
 else result other "where everyone must sign in, a visitor is sent to sign in: $went"; fi
-sed -i 's/^\(.REQUIRE_AUTHENTICATION = \)true;/\1false;/' "$work/site/app/index/sample.ged_conf.php"
+php "$here/tree-setting.php" "$work/site/app/index/test.sqlite" REQUIRE_AUTHENTICATION false
 went=$(followed visitor indilist.php)
 if [ "$went" = "200 $base/indilist.php" ]; then result ok "none of that shut the visitor out"; else result other "none of that shut the visitor out: $went"; fi
 
@@ -423,6 +423,29 @@ if grep -a -q "I3" "$work/body" && ! grep -a -qE '(Warning|Deprecated|Notice|Fat
 else result other "after the move, the pending edit from the old site is there to accept"; fi
 check moved "individual.php?pid=I1"
 check moved "index.php"
+
+# The tree's settings were a PHP file that PhpGedView wrote and ran. The one the old site left is read as text
+# the first time the tree's settings are wanted, and they are kept in the database from then on.
+expect visitor "index.php" has "carried over from the old site"
+rm "$work/site/app/index/sample.ged_conf.php"
+expect visitor "index.php" has "carried over from the old site"
+# A settings file with anything in it but settings is not run and not used. Until an administrator saves the
+# tree's settings, it has the program's defaults with everything behind a sign-in.
+old_settings() { php "$here/old-settings-file.php" "$work/site/app/index/test.sqlite" "$work/site/app/index" "$1"; }
+{ grep -v '^?>' "$here/../app/config_gedcom.php"; echo "file_put_contents(__DIR__ . '/settings-ran', 'x');"; } > "$work/hostile_conf.php"
+old_settings "$work/hostile_conf.php"
+yooper upgrade-from-pgv --index="$work/site/app/index" > "$work/upgrade-look" 2>&1
+if grep -q "! sample.ged_conf.php holds more than settings" "$work/upgrade-look"; then result ok "upgrade-from-pgv points out a settings file with code in it"
+else result other "upgrade-from-pgv points out a settings file with code in it"; fi
+went=$(followed visitor indilist.php)
+if [ "$went" = "200 $base/login.php?url=indilist.php" ]; then result ok "a tree whose settings file has code in it is behind a sign-in"
+else result other "a tree whose settings file has code in it is behind a sign-in: $went"; fi
+if [ ! -e "$work/site/app/index/settings-ran" ] && grep -a -q "Settings of tree .* cannot be read" "$work/site/app/index/"pgv-*.log; then result ok "the code in that file did not run, and the log says the settings could not be read"
+else result other "the code in that file did not run, and the log says the settings could not be read"; fi
+check moved "index.php"
+old_settings --none
+went=$(followed visitor indilist.php)
+if [ "$went" = "200 $base/indilist.php" ]; then result ok "without that file the tree is open again"; else result other "without that file the tree is open again: $went"; fi
 
 # A tree's privacy settings were a PHP file that PhpGedView wrote and ran. Left behind by the old site, it is read
 # as text the first time the tree's settings are wanted, and they are kept in the database from then on. The file

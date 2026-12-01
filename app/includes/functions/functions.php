@@ -220,6 +220,98 @@ function get_config_file($ged_id=PGV_GED_ID) {
 }
 
 /**
+ * The settings the program ships for a tree, by name: what a tree has until its own are saved, and what says
+ * which settings there are and of what kind.  Read from config_gedcom.php, the program's own file.
+ *
+ * @return array<string, bool|int|string>
+ */
+function get_tree_settings_defaults() {
+	static $defaults=null;
+
+	if ($defaults===null) {
+		$defaults=(new \YooperGEDView\Tree\LegacyTreeSettingsFile())->read((string)file_get_contents(PGV_ROOT.'config_gedcom.php'));
+	}
+	return $defaults;
+}
+
+/**
+ * The settings of a tree.
+ *
+ * A tree with none saved has the defaults, unless PhpGedView left a settings file for it: that file is then
+ * read as text, never run, and its settings are saved as the tree's.  A file or a stored value that is not a
+ * set of settings leaves the tree at the defaults with everything behind a sign-in, and says so in the log.
+ *
+ * @param int $ged_id
+ * @return \YooperGEDView\Tree\TreeSettings
+ */
+function get_tree_settings($ged_id=PGV_GED_ID) {
+	global $TBLPREFIX, $PGV_TREE_SETTINGS;
+
+	// Asked for many times on one page: lists that span trees load each tree's settings in turn.
+	if (isset($PGV_TREE_SETTINGS[$ged_id])) {
+		return $PGV_TREE_SETTINGS[$ged_id];
+	}
+	$defaults=get_tree_settings_defaults();
+	$repository=new \YooperGEDView\Tree\TreeSettingsRepository(PGV_DB::getPDO(), $TBLPREFIX);
+	try {
+		$settings=$repository->find((int)$ged_id, $defaults);
+		if ($settings===null) {
+			$config_file=get_config_file($ged_id);
+			if ($config_file=='config_gedcom.php') {
+				$settings=\YooperGEDView\Tree\TreeSettings::fromArray(array(), $defaults);
+			} else {
+				$written=(new \YooperGEDView\Tree\LegacyTreeSettingsFile())->read((string)file_get_contents($config_file));
+				$settings=\YooperGEDView\Tree\TreeSettings::fromLegacyFile($written, $defaults);
+				$repository->save((int)$ged_id, $settings);
+			}
+		}
+		return $PGV_TREE_SETTINGS[$ged_id]=$settings;
+	} catch (RuntimeException | InvalidArgumentException $ex) {
+		static $logged=array();
+		if (!isset($logged[$ged_id]) && function_exists('AddToLog')) {
+			$logged[$ged_id]=true;
+			AddToLog("Settings of tree {$ged_id} cannot be read; it has the defaults, and everything is behind a sign-in. ".$ex->getMessage());
+		}
+		return \YooperGEDView\Tree\TreeSettings::closed($defaults);
+	}
+}
+
+/**
+ * The settings of a tree as the inherited code wants them: by the names of its variables, and with what the
+ * settings file itself used to do when it was run.
+ *
+ * @param int $ged_id
+ * @return array<string, bool|int|string>
+ */
+function tree_settings_for_code($ged_id=PGV_GED_ID) {
+	global $INDEX_DIRECTORY;
+
+	$settings=get_tree_settings($ged_id)->toArray();
+	if (!$settings['MEDIA_FIREWALL_ROOTDIR']) {
+		$settings['MEDIA_FIREWALL_ROOTDIR']=$INDEX_DIRECTORY;
+	}
+	if (substr($settings['THEME_DIR'], -1)!='/') {
+		$settings['THEME_DIR'].='/';
+	}
+	@set_time_limit((int)$settings['TIME_LIMIT']);
+	return $settings;
+}
+
+/**
+ * Save the settings of a tree.
+ *
+ * @param int $ged_id
+ * @param \YooperGEDView\Tree\TreeSettings $settings
+ */
+function set_tree_settings($ged_id, $settings) {
+	global $TBLPREFIX, $PGV_TREE_SETTINGS;
+
+	$repository=new \YooperGEDView\Tree\TreeSettingsRepository(PGV_DB::getPDO(), $TBLPREFIX);
+	$repository->save((int)$ged_id, $settings);
+	$PGV_TREE_SETTINGS[$ged_id]=$settings;
+}
+
+/**
  * print write_access option
  *
  * @param string $checkVar
