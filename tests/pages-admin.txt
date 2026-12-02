@@ -157,3 +157,4 @@ compact.php?rootid=I16
 calendar.php?cal=%40%23DHEBREW%40&day=5&month=TSH&year=5660&action=today
 search.php?action=general&query=%C3%85kerstr%C3%B6m&srindi=yes
 search.php?action=soundex&firstname=Bjorn&soundex=DaitchM
+manageservers.php

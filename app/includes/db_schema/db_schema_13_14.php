@@ -67,50 +67,10 @@ if (!self::table_exists("{$TBLPREFIX}ip_address")) {
 	);
 }
 
-// Migrate the data from banned.php and search_engines.php to the new table
-global $INDEX_DIRECTORY;
+// YooperGEDView: the lists of banned addresses and of search engines are not taken from banned.php and
+// search_engines.php in the index folder, which was done by running those files.  A site older than PhpGedView
+// 4.3.0 is opened once on 4.3.0, which does this, before it is moved here.
 
-$statement=PGV_DB::prepare("INSERT INTO {$TBLPREFIX}ip_address (ip_address, category, comment) VALUES (?, ?, ?)");
-
-if (file_exists($INDEX_DIRECTORY.'banned.php')) {
-	require $INDEX_DIRECTORY.'banned.php';
-	if (!empty($banned) && is_array($banned)) {
-		foreach ($banned as $value) {
-			try {
-				if (is_array($value)) {
-					// New format: array(ip, comment)
-					$statement->execute(array($value[0], 'banned', $value[1]));
-				} else {
-					// Old format: string(ip)
-					$statement->execute(array($value, 'banned', ''));
-				}
-			} catch (PDOException $ex) {
-				echo $ex, '<br/>';
-			}
-		}
-	}
-	@unlink($INDEX_DIRECTORY.'banned.php');
-}
-
-if (file_exists($INDEX_DIRECTORY.'search_engines.php')) {
-	require $INDEX_DIRECTORY.'search_engines.php';
-	if (!empty($search_engines) && is_array($search_engines)) {
-		foreach ($search_engines as $value) {
-			try {
-				if (is_array($value)) {
-					// New format: array(ip, comment)
-					$statement->execute(array($value[0], 'search-engine', $value[1]));
-				} else {
-					// Old format: string(ip)
-					$statement->execute(array($value, 'search-engine', ''));
-				}
-			} catch (PDOException $ex) {
-				echo $ex, '<br/>';
-			}
-		}
-	}
-	@unlink($INDEX_DIRECTORY.'search_engines.php');
-}
 
 // Update the version to indicate sucess
 set_site_setting($schema_name, $next_version);

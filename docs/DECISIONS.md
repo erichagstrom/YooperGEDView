@@ -605,6 +605,20 @@ why, and what the alternative was.
     later. *Not done:* `config.php`, the site's own settings, is still a PHP file; the old `_conf.php` files are
     left where they are.
 
+110. **No PHP file in the index folder is run.** After the trees' two settings files (104, 109), a search for
+    what else was run from there found four more. `lang_settings.php` was run on every page when it was there;
+    `banned.php` and `search_engines.php` on the page for managing sites; `gedcoms.php` and the last two again
+    by the steps that bring tables of releases older than 4.3.0 up to date. The index folder is the one folder
+    the web server may write to, an old site's copy of it comes along when a site is moved, and
+    `upgrade-from-pgv` already called these files "no longer used", which was not so. None is run now. What they
+    held: the languages a site offers (this program has English only), and lists that 4.3.0 moved into the
+    database. A site older than 4.3.0 is opened once on 4.3.0 before it is moved here, as the upgrade report
+    says, and that does what the removed steps did. Also removed: two functions nothing called any more, one
+    that wrote `lang_settings.php` and one that wrote every account with its password hash to `authenticate.php`
+    in that folder. *Not done:* a new media folder still gets an `index.php` of three fixed lines that sends a
+    visitor to the media list; the image does not run PHP there. `config.php` is the program's own file, made
+    when the image is built, and is not in a folder the server may write to.
+
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
   the media firewall is switched on for the tree. The container image does not run PHP in that folder; another
