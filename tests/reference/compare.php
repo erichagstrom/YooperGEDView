@@ -25,6 +25,9 @@ const NOT_COMPARED = [
     '/\b\d{1,2}:\d\d:\d\d ?[ap]m\b/i' => 'TIME',
     // How long ago a user last signed in.
     '/\b\d+ (?:second|minute|hour)s?(?:, \d+ (?:minute|second)s?)* ago\b/' => 'A WHILE AGO',
+    // The moment a calendar entry was asked for, which the entry carries: the two sites are asked one after the
+    // other, and now and then a second apart.
+    '/\bDTSTAMP:\d{8}T\d{6}Z?\b/' => 'DTSTAMP',
     // The made-up identifier each calendar entry gets when it is asked for.
     '/\bUID:PhpGedView-[0-9a-f-]{36}\b/' => 'UID',
     // Where on the server the site's index folder is.
