@@ -93,7 +93,9 @@ Left over from Phase 1:
 - [x] One rule for a new password in every place it can be set (12 characters); `bin/yooper set-password` for when the link by mail cannot be used
 - [x] Delete `dir_editor.php`, `editlang*.php`, `pgvinfo.php`, `config_download.php`, `install.php`, `usermigrate*.php` (and `changelanguage.php`, which depended on them)
 - [x] Uploads: every file checked by name and by content before any page sees it
-- [ ] Uploads: random stored names, media kept outside the web root and served only through the access check
+- [x] Media is served only through the access check: every address under `media/` goes to the program, which
+  applies the tree's privacy rules and its sign-in requirement before sending the file (decision 112)
+- [ ] Uploads: random stored names, media kept outside the web root
 - [x] Response headers: Content-Security-Policy, HSTS, and the three already set in Apache, sent by the program
 - [x] Nothing in a page is fetched from another site: the Google chart images are removed
 - [ ] Tighten the policy: no scripts or styles written into the HTML, no code run from text (needs the templates of Phase 4)
@@ -183,7 +185,7 @@ All of it uses made-up data (`tests/fixtures/sample.ged`), so it can live in thi
 | Unit tests (`composer test`) | PHPUnit tests of the new code in `src/` | In CI, blocking |
 | Local server (`tests/serve.sh`) | Run the program on PHP 8.3 with SQLite; no Docker or database server needed | Works |
 | Container image | Builds, starts with MariaDB, creates its tables, refuses the settings folder, sets up an administrator with `bin/yooper install`, limits sign-ins | In CI, blocking |
-| Smoke test (`tests/smoke.sh`) | 343 checks on a freshly set-up site: about 115 pages and all 19 reports as visitor and administrator, no PHP error or warning, every POST form carrying its token, nothing loaded from another site; what each may see; exports; sign-in, session and forged-request rules; what the check for break-in attempts refuses and what it lets through | In CI, blocking |
+| Smoke test (`tests/smoke.sh`) | 354 checks on a freshly set-up site: about 115 pages and all 19 reports as visitor and administrator, no PHP error or warning, every POST form carrying its token, nothing loaded from another site; what each may see; exports; sign-in, session and forged-request rules; what the check for break-in attempts refuses and what it lets through; who is sent a media file | In CI, blocking |
 | Reference site | The untouched 4.3.0 release on PHP 5.6 + MariaDB in CI, loaded with the sample tree; its database dump is the "old site" every upgrade test starts from | Done (`tests/reference/`) |
 | Page comparison | Same requests against the reference site and the current code; differences must be explained | In CI, blocking (`tests/reference/compare.php`, explanations in `differences.php`): the words on the smoke test's pages, as visitor and administrator. Still to add: more pages and more shapes of data |
 | Privacy tests | What every person and family of the sample tree shows to a visitor, a member, a member limited to close relatives and the administrator, under six sets of privacy settings that the test makes on the settings page: the defaults, names of the living for members only, the dead for members only, privacy by year, relatives only, and rules for one person, one family and one user. The answers are written down (`tests/fixtures/privacy.txt`) and 4.3.0 itself is held against them. Under each, every page of the smoke test is read as each user for a date of a record private to them and for a name hidden from them | In CI, blocking (`tests/privacy.php`, run by the smoke test and by `tests/reference/moved.sh`). Still to add: `RESN` and rules for one fact, which need records the sample tree does not have, and people on the border of being taken for dead |

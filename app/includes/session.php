@@ -689,6 +689,9 @@ if (PGV_SCRIPT_NAME!='editconfig_help.php') {
 			if ($LOGIN_URL) {
 				// Specify an absolute URL, as $LOGIN_URL could be anywhere
 				header('Location: '.$LOGIN_URL.'?url='.urlencode(PGV_SERVER_NAME.PGV_SCRIPT_PATH.$url));
+			} elseif (PGV_SCRIPT_NAME=='mediafirewall.php') {
+				// A picture's address is inside the media folder. The sign-in page is not.
+				header('Location: '.PGV_SCRIPT_PATH.'login.php?url=index.php');
 			} else {
 				header('Location: login.php?url='.urlencode($url));
 			}

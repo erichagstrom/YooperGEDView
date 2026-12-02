@@ -149,6 +149,47 @@ sign_in "$work/markup" "o'brien & sons" "whatever-it-is"
 expect admin "auditlog.php" has "o&#039;brien &amp; sons"
 expect admin "auditlog.php" lacks "o'brien & sons"
 
+# A media file is as private as the record it belongs to. Nothing under media/ is handed out as a file: every
+# such address goes to the program, which checks who is asking. PhpGedView served the folder as it was, so a
+# photograph could be had by anyone with its address, whatever the tree's privacy rules or its sign-in said.
+# got <who> <address>: the status, and whether what came back is the picture.
+picture=$(printf 'GIF89a\001\000\001\000\200\000\000\000\000\000\377\377\377!\371\004\001\000\000\000\000,\000\000\000\000\001\000\001\000\000\002\002D\001\000;' | base64)
+got() {
+  local code
+  code=$(curl -s -g -m 120 -A "$agent" -b "$work/$1" -c "$work/$1" -o "$work/media-body" -w '%{http_code}' "$base/$2")
+  if [ "$(base64 < "$work/media-body")" = "$picture" ]; then echo "$code the picture"; else echo "$code not the picture"; fi
+}
+# media_check <what> <who> <address> <expected>
+media_check() {
+  local answer
+  answer=$(got "$2" "$3")
+  if [ "$answer" = "$4" ]; then result ok "$1"; else result other "$1: $answer"; fi
+}
+# The sample tree's one media record (M1) names media/not-there.jpg and belongs to someone long dead. The file is
+# put there now, and beside it one that no record of the tree names.
+echo "$picture" | base64 -d > "$work/site/app/media/not-there.jpg"
+echo "$picture" | base64 -d > "$work/site/app/media/of-no-record.gif"
+media_check "a visitor is sent the picture of a record they may see" visitor media/not-there.jpg "200 the picture"
+media_check "a visitor is not sent a file that no record names" visitor media/of-no-record.gif "404 not the picture"
+media_check "the administrator is sent a file that no record names" admin media/of-no-record.gif "200 the picture"
+media_check "a file that is not there is not found" admin media/nothing-here.jpg "404 not the picture"
+media_check "the media folder itself is not listed" visitor media/ "404 not the picture"
+php "$here/privacy-rule.php" "$work/site/app/index/test.sqlite" M1 0
+media_check "a visitor is not sent the picture of a record that is private to them" visitor media/not-there.jpg "404 not the picture"
+media_check "the administrator is" admin media/not-there.jpg "200 the picture"
+php "$here/privacy-rule.php" "$work/site/app/index/test.sqlite" M1 --none
+php "$here/tree-setting.php" "$work/site/app/index/test.sqlite" REQUIRE_AUTHENTICATION true
+media_check "where everyone must sign in, a visitor is not sent a picture" visitor media/not-there.jpg "302 not the picture"
+sent_to=$(curl -s -g -m 120 -A "$agent" -o /dev/null -w '%{redirect_url}' "$base/media/not-there.jpg")
+case "$sent_to" in
+  "$base/login.php?"*) result ok "and is sent to the sign-in page of the site, not of a folder called media" ;;
+  *) result other "sent to the sign-in page of the site: $sent_to" ;;
+esac
+media_check "and the administrator is" admin media/not-there.jpg "200 the picture"
+php "$here/tree-setting.php" "$work/site/app/index/test.sqlite" REQUIRE_AUTHENTICATION false
+media_check "with neither rule, the visitor is sent it again" visitor media/not-there.jpg "200 the picture"
+rm -f "$work/site/app/media/not-there.jpg" "$work/site/app/media/of-no-record.gif"
+
 # Every report, as a web page.
 report_options="output=HTML&vars[pid]=I1&vars[famid]=F1&vars[sources]=1&vars[notes]=1&vars[pageSize]=A4&vars[maxgen]=3&vars[fonts]=dejavusans"
 report_options="$report_options&vars[name]=&vars[sortby]=NAME&vars[relatives]=child-family&type[pid]=INDI&type[famid]=FAM"
