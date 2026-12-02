@@ -70,6 +70,7 @@ if (!PGV_USER_GEDCOM_ADMIN) {
 	exit;
 }
 if ($action=="delete") {
+	AddToAuditLog("Tree ".$ged." deleted");
 	delete_gedcom(get_id_from_gedcom($ged));
 	// Reload this page, otherwise the page header will still reference the now-deleted gedcom
 	header("Location: editgedcoms.php");

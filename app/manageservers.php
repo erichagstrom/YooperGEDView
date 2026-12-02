@@ -101,6 +101,8 @@ if ($action=='addBanned' || $action=='addTimedBan' || $action=='addSearch' || $a
 		PGV_DB::prepare(
 			"DELETE FROM {$TBLPREFIX}ip_address WHERE ip_address=?"
 		)->execute(array($address));
+		$audit_actions=array('addBanned'=>'banned', 'addTimedBan'=>'banned until a set time', 'addSearch'=>'listed as a search engine', 'deleteBanned'=>'no longer banned', 'deleteTimedBan'=>'no longer banned until a set time', 'deleteSearch'=>'no longer listed as a search engine');
+		AddToAuditLog("Address ".$address." ".$audit_actions[$action]);
 		if ($action=='addBanned') {
 			PGV_DB::prepare(
 				"INSERT INTO {$TBLPREFIX}ip_address (ip_address, category, comment) VALUES (?, ?, ?)"

@@ -248,7 +248,7 @@ if ($action=="update") {
 		if ($privacy_settings->maxAliveAge()!=$privacy_old->maxAliveAge()) reset_isdead($privacy_ged_id);
 		// NOTE: load the new variables
 		load_privacy_file($privacy_ged_id);
-		AddToLog("Privacy settings of $GEDCOM updated");
+		AddToAuditLog("Privacy settings of $GEDCOM updated");
 	} catch (InvalidArgumentException $ex) {
 		print "<span class=\"error\">".htmlspecialchars($ex->getMessage())." ".$pgv_lang["privacy_not_saved"]."<br /></span>\n";
 	}

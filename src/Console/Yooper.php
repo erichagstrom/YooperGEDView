@@ -7,6 +7,7 @@ namespace YooperGEDView\Console;
 use InvalidArgumentException;
 use PDOException;
 use YooperGEDView\Database\ConnectionFactory;
+use YooperGEDView\Log\AuditLogRepository;
 use YooperGEDView\Log\SiteLog;
 use YooperGEDView\Security\PasswordHasher;
 use YooperGEDView\Security\PasswordPolicy;
@@ -71,8 +72,17 @@ final readonly class Yooper
     /**
      * Notes in the site's log what was done here, and says so when that could not be written.
      */
-    private function logged(string $what): string
+    private function logged(string $what, ?\PDO $database = null, string $prefix = ''): string
     {
+        // In the table the site's audit page reads, when the site has it yet: the tables are brought up to date
+        // by the site's first page, and a command run before that still does what was asked.
+        if ($database !== null) {
+            try {
+                (new AuditLogRepository($database, $prefix))->add($this->now, 'bin/yooper', 'cli', $what);
+            } catch (PDOException) {
+                // No such table yet. The line below still goes to the log file.
+            }
+        }
         if ($this->indexFolder === null || (new SiteLog($this->indexFolder))->add($what, $this->now)) {
             return '';
         }
@@ -163,7 +173,7 @@ final readonly class Yooper
         $users->setSetting($userId, 'session_mark', bin2hex(random_bytes(8)));
 
         return 'The password of "' . $userName . '" has been changed, and their open sessions are ended.'
-            . $this->logged('Password of user ' . $userName . ' was set on the command line (set-password)');
+            . $this->logged('Password of user ' . $userName . ' was set on the command line (set-password)', $database, $prefix);
     }
 
     /**
@@ -211,7 +221,7 @@ final readonly class Yooper
         if (!$users->maySignIn($userId)) {
             if ($approve) {
                 $users->approve($userId);
-                $approval .= $this->logged('User ' . $userName . ' was approved on the command line (password-link --approve)');
+                $approval .= $this->logged('User ' . $userName . ' was approved on the command line (password-link --approve)', $database, $prefix);
                 $approval = "\n\n" . 'The account of "' . $userName . '" was not approved yet. It is now, so they can sign in once they have chosen a password.' . $approval;
             } else {
                 $approval = "\n\n" . '! The account of "' . $userName . '" is not approved yet: with a new password they still cannot sign in.'
@@ -226,7 +236,7 @@ final readonly class Yooper
             . rtrim($site, '/') . '/login_register.php?action=resetpw&token=' . $token
             . "\n\nPass it on yourself. Whoever has it can set this account's password, so send it to them alone."
             . $approval
-            . $this->logged('A link for choosing a new password was made for user ' . $userName . ' on the command line (password-link), good for ' . $hours . ' hours');
+            . $this->logged('A link for choosing a new password was made for user ' . $userName . ' on the command line (password-link), good for ' . $hours . ' hours', $database, $prefix);
     }
 
     /**

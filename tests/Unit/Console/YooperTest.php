@@ -11,6 +11,7 @@ use PHPUnit\Framework\TestCase;
 use YooperGEDView\Console\CommandFailed;
 use YooperGEDView\Console\Yooper;
 use YooperGEDView\Database\ConnectionFactory;
+use YooperGEDView\Log\AuditLogRepository;
 use YooperGEDView\Log\SiteLog;
 use YooperGEDView\Security\PasswordHasher;
 use YooperGEDView\Security\PasswordPolicy;
@@ -28,6 +29,7 @@ use YooperGEDView\User\UserRepository;
 #[CoversClass(PasswordPolicy::class)]
 #[CoversClass(CommandFailed::class)]
 #[CoversClass(SiteLog::class)]
+#[CoversClass(AuditLogRepository::class)]
 final class YooperTest extends TestCase
 {
     private const string PASSWORD = 'a long enough password';
@@ -397,6 +399,31 @@ final class YooperTest extends TestCase
         self::assertDoesNotMatchRegularExpression('/[0-9a-f]{64}/', $log);
         self::assertStringNotContainsString(self::PASSWORD, $log);
         self::assertStringNotContainsString('could not be noted', $this->output);
+    }
+
+    public function testWhatIsDoneOnTheCommandLineIsAlsoInTheTableTheAuditPageReads(): void
+    {
+        $database = $this->siteWithAnna();
+        $database->exec(
+            'CREATE TABLE pgv_audit_log (audit_id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, log_time INTEGER NOT NULL,'
+            . ' user_name VARCHAR(64) NOT NULL, ip_address VARCHAR(45) NOT NULL, action VARCHAR(500) NOT NULL)',
+        );
+
+        self::assertSame(Yooper::OK, $this->yooper(['password-link', 'anna', '--approve'], '', $this->withSite()), $this->errors);
+        self::assertSame(Yooper::OK, $this->yooper(['set-password', 'anna']), $this->errors);
+
+        $entries = (new AuditLogRepository($database, 'pgv_'))->newest(10);
+        self::assertSame(
+            [
+                'Password of user anna was set on the command line (set-password)',
+                'A link for choosing a new password was made for user anna on the command line (password-link), good for 24 hours',
+                'User anna was approved on the command line (password-link --approve)',
+            ],
+            array_column($entries, 'what'),
+        );
+        self::assertSame(['bin/yooper'], array_values(array_unique(array_column($entries, 'who'))));
+        self::assertSame(['cli'], array_values(array_unique(array_column($entries, 'address'))));
+        self::assertSame(self::NOW, $entries[0]['time']);
     }
 
     public function testAnApprovalThatWasNotNeededIsNotLoggedAsOne(): void
