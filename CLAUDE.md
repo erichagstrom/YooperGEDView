@@ -17,5 +17,5 @@ These are explicit, lasting instructions. Do not ask for confirmation before fol
 - When a piece of work is ready and its checks pass locally, open a pull request to `main` without asking.
   Keep each pull request to one purpose; say what changed, why, how it was tested and what is not done.
 - After opening a pull request, watch it and fix failing checks and review comments without asking.
-- Do not merge or approve pull requests. The owner merges.
+- Merge a pull request yourself once its checks (the tests) pass; the owner no longer has to. Never merge one whose checks fail or have not finished, and never weaken a check to get it green.
 - Never weaken a check to get it green: no skipped tests, no added ignores, no lowered levels.
