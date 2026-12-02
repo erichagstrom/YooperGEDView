@@ -132,6 +132,23 @@ check admin "manageservers.php"
 if ls "$work/site/app/index/"*-ran > /dev/null 2>&1; then result other "no PHP file in the index folder is run: $(cd "$work/site/app/index" && echo *-ran)"; else result ok "no PHP file in the index folder is run"; fi
 rm -f "$work/site/app/index/lang_settings.php" "$work/site/app/index/banned.php" "$work/site/app/index/search_engines.php"
 
+# What administrators did is kept in the database and read on a page of its own, with the sign-in attempts. By
+# now this run has set the tree up, changed its privacy settings and approved a user, all as the administrator.
+expect admin "auditlog.php" has "Gedcom configuration of sample.ged updated"
+expect admin "auditlog.php" has "Privacy settings of sample.ged updated"
+expect admin "auditlog.php" has "User -&gt;member&lt;- approved"
+expect admin "admin.php" has "auditlog.php"
+# Only for site administrators: a visitor and a member are sent to sign in, and are shown none of it.
+went=$(followed visitor auditlog.php)
+if [ "$went" = "200 $base/login.php?url=auditlog.php" ]; then result ok "a visitor who asks for the audit page is sent to sign in"
+else result other "a visitor who asks for the audit page is sent to sign in: $went"; fi
+expect approved "auditlog.php" lacks "Privacy settings of"
+# What someone typed as a user name is shown as text, never as part of the page. The sign-in page takes no name
+# with < or > in it, so the name here has the other characters that mean something to a page.
+sign_in "$work/markup" "o'brien & sons" "whatever-it-is"
+expect admin "auditlog.php" has "o&#039;brien &amp; sons"
+expect admin "auditlog.php" lacks "o'brien & sons"
+
 # Every report, as a web page.
 report_options="output=HTML&vars[pid]=I1&vars[famid]=F1&vars[sources]=1&vars[notes]=1&vars[pageSize]=A4&vars[maxgen]=3&vars[fonts]=dejavusans"
 report_options="$report_options&vars[name]=&vars[sortby]=NAME&vars[relatives]=child-family&type[pid]=INDI&type[famid]=FAM"
@@ -406,6 +423,9 @@ link_for relative --approve > "$work/link-text"
 if grep -q "It is now" "$work/link-text" && ! grep -q '^!' "$work/link-text"; then result ok "with --approve the command approves the account"; else result other "with --approve the command approves the account"; fi
 if grep -a -q "cli - bin/yooper - User relative was approved on the command line" "$work/site/app/index/"pgv-*.log && grep -a -q "cli - bin/yooper - A link for choosing a new password was made for user relative" "$work/site/app/index/"pgv-*.log; then result ok "the site's log says who was approved and that a link was made, on the command line"
 else result other "the site's log says who was approved and that a link was made, on the command line"; fi
+sign_in "$work/audit" admin "set-on-the-command-line"
+expect audit "auditlog.php" has "User relative was approved on the command line"
+expect audit "auditlog.php" has "bin/yooper"
 if grep -a -q "was changed through a link sent by mail" "$work/site/app/index/"pgv-*.log; then result other "the log does not call a link handed out one sent by mail"; else result ok "the log does not call a link handed out one sent by mail"; fi
 if grep -a -E -q "[0-9a-f]{64}|chosen-by-the" "$work/site/app/index/"pgv-*.log; then result other "neither a link nor a password is in the log"; else result ok "neither a link nor a password is in the log"; fi
 sign_in "$work/now-approved" relative "chosen-by-the-relative-1"

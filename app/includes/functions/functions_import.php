@@ -1456,7 +1456,7 @@ function accept_changes($cid) {
 		if (!isset($manual_save) || $manual_save==false) {
 			write_changes();
 		}
-		$logline = AddToLog("Accepted change $cid " . $change["type"] . " into database");
+		$logline = AddToAuditLog("Accepted change $cid " . $change["type"] . " into database");
 		check_in($logline, $GEDCOM, dirname(get_gedcom_setting($ged_id, 'path')));
 		if (isset ($change["linkpid"])) {
 			accept_changes($change["linkpid"] . "_" . $GEDCOM);

@@ -36,6 +36,13 @@ return [
     ['side' => 'old', 'page' => '~^manageservers\.php~', 'line' => '~^(Remote Servers|Add new site|Title:|Site URL/IP|Example: http://www\.remotesite\.com/phpGedView/genservice\.php\?wsdl|Database ID:|Username|Password|\[Add\])$~',
         'why' => 'Linking to people on other PhpGedView sites was removed, and with it the form for adding such a site.'],
 
+    ['side' => 'new', 'page' => '~^auditlog\.php~', 'line' => '~~',
+        'why' => 'The page on which administrators read what was done to the site, and who signed in, is new.'],
+    ['side' => 'old', 'page' => '~^auditlog\.php~', 'line' => '~~',
+        'why' => 'The same: PhpGedView has no such page, and its web server says so.'],
+    ['side' => 'new', 'page' => '~^admin\.php~', 'line' => '~^What administrators did, and who signed in$~',
+        'why' => 'The same: the link to that page in the administration menu.'],
+
     // The old release fails on these pages and shows its own error text; this program does not.
     ['side' => 'old', 'page' => '~^medialist\.php\?action=filter$~', 'line' => '~usort\(\)|^\d Error occurred on|^\d called from line~',
         'why' => 'PhpGedView sorts a list it never made when no media matches.'],

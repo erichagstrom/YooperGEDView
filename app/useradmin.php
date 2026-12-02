@@ -104,7 +104,7 @@ if ($action=='deleteuser') {
 	$user_id=get_user_id($username);
 	if ($user_id!=PGV_USER_ID) {
 		delete_user($user_id);
-		AddToLog("deleted user ->{$username}<-");
+		AddToAuditLog("deleted user ->{$username}<-");
 	}
 	// User data is cached, so reload the page to ensure we're up to date
 	header("Location: useradmin.php");
@@ -140,7 +140,7 @@ if ($action=='createuser' || $action=='edituser2') {
 					if ($user_id=create_user($username, (new \YooperGEDView\Security\PasswordHasher())->hash($pass1))) {
 						set_user_setting($user_id, 'reg_timestamp', date('U'));
 						set_user_setting($user_id, 'sessiontime', '0');
-						AddToLog("User ->{$username}<- created");
+						AddToAuditLog("User ->{$username}<- created");
 					} else {
 						AddToLog("User ->{$username}<- was not created");
 						$user_id=get_user_id($username);
@@ -152,12 +152,12 @@ if ($action=='createuser' || $action=='edituser2') {
 				if ($action=='edituser2' && !empty($pass1)) {
 					set_user_password($user_id, (new \YooperGEDView\Security\PasswordHasher())->hash($pass1));
 					endOtherSessions($user_id);
-					AddToLog("User ->{$oldusername}<- had password changed");
+					AddToAuditLog("User ->{$oldusername}<- had password changed");
 				}
 				// Change username
 				if ($action=='edituser2' && $username!=$oldusername) {
 					rename_user($oldusername, $username);
-					AddToLog("User ->{$oldusername}<- renamed to ->{$username}<-");
+					AddToAuditLog("User ->{$oldusername}<- renamed to ->{$username}<-");
 					$user_id = get_user_id($username);
 				}
 				// Create/change settings that can be updated in the user's gedcom record?
@@ -186,6 +186,9 @@ if ($action=='createuser' || $action=='edituser2') {
 					set_user_gedcom_setting($user_id, $ged_id, 'gedcomid', safe_POST_xref('gedcomid'.$ged_id));
 					set_user_gedcom_setting($user_id, $ged_id, 'rootid',   safe_POST_xref('rootid'.$ged_id));
 					set_user_gedcom_setting($user_id, $ged_id, 'canedit',  safe_POST('canedit'.$ged_id,  $ALL_EDIT_OPTIONS));
+				}
+				if ($newly_verified) {
+					AddToAuditLog("User ->{$username}<- approved");
 				}
 				// If we're verifying a new user, send them a message to let them know
 				if ($newly_verified && $action=='edituser2') {
@@ -1059,7 +1062,7 @@ if ($action == "cleanup2") {
 		$var = "del_".str_replace(array(".", "-", " "), array("_", "_", "_"), $user_name);
 		if (safe_POST($var)=='yes') {
 			delete_user($user_id);
-			AddToLog("deleted user ->{$user_name}<-");
+			AddToAuditLog("deleted user ->{$user_name}<-");
 			echo $pgv_lang["usr_deleted"]; echo $user_name, "<br />";
 		} else {
 			$tempArray = unserialize(get_user_setting($user_id, 'canedit'));

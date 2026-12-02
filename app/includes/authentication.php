@@ -461,6 +461,26 @@ function AddToLog($LogString, $savelangerror=false) {
 		return '';
 }
 
+/**
+ * Records what an administrator did, in the table that the audit page reads, and in the log file as before.
+ * YooperGEDView: these actions were written to the log files in the index folder only.
+ *
+ * @param string $LogString what was done, in a sentence; never a password or a link
+ * @return string the line added to the log file, as AddToLog() returns it
+ */
+function AddToAuditLog($LogString) {
+	global $TBLPREFIX;
+
+	try {
+		$repository=new \YooperGEDView\Log\AuditLogRepository(PGV_DB::getPDO(), $TBLPREFIX);
+		$repository->add(time(), getUserId() ? (string)getUserName() : 'Anonymous', isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : 'cli', (string)$LogString);
+	} catch (PDOException $ex) {
+		// What was done has been done; that it could not be recorded goes to the log file.
+		AddToLog("The audit log could not be written: ".$ex->getMessage());
+	}
+	return AddToLog($LogString);
+}
+
 //----------------------------------- AddToSearchLog
 //-- requires a string to add into the searchlog-file
 function AddToSearchLog($LogString, $allgeds) {

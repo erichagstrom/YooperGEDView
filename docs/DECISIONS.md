@@ -619,6 +619,22 @@ why, and what the alternative was.
     visitor to the media list; the image does not run PHP there. `config.php` is the program's own file, made
     when the image is built, and is not in a folder the server may write to.
 
+111. **What administrators do is recorded in the database, and read on a page.** Until now it went only to the
+    log files in the index folder, the one folder the web server may write to, mixed in with errors and every
+    refused request; and the record of sign-in attempts (kept since the limit on failed sign-ins) could be read
+    only with a database tool. A table now holds one row an action: when, who, from where, what. *Recorded:* an
+    account created, approved, renamed or deleted; a password changed by an administrator, by the user, or
+    through a one-time link; a tree's settings or privacy settings saved; the media firewall switched; a tree
+    deleted; a pending change accepted; an address banned or unbanned; and what `bin/yooper` does to an account
+    (108), with `bin/yooper` as who and `cli` as where. Never a password or a link. Each is still written to the
+    log file as before, by the same call. *The page* (`auditlog.php`) is for site administrators only and shows
+    the newest 200 actions and the newest 200 sign-in attempts. Everything on it was typed by someone, so all of
+    it is escaped. *Not in it:* errors, refused requests and ordinary page views stay in the log files; what an
+    editor changes in a tree is in the tree's own change log. *When the table cannot be written,* what was being
+    done is still done, and the log file says the record could not be made. *Not done:* nothing removes old
+    rows; rejecting a pending change is not recorded, because the program logs nothing there to hang it on;
+    there is no filter or search on the page.
+
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
   the media firewall is switched on for the tree. The container image does not run PHP in that folder; another
@@ -627,8 +643,6 @@ why, and what the alternative was.
 - An add-on's language file that refers to other `GLOBALS` names in its texts will find them not replaced.
 - The old language strings for the mailed password (`mail04_line03` to `05`, `pwreqinfo`) are unused.
 - Help texts and language strings for the deleted pages are still in the language files.
-- Administrator actions are still logged only to the files in `index/`, and there is no page for reading the
-  sign-in record.
 - Basic HTTP authentication (`?auth=basic`) is still there. It now shares the limit on failed attempts.
 - `usermigrate*.php` can still import accounts with old hashes (which no longer work); the pages are due for
   deletion.

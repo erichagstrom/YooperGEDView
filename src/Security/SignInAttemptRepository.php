@@ -60,6 +60,27 @@ final readonly class SignInAttemptRepository
         );
     }
 
+    /**
+     * The newest attempts, newest first: for the page on which administrators read them.
+     *
+     * @return list<array{time: int, userName: string, address: string, success: bool}>
+     */
+    public function newest(int $limit): array
+    {
+        $statement = $this->database->prepare(
+            'SELECT attempt_time, user_name, ip_address, success FROM ' . $this->table . ' ORDER BY attempt_id DESC LIMIT ' . max(1, min($limit, 1000)),
+        );
+        $statement->execute();
+        $attempts = [];
+        foreach ($statement->fetchAll(PDO::FETCH_NUM) as $row) {
+            if (is_array($row) && is_numeric($row[0]) && is_string($row[1]) && is_string($row[2]) && is_numeric($row[3])) {
+                $attempts[] = ['time' => (int) $row[0], 'userName' => $row[1], 'address' => $row[2], 'success' => (int) $row[3] === 1];
+            }
+        }
+
+        return $attempts;
+    }
+
     public function deleteBefore(int $time): void
     {
         $statement = $this->database->prepare('DELETE FROM ' . $this->table . ' WHERE attempt_time < ?');

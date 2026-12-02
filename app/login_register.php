@@ -149,7 +149,7 @@ switch ($action) {
 					set_user_password($user_id, (new \YooperGEDView\Security\PasswordHasher())->hash($user_password01));
 					set_user_setting($user_id, 'pwrequested', '');
 					endOtherSessions($user_id);
-					AddToLog("Password of user ".get_user_name($user_id)." was changed through a one-time link (sent by mail, or made with bin/yooper password-link)");
+					AddToAuditLog("Password of user ".get_user_name($user_id)." was changed through a one-time link (sent by mail, or made with bin/yooper password-link)");
 					print_header($pgv_lang['pw_reset_title']);
 					// YooperGEDView: a new password does not let an account in that no administrator has approved,
 					// and signing in would only say that it failed.  Whoever holds the link is told here.
@@ -594,7 +594,7 @@ switch ($action) {
 				if (!$REQUIRE_ADMIN_AUTH_REGISTRATION) {
 					set_user_setting($user_id, 'verified_by_admin', 'yes');
 				}
-				AddToLog("User verified: ".$user_name);
+				AddToAuditLog("User verified: ".$user_name);
 
 				// switch language to webmaster settings
 				$adm_id = get_user_id($WEBMASTER_EMAIL);

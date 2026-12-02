@@ -88,7 +88,7 @@ if ($form_action=='update') {
 		} else {
 			// Change password
 			if (!empty($form_pass1)) {
-				AddToLog('User changed password');
+				AddToAuditLog('User changed password');
 				set_user_password(PGV_USER_ID, (new \YooperGEDView\Security\PasswordHasher())->hash($form_pass1));
 				endOtherSessions(PGV_USER_ID);
 			}

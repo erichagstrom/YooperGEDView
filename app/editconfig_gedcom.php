@@ -512,7 +512,7 @@ if ($action=="update") {
 
 
 	if (($NEW_USE_MEDIA_FIREWALL=='yes') && !$USE_MEDIA_FIREWALL) {
-		AddToLog("Media Firewall enabled");
+		AddToAuditLog("Media Firewall enabled");
 
 		if (!$errors) {
 			// create/modify an htaccess file in the main media directory
@@ -550,7 +550,7 @@ if ($action=="update") {
 		}
 
 	} elseif (($NEW_USE_MEDIA_FIREWALL=='no') && $USE_MEDIA_FIREWALL) {
-		AddToLog("Media Firewall disabled");
+		AddToAuditLog("Media Firewall disabled");
 
 		if (file_exists($MEDIA_DIRECTORY.".htaccess")) {
 			$httext = implode('', file($MEDIA_DIRECTORY.".htaccess"));
@@ -595,7 +595,7 @@ if ($action=="update") {
 	require_once PGV_ROOT.'includes/index_cache.php';
 	clearCache();
 
-	AddToLog("Gedcom configuration of ".$FILE." updated");
+	AddToAuditLog("Gedcom configuration of ".$FILE." updated");
 	if (!$errors) {
 		$gednews = getUserNews($FILE);
 		if (count($gednews)==0) {
