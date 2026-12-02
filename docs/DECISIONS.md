@@ -635,6 +635,29 @@ why, and what the alternative was.
     rows; rejecting a pending change is not recorded, because the program logs nothing there to hang it on;
     there is no filter or search on the page.
 
+112. **A media file is sent only by the program, after it has checked who is asking.** Found while looking at
+     uploads: on a tree that requires sign-in, every page sent a visitor to the sign-in form, but a photograph
+     under `media/` was handed to anyone who had its address. The web server served the folder as files, as it
+     did for PhpGedView; privacy rules on a media record, and the sign-in requirement, applied to pages only.
+     PhpGedView's own answer was optional (the "media firewall" setting, which moves files to another folder
+     and needs `.htaccess` rewriting). Here it is not a setting:
+     - The image's web server sends every address under `media/` to `mediafirewall.php` (`AliasMatch` in
+       `docker/apache.conf`) and refuses the folder itself. The test server does the same through
+       `tests/router.php`. Files stay where they are; nothing has to be moved on an existing site.
+     - The program then answers as it does for the page of the media record: a visitor is sent the file of a
+       record they may see, and a "not found" picture otherwise. A file that no record of the tree names is
+       sent to administrators only (PhpGedView had this rule, switched off in code).
+     - Where the tree requires sign-in, a visitor is sent to the sign-in page. The redirect was relative and
+       would have led to `media/login.php`; for this script it now names the site's own folder.
+     - What is refused or missing is answered with status 404; it was 200 with a picture of the error text.
+     - A site whose web server is set up by hand (not the image) must add the same rule, or its media folder
+       is served as before.
+
+     Not done: thumbnails (`media/thumbs/`) go through the same script but have no test of their own yet; file
+     names are still the uploader's
+     and files still live inside the web root (the next item on the roadmap). Every picture now costs a
+     program start; nothing is cached beyond the browser's own copy (`ETag`, `Last-Modified`).
+
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
   the media firewall is switched on for the tree. The container image does not run PHP in that folder; another

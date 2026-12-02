@@ -14,6 +14,7 @@ test checks that it comes out as written.
 | `composer test` | PHPUnit tests in `Unit/` for the new code in `src/` | `composer install` |
 | `composer test-mariadb` | PHPUnit tests in `MariaDb/`: what the upgrade does to tables in another character set. They make and drop tables whose names start with `cst_`, and change the database's default character set | an empty MariaDB database of its own, given as `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`; PHP `pdo_mysql` |
 | `serve.sh [port]` | Runs the program from a throw-away copy with an SQLite database, on `127.0.0.1` only | PHP 8.3 with `pdo_sqlite`, `composer install` |
+| `router.php` | The test server's router: sends every address under `media/` to the program, as the image's web server does (`docker/apache.conf`) | Used by `serve.sh` |
 | `provision.php` | Creates the test administrator with `bin/yooper install`'s code and imports the sample tree through the program's own pages. Uses the SQLite database of `serve.sh`, or the one named by `DB_TYPE` and the other `DB_` variables when those are set | PHP `curl` and `dom` |
 | `privacy.php <site> <administrator password>` | Asks the site what it shows of every person and family of the sample tree to a visitor, to the two members and to the administrator, and holds the answers against `fixtures/privacy.txt`, which PhpGedView 4.3.0 itself is held against (`reference/moved.sh`). Then reads the smoke test's pages as each of them for a date of a record that is private to them and for a name that is hidden from them; `--answers-only` leaves that out. It does all of this under six sets of privacy settings, which it makes on the site's settings page and takes back. `--show` prints the answers and compares nothing: that is how the file is made, from the reference site. Used by `smoke.sh` and `reference/moved.sh` | a provisioned site, PHP `curl` and `dom` |
 | `failed-sign-ins.php` | Counts the failed sign-ins recorded for a user name, and can forget them; used by `smoke.sh` | PHP `pdo_sqlite` |
@@ -24,6 +25,7 @@ test checks that it comes out as written.
 | `approve-user.php` | Marks a user of the test site as not yet approved and approves them on their page in user administration, as an administrator does; prints the page the site answers with. Used by `smoke.sh` | PHP `curl`, `dom` and `pdo_sqlite` |
 | `unapprove-user.php` | Marks a user of the test site as not yet approved by an administrator; used by `smoke.sh` | PHP `pdo_sqlite` |
 | `old-settings-file.php` | Leaves the test site's tree with no settings saved and a settings file in the index folder, as a tree moved from PhpGedView is found. Used by `smoke.sh` | PHP `pdo_sqlite` |
+| `privacy-rule.php` | Sets or removes the privacy rule for one record of the test site's tree in the database; used by `smoke.sh` | PHP `pdo_sqlite` |
 | `tree-setting.php` | Changes one setting of the test site's tree in the database; used by `smoke.sh` | PHP `pdo_sqlite` |
 | `rename-user.php` | Changes a user name in the test site; used by `smoke.sh` | PHP `pdo_sqlite` |
 | `checks.sh` | The check functions that `smoke.sh` and `reference/moved.sh` share | sourced, not run |

@@ -121,6 +121,14 @@ jobs:
           test "$(status index/index.php)" = 403
           test "$(status includes/session.php)" = 403
           test "$(status install.php)" = 404
+          # Nothing in the media folder is handed out as a file or run: the address goes to the program.
+          docker compose exec -T web sh -c 'echo raw-file-text > app/media/ci-raw.txt; echo "<?php echo 6*7, \"-was-run\";" > app/media/ci-run.php'
+          for name in ci-raw.txt ci-run.php; do
+            test "$(status "media/$name")" != 200 || { echo "media/$name was answered with 200"; exit 1; }
+            curl -s -o media-body.txt "http://127.0.0.1:8080/media/$name"
+            if grep -q 'raw-file-text\|42-was-run\|6\*7' media-body.txt; then echo "media/$name was handed out or run"; exit 1; fi
+          done
+          docker compose exec -T web rm app/media/ci-raw.txt app/media/ci-run.php
       - name: The program starts and reaches the database
         run: |
           set -eu

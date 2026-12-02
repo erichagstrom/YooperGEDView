@@ -50,7 +50,9 @@ class MediaControllerRoot extends IndividualController{
 		$filename = decrypt(safe_GET('filename'));
 		$this->mid = safe_GET_xref('mid');
 
-		if ($USE_MEDIA_FIREWALL && empty($filename) && empty($this->mid)) {
+		// YooperGEDView: every request for a media file comes through mediafirewall.php now, whether or not the
+		// tree keeps its media in the protected folder.
+		if (($USE_MEDIA_FIREWALL || PGV_SCRIPT_NAME=='mediafirewall.php') && empty($filename) && empty($this->mid)) {
 			// this section used by mediafirewall.php to determine what media file was requested
 
 			if (isset($_SERVER['REQUEST_URI'])) {

@@ -27,6 +27,12 @@
  */
 
 define('PGV_SCRIPT_NAME', 'mediafirewall.php');
+// The web server sends every address under media/ here, and then names the picture as the running script.
+// The program works out where the site is from the script's name, so it is given this script's.
+if (isset($_SERVER['SCRIPT_NAME']) && stripos($_SERVER['SCRIPT_NAME'], PGV_SCRIPT_NAME)===false && strpos($_SERVER['SCRIPT_NAME'], '/media/')!==false) {
+	$_SERVER['SCRIPT_NAME']=substr($_SERVER['SCRIPT_NAME'], 0, strpos($_SERVER['SCRIPT_NAME'], '/media/')).'/'.PGV_SCRIPT_NAME;
+	$_SERVER['PHP_SELF']=$_SERVER['SCRIPT_NAME'];
+}
 require './config.php';
 require_once PGV_ROOT.'includes/controllers/media_ctrl.php';
 
@@ -52,6 +58,10 @@ $debug_verboseLogging = 0;		// set to 1 for extra logging details
 // line1 - the error message
 // line2 - the media file which caused the error (shown only to admins/editors)
 function sendErrorAndExit($type, $line1, $line2 = false) {
+
+	// YooperGEDView: every refusal answers "not found", whatever picture or text goes with it.  This page
+	// used to be reached only as the web server's answer to a missing file, and relied on that status.
+	header('HTTP/1.1 404 Not Found');
 
 	// line2 contains the information that only an admin/editor should see, such as the full path to a file
 	if(!PGV_USER_CAN_EDIT) {
@@ -81,7 +91,7 @@ function sendErrorAndExit($type, $line1, $line2 = false) {
 	$type = isImageTypeSupported($type);
 	if ( $type ){
 		// width of image is based on the number of characters
-		$width = ($numchars+1) * 6.5;
+		$width = (int)(($numchars+1) * 6.5);
 		$height = 60;
 
 		$im  = imagecreatetruecolor($width, $height);  /* Create a black image */
@@ -308,7 +318,8 @@ function imagettftextErrorHandler($errno, $errstr, $errfile, $errline) {
 $useTTF = (function_exists("imagettftext")) ? true : false;
 
 // get serverfilename from the media controller
-$serverFilename = $controller->getServerFilename();
+// YooperGEDView: an address that names no file in the media directory leaves the controller with nothing.
+$serverFilename = is_null($controller->mediaobject) ? false : $controller->getServerFilename();
 if (!$serverFilename) {
 	// either the server is not setting the REQUEST_URI variable as we expect,
 	// or the media firewall is being used from outside the media directory
@@ -325,7 +336,11 @@ if (strpos($_SERVER['REQUEST_URI'], '/thumbs/')) {
 	// display the thumbnail file instead of the main file
 	// NOTE: since this script was called when a 404 error occured, we know the requested file
 	// does not exist in the main media directory.  just check the media firewall directory
-	$serverFilename = get_media_firewall_path($controller->mediaobject->getThumbnail(false));
+	// YooperGEDView: every request for media comes here now, so the thumbnail may be in the media directory too.
+	$serverFilename = $controller->mediaobject->getThumbnail(false);
+	if (!file_exists($serverFilename)) {
+		$serverFilename = get_media_firewall_path($serverFilename);
+	}
 	$isThumb = true;
 }
 
@@ -341,7 +356,8 @@ if (empty($controller->pid)) {
 		// only show these files to admin users
 		// bail since current user is not admin
 		// Note: the 404 error status is still in effect.
-//		if (!$debug_mediafirewall) sendErrorAndExit($controller->mediaobject->getFiletype(), $pgv_lang["media_privacy"], $serverFilename);
+		// YooperGEDView: this was switched off.  A file that no tree knows has no privacy rule to go by.
+		if (!$debug_mediafirewall) sendErrorAndExit($controller->mediaobject->getFiletype(), $pgv_lang["media_privacy"], $serverFilename);
 	}
 }
 
