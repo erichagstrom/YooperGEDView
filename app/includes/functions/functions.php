@@ -86,6 +86,36 @@ function safe_REQUEST($var, $regex=PGV_REGEX_NOSCRIPT, $default=null) {
 	return safe_SENT(\YooperGEDView\Http\Source::FormOrQuery, $var, $regex, $default);
 }
 
+// What was sent under a name, exactly as it was sent and checked against nothing; null if it was not sent.
+// YooperGEDView: these stand where the inherited pages read $_REQUEST, $_POST, $_GET or $_COOKIE directly.
+// They change nothing a page receives; they make every such read go through the one Request.  New code names a
+// pattern (safe_GET() and the others above).
+function sent_REQUEST($var) {
+	return pgv_request()->unchecked(\YooperGEDView\Http\Source::FormOrQuery, (string)$var);
+}
+function sent_POST($var) {
+	return pgv_request()->unchecked(\YooperGEDView\Http\Source::Form, (string)$var);
+}
+function sent_GET($var) {
+	return pgv_request()->unchecked(\YooperGEDView\Http\Source::Query, (string)$var);
+}
+function sent_COOKIE($var) {
+	return pgv_request()->unchecked(\YooperGEDView\Http\Source::Cookie, (string)$var);
+}
+// Whether anything was sent under a name: what isset() said of the arrays.
+function was_sent_REQUEST($var) {
+	return sent_REQUEST($var)!==null;
+}
+function was_sent_POST($var) {
+	return sent_POST($var)!==null;
+}
+function was_sent_GET($var) {
+	return sent_GET($var)!==null;
+}
+function was_sent_COOKIE($var) {
+	return sent_COOKIE($var)!==null;
+}
+
 function safe_GET_integer($var, $min, $max, $default) {
 	$num=safe_GET($var, PGV_REGEX_INTEGER, $default);
 	$num=max($num, $min);

@@ -32,7 +32,7 @@ require_once PGV_ROOT.'includes/functions/functions_edit.php';
 
 loadLangFile("pgv_editor");
 
-if ((isset($_POST["preserve_last_changed"])) && ($_POST["preserve_last_changed"] == "on"))
+if ((was_sent_POST("preserve_last_changed")) && (sent_POST("preserve_last_changed") == "on"))
 	$update_CHAN = false;
 else
 	$update_CHAN = true;
@@ -138,28 +138,28 @@ if ($action=="update") {
 		$famupdate = false;
 		$repeat_tags = array();
 		$var = $prefix.$i."DESCS";
-		if (!empty($_POST[$var])) $DESCS = $_POST[$var];
+		if (!empty(sent_POST($var))) $DESCS = sent_POST($var);
 		else $DESCS = array();
 		$var = $prefix.$i."DATES";
-		if (!empty($_POST[$var])) $DATES = $_POST[$var];
+		if (!empty(sent_POST($var))) $DATES = sent_POST($var);
 		else $DATES = array();
 		$var = $prefix.$i."PLACS";
-		if (!empty($_POST[$var])) $PLACS = $_POST[$var];
+		if (!empty(sent_POST($var))) $PLACS = sent_POST($var);
 		else $PLACS = array();
 		$var = $prefix.$i."TEMPS";
-		if (!empty($_POST[$var])) $TEMPS = $_POST[$var];
+		if (!empty(sent_POST($var))) $TEMPS = sent_POST($var);
 		else $TEMPS = array();
 		$var = $prefix.$i."RESNS";
-		if (!empty($_POST[$var])) $RESNS = $_POST[$var];
+		if (!empty(sent_POST($var))) $RESNS = sent_POST($var);
 		else $RESNS = array();
 		$var = $prefix.$i."REMS";
-		if (!empty($_POST[$var])) $REMS = $_POST[$var];
+		if (!empty(sent_POST($var))) $REMS = sent_POST($var);
 		else $REMS = array();
 		$var = "F".$i."MARRY";
-		if (!empty($_REQUEST[$var])) $FMARRY = $_REQUEST[$var];
+		if (!empty(sent_REQUEST($var))) $FMARRY = sent_REQUEST($var);
 		else $FMARRY = "";
 		$var = "F".$i."DIVY";
-		if (!empty($_REQUEST[$var])) $FDIVY = $_REQUEST[$var];
+		if (!empty(sent_REQUEST($var))) $FDIVY = sent_REQUEST($var);
 		else $FDIVY = "";
 
 		for($j=0; $j<count($TAGS); $j++) {
@@ -285,9 +285,9 @@ if ($action=="update") {
 	$error = "";
 	$oldgedrec = $gedrec;
 	//-- check for name update
-	if (isset($_REQUEST['GIVN'])) $GIVN = $_REQUEST['GIVN'];
-	if (isset($_REQUEST['SURN'])) $SURN = $_REQUEST['SURN'];
-	if (isset($_REQUEST['MRSURN'])) $MRSURN = $_REQUEST['MRSURN'];
+	if (was_sent_REQUEST('GIVN')) $GIVN = sent_REQUEST('GIVN');
+	if (was_sent_REQUEST('SURN')) $SURN = sent_REQUEST('SURN');
+	if (was_sent_REQUEST('MRSURN')) $MRSURN = sent_REQUEST('MRSURN');
 	if (isset($GIVN) || isset($SURN) || isset($MRSURN)) {
 		$namerec = trim(get_sub_record(1, "1 NAME", $gedrec));
 		if (!empty($namerec)) {
@@ -337,7 +337,7 @@ if ($action=="update") {
 	}
 
 	//-- update the person's gender
-	if (isset($_REQUEST['GENDER'])) $GENDER = $_REQUEST['GENDER'];
+	if (was_sent_REQUEST('GENDER')) $GENDER = sent_REQUEST('GENDER');
 	if (!empty($GENDER)) {
 		if (preg_match("/1 SEX (\w*)/", $gedrec, $match)>0) {
 			if ($match[1] != $GENDER) {
@@ -351,8 +351,8 @@ if ($action=="update") {
 		}
 	}
 	//-- rtl name update
-	if (isset($_REQUEST['HSURN'])) $HSURN = $_REQUEST['HSURN'];
-	if (isset($_REQUEST['HGIVN'])) $HGIVN = $_REQUEST['HGIVN'];
+	if (was_sent_REQUEST('HSURN')) $HSURN = sent_REQUEST('HSURN');
+	if (was_sent_REQUEST('HGIVN')) $HGIVN = sent_REQUEST('HGIVN');
 	if (!empty($HSURN) || !empty($HGIVN)) {
 		if (strpos($gedrec, "2 _HEB")!==false) {
 			if (!empty($HGIVN)) {
@@ -373,8 +373,8 @@ if ($action=="update") {
 		}
 		$updated = true;
 	}
-	if (isset($_REQUEST['RSURN'])) $RSURN = $_REQUEST['RSURN'];
-	if (isset($_REQUEST['RGIVN'])) $RGIVN = $_REQUEST['RGIVN'];
+	if (was_sent_REQUEST('RSURN')) $RSURN = sent_REQUEST('RSURN');
+	if (was_sent_REQUEST('RGIVN')) $RGIVN = sent_REQUEST('RGIVN');
 	if (!empty($RSURN) || !empty($RGIVN)) {
 		if (strpos($gedrec, "2 ROMN")!==false) {
 			if (!empty($RGIVN)) {
@@ -397,19 +397,19 @@ if ($action=="update") {
 	}
 
 	//-- check for updated facts
-	if (isset($_REQUEST['TAGS'])) $TAGS = $_REQUEST['TAGS'];
+	if (was_sent_REQUEST('TAGS')) $TAGS = sent_REQUEST('TAGS');
 	if (count($TAGS)>0) {
 		$updated |= check_updated_facts("", $gedrec, $TAGS, "");
 	}
 
 	//-- check for new fact
-	if (isset($_REQUEST['newfact'])) $newfact = $_REQUEST['newfact'];
-	if (isset($_REQUEST['newClipboardFact'])) $newfact = $_REQUEST['newClipboardFact'];		// The name mis-match is deliberate
-	if (isset($_REQUEST['DATE'])) $DATE = $_REQUEST['DATE'];
-	if (isset($_REQUEST['PLAC'])) $PLAC = $_REQUEST['PLAC'];
-	if (isset($_REQUEST['TEMP'])) $TEMP = $_REQUEST['TEMP'];
-	if (isset($_REQUEST['RESN'])) $RESN = $_REQUEST['RESN'];
-	if (isset($_REQUEST['DESC'])) $DESC = $_REQUEST['DESC'];
+	if (was_sent_REQUEST('newfact')) $newfact = sent_REQUEST('newfact');
+	if (was_sent_REQUEST('newClipboardFact')) $newfact = sent_REQUEST('newClipboardFact');		// The name mis-match is deliberate
+	if (was_sent_REQUEST('DATE')) $DATE = sent_REQUEST('DATE');
+	if (was_sent_REQUEST('PLAC')) $PLAC = sent_REQUEST('PLAC');
+	if (was_sent_REQUEST('TEMP')) $TEMP = sent_REQUEST('TEMP');
+	if (was_sent_REQUEST('RESN')) $RESN = sent_REQUEST('RESN');
+	if (was_sent_REQUEST('DESC')) $DESC = sent_REQUEST('DESC');
 	if (!empty($newfact)) {
 		if (!in_array($newfact, $typefacts)) $factrec = "1 $newfact";
 		else $factrec = "1 EVEN\n2 TYPE $newfact";
@@ -440,7 +440,7 @@ if ($action=="update") {
 			$thumbnail = $MEDIA_DIRECTORY."thumbs/".basename($_FILES['FILE']['name']);
 			generate_thumbnail($filename, $thumbnail);
 
-			if (isset($_REQUEST['TITL'])) $TITL = $_REQUEST['TITL'];
+			if (was_sent_REQUEST('TITL')) $TITL = sent_REQUEST('TITL');
 			$objrec = "0 @new@ OBJE\n";
 			$objrec .= "1 FILE ".$filename."\n";
 			if (!empty($TITL)) $objrec .= "2 TITL $TITL\n";
@@ -462,13 +462,13 @@ if ($action=="update") {
 		}
 	}
 
-	if (isset($_REQUEST['ADDR'])) $ADDR = $_REQUEST['ADDR'];
-	if (isset($_REQUEST['ADR1'])) $ADR1 = $_REQUEST['ADR1'];
-	if (isset($_REQUEST['POST'])) $POST = $_REQUEST['POST'];
-	if (isset($_REQUEST['ADR2'])) $ADR2 = $_REQUEST['ADR2'];
-	if (isset($_REQUEST['CITY'])) $CITY = $_REQUEST['CITY'];
-	if (isset($_REQUEST['STAE'])) $STAE = $_REQUEST['STAE'];
-	if (isset($_REQUEST['CTRY'])) $CTRY = $_REQUEST['CTRY'];
+	if (was_sent_REQUEST('ADDR')) $ADDR = sent_REQUEST('ADDR');
+	if (was_sent_REQUEST('ADR1')) $ADR1 = sent_REQUEST('ADR1');
+	if (was_sent_REQUEST('POST')) $POST = sent_REQUEST('POST');
+	if (was_sent_REQUEST('ADR2')) $ADR2 = sent_REQUEST('ADR2');
+	if (was_sent_REQUEST('CITY')) $CITY = sent_REQUEST('CITY');
+	if (was_sent_REQUEST('STAE')) $STAE = sent_REQUEST('STAE');
+	if (was_sent_REQUEST('CTRY')) $CTRY = sent_REQUEST('CTRY');
 	//--address phone email
 	$factrec = "";
 	if (!empty($ADDR)) {
@@ -501,7 +501,7 @@ if ($action=="update") {
 		$updated = true;
 	}
 
-	if (isset($_REQUEST['PHON'])) $PHON = $_REQUEST['PHON'];
+	if (was_sent_REQUEST('PHON')) $PHON = sent_REQUEST('PHON');
 	$factrec = "";
 	if (!empty($PHON)) $factrec = "1 PHON $PHON\n";
 	$pos1 = strpos($gedrec, "1 PHON");
@@ -516,7 +516,7 @@ if ($action=="update") {
 		$updated = true;
 	}
 
-	if (isset($_REQUEST['FAX'])) $FAX = $_REQUEST['FAX'];
+	if (was_sent_REQUEST('FAX')) $FAX = sent_REQUEST('FAX');
 	$factrec = "";
 	if (!empty($FAX)) $factrec = "1 FAX $FAX\n";
 	$pos1 = strpos($gedrec, "1 FAX");
@@ -531,7 +531,7 @@ if ($action=="update") {
 		$updated = true;
 	}
 
-	if (isset($_REQUEST['EMAIL'])) $EMAIL = $_REQUEST['EMAIL'];
+	if (was_sent_REQUEST('EMAIL')) $EMAIL = sent_REQUEST('EMAIL');
 	$factrec = "";
 	if (!empty($EMAIL)) $factrec = "1 EMAIL $EMAIL\n";
 	$pos1 = strpos($gedrec, "1 EMAIL");
@@ -568,9 +568,9 @@ if ($action=="update") {
 			}
 		}
 
-		if (isset($_REQUEST['SGIVN'.$i])) $sgivn = $_REQUEST['SGIVN'.$i];
-		if (isset($_REQUEST['SSURN'.$i])) $ssurn = $_REQUEST['SSURN'.$i];
-		if (isset($_REQUEST['MSSURN'.$i])) $mssurn = $_REQUEST['MSSURN'.$i];
+		if (was_sent_REQUEST('SGIVN'.$i)) $sgivn = sent_REQUEST('SGIVN'.$i);
+		if (was_sent_REQUEST('SSURN'.$i)) $ssurn = sent_REQUEST('SSURN'.$i);
+		if (was_sent_REQUEST('MSSURN'.$i)) $mssurn = sent_REQUEST('MSSURN'.$i);
 		//--add new spouse name, birth
 		if (!empty($sgivn) || !empty($ssurn)) {
 			//-- first add the new spouse
@@ -580,21 +580,21 @@ if ($action=="update") {
 			if (!empty($ssurn)) $spouserec .= "2 SURN ".$ssurn."\n";
 			if (!empty($mssurn)) $spouserec .= "2 _MARNM /".$mssurn."/\n";
 
-			if (isset($_REQUEST['HSGIVN'.$i])) $hsgivn = $_REQUEST['HSGIVN'.$i];
-			if (isset($_REQUEST['HSSURN'.$i])) $hssurn = $_REQUEST['HSSURN'.$i];
+			if (was_sent_REQUEST('HSGIVN'.$i)) $hsgivn = sent_REQUEST('HSGIVN'.$i);
+			if (was_sent_REQUEST('HSSURN'.$i)) $hssurn = sent_REQUEST('HSSURN'.$i);
 			if (!empty($hsgivn) || !empty($hssurn)) {
 				$spouserec .= "2 _HEB ".$hsgivn." /".$hssurn."/\n";
 			}
-			if (isset($_REQUEST['RSGIVN'.$i])) $rsgivn = $_REQUEST['RSGIVN'.$i];
-			if (isset($_REQUEST['RSSURN'.$i])) $rssurn = $_REQUEST['RSSURN'.$i];
+			if (was_sent_REQUEST('RSGIVN'.$i)) $rsgivn = sent_REQUEST('RSGIVN'.$i);
+			if (was_sent_REQUEST('RSSURN'.$i)) $rssurn = sent_REQUEST('RSSURN'.$i);
 			if (!empty($rsgivn) || !empty($rssurn)) {
 				$spouserec .= "2 ROMN ".$rsgivn." /".$rssurn."/\n";
 			}
-			if (isset($_REQUEST['SSEX'.$i])) $ssex = $_REQUEST['SSEX'.$i];
+			if (was_sent_REQUEST('SSEX'.$i)) $ssex = sent_REQUEST('SSEX'.$i);
 			if (!empty($ssex)) $spouserec .= "1 SEX ".$ssex."\n";
 
-			if (isset($_REQUEST['BDATE'.$i])) $bdate = $_REQUEST['BDATE'.$i];
-			if (isset($_REQUEST['BPLAC'.$i])) $bplac = $_REQUEST['BPLAC'.$i];
+			if (was_sent_REQUEST('BDATE'.$i)) $bdate = sent_REQUEST('BDATE'.$i);
+			if (was_sent_REQUEST('BPLAC'.$i)) $bplac = sent_REQUEST('BPLAC'.$i);
 			if (!empty($bdate)||!empty($bplac)) {
 				$spouserec .= "1 BIRT\n";
 				if (!empty($bdate)) {
@@ -602,11 +602,11 @@ if ($action=="update") {
 					$spouserec .= "2 DATE $bdate\n";
 				}
 				if (!empty($bplac)) $spouserec .= "2 PLAC ".$bplac."\n";
-				if (isset($_REQUEST['BRESN'.$i])) $bresn = $_REQUEST['BRESN'.$i];
+				if (was_sent_REQUEST('BRESN'.$i)) $bresn = sent_REQUEST('BRESN'.$i);
 				if (!empty($bresn)) $spouserec .= "2 RESN ".$bresn."\n";
 			}
-			if (isset($_REQUEST['DDATE'.$i])) $bdate = $_REQUEST['DDATE'.$i];
-			if (isset($_REQUEST['DPLAC'.$i])) $bplac = $_REQUEST['DPLAC'.$i];
+			if (was_sent_REQUEST('DDATE'.$i)) $bdate = sent_REQUEST('DDATE'.$i);
+			if (was_sent_REQUEST('DPLAC'.$i)) $bplac = sent_REQUEST('DPLAC'.$i);
 			if (!empty($bdate)||!empty($bplac)) {
 				$spouserec .= "1 DEAT\n";
 				if (!empty($bdate)) {
@@ -614,7 +614,7 @@ if ($action=="update") {
 					$spouserec .= "2 DATE $bdate\n";
 				}
 				if (!empty($bplac)) $spouserec .= "2 PLAC ".$bplac."\n";
-				if (isset($_REQUEST['DRESN'.$i])) $bresn = $_REQUEST['DRESN'.$i];
+				if (was_sent_REQUEST('DRESN'.$i)) $bresn = sent_REQUEST('DRESN'.$i);
 				if (!empty($bresn)) $spouserec .= "2 RESN ".$bresn."\n";
 			}
 			$spouserec .= "\n1 FAMS @$famid@\n";
@@ -629,7 +629,7 @@ if ($action=="update") {
 
 		//-- check for updated facts
 		$var = "F".$i."TAGS";
-		if (isset($_REQUEST[$var])) $TAGS = $_REQUEST[$var];
+		if (was_sent_REQUEST($var)) $TAGS = sent_REQUEST($var);
 		else $TAGS = array();
 		if (count($TAGS)>0) {
 			$famupdate |= check_updated_facts($i, $famrec, $TAGS, "F");
@@ -637,28 +637,28 @@ if ($action=="update") {
 
 		//-- check for new fact
 		$var = "F".$i."newfact";
-		if (!empty($_REQUEST[$var])) $newfact = $_REQUEST[$var];
+		if (!empty(sent_REQUEST($var))) $newfact = sent_REQUEST($var);
 		else $newfact = "";
 		if (!empty($newfact)) {
 			if (!in_array($newfact, $typefacts)) $factrec = "1 $newfact\n";
 			else $factrec = "1 EVEN\n2 TYPE $newfact\n";
 			$var = "F".$i."DATE";
-			if (!empty($_REQUEST[$var])) $FDATE = $_REQUEST[$var];
+			if (!empty(sent_REQUEST($var))) $FDATE = sent_REQUEST($var);
 			else $FDATE = "";
 			if (!empty($FDATE)) {
 				$FDATE = check_input_date($FDATE);
 				$factrec .= "2 DATE $FDATE\n";
 			}
 			$var = "F".$i."PLAC";
-			if (!empty($_REQUEST[$var])) $FPLAC = $_REQUEST[$var];
+			if (!empty(sent_REQUEST($var))) $FPLAC = sent_REQUEST($var);
 			else $FPLAC = "";
 			if (!empty($FPLAC)) $factrec .= "2 PLAC $FPLAC\n";
 			$var = "F".$i."TEMP";
-			if (!empty($_REQUEST[$var])) $FTEMP = $_REQUEST[$var];
+			if (!empty(sent_REQUEST($var))) $FTEMP = sent_REQUEST($var);
 			else $FTEMP = "";
 			if (!empty($FTEMP)) $factrec .= "2 TEMP $FTEMP\n";
 			$var = "F".$i."RESN";
-			if (!empty($_REQUEST[$var])) $FRESN = $_REQUEST[$var];
+			if (!empty(sent_REQUEST($var))) $FRESN = sent_REQUEST($var);
 			else $FRESN = "";
 			if (!empty($FRESN)) $factrec .= "2 RESN $FRESN\n";
 			//-- make sure that there is at least a Y
@@ -667,7 +667,7 @@ if ($action=="update") {
 			$famupdate = true;
 		}
 
-		if (isset($_REQUEST['CHIL'])) $CHIL = $_REQUEST['CHIL'];
+		if (was_sent_REQUEST('CHIL')) $CHIL = sent_REQUEST('CHIL');
 		if (!empty($CHIL[$i])) {
 			$famupdate = true;
 			$famrec .= "\n1 CHIL @".$CHIL[$i]."@";
@@ -680,7 +680,7 @@ if ($action=="update") {
 		}
 
 		$var = "F".$i."CDEL";
-		if (!empty($_REQUEST[$var])) $fcdel = $_REQUEST[$var];
+		if (!empty(sent_REQUEST($var))) $fcdel = sent_REQUEST($var);
 		else $fcdel = "";
 		if (!empty($fcdel)) {
 			$famrec = str_replace("1 CHIL @$fcdel@", "", $famrec);
@@ -690,11 +690,11 @@ if ($action=="update") {
 		//--add new child, name, birth
 		$cgivn = "";
 		$var = "C".$i."GIVN";
-		if (!empty($_REQUEST[$var])) $cgivn = $_REQUEST[$var];
+		if (!empty(sent_REQUEST($var))) $cgivn = sent_REQUEST($var);
 		else $cgivn = "";
 		$csurn = "";
 		$var = "C".$i."SURN";
-		if (!empty($_REQUEST[$var])) $csurn = $_REQUEST[$var];
+		if (!empty(sent_REQUEST($var))) $csurn = sent_REQUEST($var);
 		else $csurn = "";
 		if (!empty($cgivn) || !empty($csurn)) {
 			//-- first add the new child
@@ -702,27 +702,27 @@ if ($action=="update") {
 			$childrec .= "1 NAME $cgivn /$csurn/\n";
 			if (!empty($cgivn)) $childrec .= "2 GIVN $cgivn\n";
 			if (!empty($csurn)) $childrec .= "2 SURN $csurn\n";
-			if (isset($_REQUEST["HC{$i}GIVN"])) $hsgivn = $_REQUEST["HC{$i}GIVN"];
-			if (isset($_REQUEST["HC{$i}SURN"])) $hssurn = $_REQUEST["HC{$i}SURN"];
+			if (was_sent_REQUEST("HC{$i}GIVN")) $hsgivn = sent_REQUEST("HC{$i}GIVN");
+			if (was_sent_REQUEST("HC{$i}SURN")) $hssurn = sent_REQUEST("HC{$i}SURN");
 			if (!empty($hsgivn) || !empty($hssurn)) {
 				$childrec .= "2 _HEB ".$hsgivn." /".$hssurn."/\n";
 			}
-			if (isset($_REQUEST["RC{$i}GIVN"])) $rsgivn = $_REQUEST["RC{$i}GIVN"];
-			if (isset($_REQUEST["RC{$i}SURN"])) $rssurn = $_REQUEST["RC{$i}SURN"];
+			if (was_sent_REQUEST("RC{$i}GIVN")) $rsgivn = sent_REQUEST("RC{$i}GIVN");
+			if (was_sent_REQUEST("RC{$i}SURN")) $rssurn = sent_REQUEST("RC{$i}SURN");
 			if (!empty($rsgivn) || !empty($rssurn)) {
 				$childrec .= "2 ROMN ".$rsgivn." /".$rssurn."/\n";
 			}
 			$var = "C".$i."SEX";
 			$csex = "";
-			if (!empty($_REQUEST[$var])) $csex = $_REQUEST[$var];
+			if (!empty(sent_REQUEST($var))) $csex = sent_REQUEST($var);
 			if (!empty($csex)) $childrec .= "1 SEX $csex\n";
 			//--child birth
 			$var = "C".$i."DATE";
 			$cdate = "";
-			if (!empty($_REQUEST[$var])) $cdate = $_REQUEST[$var];
+			if (!empty(sent_REQUEST($var))) $cdate = sent_REQUEST($var);
 			$var = "C".$i."PLAC";
 			$cplac = "";
-			if (!empty($_REQUEST[$var])) $cplac = $_REQUEST[$var];
+			if (!empty(sent_REQUEST($var))) $cplac = sent_REQUEST($var);
 			if (!empty($cdate)||!empty($cplac)) {
 				$childrec .= "1 BIRT\n";
 				$cdate = check_input_date($cdate);
@@ -730,16 +730,16 @@ if ($action=="update") {
 				if (!empty($cplac)) $childrec .= "2 PLAC $cplac\n";
 				$var = "C".$i."RESN";
 				$cresn = "";
-				if (!empty($_REQUEST[$var])) $cresn = $_REQUEST[$var];
+				if (!empty(sent_REQUEST($var))) $cresn = sent_REQUEST($var);
 				if (!empty($cresn)) $childrec .= "2 RESN $cresn\n";
 			}
 			//--child death
 			$var = "C".$i."DDATE";
 			$cdate = "";
-			if (!empty($_REQUEST[$var])) $cdate = $_REQUEST[$var];
+			if (!empty(sent_REQUEST($var))) $cdate = sent_REQUEST($var);
 			$var = "C".$i."DPLAC";
 			$cplac = "";
-			if (!empty($_REQUEST[$var])) $cplac = $_REQUEST[$var];
+			if (!empty(sent_REQUEST($var))) $cplac = sent_REQUEST($var);
 			if (!empty($cdate)||!empty($cplac)) {
 				$childrec .= "1 DEAT\n";
 				$cdate = check_input_date($cdate);
@@ -747,7 +747,7 @@ if ($action=="update") {
 				if (!empty($cplac)) $childrec .= "2 PLAC $cplac\n";
 				$var = "C".$i."DRESN";
 				$cresn = "";
-				if (!empty($_REQUEST[$var])) $cresn = $_REQUEST[$var];
+				if (!empty(sent_REQUEST($var))) $cresn = sent_REQUEST($var);
 				if (!empty($cresn)) $childrec .= "2 RESN $cresn\n";
 			}
 			$childrec .= "1 FAMC @$famid@\n";
@@ -760,10 +760,10 @@ if ($action=="update") {
 	}
 
 	//--add new spouse name, birth, marriage
-	if (isset($_REQUEST['SGIVN'])) $SGIVN = $_REQUEST['SGIVN'];
-	if (isset($_REQUEST['SSURN'])) $SSURN = $_REQUEST['SSURN'];
-	if (isset($_REQUEST['MSSURN'])) $MSSURN = $_REQUEST['MSSURN'];
-	if (isset($_REQUEST['SSEX'])) $SSEX = $_REQUEST['SSEX'];
+	if (was_sent_REQUEST('SGIVN')) $SGIVN = sent_REQUEST('SGIVN');
+	if (was_sent_REQUEST('SSURN')) $SSURN = sent_REQUEST('SSURN');
+	if (was_sent_REQUEST('MSSURN')) $MSSURN = sent_REQUEST('MSSURN');
+	if (was_sent_REQUEST('SSEX')) $SSEX = sent_REQUEST('SSEX');
 	if (!empty($SGIVN) || !empty($SSURN)) {
 		//-- first add the new spouse
 		$spouserec = "0 @REF@ INDI\n";
@@ -772,18 +772,18 @@ if ($action=="update") {
 		if (!empty($SSURN)) $spouserec .= "2 SURN $SSURN\n";
 		if (!empty($MSSURN)) $spouserec .= "2 _MARNM /$MSSURN/\n";
 		if (!empty($SSEX)) $spouserec .= "1 SEX $SSEX\n";
-		if (isset($_REQUEST['BDATE'])) $BDATE = $_REQUEST['BDATE'];
-		if (isset($_REQUEST['BPLAC'])) $BPLAC = $_REQUEST['BPLAC'];
-		if (isset($_REQUEST['BRESN'])) $BRESN = $_REQUEST['BRESN'];
+		if (was_sent_REQUEST('BDATE')) $BDATE = sent_REQUEST('BDATE');
+		if (was_sent_REQUEST('BPLAC')) $BPLAC = sent_REQUEST('BPLAC');
+		if (was_sent_REQUEST('BRESN')) $BRESN = sent_REQUEST('BRESN');
 		if (!empty($BDATE)||!empty($BPLAC)) {
 			$spouserec .= "1 BIRT\n";
 			if (!empty($BDATE)) $spouserec .= "2 DATE $BDATE\n";
 			if (!empty($BPLAC)) $spouserec .= "2 PLAC $BPLAC\n";
 			if (!empty($BRESN)) $spouserec .= "2 RESN $BRESN\n";
 		}
-		if (isset($_REQUEST['DDATE'])) $DDATE = $_REQUEST['DDATE'];
-		if (isset($_REQUEST['DPLAC'])) $DPLAC = $_REQUEST['DPLAC'];
-		if (isset($_REQUEST['DRESN'])) $DRESN = $_REQUEST['DRESN'];
+		if (was_sent_REQUEST('DDATE')) $DDATE = sent_REQUEST('DDATE');
+		if (was_sent_REQUEST('DPLAC')) $DPLAC = sent_REQUEST('DPLAC');
+		if (was_sent_REQUEST('DRESN')) $DRESN = sent_REQUEST('DRESN');
 		if (!empty($DDATE)||!empty($DPLAC)) {
 			$spouserec .= "1 DEAT\n";
 			if (!empty($DDATE)) $spouserec .= "2 DATE $DDATE\n";
@@ -808,10 +808,10 @@ if ($action=="update") {
 		$gedrec .= "\n1 FAMS @$newfamid@\n";
 		$updated = true;
 	}
-	if (isset($_REQUEST['MARRY'])) $MARRY = $_REQUEST['MARRY'];
-	if (isset($_REQUEST['MDATE'])) $MDATE = $_REQUEST['MDATE'];
-	if (isset($_REQUEST['MPLAC'])) $MPLAC = $_REQUEST['MPLAC'];
-	if (isset($_REQUEST['MRESN'])) $MRESN = $_REQUEST['MRESN'];
+	if (was_sent_REQUEST('MARRY')) $MARRY = sent_REQUEST('MARRY');
+	if (was_sent_REQUEST('MDATE')) $MDATE = sent_REQUEST('MDATE');
+	if (was_sent_REQUEST('MPLAC')) $MPLAC = sent_REQUEST('MPLAC');
+	if (was_sent_REQUEST('MRESN')) $MRESN = sent_REQUEST('MRESN');
 	if (!empty($MDATE)||!empty($MPLAC)||!empty($MARRY)) {
 		if (empty($newfamid)) {
 			$famrec = "0 @REF@ FAM\n";
@@ -835,11 +835,11 @@ if ($action=="update") {
 	}
 
 	//--add new child, name, birth
-	if (isset($_REQUEST['CGIVN'])) $CGIVN = $_REQUEST['CGIVN'];
-	if (isset($_REQUEST['CSURN'])) $CSURN = $_REQUEST['CSURN'];
-	if (isset($_REQUEST['CSEX'])) $CSEX = $_REQUEST['CSEX'];
-	if (isset($_REQUEST['HCGIVN'])) $HCGIVN = $_REQUEST['HCGIVN'];
-	if (isset($_REQUEST['HCSURN'])) $HCSURN = $_REQUEST['HCSURN'];
+	if (was_sent_REQUEST('CGIVN')) $CGIVN = sent_REQUEST('CGIVN');
+	if (was_sent_REQUEST('CSURN')) $CSURN = sent_REQUEST('CSURN');
+	if (was_sent_REQUEST('CSEX')) $CSEX = sent_REQUEST('CSEX');
+	if (was_sent_REQUEST('HCGIVN')) $HCGIVN = sent_REQUEST('HCGIVN');
+	if (was_sent_REQUEST('HCSURN')) $HCSURN = sent_REQUEST('HCSURN');
 	if (!empty($CGIVN) || !empty($CSURN)) {
 		//-- first add the new child
 		$childrec = "0 @REF@ INDI\n";
@@ -850,9 +850,9 @@ if ($action=="update") {
 			$childrec .= "2 _HEB $HCGIVN /$HCSURN/\n";
 		}
 		if (!empty($CSEX)) $childrec .= "1 SEX $CSEX\n";
-		if (isset($_REQUEST['CDATE'])) $CDATE = $_REQUEST['CDATE'];
-		if (isset($_REQUEST['CPLAC'])) $CPLAC = $_REQUEST['CPLAC'];
-		if (isset($_REQUEST['CRESN'])) $CRESN = $_REQUEST['CRESN'];
+		if (was_sent_REQUEST('CDATE')) $CDATE = sent_REQUEST('CDATE');
+		if (was_sent_REQUEST('CPLAC')) $CPLAC = sent_REQUEST('CPLAC');
+		if (was_sent_REQUEST('CRESN')) $CRESN = sent_REQUEST('CRESN');
 		if (!empty($CDATE)||!empty($CPLAC)) {
 			$childrec .= "1 BIRT\n";
 			$CDATE = check_input_date($CDATE);
@@ -860,9 +860,9 @@ if ($action=="update") {
 			if (!empty($CPLAC)) $childrec .= "2 PLAC $CPLAC\n";
 			if (!empty($CRESN)) $childrec .= "2 RESN $CRESN\n";
 		}
-		if (isset($_REQUEST['CDDATE'])) $CDDATE = $_REQUEST['CDDATE'];
-		if (isset($_REQUEST['CDPLAC'])) $CDPLAC = $_REQUEST['CDPLAC'];
-		if (isset($_REQUEST['CDRESN'])) $CDRESN = $_REQUEST['CDRESN'];
+		if (was_sent_REQUEST('CDDATE')) $CDDATE = sent_REQUEST('CDDATE');
+		if (was_sent_REQUEST('CDPLAC')) $CDPLAC = sent_REQUEST('CDPLAC');
+		if (was_sent_REQUEST('CDRESN')) $CDRESN = sent_REQUEST('CDRESN');
 		if (!empty($CDDATE)||!empty($CDPLAC)) {
 			$childrec .= "1 DEAT\n";
 			$CDDATE = check_input_date($CDDATE);
@@ -924,16 +924,16 @@ if ($action=="update") {
 			$oldfamrec = "";
 		}
 
-		if (isset($_REQUEST['FATHER'])) $FATHER = $_REQUEST['FATHER'];
+		if (was_sent_REQUEST('FATHER')) $FATHER = sent_REQUEST('FATHER');
 		if (empty($FATHER[$i])) {
 			//-- update the parents
 			$sgivn = "";
 			$ssurn = "";
 			$smsurn = "";
 			//--add new spouse name, birth
-			if (isset($_REQUEST["FGIVN$i"])) $sgivn = $_REQUEST["FGIVN$i"];
-			if (isset($_REQUEST["FSURN$i"])) $ssurn = $_REQUEST["FSURN$i"];
-			if (isset($_REQUEST["FMRSURN$i"])) $smsurn = $_REQUEST["FMRSURN$i"];
+			if (was_sent_REQUEST("FGIVN$i")) $sgivn = sent_REQUEST("FGIVN$i");
+			if (was_sent_REQUEST("FSURN$i")) $ssurn = sent_REQUEST("FSURN$i");
+			if (was_sent_REQUEST("FMRSURN$i")) $smsurn = sent_REQUEST("FMRSURN$i");
 			if (!empty($sgivn) || !empty($ssurn)) {
 				//-- first add the new spouse
 				$spouserec = "0 @REF@ INDI\n";
@@ -943,45 +943,45 @@ if ($action=="update") {
 				if (!empty($smsurn)) $spouserec .= "2 _MARNM /".$smsurn."/\n";
 				$hsgivn = "";
 				$hssurn = "";
-				if (isset($_REQUEST["HFGIVN$i"])) $hsgivn = $_REQUEST["HFGIVN$i"];
-				if (isset($_REQUEST["HFSURN$i"])) $hssurn = $_REQUEST["HFSURN$i"];
+				if (was_sent_REQUEST("HFGIVN$i")) $hsgivn = sent_REQUEST("HFGIVN$i");
+				if (was_sent_REQUEST("HFSURN$i")) $hssurn = sent_REQUEST("HFSURN$i");
 				if (!empty($hsgivn) || !empty($hssurn)) {
 					$spouserec .= "2 _HEB ".$hsgivn." /".$hssurn."/\n";
 				}
 				$rsgivn = "";
 				$rssurn = "";
-				if (isset($_REQUEST["RFGIVN$i"])) $rsgivn = $_REQUEST["RFGIVN$i"];
-				if (isset($_REQUEST["RFSURN$i"])) $rssurn = $_REQUEST["RFSURN$i"];
+				if (was_sent_REQUEST("RFGIVN$i")) $rsgivn = sent_REQUEST("RFGIVN$i");
+				if (was_sent_REQUEST("RFSURN$i")) $rssurn = sent_REQUEST("RFSURN$i");
 				if (!empty($rsgivn) || !empty($rssurn)) {
 					$spouserec .= "2 ROMN ".$rsgivn." /".$rssurn."/\n";
 				}
 				$ssex = "";
-				if (isset($_REQUEST["FSEX$i"])) $ssex = $_REQUEST["FSEX$i"];
+				if (was_sent_REQUEST("FSEX$i")) $ssex = sent_REQUEST("FSEX$i");
 				if (!empty($ssex)) $spouserec .= "1 SEX ".$ssex."\n";
 				$bdate = "";
 				$bplac = "";
-				if (isset($_REQUEST["FBDATE$i"])) $bdate = $_REQUEST["FBDATE$i"];
-				if (isset($_REQUEST["FBPLAC$i"])) $bplac = $_REQUEST["FBPLAC$i"];
+				if (was_sent_REQUEST("FBDATE$i")) $bdate = sent_REQUEST("FBDATE$i");
+				if (was_sent_REQUEST("FBPLAC$i")) $bplac = sent_REQUEST("FBPLAC$i");
 				if (!empty($bdate)||!empty($bplac)) {
 					$spouserec .= "1 BIRT\n";
 					$bdate = check_input_date($bdate);
 					if (!empty($bdate)) $spouserec .= "2 DATE $bdate\n";
 					if (!empty($bplac)) $spouserec .= "2 PLAC ".$bplac."\n";
 					$bresn = "";
-					if (isset($_REQUEST["FBRESN$i"])) $bresn = $_REQUEST["FBRESN$i"];
+					if (was_sent_REQUEST("FBRESN$i")) $bresn = sent_REQUEST("FBRESN$i");
 					if (!empty($bresn)) $spouserec .= "2 RESN ".$bresn."\n";
 				}
 				$bdate = "";
 				$bplac = "";
-				if (isset($_REQUEST["FDDATE$i"])) $bdate = $_REQUEST["FDDATE$i"];
-				if (isset($_REQUEST["FDPLAC$i"])) $bplac = $_REQUEST["FDPLAC$i"];
+				if (was_sent_REQUEST("FDDATE$i")) $bdate = sent_REQUEST("FDDATE$i");
+				if (was_sent_REQUEST("FDPLAC$i")) $bplac = sent_REQUEST("FDPLAC$i");
 				if (!empty($bdate)||!empty($bplac)) {
 					$spouserec .= "1 DEAT\n";
 					$bdate = check_input_date($bdate);
 					if (!empty($bdate)) $spouserec .= "2 DATE $bdate\n";
 					if (!empty($bplac)) $spouserec .= "2 PLAC ".$bplac."\n";
 					$bresn = "";
-					if (isset($_REQUEST["FDRESN$i"])) $bresn = $_REQUEST["FDRESN$i"];
+					if (was_sent_REQUEST("FDRESN$i")) $bresn = sent_REQUEST("FDRESN$i");
 					if (!empty($bresn)) $spouserec .= "2 RESN ".$bresn."\n";
 				}
 				if (empty($famid)) {
@@ -1017,15 +1017,15 @@ if ($action=="update") {
 			$famupdate = true;
 		}
 
-		if (isset($_REQUEST['MOTHER'])) $MOTHER = $_REQUEST['MOTHER'];
+		if (was_sent_REQUEST('MOTHER')) $MOTHER = sent_REQUEST('MOTHER');
 		if (empty($MOTHER[$i])) {
 			//-- update the parents
 			$sgivn = "";
 			$ssurn = "";
 			$smsurn = "";
-			if (isset($_REQUEST["MGIVN$i"])) $sgivn = $_REQUEST["MGIVN$i"];
-			if (isset($_REQUEST["MSURN$i"])) $ssurn = $_REQUEST["MSURN$i"];
-			if (isset($_REQUEST["MMRSURN$i"])) $smsurn = $_REQUEST["MMRSURN$i"];
+			if (was_sent_REQUEST("MGIVN$i")) $sgivn = sent_REQUEST("MGIVN$i");
+			if (was_sent_REQUEST("MSURN$i")) $ssurn = sent_REQUEST("MSURN$i");
+			if (was_sent_REQUEST("MMRSURN$i")) $smsurn = sent_REQUEST("MMRSURN$i");
 			//--add new spouse name, birth
 			if (!empty($sgivn) || !empty($ssurn)) {
 				//-- first add the new spouse
@@ -1036,45 +1036,45 @@ if ($action=="update") {
 				if (!empty($smsurn)) $spouserec .= "2 _MARNM /".$smsurn."/\n";
 				$hsgivn = "";
 				$hssurn = "";
-				if (isset($_REQUEST["HMGIVN$i"])) $hsgivn = $_REQUEST["HMGIVN$i"];
-				if (isset($_REQUEST["HMSURN$i"])) $hssurn = $_REQUEST["HMSURN$i"];
+				if (was_sent_REQUEST("HMGIVN$i")) $hsgivn = sent_REQUEST("HMGIVN$i");
+				if (was_sent_REQUEST("HMSURN$i")) $hssurn = sent_REQUEST("HMSURN$i");
 				if (!empty($hsgivn) || !empty($hssurn)) {
 					$spouserec .= "2 _HEB ".$hsgivn." /".$hssurn."/\n";
 				}
 				$rsgivn = "";
 				$rssurn = "";
-				if (isset($_REQUEST["RMGIVN$i"])) $rsgivn = $_REQUEST["RMGIVN$i"];
-				if (isset($_REQUEST["RMSURN$i"])) $rssurn = $_REQUEST["RMSURN$i"];
+				if (was_sent_REQUEST("RMGIVN$i")) $rsgivn = sent_REQUEST("RMGIVN$i");
+				if (was_sent_REQUEST("RMSURN$i")) $rssurn = sent_REQUEST("RMSURN$i");
 				if (!empty($rsgivn) || !empty($rssurn)) {
 					$spouserec .= "2 ROMN ".$rsgivn." /".$rssurn."/\n";
 				}
 				$ssex = "";
-				if (isset($_REQUEST["MSEX$i"])) $ssex = $_REQUEST["MSEX$i"];
+				if (was_sent_REQUEST("MSEX$i")) $ssex = sent_REQUEST("MSEX$i");
 				if (!empty($ssex)) $spouserec .= "1 SEX ".$ssex."\n";
 				$bdate = "";
 				$bplac = "";
-				if (isset($_REQUEST["MBDATE$i"])) $bdate = $_REQUEST["MBDATE$i"];
-				if (isset($_REQUEST["MBPLAC$i"])) $bplac = $_REQUEST["MBPLAC$i"];
+				if (was_sent_REQUEST("MBDATE$i")) $bdate = sent_REQUEST("MBDATE$i");
+				if (was_sent_REQUEST("MBPLAC$i")) $bplac = sent_REQUEST("MBPLAC$i");
 				if (!empty($bdate)||!empty($bplac)) {
 					$spouserec .= "1 BIRT\n";
 					$bdate = check_input_date($bdate);
 					if (!empty($bdate)) $spouserec .= "2 DATE $bdate\n";
 					if (!empty($bplac)) $spouserec .= "2 PLAC ".$bplac."\n";
 					$bresn = "";
-					if (isset($_REQUEST["MBRESN$i"])) $bplac = $_REQUEST["MBRESN$i"];
+					if (was_sent_REQUEST("MBRESN$i")) $bplac = sent_REQUEST("MBRESN$i");
 					if (!empty($bresn)) $spouserec .= "2 RESN ".$bresn."\n";
 				}
 				$bdate = "";
 				$bplac = "";
-				if (isset($_REQUEST["MDDATE$i"])) $bdate = $_REQUEST["MDDATE$i"];
-				if (isset($_REQUEST["MDPLAC$i"])) $bplac = $_REQUEST["MDPLAC$i"];
+				if (was_sent_REQUEST("MDDATE$i")) $bdate = sent_REQUEST("MDDATE$i");
+				if (was_sent_REQUEST("MDPLAC$i")) $bplac = sent_REQUEST("MDPLAC$i");
 				if (!empty($bdate)||!empty($bplac)) {
 					$spouserec .= "1 DEAT\n";
 					$bdate = check_input_date($bdate);
 					if (!empty($bdate)) $spouserec .= "2 DATE $bdate\n";
 					if (!empty($bplac)) $spouserec .= "2 PLAC ".$bplac."\n";
 					$bresn = "";
-					if (isset($_REQUEST["MDRESN$i"])) $bplac = $_REQUEST["MDRESN$i"];
+					if (was_sent_REQUEST("MDRESN$i")) $bplac = sent_REQUEST("MDRESN$i");
 					if (!empty($bresn)) $spouserec .= "2 RESN ".$bresn."\n";
 				}
 				if (empty($famid)) {
@@ -1108,7 +1108,7 @@ if ($action=="update") {
 
 		//-- check for updated facts
 		$var = "F".$i."TAGS";
-		if (isset($_REQUEST[$var])) $TAGS = $_REQUEST[$var];
+		if (was_sent_REQUEST($var)) $TAGS = sent_REQUEST($var);
 		else $TAGS = array();
 		if (count($TAGS)>0) {
 			$famupdate |= check_updated_facts($i, $famrec, $TAGS, "F");
@@ -1117,7 +1117,7 @@ if ($action=="update") {
 		//-- check for new fact
 		$var = "F".$i."newfact";
 		$newfact = "";
-		if (isset($_REQUEST[$var])) $newfact = $_REQUEST[$var];
+		if (was_sent_REQUEST($var)) $newfact = sent_REQUEST($var);
 		if (!empty($newfact)) {
 			if (empty($famid)) {
 				//echo "HERE 6";
@@ -1128,20 +1128,20 @@ if ($action=="update") {
 			if (!in_array($newfact, $typefacts)) $factrec = "1 $newfact\n";
 			else $factrec = "1 EVEN\n2 TYPE $newfact\n";
 			$var = "F".$i."DATE";
-			if (isset($_REQUEST[$var])) $FDATE = $_REQUEST[$var];
+			if (was_sent_REQUEST($var)) $FDATE = sent_REQUEST($var);
 			else $FDATE = "";
 			$FDATE = check_input_date($FDATE);
 			if (!empty($FDATE)) $factrec .= "2 DATE $FDATE\n";
 			$var = "F".$i."PLAC";
-			if (isset($_REQUEST[$var])) $FPLAC = $_REQUEST[$var];
+			if (was_sent_REQUEST($var)) $FPLAC = sent_REQUEST($var);
 			else $FPLAC = "";
 			if (!empty($FPLAC)) $factrec .= "2 PLAC $FPLAC\n";
 			$var = "F".$i."TEMP";
-			if (isset($_REQUEST[$var])) $FTEMP = $_REQUEST[$var];
+			if (was_sent_REQUEST($var)) $FTEMP = sent_REQUEST($var);
 			else $FTEMP = "";
 			if (!empty($FTEMP)) $factrec .= "2 TEMP $FTEMP\n";
 			$var = "F".$i."RESN";
-			if (isset($_REQUEST[$var])) $FRESN = $_REQUEST[$var];
+			if (was_sent_REQUEST($var)) $FRESN = sent_REQUEST($var);
 			else $FRESN;
 			if (!empty($FRESN)) $factrec .= "2 RESN $FRESN\n";
 			//-- make sure that there is at least a Y
@@ -1150,7 +1150,7 @@ if ($action=="update") {
 			$famupdate = true;
 		}
 
-		if (isset($_REQUEST['CHIL'])) $CHIL = $_REQUEST['CHIL'];
+		if (was_sent_REQUEST('CHIL')) $CHIL = sent_REQUEST('CHIL');
 		if (!empty($CHIL[$i])) {
 			if (empty($famid)) {
 				//echo "HERE 7";
@@ -1169,7 +1169,7 @@ if ($action=="update") {
 		}
 
 		$var = "F".$i."CDEL";
-		if (isset($_REQUEST[$var])) $fcdel = $_REQUEST[$var];
+		if (was_sent_REQUEST($var)) $fcdel = sent_REQUEST($var);
 		else $fcdel = "";
 		if (!empty($fcdel)) {
 			$famrec = str_replace("1 CHIL @$fcdel@", "", $famrec);
@@ -1179,8 +1179,8 @@ if ($action=="update") {
 		//--add new child, name, birth
 		$cgivn = "";
 		$csurn = "";
-		if (isset($_REQUEST["C".$i."GIVN"])) $cgivn = $_REQUEST["C".$i."GIVN"];
-		if (isset($_REQUEST["C".$i."SURN"])) $csurn = $_REQUEST["C".$i."SURN"];
+		if (was_sent_REQUEST("C".$i."GIVN")) $cgivn = sent_REQUEST("C".$i."GIVN");
+		if (was_sent_REQUEST("C".$i."SURN")) $csurn = sent_REQUEST("C".$i."SURN");
 		if (!empty($cgivn) || !empty($csurn)) {
 			if (empty($famid)) {
 				//echo "HERE 8";
@@ -1195,26 +1195,26 @@ if ($action=="update") {
 			if (!empty($csurn)) $childrec .= "2 SURN ".$csurn."\n";
 			$hcgivn = "";
 			$hcsurn = "";
-			if (isset($_REQUEST["HC".$i."GIVN"])) $hcgivn = $_REQUEST["HC".$i."GIVN"];
-			if (isset($_REQUEST["HC".$i."SURN"])) $hcsurn = $_REQUEST["HC".$i."SURN"];
+			if (was_sent_REQUEST("HC".$i."GIVN")) $hcgivn = sent_REQUEST("HC".$i."GIVN");
+			if (was_sent_REQUEST("HC".$i."SURN")) $hcsurn = sent_REQUEST("HC".$i."SURN");
 			if (!empty($hcgivn) || !empty($hcsurn)) {
 				$childrec .= "2 _HEB ".$hcgivn." /".$hcsurn."/\n";
 			}
 			$rsgivn = "";
 			$rssurn = "";
-			if (isset($_REQUEST["RC".$i."GIVN"])) $rsgivn = $_REQUEST["RC".$i."GIVN"];
-			if (isset($_REQUEST["RC".$i."SURN"])) $rssurn = $_REQUEST["RC".$i."SURN"];
+			if (was_sent_REQUEST("RC".$i."GIVN")) $rsgivn = sent_REQUEST("RC".$i."GIVN");
+			if (was_sent_REQUEST("RC".$i."SURN")) $rssurn = sent_REQUEST("RC".$i."SURN");
 			if (!empty($rsgivn) || !empty($rssurn)) {
 				$childrec .= "2 ROMN ".$rsgivn." /".$rssurn."/\n";
 			}
-			if (isset($_REQUEST["C".$i."SEX"])) $csex = $_REQUEST["C".$i."SEX"];
+			if (was_sent_REQUEST("C".$i."SEX")) $csex = sent_REQUEST("C".$i."SEX");
 			else $csex = "";
 			if (!empty($csex)) $childrec .= "1 SEX $csex\n";
 			//-- child birth
-			if (isset($_REQUEST["C".$i."DATE"])) $cdate = $_REQUEST["C".$i."DATE"];
+			if (was_sent_REQUEST("C".$i."DATE")) $cdate = sent_REQUEST("C".$i."DATE");
 			else $cdate = "";
 			$var = "C".$i."PLAC";
-			if (isset($_REQUEST[$var])) $cplac = $_REQUEST[$var];
+			if (was_sent_REQUEST($var)) $cplac = sent_REQUEST($var);
 			else $cplac = "";
 			if (!empty($cdate)||!empty($cplac)) {
 				$childrec .= "1 BIRT\n";
@@ -1222,16 +1222,16 @@ if ($action=="update") {
 				if (!empty($cdate)) $childrec .= "2 DATE $cdate\n";
 				if (!empty($cplac)) $childrec .= "2 PLAC $cplac\n";
 				$var = "C".$i."RESN";
-				if (isset($_REQUEST[$var])) $cresn = $_REQUEST[$var];
+				if (was_sent_REQUEST($var)) $cresn = sent_REQUEST($var);
 				else $cresn = "";
 				if (!empty($cresn)) $childrec .= "2 RESN $cresn\n";
 			}
 			//-- child death
 			$var = "C".$i."DDATE";
-			if (isset($_REQUEST[$var])) $cdate = $_REQUEST[$var];
+			if (was_sent_REQUEST($var)) $cdate = sent_REQUEST($var);
 			else $cdate = "";
 			$var = "C".$i."DPLAC";
-			if (isset($_REQUEST[$var])) $cplac = $_REQUEST[$var];
+			if (was_sent_REQUEST($var)) $cplac = sent_REQUEST($var);
 			else $cplac = "";
 			if (!empty($cdate)||!empty($cplac)) {
 				$childrec .= "1 DEAT\n";
@@ -1239,7 +1239,7 @@ if ($action=="update") {
 				if (!empty($cdate)) $childrec .= "2 DATE $cdate\n";
 				if (!empty($cplac)) $childrec .= "2 PLAC $cplac\n";
 				$var = "C".$i."DRESN";
-				if (isset($_REQUEST[$var])) $cresn = $_REQUEST[$var];
+				if (was_sent_REQUEST($var)) $cresn = sent_REQUEST($var);
 				else $cresn = "";
 				if (!empty($cresn)) $childrec .= "2 RESN $cresn\n";
 			}

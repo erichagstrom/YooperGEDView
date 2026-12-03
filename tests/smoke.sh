@@ -410,6 +410,15 @@ curl -s -o "$work/body" -A "$agent" -b "$work/csrf-a" -c "$work/csrf-a" "$base/i
 if grep -a -q "logout=1" "$work/body" && ! grep -a -q "982007569" "$work/body"; then result ok "pages still load for editors after that edit"
 else result other "pages still load for editors after that edit"; fi
 php "$here/rename-user.php" "$work/site/app/index/test.sqlite" "$hostile_name" admin
+# The quick update form, sent with everything a browser sends and one field changed: the change waits to be
+# accepted, with the text as it was typed, and nothing else on the form went wrong. Then it is taken back.
+php "$here/quick-update.php" "$base" "test-admin-password" I5 GIVN "Quick-Test O'Given (2nd)" > "$work/body" 2> "$work/quick-errors"
+if [ ! -s "$work/quick-errors" ] && no_errors && [ "$(php "$here/pending-changes.php" "$work/site/app/index/test.sqlite" I5 "Quick-Test O'Given (2nd)")" = 1 ]; then
+  result ok "a field changed on the quick update form waits to be accepted as it was typed"
+else result other "a field changed on the quick update form waits to be accepted as it was typed: $(head -c 200 "$work/quick-errors")"; fi
+curl -s -o "$work/body" -A "$agent" -b "$work/csrf-a" -c "$work/csrf-a" "$base/edit_changes.php?action=undo&cid=I5_sample.ged&index=0"
+if [ "$(php "$here/pending-changes.php" "$work/site/app/index/test.sqlite" I5)" = 0 ] && no_errors; then result ok "and it is taken back from the pending changes"
+else result other "and it is taken back from the pending changes"; fi
 
 # What the site keeps as one value in a column (the settings of a home page block, a FAQ entry) is JSON.
 # PhpGedView kept it in PHP's own format and read it with unserialize(), which makes whatever objects the text
@@ -436,7 +445,7 @@ else result ok "nothing in the program calls unserialize()"; fi
 
 # What a visitor sent is read in one place (Request). The inherited pages still read PHP's own arrays in many
 # places; they are moved over file by file, and this number only goes down: lower it when a file is done.
-direct_reads=1022
+direct_reads=732
 found=$(grep -rhoE '[$]_(REQUEST|GET|POST|COOKIE)\b' "$here/../app" --include='*.php' | wc -l)
 if [ "$found" -eq "$direct_reads" ]; then result ok "the inherited pages name PHP's request arrays $direct_reads times, and no more"
 elif [ "$found" -lt "$direct_reads" ]; then result other "the inherited pages name PHP's request arrays $found times: lower direct_reads in this file from $direct_reads"

@@ -815,6 +815,23 @@ why, and what the alternative was.
      as they are for now; no page-level check that a cookie is not read in a field's place (none of the pages
      tried showed a difference to test by), only the unit test and the image's setting.
 
+120. **A page that checked nothing is moved to the request object as it is.** Most of the direct reads are
+     of the kind `if (isset($_REQUEST['GIVN'])) $GIVN = $_REQUEST['GIVN'];`: free text of a record, a name or a
+     place, where every character is allowed and no pattern would be right. `Request::unchecked()` gives such
+     a value out exactly as it was sent, and says so in its name; `sent_REQUEST()`, `sent_POST()`, `sent_GET()`
+     and `sent_COOKIE()` and the four `was_sent_...()` stand in the inherited pages where the arrays were read
+     and `isset()` was asked. Nothing a page receives changes, except that what was `$_REQUEST` no longer
+     depends on the server's `request_order` (119).
+     - A file is moved by a script that rewrites reads only and reports every line that writes to an array,
+       takes one whole or indexes into a value; those are done by hand.
+     - First file: `edit_quickupdate.php` (147 lines). It had no test of a save, so one was added first and
+       run against the file before and after: the form is loaded, one field changed, everything sent as a
+       browser sends it, and the edit is found waiting with the text as typed.
+
+     *Alternative:* give every value a pattern while moving it; that changes what each page accepts, 1000
+     times over, with few tests to notice. Patterns come where a value is not free text, page by page, after
+     the arrays are gone. *Not done:* the other 56 files.
+
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
   the media firewall is switched on for the tree. The container image does not run PHP in that folder; another
