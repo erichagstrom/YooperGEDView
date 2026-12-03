@@ -47,34 +47,36 @@ if (empty($to)) {
 	print_simple_footer();
 	exit;
 }
-if ($to=="all" && !PGV_USER_IS_ADMIN) {
+// YooperGEDView: writing to many users at once is for administrators. PhpGedView checked that for "all" only,
+// so anyone, signed in or not, could write to every user who had not signed in for six months or never had.
+if (in_array($to, array("all", "never_logged", "last_6mo"), true) && !PGV_USER_IS_ADMIN) {
 	print "<span class=\"error\">".$pgv_lang["no_to_user"]."</span><br />";
 	print_simple_footer();
 	exit;
 }
+// YooperGEDView: a visitor who has not signed in may write to the two users the tree names for that (its
+// contact and its webmaster), whose links are what a visitor is shown. Not to any user whose name they guess.
+if (!PGV_USER_ID && !in_array($to, array($CONTACT_EMAIL, $WEBMASTER_EMAIL), true)) {
+	print "<span class=\"error\">".$pgv_lang["no_to_user"]."</span><br />";
+	print_simple_footer();
+	exit;
+}
+// YooperGEDView: who a message is from is not for the form to say. A signed-in user writes as themselves; a
+// visitor gives a mail address. PhpGedView took a field called "from", so a message could carry any user's name.
+if (PGV_USER_ID) {
+	$from = PGV_USER_NAME;
+	$from_email = '';
+	$from_name = '';
+} else {
+	$from = get_user_id($from_email) ? '' : $from_email;
+}
 
 if (($action=="send")&&(isset($_SESSION["good_to_send"]))&&($_SESSION["good_to_send"]===true)) {
 	$_SESSION["good_to_send"] = false;
-	if (!empty($from_email)) $from = $from_email;
 	if (!get_user_id($from)) {
-		$mt = preg_match("/(.+)@(.+)/", $from, $match);
-		if ($mt>0) {
-			$host = trim($match[2]);
-			if (function_exists("checkdnsrr")) {
-				$ip = checkdnsrr($host);
-				if ($ip === false) {
-					$host = "www.".$host;
-					$ip = checkdnsrr($host);
-					if ($ip === false) {
-						print "<center><br /><span class=\"error\">".$pgv_lang["invalid_email"]."</span>\n";
-						print "<br /><br /></center>";
-						$action="compose";
-						//print_simple_footer();
-						//exit;
-					}
-				}
-			}
-		} else {
+		// YooperGEDView: a visitor's address must have the form of one. PhpGedView accepted anything with an @ in it
+		// and had the server look the host name up, which let a stranger make it ask for any name they liked.
+		if (filter_var($from, FILTER_VALIDATE_EMAIL)===false) {
 			print "<center><br /><span class=\"error\">".$pgv_lang["invalid_email"]."</span>\n";
 			print "<br /><br /></center>";
 			$action="compose";
@@ -155,6 +157,10 @@ if (($action=="send")&&(isset($_SESSION["good_to_send"]))&&($_SESSION["good_to_s
 else if ($action=="send") AddToLog('Invalid Compose Session while trying to send a message.  Possible spam attack.');
 
 if ($action=="compose") {
+	// YooperGEDView: what was sent goes back into the form as text, not as HTML.
+	foreach (array('subject', 'url', 'body', 'from_email', 'from_name') as $form_field) {
+		$$form_field = htmlspecialchars((string)$$form_field, ENT_QUOTES, 'UTF-8');
+	}
 	print '<span class="subheaders">'.$pgv_lang["message"].'</span>';
 	$_SESSION["good_to_send"] = true;
 	?>
@@ -213,7 +219,7 @@ if ($action=="compose") {
 		print "<input type=\"hidden\" name=\"from\" value=\"".PGV_USER_NAME."\" />\n";
 	}
 	print "<input type=\"hidden\" name=\"action\" value=\"send\" />\n";
-	print "<input type=\"hidden\" name=\"to\" value=\"$to\" />\n";
+	print "<input type=\"hidden\" name=\"to\" value=\"".htmlspecialchars((string)$to, ENT_QUOTES, 'UTF-8')."\" />\n";
 	print "<input type=\"hidden\" name=\"time\" value=\"\" />\n";
 	print "<input type=\"hidden\" name=\"method\" value=\"$toMethod\" />\n";
 	print "<input type=\"hidden\" name=\"url\" value=\"$url\" />\n";
