@@ -430,7 +430,9 @@ if ($action=="update") {
 
 	//-- check for photo update
 	if (!empty($_FILES["FILE"]['tmp_name'])) {
-		if (!move_uploaded_file($_FILES['FILE']['tmp_name'], $MEDIA_DIRECTORY.basename($_FILES['FILE']['name']))) {
+		// YooperGEDView: what is uploaded is kept in the protected folder, as addmedia.php keeps it
+		@mkdirs(get_media_firewall_path($MEDIA_DIRECTORY));
+		if (!move_uploaded_file($_FILES['FILE']['tmp_name'], get_media_firewall_path($MEDIA_DIRECTORY.basename($_FILES['FILE']['name'])))) {
 			$error .= "<br />".$pgv_lang["upload_error"]."<br />".file_upload_error_text($_FILES['FILE']['error']);
 		}
 		else {

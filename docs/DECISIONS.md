@@ -658,6 +658,26 @@ why, and what the alternative was.
      and files still live inside the web root (the next item on the roadmap). Every picture now costs a
      program start; nothing is cached beyond the browser's own copy (`ETag`, `Last-Modified`).
 
+113. **What is uploaded is kept in the protected folder.** After 112 a media file is sent only by the program,
+     but it still lay in `media/`, where a web server set up without the rule of 112 would hand it out.
+     PhpGedView already had a second place for media, used when its "media firewall" was switched on:
+     `media/` under a root that defaults to the index folder, which every site must keep from being served
+     because the settings and logs are there. That is now always used:
+     - `USE_MEDIA_FIREWALL` and `MEDIA_FIREWALL_THUMBS` are true whatever was saved, and are gone from the
+       tree's settings form. The root folder is still a setting; empty means the index folder.
+     - The upload page already wrote to the protected folder when the setting was on. The two quick-upload
+       paths (`edit_interface.php`, `edit_quickupdate.php`) wrote to `media/` regardless; they now do the same.
+     - Nothing is moved. A file already in `media/` is found there first, as before; the media page offers to
+       move a folder's files to the protected folder, as PhpGedView did with the firewall on.
+     - A media address is unchanged (`media/<name>`), and so is the name in the GEDCOM record.
+
+     The owner chose this over random stored names: those would need a table of names, a move of every
+     existing file, and GEDCOM exports that either carry meaningless names or are translated back. With the
+     access check in front of every file, the name on disk is not what protects it.
+
+     Not done: existing files are not moved for the site; an administrator moves them folder by folder on the
+     media page, or leaves them. A backup must now include `index/media/` as well as `media/`.
+
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
   the media firewall is switched on for the tree. The container image does not run PHP in that folder; another
