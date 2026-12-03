@@ -634,6 +634,19 @@ if php "$here/provision.php" "$base" "$work/unnamed/app" > /dev/null 2>&1; then
   else result other "a site that does not know its own address mails no password link, and its log says why"; fi
 else result other "a second site, without an address of its own, could not be set up"; fi
 
+# The site's settings come from its environment and are checked. With one it cannot be run with, the site does
+# not start: every page says which setting, and does not repeat what it was set to.
+kill $server 2>/dev/null
+SMTP_SECURITY='starttls-from-a-test' "$here/serve.sh" "$port" "$work/misset" >"$work/misset.log" 2>&1 &
+server=$!
+for _ in $(seq 50); do curl -s -o /dev/null "$base/GPL.txt" && break; sleep 0.2; done
+for page in index.php login.php admin.php; do
+  code=$(curl -s -m 120 -A "$agent" -o "$work/body" -w '%{http_code}' "$base/$page")
+  if [ "$code" = 503 ] && grep -a -q "SMTP_SECURITY must be tls, ssl or none" "$work/body" && ! grep -a -q "starttls-from-a-test" "$work/body" \
+    && ! grep -a -q -E 'Fatal error|Warning|Deprecated|ERROR [0-9]+:' "$work/body"; then result ok "with a setting it cannot run with, $page names the setting and not its value"
+  else result other "with a setting it cannot run with, $page names the setting and not its value ($code)"; fi
+done
+
 # Repeat the failures at the end, where they are easy to find.
 grep "^FAIL" "$log" || true
 echo "$pass passed, $fail failed"

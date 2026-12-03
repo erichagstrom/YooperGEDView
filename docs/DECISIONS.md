@@ -716,6 +716,30 @@ why, and what the alternative was.
      Not done: a block's settings in the old format are covered by the unit tests of the reader, not by a page
      test. `serialize()` is still called in one place, on the program's own values, to compare them.
 
+116. **The site's own settings come from the environment, and `config.php` is the same file on every site.**
+     PhpGedView's `config.php` was PHP that the administrator edited and its settings page rewrote; the page
+     went earlier (54, 71), but the file was still made per site: the image spliced a block of PHP into it
+     when it was built, the test server another. Now:
+     - `YooperGEDView\Site\SiteSettings` reads the database's place and account, the site's address, the mail
+       server and the sender from the environment (the names the image already used, listed in the class) and
+       checks each: a kind of database it knows, ports that are numbers, an address that is an http or https
+       address with nothing after the path, a sender that is one mail address, a table prefix of letters,
+       digits and underscores.
+     - `config.php` asks that class and is not touched by anything. The image's build step that wrote into it,
+       its settings block and the test server's writer are gone (the reference site, which is PhpGedView
+       itself, keeps its own writer in `tests/reference/`).
+     - With a setting it cannot be run with, the site does not start: every page answers 503 and names the
+       setting, never its value. Without `DB_NAME` it says it is not set up. No page is exempt from either;
+       three were, from the time of the web installer.
+     - `DB_PREFIX` is read by the site as it already was by `bin/yooper`; before, the two could disagree.
+     - Two things are fixed, as they already were in the image and the tests: visitors cannot register
+       themselves, and the memory limit is 256M.
+
+     A site not run from the image sets the same variables wherever its web server sets them (`SetEnv`, the
+     service's environment, the host's panel). *Not done:* the site's other choices in `config.php` (user
+     themes, session length, how often a new log is started, the analytics services) are still its fixed
+     defaults with no way to change them but the file; they belong in the database with a page of their own.
+
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
   the media firewall is switched on for the tree. The container image does not run PHP in that folder; another

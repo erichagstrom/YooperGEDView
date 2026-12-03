@@ -253,11 +253,11 @@ function site_not_ready($message) {
 
 //-- if not configured then say so
 if (!$CONFIGURED) {
-	if (PGV_SCRIPT_NAME!='admin.php'
-	&& PGV_SCRIPT_NAME!='login.php'
-	&& PGV_SCRIPT_NAME!='editconfig_help.php') {
-		site_not_ready('This site is not configured yet. Its database settings belong in config.php or in the environment, and $CONFIGURED must then be true.');
+	// YooperGEDView: no page is an exception. There is no page to set the site up on; that is done in its environment.
+	if ($PGV_SETTINGS_PROBLEM!='') {
+		site_not_ready('This site cannot start: a setting in its environment is not right. '.$PGV_SETTINGS_PROBLEM);
 	}
+	site_not_ready('This site is not set up yet. Its database is named in its environment (DB_NAME, DB_HOST, DB_USER, DB_PASSWORD), and DB_NAME is not set.');
 }
 //-- allow user to cancel
 ignore_user_abort(false);
