@@ -58,7 +58,8 @@ $tempVarName=safe_GET('image_name', PGV_REGEX_ALPHANUM, 'graphFile');
 // read image_data from SESSION variable or from file pointed to by SESSION variable
 if (isset($_SESSION['image_data'])) {
 	$image_data=@$_SESSION['image_data'];
-	$image_data=@unserialize($image_data);
+	// YooperGEDView: the picture is kept in the session as it is; it was wrapped in serialize() for nothing.
+	if (!is_string($image_data)) $image_data='';
 	unset($_SESSION['image_data']);
 } else {
 	if (isset($_SESSION[$tempVarName])) {

@@ -69,11 +69,11 @@ if ($action=="commit") {
 		}
 		$header = str_replace(array('&lt;', '&gt;'), array('<', '>'), $header);
 		PGV_DB::prepare("UPDATE {$TBLPREFIX}blocks SET b_order=?, b_username=?, b_config=? WHERE b_id=? and b_username=? and b_location=?")
-			->execute(array($order, $whichGEDCOM, serialize($header), $pidh, $oldGEDCOM, 'header'));
+			->execute(array($order, $whichGEDCOM, \YooperGEDView\Storage\StoredValue::encode($header), $pidh, $oldGEDCOM, 'header'));
 
 		$body = str_replace(array('&lt;', '&gt;'), array('<', '>'), $body);
 		PGV_DB::prepare("UPDATE {$TBLPREFIX}blocks SET b_order=?, b_username=?, b_config=? WHERE b_id=? and b_username=? and b_location=?")
-			->execute(array($order, $whichGEDCOM, serialize($body), $pidb, $oldGEDCOM, 'body'));
+			->execute(array($order, $whichGEDCOM, \YooperGEDView\Storage\StoredValue::encode($body), $pidb, $oldGEDCOM, 'body'));
 
 		AddToChangeLog("FAQ item has been edited.<br />Header ID: ".$pidh.".<br />Body ID: ".$pidb, $GEDCOM);
 		break;
@@ -97,11 +97,11 @@ if ($action=="commit") {
 		$newid = get_next_id("blocks", "b_id");
 		$header = str_replace(array('&lt;', '&gt;'), array('<', '>'), $header);
 		PGV_DB::prepare("INSERT INTO {$TBLPREFIX}blocks (b_id, b_username, b_location, b_order, b_name, b_config) VALUES (?, ?, ?, ?, ?, ?)")
-			->execute(array($newid, $whichGEDCOM, 'header', $order, 'faq', serialize($header)));
+			->execute(array($newid, $whichGEDCOM, 'header', $order, 'faq', \YooperGEDView\Storage\StoredValue::encode($header)));
 
 		$body = str_replace(array('&lt;', '&gt;'), array('<', '>'), $body);
 		PGV_DB::prepare("INSERT INTO {$TBLPREFIX}blocks (b_id, b_username, b_location, b_order, b_name, b_config) VALUES (?, ?, ?, ?, ?, ?)")
-			->execute(array($newid+1, $whichGEDCOM, 'body', $order, 'faq', serialize($body)));
+			->execute(array($newid+1, $whichGEDCOM, 'body', $order, 'faq', \YooperGEDView\Storage\StoredValue::encode($body)));
 
 		AddToChangeLog("FAQ item has been added.<br />Header ID: ".$newid.".<br />Body ID: ".($newid+1), $whichGEDCOM);
 		break;

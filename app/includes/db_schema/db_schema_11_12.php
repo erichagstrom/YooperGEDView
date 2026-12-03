@@ -231,7 +231,7 @@ try {
 			" JOIN {$TBLPREFIX}user ON (user_name=u_username)"
 		)->fetchAll();
 	foreach ($user_gedcom_settings as $setting) {
-		@$array=unserialize($setting->u_gedcomid);
+		$array=\YooperGEDView\Storage\StoredValue::decode($setting->u_gedcomid);
 		if (is_array($array)) {
 			foreach ($array as $gedcom=>$value) {
 				$id=get_id_from_gedcom($gedcom);
@@ -241,7 +241,7 @@ try {
 				}
 			}
 		}
-		@$array=unserialize($setting->u_rootid);
+		$array=\YooperGEDView\Storage\StoredValue::decode($setting->u_rootid);
 		if (is_array($array)) {
 			foreach ($array as $gedcom=>$value) {
 				$id=get_id_from_gedcom($gedcom);
@@ -251,7 +251,7 @@ try {
 				}
 			}
 		}
-		@$array=unserialize($setting->u_canedit);
+		$array=\YooperGEDView\Storage\StoredValue::decode($setting->u_canedit);
 		if (is_array($array)) {
 			foreach ($array as $gedcom=>$value) {
 				$id=get_id_from_gedcom($gedcom);

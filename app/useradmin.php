@@ -1014,19 +1014,19 @@ if ($action == "cleanup") {
 	$gedrights = array();
 	foreach(get_all_users() as $user_id=>$user_name) {
 		if (get_user_setting($user_id, 'verified_by_admin')=="yes") {
-			$tempArray = unserialize(get_user_setting($user_id, 'canedit'));
+			$tempArray = stored_value_decode(get_user_setting($user_id, 'canedit'));
 			if (is_array($tempArray)) {
 				foreach($tempArray as $gedid=>$data) {
 					if (!get_id_from_gedcom($gedid) && !in_array($gedid, $gedrights)) $gedrights[] = $gedid;
 				}
 			}
-			$tempArray = unserialize(get_user_setting($user_id, 'gedcomid'));
+			$tempArray = stored_value_decode(get_user_setting($user_id, 'gedcomid'));
 			if (is_array($tempArray)) {
 				foreach($tempArray as $gedid=>$data) {
 					if (!get_id_from_gedcom($gedid) && !in_array($gedid, $gedrights)) $gedrights[] = $gedid;
 				}
 			}
-			$tempArray = unserialize(get_user_setting($user_id, 'rootid'));
+			$tempArray = stored_value_decode(get_user_setting($user_id, 'rootid'));
 			if (is_array($tempArray)) {
 				foreach($tempArray as $gedid=>$data) {
 					if (!get_id_from_gedcom($gedid) && !in_array($gedid, $gedrights)) $gedrights[] = $gedid;
@@ -1065,7 +1065,7 @@ if ($action == "cleanup2") {
 			AddToAuditLog("deleted user ->{$user_name}<-");
 			echo $pgv_lang["usr_deleted"]; echo $user_name, "<br />";
 		} else {
-			$tempArray = unserialize(get_user_setting($user_id, 'canedit'));
+			$tempArray = stored_value_decode(get_user_setting($user_id, 'canedit'));
 			if (is_array($tempArray)) {
 				foreach ($tempArray as $gedid=>$data) {
 					$var = "delg_".str_replace(array(".", "-", " "), "_", $gedid);
@@ -1075,7 +1075,7 @@ if ($action == "cleanup2") {
 					}
 				}
 			}
-			$tempArray = unserialize(get_user_setting($user_id, 'rootid'));
+			$tempArray = stored_value_decode(get_user_setting($user_id, 'rootid'));
 			if (is_array($tempArray)) {
 				foreach ($tempArray as $gedid=>$data) {
 					$var = "delg_".str_replace(array(".", "-", " "), "_", $gedid);
@@ -1085,7 +1085,7 @@ if ($action == "cleanup2") {
 					}
 				}
 			}
-			$tempArray = unserialize(get_user_setting($user_id, 'gedcomid'));
+			$tempArray = stored_value_decode(get_user_setting($user_id, 'gedcomid'));
 			if (is_array($tempArray)) {
 				foreach ($tempArray as $gedid=>$data) {
 					$var = "delg_".str_replace(array(".", "-", " "), "_", $gedid);

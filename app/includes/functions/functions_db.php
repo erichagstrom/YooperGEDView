@@ -1931,7 +1931,7 @@ function get_faq_data($id='') {
 	$rows=PGV_DB::prepare($sql)->execute($vars)->fetchAll();
 
 	foreach ($rows as $row) {
-		$faqs[$row->b_order][$row->b_location]["text"  ]=unserialize($row->b_config);
+		$faqs[$row->b_order][$row->b_location]["text"  ]=stored_value_decode($row->b_config);
 		$faqs[$row->b_order][$row->b_location]["pid"   ]=$row->b_id;
 		$faqs[$row->b_order][$row->b_location]["gedcom"]=$row->b_username;
 	}

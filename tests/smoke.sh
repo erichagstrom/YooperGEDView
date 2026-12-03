@@ -370,6 +370,34 @@ if grep -a -q "logout=1" "$work/body" && ! grep -a -q "982007569" "$work/body"; 
 else result other "pages still load for editors after that edit"; fi
 php "$here/rename-user.php" "$work/site/app/index/test.sqlite" "$hostile_name" admin
 
+# What the site keeps as one value in a column (the settings of a home page block, a FAQ entry) is JSON.
+# PhpGedView kept it in PHP's own format and read it with unserialize(), which makes whatever objects the text
+# describes. Values a moved site still holds in that format are read by a reader that knows no objects.
+blocks="$work/site/app/index/test.sqlite"
+csrf=$(token "$work/csrf-a")
+curl -s -o "$work/body" -A "$agent" -b "$work/csrf-a" -c "$work/csrf-a" --data-urlencode "csrf=$csrf" --data "action=commit&type=add&order=1&whichGEDCOM=sample.ged" \
+  --data-urlencode "header=How is \"a question\" kept?" --data-urlencode "body=As JSON, it's said." "$base/faq.php"
+if [ "$(php "$here/stored-block.php" "$blocks" show | grep -c '^"')" = 2 ] && ! php "$here/stored-block.php" "$blocks" show | grep -q '^[abis]:'; then result ok "a FAQ entry is stored as JSON"
+else result other "a FAQ entry is stored as JSON"; fi
+expect admin "faq.php" has "As JSON, it's said."
+php "$here/stored-block.php" "$blocks" old-format
+if [ "$(php "$here/stored-block.php" "$blocks" show | grep -c '^s:')" = 2 ]; then result ok "the test's FAQ entry is now in PhpGedView's format"
+else result other "the test's FAQ entry is now in PhpGedView's format"; fi
+expect admin "faq.php" has "As JSON, it's said."
+expect admin "faq.php" has "a question"
+php "$here/stored-block.php" "$blocks" object
+check admin "faq.php"
+expect admin "faq.php" lacks "made from a text"
+check admin "index.php"
+# And no code of the program reads PHP's own format with PHP's own reader any more.
+if grep -rnE '(^|[^_a-zA-Z>:])unserialize[[:space:]]*\(' "$here/../app" "$here/../src" "$here/../bin" --include='*.php' | grep -v -E '^\S+:[0-9]+:[[:space:]]*(//|\*)' | grep -q .; then result other "nothing in the program calls unserialize()"
+else result ok "nothing in the program calls unserialize()"; fi
+# The fan chart's picture waits in the session for the request that shows it, as the picture itself.
+curl -s -o /dev/null -A "$agent" -b "$work/admin" -c "$work/admin" "$base/fanchart.php?rootid=I8"
+curl -s -o "$work/fan.png" -A "$agent" -b "$work/admin" -c "$work/admin" "$base/imageflush.php?image_type=png&image_name=fan"
+if [ "$(php "$here/picture.php" width "$work/fan.png")" -gt 0 ]; then result ok "the fan chart's picture is sent as a picture"
+else result other "the fan chart's picture is sent as a picture"; fi
+
 # Links from other sites: a signed-in visitor sent to an address with parameters must confirm first.
 # from_elsewhere <cookie file> <header> <page>: fetch a page as a browser coming from another site would.
 from_elsewhere() { curl -s -g -A "$agent" -b "$1" -c "$1" -H "$2" -o "$work/body" "$base/$3"; }

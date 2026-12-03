@@ -19,7 +19,7 @@ Measured on the untouched 4.3.0 release in `app/` (397 PHP files, about 240,000 
 | Sessions | Cookie flags not set by the app; a session id can be supplied by the caller in one code path (`session.php:363`) |
 | `eval` | (All removed in Phase 2.) 12 uses in PhpGedView's own code: home-page blocks (`index.php`, one with a request value inside the string), the report engine, settings loading (`functions.php:356`) |
 | Settings as code | The app writes PHP files and then `require`s them: `config.php`, per-tree `_conf.php` and `_priv.php`, `pgv_changes.php` (pending edits), `lang_settings.php`, `banned.php` |
-| `unserialize` | 26 uses in 11 files, on database and session values |
+| `unserialize` | 26 uses in 11 files, on database and session values (none left: decision 115) |
 | Risky admin pages | `dir_editor.php`, `editlang*.php` (writes PHP), `pgvinfo.php` (phpinfo), `config_download.php`, `install.php`, `usermigrate*.php`, `client.php` / `genservice.php` (SOAP) |
 | Bundled libraries | TCPDF 4.8 (54,800 lines), PHPMailer 5.2.23, PEAR + SOAP (11,700 lines), PclZip, Prototype, script.aculo.us, old jQuery. All unmaintained at these versions |
 | Translations | 32,700 lines of PHP arrays in `languages/` |
@@ -88,7 +88,8 @@ Left over from Phase 1:
 - [x] A tree's privacy settings are data in the database, checked when saved; the file PhpGedView kept them in is read as text once and never run
 - [x] A tree's other settings (`_conf.php`, 147 of them) are data in the database too, checked when saved; the file PhpGedView kept them in is read as text once and never run
 - [x] No PHP file in the index folder is run: not a tree's settings, and not `lang_settings.php`, `banned.php`, `search_engines.php` or `gedcoms.php` either
-- [ ] The site's own settings out of `config.php`: secrets from the environment, the rest in the database. Pending edits into a table. `unserialize` replaced by JSON
+- [x] `unserialize` replaced by JSON; values a moved site still holds in the old format are read without making objects (decision 115)
+- [ ] The site's own settings out of `config.php`: secrets from the environment, the rest in the database. Pending edits into a table
 - [x] `bin/yooper install` replaces the web installer for creating the first administrator
 - [x] One rule for a new password in every place it can be set (12 characters); `bin/yooper set-password` for when the link by mail cannot be used
 - [x] Delete `dir_editor.php`, `editlang*.php`, `pgvinfo.php`, `config_download.php`, `install.php`, `usermigrate*.php` (and `changelanguage.php`, which depended on them)
@@ -188,7 +189,7 @@ All of it uses made-up data (`tests/fixtures/sample.ged`), so it can live in thi
 | Unit tests (`composer test`) | PHPUnit tests of the new code in `src/` | In CI, blocking |
 | Local server (`tests/serve.sh`) | Run the program on PHP 8.3 with SQLite; no Docker or database server needed | Works |
 | Container image | Builds, starts with MariaDB, creates its tables, refuses the settings folder, sets up an administrator with `bin/yooper install`, limits sign-ins | In CI, blocking |
-| Smoke test (`tests/smoke.sh`) | 361 checks on a freshly set-up site: about 115 pages and all 19 reports as visitor and administrator, no PHP error or warning, every POST form carrying its token, nothing loaded from another site; what each may see; exports; sign-in, session and forged-request rules; what the check for break-in attempts refuses and what it lets through; who is sent a media file | In CI, blocking |
+| Smoke test (`tests/smoke.sh`) | 371 checks on a freshly set-up site: about 115 pages and all 19 reports as visitor and administrator, no PHP error or warning, every POST form carrying its token, nothing loaded from another site; what each may see; exports; sign-in, session and forged-request rules; what the check for break-in attempts refuses and what it lets through; who is sent a media file | In CI, blocking |
 | Reference site | The untouched 4.3.0 release on PHP 5.6 + MariaDB in CI, loaded with the sample tree; its database dump is the "old site" every upgrade test starts from | Done (`tests/reference/`) |
 | Page comparison | Same requests against the reference site and the current code; differences must be explained | In CI, blocking (`tests/reference/compare.php`, explanations in `differences.php`): the words on the smoke test's pages, as visitor and administrator. Still to add: more pages and more shapes of data |
 | Privacy tests | What every person and family of the sample tree shows to a visitor, a member, a member limited to close relatives and the administrator, under six sets of privacy settings that the test makes on the settings page: the defaults, names of the living for members only, the dead for members only, privacy by year, relatives only, and rules for one person, one family and one user. The answers are written down (`tests/fixtures/privacy.txt`) and 4.3.0 itself is held against them. Under each, every page of the smoke test is read as each user for a date of a record private to them and for a name hidden from them | In CI, blocking (`tests/privacy.php`, run by the smoke test and by `tests/reference/moved.sh`). Still to add: `RESN` and rules for one fact, which need records the sample tree does not have, and people on the border of being taken for dead |

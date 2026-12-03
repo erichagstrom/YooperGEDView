@@ -850,9 +850,9 @@ function getBlocks($username) {
 			if (!isset($row->b_config))
 				$row->b_config="";
 			if ($row->b_location=="main")
-				$blocks["main"][$row->b_order] = array("id"=>$row->b_id, $row->b_name, @unserialize($row->b_config));
+				$blocks["main"][$row->b_order] = array("id"=>$row->b_id, $row->b_name, stored_value_decode($row->b_config));
 			if ($row->b_location=="right")
-				$blocks["right"][$row->b_order] = array("id"=>$row->b_id, $row->b_name, @unserialize($row->b_config));
+				$blocks["right"][$row->b_order] = array("id"=>$row->b_id, $row->b_name, stored_value_decode($row->b_config));
 		}
 	} else {
 		if (get_user_id($username)) {
@@ -866,9 +866,9 @@ function getBlocks($username) {
 				if (!isset($row->b_config))
 					$row->b_config="";
 				if ($row->b_location=="main")
-					$blocks["main"][$row->b_order] = array("id"=>$row->b_id, $row->b_name, @unserialize($row->b_config));
+					$blocks["main"][$row->b_order] = array("id"=>$row->b_id, $row->b_name, stored_value_decode($row->b_config));
 				if ($row->b_location=="right")
-					$blocks["right"][$row->b_order] = array("id"=>$row->b_id, $row->b_name, @unserialize($row->b_config));
+					$blocks["right"][$row->b_order] = array("id"=>$row->b_id, $row->b_name, stored_value_decode($row->b_config));
 			}
 		}
 	}
@@ -898,17 +898,17 @@ function setBlocks($username, $ublocks, $setdefault=false) {
 	$statement=PGV_DB::prepare("INSERT INTO {$TBLPREFIX}blocks (b_id, b_username, b_location, b_order, b_name, b_config) VALUES (?, ?, ?, ?, ?, ?)");
 
 	foreach($ublocks["main"] as $order=>$block) {
-		$statement->execute(array(get_next_id("blocks", "b_id"), $username, 'main', $order, $block[0], serialize($block[1])));
+		$statement->execute(array(get_next_id("blocks", "b_id"), $username, 'main', $order, $block[0], \YooperGEDView\Storage\StoredValue::encode($block[1])));
 
 		if ($setdefault) {
-			$statement->execute(array(get_next_id("blocks", "b_id"), 'defaultuser', 'main', $order, $block[0], serialize($block[1])));
+			$statement->execute(array(get_next_id("blocks", "b_id"), 'defaultuser', 'main', $order, $block[0], \YooperGEDView\Storage\StoredValue::encode($block[1])));
 		}
 	}
 	foreach($ublocks["right"] as $order=>$block) {
-		$statement->execute(array(get_next_id("blocks", "b_id"), $username, 'right', $order, $block[0], serialize($block[1])));
+		$statement->execute(array(get_next_id("blocks", "b_id"), $username, 'right', $order, $block[0], \YooperGEDView\Storage\StoredValue::encode($block[1])));
 
 		if ($setdefault) {
-			$statement->execute(array(get_next_id("blocks", "b_id"), 'defaultuser', 'right', $order, $block[0], serialize($block[1])));
+			$statement->execute(array(get_next_id("blocks", "b_id"), 'defaultuser', 'right', $order, $block[0], \YooperGEDView\Storage\StoredValue::encode($block[1])));
 		}
 	}
 }
