@@ -36,6 +36,11 @@ return [
     ['side' => 'old', 'page' => '~^manageservers\.php~', 'line' => '~^(Remote Servers|Add new site|Title:|Site URL/IP|Example: http://www\.remotesite\.com/phpGedView/genservice\.php\?wsdl|Database ID:|Username|Password|\[Add\])$~',
         'why' => 'Linking to people on other PhpGedView sites was removed, and with it the form for adding such a site.'],
 
+    ['side' => 'old', 'page' => '~^editconfig_gedcom\.php~', 'line' => '~^(Yes|No|Use Media Firewall|Protect Thumbnails of Protected Images)$~',
+        'why' => 'Whether media goes through the access check, and whether uploads and their thumbnails are kept in the protected folder, are no longer choices: both always are. The two rows, each with a Yes and a No, are gone from the form.'],
+    ['side' => 'new', 'page' => '~^media\.php~', 'line' => '~^\[Move to (standard|protected)\]$~',
+        'why' => 'The other half of the same: with the protected folder always in use, the media page offers to move a folder\'s files into it or out of it. PhpGedView shows these links when its media firewall is switched on.'],
+
     ['side' => 'new', 'page' => '~^auditlog\.php~', 'line' => '~~',
         'why' => 'The page on which administrators read what was done to the site, and who signed in, is new.'],
     ['side' => 'old', 'page' => '~^auditlog\.php~', 'line' => '~~',

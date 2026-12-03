@@ -290,6 +290,10 @@ function tree_settings_for_code($ged_id=PGV_GED_ID) {
 	if (!$settings['MEDIA_FIREWALL_ROOTDIR']) {
 		$settings['MEDIA_FIREWALL_ROOTDIR']=$INDEX_DIRECTORY;
 	}
+	// Not settings any more: every media address goes through the access check, and what is uploaded is kept
+	// in the protected folder, with its thumbnail. Files already in the media folder are found there as before.
+	$settings['USE_MEDIA_FIREWALL']=true;
+	$settings['MEDIA_FIREWALL_THUMBS']=true;
 	if (substr($settings['THEME_DIR'], -1)!='/') {
 		$settings['THEME_DIR'].='/';
 	}

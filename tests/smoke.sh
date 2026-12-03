@@ -309,8 +309,23 @@ if [ "$(upload_status addmedia.php mediafile "$work/holiday.php.jpg" action=newe
 else result other "a PHP ending hidden before a picture ending is refused"; fi
 if [ "$(upload_status addmedia.php mediafile "$work/disguised.png" action=newentry folder=)" = 400 ]; then result ok "PHP inside a file called a picture is refused"
 else result other "PHP inside a file called a picture is refused"; fi
-if [ "$(upload_status addmedia.php mediafile "$work/photo.png" action=newentry folder= level=1)" = 200 ] && [ -s "$work/site/app/media/photo.png" ]; then result ok "a real picture is accepted and saved"
+# What is uploaded is kept in the protected folder, beside the settings: a folder that every site already has to
+# keep from being served. It is still asked for by its media address, and sent after the same check.
+stored="$work/site/app/index/media"
+if [ "$(upload_status addmedia.php mediafile "$work/photo.png" action=newentry folder= level=1)" = 200 ] && cmp -s "$work/photo.png" "$stored/photo.png"; then result ok "a real picture is accepted and saved"
 else result other "a real picture is accepted and saved"; fi
+if [ ! -e "$work/site/app/media/photo.png" ]; then result ok "and it is not put in the folder the web server knows as media"
+else result other "an upload was put in the web server's media folder"; fi
+curl -s -g -m 120 -A "$agent" -b "$work/admin" -c "$work/admin" -o "$work/sent.png" "$base/media/photo.png"
+if cmp -s "$work/photo.png" "$work/sent.png"; then result ok "the administrator is sent it by its media address"
+else result other "the administrator is sent an upload by its media address"; fi
+curl -s -g -m 120 -A "$agent" -b "$work/visitor" -c "$work/visitor" -o "$work/sent.png" "$base/media/photo.png"
+if cmp -s "$work/photo.png" "$work/sent.png"; then result other "a visitor was sent an upload that no record names"
+else result ok "a visitor is not sent it while no record names it"; fi
+cp "$work/photo.png" "$work/second.png"
+upload_status edit_interface.php anything "$work/second.png" action=update folder= > /dev/null
+if cmp -s "$work/photo.png" "$stored/second.png" && [ ! -e "$work/site/app/media/second.png" ]; then result ok "the quick upload keeps its file there too"
+else result other "the quick upload keeps its file in the protected folder"; fi
 
 # Pending edits are kept as data. The old code wrote them into a PHP file, with the editor's user name between
 # quotes, and ran that file on every page. A user can choose their own name: this one closes the quotes and
