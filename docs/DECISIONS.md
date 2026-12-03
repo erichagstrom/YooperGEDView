@@ -832,6 +832,23 @@ why, and what the alternative was.
      times over, with few tests to notice. Patterns come where a value is not free text, page by page, after
      the arrays are gone. *Not done:* the other 56 files.
 
+121. **No page changes what was sent.** Three inherited files wrote into PHP's request arrays and read the
+     result back; moved to the request object by hand (120), they keep what they decided in a variable of
+     their own:
+     - `session.php` took a request for a language that is not in use out of `$_REQUEST`. It now refuses it
+       where the language is chosen. That first block also ran before the helper functions are loaded.
+     - `family_ctrl.php` put the family's id back in capitals; it now holds it in a variable.
+     - `search_ctrl.php` wrote the trees it chose to search into `$_POST`. They are a property of the
+       controller now. This also undoes a change the move of `search.php` (the step before) had made by
+       accident: that page used to look for the tree's checkbox in `$_REQUEST`, which the controller's
+       writes to `$_POST` never reached, so on a site with several trees the box of the tree being viewed
+       was not ticked on first arrival; reading both through the request object made the writes visible and
+       ticked it. With the writes gone it is as PhpGedView had it.
+     - `get_query_string()` walks through everything in the address or the form: `Request::allUnchecked()`.
+
+     *Not done:* `editconfig_gedcom.php` and `import_req_variables()`, which make a variable of every field
+     sent; that page gets a change of its own. Until then the request object is still made at each call.
+
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
   the media firewall is switched on for the tree. The container image does not run PHP in that folder; another

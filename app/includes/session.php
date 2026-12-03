@@ -213,14 +213,8 @@ $pgv_lang_use = array();
 foreach ($language_settings as $key => $value) {
 	$pgv_lang_use[$key] = $value['pgv_lang_use'];
 }
-// Don't let incoming request change to an unsupported or inactive language
-if (isset($_REQUEST['NEWLANGUAGE'])) {
-	if (empty($pgv_lang_use[$_REQUEST['NEWLANGUAGE']])) {
-		unset($_REQUEST['NEWLANGUAGE']);
-	} elseif (!$pgv_lang_use[$_REQUEST['NEWLANGUAGE']]) {
-		unset($_REQUEST['NEWLANGUAGE']);
-	}
-}
+// YooperGEDView: a request for an unsupported or inactive language was taken out of PHP's request array here.  It is
+// refused where the language is chosen, further down.
 
 /**
  * Cleanup some variables
@@ -425,8 +419,8 @@ if (!empty($_SESSION['pgv_user']) && !empty($_SERVER['QUERY_STRING']) && isset($
 
 // Forged requests, part two: anything other than a plain read must send back the session's token (CsrfProtection)
 if (!in_array(isset($_SERVER['REQUEST_METHOD']) ? $_SERVER['REQUEST_METHOD'] : 'GET', array('GET', 'HEAD', 'OPTIONS'))) {
-	if (isset($_POST['csrf']) && is_string($_POST['csrf'])) {
-		$csrf_sent = $_POST['csrf'];
+	if (was_sent_POST('csrf') && is_string(sent_POST('csrf'))) {
+		$csrf_sent = sent_POST('csrf');
 	} else {
 		$csrf_sent = isset($_SERVER['HTTP_X_CSRF_TOKEN']) ? $_SERVER['HTTP_X_CSRF_TOKEN'] : '';
 	}
@@ -452,17 +446,17 @@ if (!empty($_FILES)) {
 
 // The token is added to every form sent by POST as the page goes out, so that no page can leave it out.
 // File downloads are not pages and are not held in memory for this.
-if (!in_array(PGV_SCRIPT_NAME, array('downloadbackup.php', 'mediafirewall.php', 'imageflush.php')) && !(PGV_SCRIPT_NAME=='downloadgedcom.php' && isset($_REQUEST['action']) && $_REQUEST['action']=='download')) {
+if (!in_array(PGV_SCRIPT_NAME, array('downloadbackup.php', 'mediafirewall.php', 'imageflush.php')) && !(PGV_SCRIPT_NAME=='downloadgedcom.php' && was_sent_REQUEST('action') && sent_REQUEST('action')=='download')) {
 	ob_start('csrf_protect_page');
 }
 
 // Set the active GEDCOM
-if (isset($_REQUEST['ged'])) {
+if (was_sent_REQUEST('ged')) {
 	// .... from the URL or form action
-	$GEDCOM=$_REQUEST['ged'];
-} elseif (isset($_REQUEST['GEDCOM'])) {
+	$GEDCOM=sent_REQUEST('ged');
+} elseif (was_sent_REQUEST('GEDCOM')) {
 	// .... is this used ????
-	$GEDCOM=$_REQUEST['GEDCOM'];
+	$GEDCOM=sent_REQUEST('GEDCOM');
 } elseif (isset($_SESSION['GEDCOM'])) {
 	// .... the most recently used one
 	$GEDCOM=$_SESSION['GEDCOM'];
@@ -629,9 +623,9 @@ if (empty($SEARCH_SPIDER)) {
 
 // -- Finally, we'll see whether the user has now selected a preferred language from the menu
 if ($ENABLE_MULTI_LANGUAGE && empty($SEARCH_SPIDER)) {
-	if (isset($_REQUEST['changelanguage']) && strtolower($_REQUEST['changelanguage'])=='yes') {
-		if (!empty($_REQUEST['NEWLANGUAGE']) && isset($pgv_language[strtolower($_REQUEST['NEWLANGUAGE'])])) {
-			$LANGUAGE = strtolower($_REQUEST['NEWLANGUAGE']);
+	if (was_sent_REQUEST('changelanguage') && strtolower(sent_REQUEST('changelanguage'))=='yes') {
+		if (!empty(sent_REQUEST('NEWLANGUAGE')) && is_string(sent_REQUEST('NEWLANGUAGE')) && !empty($pgv_lang_use[sent_REQUEST('NEWLANGUAGE')]) && isset($pgv_language[strtolower(sent_REQUEST('NEWLANGUAGE'))])) {
+			$LANGUAGE = strtolower(sent_REQUEST('NEWLANGUAGE'));
 			$_SESSION['CLANGUAGE'] = $LANGUAGE;
 		}
 	}
@@ -673,7 +667,7 @@ loadLanguage($LANGUAGE, true);
 CheckPageViews();
 
 $show_context_help = '';
-if (!empty($_REQUEST['show_context_help'])) $show_context_help = $_REQUEST['show_context_help'];
+if (!empty(sent_REQUEST('show_context_help'))) $show_context_help = sent_REQUEST('show_context_help');
 if (!isset($_SESSION['show_context_help'])) $_SESSION['show_context_help'] = $SHOW_CONTEXT_HELP;
 if (!isset($_SESSION['pgv_user'])) $_SESSION['pgv_user'] = '';
 if (isset($SHOW_CONTEXT_HELP) && $show_context_help==='yes') $_SESSION['show_context_help'] = true;
@@ -694,7 +688,7 @@ if (PGV_SCRIPT_NAME!='editconfig_help.php') {
 	}
 
 	if ($REQUIRE_AUTHENTICATION && !PGV_USER_ID && !in_array(PGV_SCRIPT_NAME, array('login.php', 'login_register.php', 'client.php', 'genservice.php', 'help_text.php', 'message.php'))) {
-		if (!empty($_REQUEST['auth']) && $_REQUEST['auth']=='basic') {
+		if (!empty(sent_REQUEST('auth')) && sent_REQUEST('auth')=='basic') {
 			// if user is attempting basic authentication
 			// TODO: Update if digest auth is ever implemented
 			basicHTTPAuthenticateUser();
@@ -745,7 +739,7 @@ if (PGV_USER_ID) {
 	}
 
 	$usertheme = get_user_setting(PGV_USER_ID, 'theme');
-	if ((!empty($_POST['user_theme']))&&(!empty($_POST['oldusername']))&&($_POST['oldusername']==PGV_USER_ID)) $usertheme = $_POST['user_theme'];
+	if ((!empty(sent_POST('user_theme')))&&(!empty(sent_POST('oldusername')))&&(sent_POST('oldusername')==PGV_USER_ID)) $usertheme = sent_POST('user_theme');
 	if ((!empty($usertheme)) && (file_exists($usertheme.'theme.php')))  {
 		$THEME_DIR = $usertheme;
 	}

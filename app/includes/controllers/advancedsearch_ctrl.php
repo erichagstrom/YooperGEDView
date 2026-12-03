@@ -51,11 +51,11 @@ class AdvancedSearchController extends SearchController {
 	function init() {
 		global $SEARCH_FACTS_DEFAULT;
 		parent :: init();
-		if (empty($_REQUEST['action'])) $this->action="advanced";
+		if (empty(sent_REQUEST('action'))) $this->action="advanced";
 		if ($this->action=="advanced") {
-			if (isset($_REQUEST['fields'])) $this->fields = $_REQUEST['fields'];
-			if (isset($_REQUEST['values'])) $this->values = $_REQUEST['values'];
-			if (isset($_REQUEST['plusminus'])) $this->plusminus = $_REQUEST['plusminus'];
+			if (was_sent_REQUEST('fields')) $this->fields = sent_REQUEST('fields');
+			if (was_sent_REQUEST('values')) $this->values = sent_REQUEST('values');
+			if (was_sent_REQUEST('plusminus')) $this->plusminus = sent_REQUEST('plusminus');
 			$this->reorderFields();
 			$this->advancedSearch();
 		}

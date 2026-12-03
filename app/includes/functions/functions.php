@@ -102,6 +102,13 @@ function sent_GET($var) {
 function sent_COOKIE($var) {
 	return pgv_request()->unchecked(\YooperGEDView\Http\Source::Cookie, (string)$var);
 }
+// Everything in the address, or in the form, by name: for the few functions that walk through all of it.
+function all_sent_GET() {
+	return pgv_request()->allUnchecked(\YooperGEDView\Http\Source::Query);
+}
+function all_sent_POST() {
+	return pgv_request()->allUnchecked(\YooperGEDView\Http\Source::Form);
+}
 // Whether anything was sent under a name: what isset() said of the arrays.
 function was_sent_REQUEST($var) {
 	return sent_REQUEST($var)!==null;
@@ -2993,8 +3000,8 @@ function in_arrayr($needle, $haystack) {
  */
 function get_query_string() {
 	$qstring = "";
-	if (!empty($_GET)) {
-		foreach ($_GET as $key => $value) {
+	if (!empty(all_sent_GET())) {
+		foreach (all_sent_GET() as $key => $value) {
 			if ($key != "view") {
 				if (!is_array($value)) {
 					$qstring .= "{$key}={$value}&";
@@ -3006,8 +3013,8 @@ function get_query_string() {
 			}
 		}
 	} else {
-		if (!empty($_POST)) {
-			foreach ($_POST as $key => $value) {
+		if (!empty(all_sent_POST())) {
+			foreach (all_sent_POST() as $key => $value) {
 				if ($key != "view") {
 					if (!is_array($value)) {
 						$qstring .= "{$key}={$value}&";
