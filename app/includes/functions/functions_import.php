@@ -1296,6 +1296,27 @@ function read_gedcom_file() {
 	}
 }
 
+/**
+* YooperGEDView: whether a tree's GEDCOM file is there to be kept in step with edits.
+*
+* A site can be without the file (moved without it, or the file deleted after the import). The edit is in the
+* database either way; trying to read a file that is not there ended the request halfway, with the edit made
+* and its lock left behind.
+*/
+function gedcom_file_can_be_synced($ged_id) {
+	static $said=array();
+
+	$path=get_gedcom_setting($ged_id, 'path');
+	if ($path && is_file($path) && is_readable($path) && is_writable($path)) {
+		return true;
+	}
+	if (!isset($said[$ged_id])) {
+		$said[$ged_id]=true;
+		AddToLog("The GEDCOM file of tree {$ged_id} is not there or cannot be written. Edits are saved in the database only.");
+	}
+	return false;
+}
+
 //-------------------------------------------- write_file
 //-- this function writes the $fcontents back to the
 //-- gedcom file
@@ -1373,7 +1394,7 @@ function accept_changes($cid) {
 		update_record($gedrec, $ged_id, $change["type"]=="delete");
 
 		//-- write the changes back to the gedcom file
-		if ($SYNC_GEDCOM_FILE) {
+		if ($SYNC_GEDCOM_FILE && gedcom_file_can_be_synced($ged_id)) {
 			// TODO: We merge CONC lines on import, so need to add them back on export
 			if (!isset($manual_save) || $manual_save==false) {
 				//-- only allow one thread to accept changes at a time

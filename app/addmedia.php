@@ -145,7 +145,7 @@ if ($action=="newentry") {
 	$thumbFile = "";
 	if (!empty($_FILES['mediafile']["name"]) || !empty($_FILES['thumbnail']["name"])) {
 		// Validate and correct folder names
-		$folderName = trim(trim(safe_POST('folder', PGV_REGEX_NOSCRIPT)), '/');
+		$folderName = trim(trim((string)safe_POST('folder', PGV_REGEX_NOSCRIPT)), '/');
 		$folderName = check_media_depth($folderName."/y.z", "BACK");
 		$folderName = dirname($folderName)."/";
 		$thumbFolderName = str_replace($MEDIA_DIRECTORY, $MEDIA_DIRECTORY."thumbs/", $folderName);

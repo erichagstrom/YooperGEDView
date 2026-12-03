@@ -678,6 +678,22 @@ why, and what the alternative was.
      Not done: existing files are not moved for the site; an administrator moves them folder by folder on the
      media page, or leaves them. A backup must now include `index/media/` as well as `media/`.
 
+114. **A tree without its GEDCOM file can be edited, and a PNG thumbnail is a picture.** Both found on the
+     trial, on the first upload through a browser.
+     - A tree is set by default to keep its GEDCOM file in step with accepted edits. The trial's tree has no
+       such file (the site was copied without it). Accepting an edit then read a file that is not there and
+       ended in a fatal error, after the record was made and with the edit's lock left behind for five
+       minutes. Now the file is kept in step only when it is there and can be written; otherwise the edit is
+       saved in the database, which is where the program reads from, and the site's log says so once per
+       request. The setting is left alone: a site that has the file behaves as before.
+     - Thumbnails were saved with 90 as the last argument for every kind of picture. That is a quality for
+       JPEG; for PNG the place holds a compression level of 0 to 9, PHP 8 refuses 90, and the thumbnail was an
+       empty file. The number is now given for JPEG only (two places).
+     - The upload page showed a deprecation notice when the folder field was left empty, as it usually is.
+
+     The smoke test's upload check sent only part of the form and passed on the status alone, with a fatal
+     error in the page. It now sends the fields the form sends and reads the page.
+
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
   the media firewall is switched on for the tree. The container image does not run PHP in that folder; another
