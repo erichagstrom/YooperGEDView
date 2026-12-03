@@ -34,7 +34,7 @@ require './config.php';
 /*	PHP version 5.4.0 has *removed* the import_request_variables() function, so we now have to use a
  *	"roll-your-own" implementation!  Also, the input forms only use the "get" and "post" methods, so
  *	we shouldn't look at the cookies. */
-import_req_variables('fgp');	// Note: Import the _FILES array too.
+import_req_variables('fgp', '', array('action', 'source', 'path', 'oldged', 'ged', 'gedcom_title', 'GEDFILENAME', 'GEDCOMPATH', 'GEDCOMLANG', 'NTHEME_DIR', 'themeselect', 'NEW_USE_MEDIA_FIREWALL', 'NEW_MEDIA_FIREWALL_ROOTDIR', 'bakfile', 'error'));	// Note: Import the _FILES array too.
 
 if (was_sent_REQUEST('action')) $action = sent_REQUEST('action');
 if (empty($action)) $action = "";

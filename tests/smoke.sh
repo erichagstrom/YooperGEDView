@@ -449,6 +449,14 @@ found=$(grep -rnoE '[$]_(REQUEST|GET|POST|COOKIE)\b' "$here/../app" "$here/../bi
 wanted="$here/../app/includes/functions/functions.php:\$_COOKIE $here/../app/includes/functions/functions.php:\$_GET $here/../app/includes/functions/functions.php:\$_POST "
 if [ "$found" = "$wanted" ]; then result ok "PHP's request arrays are named once each, where the request object is made"
 else result other "PHP's request arrays are named outside pgv_request(): read what was sent through pgv_request() ($found)"; fi
+# The two pages that make variables of what was sent take only the fields they name: a field with the name of
+# one of the program's own variables changes nothing. PhpGedView let it stand in for that variable.
+curl -s -o "$work/body" -A "$agent" -b "$work/admin" -c "$work/admin" "$base/editconfig_gedcom.php?ged=sample.ged&TBLPREFIX=nothere_&pgv_lang=x"
+if grep -a -q 'name="configform"' "$work/body" && grep -a -q 'name="NEW_MEDIA_DIRECTORY"' "$work/body" && no_errors; then result ok "the tree settings page ignores a field named like a variable of the program"
+else result other "the tree settings page ignores a field named like a variable of the program"; fi
+curl -s -o "$work/body" -A "$agent" -b "$work/admin" -c "$work/admin" "$base/uploadgedcom.php?action=upload_form&TBLPREFIX=nothere_&pgv_lang=x"
+if grep -a -q 'name="UPFILE"' "$work/body" && no_errors; then result ok "the upload page ignores a field named like a variable of the program"
+else result other "the upload page ignores a field named like a variable of the program"; fi
 # The fan chart's picture waits in the session for the request that shows it, as the picture itself.
 curl -s -o /dev/null -A "$agent" -b "$work/admin" -c "$work/admin" "$base/fanchart.php?rootid=I8"
 curl -s -o "$work/fan.png" -A "$agent" -b "$work/admin" -c "$work/admin" "$base/imageflush.php?image_type=png&image_name=fan"
