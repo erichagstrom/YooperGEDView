@@ -26,6 +26,16 @@ final readonly class Request
     }
 
     /**
+     * The value exactly as it was sent, checked against nothing; null if it was not sent. For free text, such
+     * as a name or a note in a record, where every character is allowed, and for the inherited pages that
+     * checked nothing: the caller must treat it as anything at all. Everything else is read with matching().
+     */
+    public function unchecked(Source $from, string $name): mixed
+    {
+        return $this->values($from, $name)[$name] ?? null;
+    }
+
+    /**
      * The value as it was sent, with spaces around it removed, if all of it matches the pattern; a list of
      * values (name[]=a&name[]=b) is given out if every one of them does. Otherwise the default.
      *

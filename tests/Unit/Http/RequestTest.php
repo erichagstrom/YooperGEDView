@@ -89,6 +89,17 @@ final class RequestTest extends TestCase
         self::assertTrue($request->has(Source::Query, 'nothing'));
     }
 
+    public function testAnUncheckedValueIsExactlyWhatWasSent(): void
+    {
+        $request = new Request(['note' => " <b>It's</b> 50% \n", 'list' => [' a ']], ['note' => ''], ['note' => 'from a cookie']);
+
+        self::assertSame(" <b>It's</b> 50% \n", $request->unchecked(Source::Query, 'note'));
+        self::assertSame('', $request->unchecked(Source::FormOrQuery, 'note'));
+        self::assertSame([' a '], $request->unchecked(Source::FormOrQuery, 'list'));
+        self::assertNull($request->unchecked(Source::Form, 'list'));
+        self::assertNull($request->unchecked(Source::Query, 'missing'));
+    }
+
     public function testOneOfAFewValues(): void
     {
         $request = new Request(['show' => 'yes', 'other' => 'yesterday'], [], []);
