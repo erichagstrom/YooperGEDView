@@ -25,13 +25,13 @@
  * @see functions_places.php
  */
 
-$localized=@$_GET["localized"];
-$field=@$_GET["field"];
+$localized=@sent_GET("localized");
+$field=@sent_GET("field");
 //print $field."|";
-$ctry=@$_GET["ctry"];
-$stae=@$_GET["stae"];
-$cnty=@$_GET["cnty"];
-$city=@$_GET["city"];
+$ctry=@sent_GET("ctry");
+$stae=@sent_GET("stae");
+$cnty=@sent_GET("cnty");
+$city=@sent_GET("city");
 if (empty($ctry)) return;
 
 $mapname="";

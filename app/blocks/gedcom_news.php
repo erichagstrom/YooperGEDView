@@ -58,7 +58,7 @@ function print_gedcom_news($block, $config, $side, $index)
 	if ($config['flag'] == 0) {
 		$config['limit'] = 'nolimit';
 	}
-	if (isset($_REQUEST['gedcom_news_archive'])) {
+	if (was_sent_REQUEST('gedcom_news_archive')) {
 		$config['limit'] = 'nolimit';
 		$config['flag'] = 0;
 	}

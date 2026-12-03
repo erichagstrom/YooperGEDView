@@ -31,16 +31,16 @@ loadLangFile("pgv_confighelp");
 
 print_simple_header($pgv_lang["phpgedview_message"]);
 
-$subject   =isset($_REQUEST['subject'   ]) ? $_REQUEST['subject'   ] : '';
-$url       =isset($_REQUEST['url'       ]) ? $_REQUEST['url'       ] : '';
-$method    =isset($_REQUEST['method'    ]) ? $_REQUEST['method'    ] : 'messaging2';
-$body      =isset($_REQUEST['body'      ]) ? $_REQUEST['body'      ] : '';
-$from_email=isset($_REQUEST['from_email']) ? $_REQUEST['from_email'] : '';
-$from_name =isset($_REQUEST['from_name' ]) ? $_REQUEST['from_name' ] : '';
-$to        =isset($_REQUEST['to'        ]) ? $_REQUEST['to'        ] : '';
-$action    =isset($_REQUEST['action'    ]) ? $_REQUEST['action'    ] : 'compose';
-$from      =isset($_REQUEST['from'      ]) ? $_REQUEST['from'      ] : '';
-$time      =isset($_REQUEST['time'      ]) ? $_REQUEST['time'      ] : '';
+$subject   =was_sent_REQUEST('subject'   ) ? sent_REQUEST('subject'   ) : '';
+$url       =was_sent_REQUEST('url'       ) ? sent_REQUEST('url'       ) : '';
+$method    =was_sent_REQUEST('method'    ) ? sent_REQUEST('method'    ) : 'messaging2';
+$body      =was_sent_REQUEST('body'      ) ? sent_REQUEST('body'      ) : '';
+$from_email=was_sent_REQUEST('from_email') ? sent_REQUEST('from_email') : '';
+$from_name =was_sent_REQUEST('from_name' ) ? sent_REQUEST('from_name' ) : '';
+$to        =was_sent_REQUEST('to'        ) ? sent_REQUEST('to'        ) : '';
+$action    =was_sent_REQUEST('action'    ) ? sent_REQUEST('action'    ) : 'compose';
+$from      =was_sent_REQUEST('from'      ) ? sent_REQUEST('from'      ) : '';
+$time      =was_sent_REQUEST('time'      ) ? sent_REQUEST('time'      ) : '';
 
 if (empty($to)) {
 	print "<span class=\"error\">".$pgv_lang["no_to_user"]."</span><br />";

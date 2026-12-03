@@ -42,11 +42,11 @@ try {
 }
 
 $site_choice_problem='';
-if (isset($_POST['action']) && $_POST['action']==='save') {
+if (was_sent_POST('action') && sent_POST('action')==='save') {
 	// Only the seven choices are read from the form.  All are checked together; all are saved, or none.
 	$site_choice_sent=array();
 	foreach ($site_choice_names as $site_choice_name) {
-		$site_choice_sent[$site_choice_name]=isset($_POST[$site_choice_name]) && is_string($_POST[$site_choice_name]) ? $_POST[$site_choice_name] : '';
+		$site_choice_sent[$site_choice_name]=was_sent_POST($site_choice_name) && is_string(sent_POST($site_choice_name)) ? sent_POST($site_choice_name) : '';
 	}
 	try {
 		$site_choice_repository->save(\YooperGEDView\Site\SiteChoices::fromStored($site_choice_sent));
@@ -76,7 +76,7 @@ if ($site_choice_problem!=='') {
 	echo '<p class="error">', $pgv_lang["site_choices_not_saved"], ' ', $site_choice_text($site_choice_problem), '</p>';
 } elseif ($PGV_CHOICES_PROBLEM!=='') {
 	echo '<p class="error">', $pgv_lang["site_choices_broken"], ' ', $site_choice_text($PGV_CHOICES_PROBLEM), '</p>';
-} elseif (isset($_GET['saved'])) {
+} elseif (was_sent_GET('saved')) {
 	echo '<p>', $pgv_lang["site_choices_saved"], '</p>';
 }
 

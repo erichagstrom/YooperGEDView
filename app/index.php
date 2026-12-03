@@ -35,8 +35,8 @@ if (!isset($CONFIGURED)) {
 	exit;
 }
 
-if (isset($_REQUEST['action'])) $action = $_REQUEST['action'];
-if (isset($_REQUEST['ctype'])) $ctype = $_REQUEST['ctype'];
+if (was_sent_REQUEST('action')) $action = sent_REQUEST('action');
+if (was_sent_REQUEST('ctype')) $ctype = sent_REQUEST('ctype');
 $message_id = safe_GET('message_id');
 $gid = safe_POST("gid");
 $favnote = safe_POST("favnote");
@@ -254,25 +254,25 @@ session_write_close();
 if ($action=="ajax") {
 	header("Content-Type: text/html; charset=$CHARACTER_SET");
 	//--  if a block wasn't sent then exit with nothing
-	if (!isset($_REQUEST['block'])) {
+	if (!was_sent_REQUEST('block')) {
 		print "Block not sent";
 		exit;
 	}
-	$block = $_REQUEST['block'];
+	$block = sent_REQUEST('block');
 	//-- set which side the block is on
 	$side = "main";
-	if (isset($_REQUEST['side'])) $side = $_REQUEST['side'];
+	if (was_sent_REQUEST('side')) $side = sent_REQUEST('side');
 	//-- get the block number
-	if (isset($_REQUEST['bindex'])) {
-		if (isset($ublocks[$side][$_REQUEST['bindex']])) {
-			$blockval = $ublocks[$side][$_REQUEST['bindex']];
+	if (was_sent_REQUEST('bindex')) {
+		if (isset($ublocks[$side][sent_REQUEST('bindex')])) {
+			$blockval = $ublocks[$side][sent_REQUEST('bindex')];
 			if ($blockval[0]==$block && array_key_exists($blockval[0], $PGV_BLOCKS)) {
 				$param1 = ($side!="main");
-				if (array_key_exists($blockval[0], $PGV_BLOCKS) && !loadCachedBlock($blockval, $side.$_REQUEST['bindex'])) {
+				if (array_key_exists($blockval[0], $PGV_BLOCKS) && !loadCachedBlock($blockval, $side.sent_REQUEST('bindex'))) {
 					ob_start();
-					$blockval[0]($param1, $blockval[1], $side, (int)$_REQUEST['bindex']);
+					$blockval[0]($param1, $blockval[1], $side, (int)sent_REQUEST('bindex'));
 					$content = ob_get_contents();
-					saveCachedBlock($blockval, $side.$_REQUEST['bindex'], $content);
+					saveCachedBlock($blockval, $side.sent_REQUEST('bindex'), $content);
 					ob_end_flush();
 				}
 				if (PGV_DEBUG) {

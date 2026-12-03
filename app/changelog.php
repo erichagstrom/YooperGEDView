@@ -32,7 +32,7 @@ if (!PGV_USER_GEDCOM_ADMIN) {
 	exit;
 }
 
-$search = @$_GET['search'];
+$search = @sent_GET('search');
 echo '<title>PhpGedView : changelog (', htmlentities($search, ENT_COMPAT, 'UTF-8'), ')</title>';
 
 $text = file_get_contents('changelog.txt');

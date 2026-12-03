@@ -41,14 +41,14 @@ basicHTTPAuthenticateUser();
 global $icalEvents, $icalType;
 $icalEvents = array(); //array of all ical events
 
-if (!empty($_REQUEST['events'])) {
+if (!empty(sent_REQUEST('events'))) {
 	// The Todays, Upcoming, and Yahrzeit blocks use this script to produce the ical file from a list of events
 	$icalType = 'all';
 	processEventsList(safe_GET('events'));
 } else {
 	// This script is being referenced directly
 	$icalType = 'lr'; // default to living relatives
-	if (!empty($_REQUEST['ict'])) $icalType = strtolower(safe_GET('ict'));
+	if (!empty(sent_REQUEST('ict'))) $icalType = strtolower(safe_GET('ict'));
 	if (!in_array($icalType, array('all', 'lr'))) $icalType = 'all';
 
 	$indi = Person::getInstance(safe_GET_xref('pid')); //get indi

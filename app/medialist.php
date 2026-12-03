@@ -49,7 +49,7 @@ if ($_SESSION['medialist_ged'] != PGV_GEDCOM) {
 
 if (!isset($_SESSION['medialist'])) $search = "yes";
 
-$currentdironly = (isset($_REQUEST['subdirs']) && $_REQUEST['subdirs']=="on") ? false : true;
+$currentdironly = (was_sent_REQUEST('subdirs') && sent_REQUEST('subdirs')=="on") ? false : true;
 print_header($pgv_lang["multi_title"]);
 
 if ($ENABLE_AUTOCOMPLETE) require PGV_ROOT.'js/autocomplete.js.htm';
@@ -208,8 +208,8 @@ if ($sortby=='file') usort($sortedMediaList, 'filesort');
 $ct=count($sortedMediaList);
 $start = 0;
 $max = 20;
-if (isset($_GET["start"])) $start = max(0, (int)$_GET["start"]);
-if (isset($_GET["max"])) $max = (int)$_GET["max"];
+if (was_sent_GET("start")) $start = max(0, (int)sent_GET("start"));
+if (was_sent_GET("max")) $max = (int)sent_GET("max");
 if ($max<1) $max = 20;
 $count = $max;
 if ($start+$count > $ct) $count = $ct-$start;

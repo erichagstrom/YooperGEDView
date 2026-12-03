@@ -51,14 +51,14 @@ loadLangFile("pgv_confighelp");
 global $pgv_lang, $PGV_USE_HELPIMG, $PGV_IMAGES, $PGV_IMAGE_DIR, $TEXT_DIRECTION;
 global $GEDCOM_TITLE;
 
-if (isset($_REQUEST['action'])) $action = $_REQUEST['action'];
-if (isset($_REQUEST['ctype'])) $ctype = $_REQUEST['ctype'];
-if (isset($_REQUEST['main'])) $main = $_REQUEST['main'];
-if (isset($_REQUEST['right'])) $right = $_REQUEST['right'];
-if (isset($_REQUEST['setdefault'])) $setdefault = $_REQUEST['setdefault'];
-if (isset($_REQUEST['side'])) $side = $_REQUEST['side'];
-if (isset($_REQUEST['index'])) $index = $_REQUEST['index'];
-if (isset($_REQUEST['name'])) $name = $_REQUEST['name'];
+if (was_sent_REQUEST('action')) $action = sent_REQUEST('action');
+if (was_sent_REQUEST('ctype')) $ctype = sent_REQUEST('ctype');
+if (was_sent_REQUEST('main')) $main = sent_REQUEST('main');
+if (was_sent_REQUEST('right')) $right = sent_REQUEST('right');
+if (was_sent_REQUEST('setdefault')) $setdefault = sent_REQUEST('setdefault');
+if (was_sent_REQUEST('side')) $side = sent_REQUEST('side');
+if (was_sent_REQUEST('index')) $index = sent_REQUEST('index');
+if (was_sent_REQUEST('name')) $name = sent_REQUEST('name');
 
 //-- make sure that they have user status before they can use this page
 //-- otherwise have them login again
@@ -219,8 +219,8 @@ if ($action=="updateconfig") {
 	if (isset($PGV_BLOCKS[$block[0]]["canconfig"]) && $PGV_BLOCKS[$block[0]]["canconfig"] && isset($PGV_BLOCKS[$block[0]]["config"]) && is_array($PGV_BLOCKS[$block[0]]["config"])) {
 		$config = $block[1];
 		foreach($PGV_BLOCKS[$block[0]]["config"] as $config_name=>$config_value) {
-			if (isset($_POST[$config_name])) {
-				$config[$config_name] = $_POST[$config_name];
+			if (was_sent_POST($config_name)) {
+				$config[$config_name] = sent_POST($config_name);
 			}
 			else {
 				$config[$config_name] = "";
@@ -230,7 +230,7 @@ if ($action=="updateconfig") {
 		setBlocks($name, $ublocks, $setdefault);
 	}
 	print $pgv_lang["config_update_ok"]."<br />\n";
-	if (isset($_POST["nextaction"])) $action = $_POST["nextaction"];
+	if (was_sent_POST("nextaction")) $action = sent_POST("nextaction");
 	if ($ctype!="user") $_SESSION['clearcache'] = true;
 	?><script language="JavaScript" type="text/javascript">parentrefresh();</script><?php
 }
@@ -315,7 +315,7 @@ if ($action=="update") {
 		}
 	}
 
-	if (isset($_POST["nextaction"])) $action = $_POST["nextaction"];
+	if (was_sent_POST("nextaction")) $action = sent_POST("nextaction");
 	?><script language="JavaScript" type="text/javascript">parentrefresh();</script><?php
 }
 

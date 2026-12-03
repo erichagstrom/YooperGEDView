@@ -52,36 +52,36 @@ function get_tag_values($tag) {
 	return $vals;
 }
 
-if (isset($_REQUEST["action"])) {
-	$action = $_REQUEST["action"];
+if (was_sent_REQUEST("action")) {
+	$action = sent_REQUEST("action");
 	if (empty($action)) {
 		$action = "choose";
 	}
 } else {
 	$action = "choose";
 }
-if (isset($_REQUEST["report"])) {
-	$report = $_REQUEST["report"];
+if (was_sent_REQUEST("report")) {
+	$report = sent_REQUEST("report");
 } else {
 	$report = "";
 }
-if (isset($_REQUEST["output"])) {
-	$output = $_REQUEST["output"];
+if (was_sent_REQUEST("output")) {
+	$output = sent_REQUEST("output");
 } else {
 	$output = "PDF";
 }
-if (isset($_REQUEST["vars"])) {
-	$vars = $_REQUEST["vars"];
+if (was_sent_REQUEST("vars")) {
+	$vars = sent_REQUEST("vars");
 } else {
 	$vars = array();
 }
-if (isset($_REQUEST["varnames"])) {
-	$varnames = $_REQUEST["varnames"];
+if (was_sent_REQUEST("varnames")) {
+	$varnames = sent_REQUEST("varnames");
 } else {
 	$varnames = array();
 }
-if (isset($_REQUEST["type"])) {
-	$type = $_REQUEST["type"];
+if (was_sent_REQUEST("type")) {
+	$type = sent_REQUEST("type");
 } else {
 	$type = array();
 }
@@ -227,8 +227,8 @@ elseif ($action=="setup") {
 			if ((($input["name"] == "sources") && ($SHOW_SOURCES >= PGV_USER_ACCESS_LEVEL)) || ($input["name"] != "sources")) {
 				if (($input["name"] != "photos") || ($MULTI_MEDIA)) {
 					// url forced default value ?
-					if (isset($_REQUEST[$input["name"]])) {
-						$input["default"]=$_REQUEST[$input["name"]];
+					if (was_sent_REQUEST($input["name"])) {
+						$input["default"]=sent_REQUEST($input["name"]);
 						// update doc title for bookmarking
 						$doctitle .= " ";
 						if (strpos($input["name"],"date2")!==false) {

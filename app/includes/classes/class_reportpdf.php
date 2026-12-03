@@ -140,7 +140,7 @@ class PGVReportBasePDF extends PGVReportBase {
 		if ($download == "") {
 			$this->pdf->Output();
 		} else {
-			$this->pdf->Output("pgv_report_".basename($_REQUEST["report"], ".xml").".pdf", "D");
+			$this->pdf->Output("pgv_report_".basename(sent_REQUEST("report"), ".xml").".pdf", "D");
 		}
 		return;
 	}

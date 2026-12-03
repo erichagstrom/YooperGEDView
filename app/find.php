@@ -514,7 +514,7 @@ if ($action=="filter") {
 		 * @name $create->thumbnail
 		 */
 		if ($create=="thumbnail") {
-			$filename = $_REQUEST["file"];
+			$filename = sent_REQUEST("file");
 			generate_thumbnail($directory.$filename, $thumbdir.$filename);
 		}
 

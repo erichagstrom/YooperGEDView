@@ -32,14 +32,14 @@ define('PGV_SCRIPT_NAME', 'calendar.php');
 require './config.php';
 require PGV_ROOT.'includes/functions/functions_print_lists.php';
 
-if (isset($_REQUEST['cal'])) $cal = $_REQUEST['cal'];
-if (isset($_REQUEST['day'])) $day = $_REQUEST['day'];
-if (isset($_REQUEST['month'])) $month = $_REQUEST['month'];
-if (isset($_REQUEST['year'])) $year = $_REQUEST['year'];
-if (isset($_REQUEST['action'])) $action = $_REQUEST['action'];
-if (isset($_REQUEST['filterev'])) $filterev = $_REQUEST['filterev'];
-if (isset($_REQUEST['filterof'])) $filterof = $_REQUEST['filterof'];
-if (isset($_REQUEST['filtersx'])) $filtersx = $_REQUEST['filtersx'];
+if (was_sent_REQUEST('cal')) $cal = sent_REQUEST('cal');
+if (was_sent_REQUEST('day')) $day = sent_REQUEST('day');
+if (was_sent_REQUEST('month')) $month = sent_REQUEST('month');
+if (was_sent_REQUEST('year')) $year = sent_REQUEST('year');
+if (was_sent_REQUEST('action')) $action = sent_REQUEST('action');
+if (was_sent_REQUEST('filterev')) $filterev = sent_REQUEST('filterev');
+if (was_sent_REQUEST('filterof')) $filterof = sent_REQUEST('filterof');
+if (was_sent_REQUEST('filtersx')) $filtersx = sent_REQUEST('filtersx');
 
 // Set undefined parameters to defaults
 if (empty($cal     )) $cal     ='';

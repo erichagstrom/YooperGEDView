@@ -376,7 +376,7 @@ class stats_ui extends stats
 		if(isset($params[1]) && $params[1] != ''){$flag = strtolower($params[0]);}else{$flag = 5;} // News postings
 
 		if($flag == 0){$limit = 'nolimit';}
-		if(isset($_REQUEST['gedcom_news_archive'])) {
+		if(was_sent_REQUEST('gedcom_news_archive')) {
 			$limit = 'nolimit';
 			$flag = 0;
 		}
@@ -504,7 +504,7 @@ class stats_ui extends stats
 ///////////////////////////////////////////////////////////////////////////////
 
 	static function includeFile($params=null) {
-		if(!isset($_GET['ctype']) || $_GET['ctype'] != 'gedcom'){return '';}
+		if(!was_sent_GET('ctype') || sent_GET('ctype') != 'gedcom'){return '';}
 		if($params === null){$params = array();}
 		if(isset($params[0]) && $params[0] != ''){$fn = $params[0];}else{return '';}
 

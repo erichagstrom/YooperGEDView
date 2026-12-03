@@ -88,7 +88,7 @@ if (!isset ($config_gedcom)) $config_gedcom = "";
 if (!isset ($continue)) $continue = false;
 if (!isset ($import_existing)) $import_existing = false;
 if (!isset($utf8convert)) $utf8convert = "no";
-if (isset($_REQUEST['keepmedia']) && $_REQUEST['keepmedia']=='yes') $keepmedia=true;
+if (was_sent_REQUEST('keepmedia') && sent_REQUEST('keepmedia')=='yes') $keepmedia=true;
 else $keepmedia = false;
 
 $path = decrypt($path);				// path needed to be encrypted to get past hack detection
@@ -221,7 +221,7 @@ if ($cleanup_needed == "cleanup_needed" && $continue == $pgv_lang["del_proceed"]
 				macfile_cleanup();
 			}
 
-			if (isset ($_POST["cleanup_places"]) && $_POST["cleanup_places"] == "YES") {
+			if (was_sent_POST("cleanup_places") && sent_POST("cleanup_places") == "YES") {
 //				if (($sample = need_place_cleanup()) !== false) {
 //					$l_placecleanup = true;
 					place_cleanup();
@@ -232,18 +232,18 @@ if ($cleanup_needed == "cleanup_needed" && $continue == $pgv_lang["del_proceed"]
 				$filechanged = true;
 			}
 
-			if (isset ($_POST["datetype"])) {
+			if (was_sent_POST("datetype")) {
 				$filechanged = true;
 				//month first
-				date_cleanup($_POST["datetype"]);
+				date_cleanup(sent_POST("datetype"));
 			}
 			/**
-			if($_POST["xreftype"]!="NA") {
+			if(sent_POST("xreftype")!="NA") {
 				$filechanged=true;
-				xref_change($_POST["xreftype"]);
+				xref_change(sent_POST("xreftype"));
 				}
 				**/
-			if (isset ($_POST["utf8convert"]) == "YES") {
+			if (was_sent_POST("utf8convert") == "YES") {
 				$filechanged = true;
 				convert_ansi_utf8();
 			}

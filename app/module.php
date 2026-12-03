@@ -79,7 +79,7 @@ if (empty($mod) || !is_dir("modules/{$mod}")) {
 logHacker($log_msg);		// Log the hack attempt, if any
 switch($modinfo['Module']['type']) {
 	case PGV_MOD_SIMPLE:
-		if (isset($_REQUEST['pgvaction'])) $oldAction = $_REQUEST['pgvaction'];
+		if (was_sent_REQUEST('pgvaction')) $oldAction = sent_REQUEST('pgvaction');
 		else $oldAction = '';
 		if ($pgvaction != $oldAction && $oldAction != '') {
 			$log_msg = "Illegal pgvaction: {$oldAction}";
@@ -92,13 +92,13 @@ switch($modinfo['Module']['type']) {
 		}
 		break;
 	case PGV_MOD_OO:
-		if (isset($_REQUEST['method'])) $oldMethod = $_REQUEST['method'];
+		if (was_sent_REQUEST('method')) $oldMethod = sent_REQUEST('method');
 		else $oldMethod = '';
 		if ($method != $oldMethod && $oldMethod != '') {
 			$log_msg = "Illegal method: {$oldMethod}";
 			break;
 		}
-		if (isset($_REQUEST['class'])) $oldClass = $_REQUEST['class'];
+		if (was_sent_REQUEST('class')) $oldClass = sent_REQUEST('class');
 		else $oldClass = '';
 		if ($class != $oldClass && $oldClass != '') {
 			$log_msg = "Illegal class: {$oldClass}";
@@ -137,7 +137,7 @@ switch($modinfo['Module']['type']) {
  *	2. Test if class file actually exists.
  *	3. Ignore any filename that starts with an underscore.
  */
-		if (isset($_REQUEST['class'])) $oldClass = $_REQUEST['class'];
+		if (was_sent_REQUEST('class')) $oldClass = sent_REQUEST('class');
 		else $oldClass = '';
 		if ($class != $oldClass && $oldClass != '') {
 			$log_msg = "Illegal class: {$oldClass}";

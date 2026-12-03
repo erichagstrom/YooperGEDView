@@ -801,19 +801,19 @@ function print_sources_stats_chart($type){
 $action	= safe_REQUEST('action', PGV_REGEX_XREF);
 
 if ($action=="update") {
-	$x_as = $_POST["x-as"];
-	$y_as = $_POST["y-as"];
-	if (isset($_POST["z-as"])) $z_as = $_POST["z-as"];
+	$x_as = sent_POST("x-as");
+	$y_as = sent_POST("y-as");
+	if (was_sent_POST("z-as")) $z_as = sent_POST("z-as");
 	else $z_as = 300;
-	$xgl = $_POST["xas-grenzen-leeftijden"];
-	$xglm = $_POST["xas-grenzen-leeftijden_m"];
-	$xgm = $_POST["xas-grenzen-maanden"];
-	$xga = $_POST["xas-grenzen-aantallen"];
-	if (isset($_POST["zas-grenzen-periode"])) $zgp = $_POST["zas-grenzen-periode"];
+	$xgl = sent_POST("xas-grenzen-leeftijden");
+	$xglm = sent_POST("xas-grenzen-leeftijden_m");
+	$xgm = sent_POST("xas-grenzen-maanden");
+	$xga = sent_POST("xas-grenzen-aantallen");
+	if (was_sent_POST("zas-grenzen-periode")) $zgp = sent_POST("zas-grenzen-periode");
 	else $zgp = 0;
-	$chart_shows = $_POST["chart_shows"];
-	$chart_type  = $_POST["chart_type"];
-	$surname	 = $_POST["SURN"];
+	$chart_shows = sent_POST("chart_shows");
+	$chart_type  = sent_POST("chart_type");
+	$surname	 = sent_POST("SURN");
 
 	$_SESSION[$GEDCOM."statTicks"]["xasGrLeeftijden"] = $xgl;
 	$_SESSION[$GEDCOM."statTicks"]["xasGrLeeftijden_m"] = $xglm;
