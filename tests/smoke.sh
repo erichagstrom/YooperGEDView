@@ -400,8 +400,9 @@ curl -s -o "$work/body" -A "$agent" -b "$work/csrf-a" -c "$work/csrf-a" --data-u
 1 NAME Aino /Kivela/
 1 SEX F
 1 NOTE It's a note with a quote" "$base/edit_interface.php"
-if grep -a -q "Update successful" "$work/body" && [ -s "$work/site/app/index/pgv_changes.json" ] && [ ! -e "$work/site/app/index/pgv_changes.php" ]; then result ok "an edit is kept as a pending change, in a data file"
-else result other "an edit is kept as a pending change, in a data file"; fi
+if grep -a -q "Update successful" "$work/body" && [ "$(php "$here/pending-changes.php" "$work/site/app/index/test.sqlite" I2)" = 1 ] \
+  && [ ! -e "$work/site/app/index/pgv_changes.json" ] && [ ! -e "$work/site/app/index/pgv_changes.php" ]; then result ok "an edit is kept as a pending change, in the database and in no file"
+else result other "an edit is kept as a pending change, in the database and in no file"; fi
 curl -s -o "$work/body" -A "$agent" -b "$work/csrf-a" -c "$work/csrf-a" "$base/edit_changes.php"
 if grep -a -q "I2" "$work/body" && ! grep -a -q "982007569" "$work/body" && ! grep -a -qE 'Parse error|Fatal error' "$work/body"; then result ok "a user name written to run as code in the pending changes is only a name"
 else result other "a user name written to run as code in the pending changes is only a name"; fi
@@ -598,6 +599,12 @@ else result other "after the move, the administrator signs in with a password se
 curl -s -o "$work/body" -A "$agent" -b "$work/moved" -c "$work/moved" "$base/edit_changes.php"
 if grep -a -q "I3" "$work/body" && ! grep -a -qE '(Warning|Deprecated|Notice|Fatal error)(</b>)?: ' "$work/body"; then result ok "after the move, the pending edit from the old site is there to accept"
 else result other "after the move, the pending edit from the old site is there to accept"; fi
+# The upgrade leaves the old site's pending edits in a data file; the site takes them into its database the first
+# time an editor loads a page, and does so once.
+curl -s -o "$work/body" -A "$agent" -b "$work/moved" -c "$work/moved" "$base/edit_changes.php"
+if [ "$(php "$here/pending-changes.php" "$work/site/app/index/test.sqlite" I3)" = 1 ] && [ ! -e "$work/site/app/index/pgv_changes.json" ] \
+  && [ -s "$work/site/app/index/pgv_changes.json.carried-over" ]; then result ok "and it is in the database once, with the file it came in put aside"
+else result other "and it is in the database once, with the file it came in put aside"; fi
 check moved "individual.php?pid=I1"
 check moved "index.php"
 

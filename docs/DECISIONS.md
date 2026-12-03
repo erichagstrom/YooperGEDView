@@ -767,6 +767,29 @@ why, and what the alternative was.
      code for those is still there; the session length has no end-to-end check, only the unit tests of the
      limits.
 
+118. **Edits that wait to be accepted are rows in the database.** They were one file in the index folder
+     (`pgv_changes.json`, decision 79; before that a PHP file that was run). Every save rewrote the whole
+     file from the copy the page had read when it started, so of two editors saving at about the same time
+     the second put back the list as it had been before the first: the first one's edit was gone, or an edit
+     just accepted came back. Now:
+     - Schema step 20 makes `pgv_pending_change`: an id, the record and tree (`I1_tree.ged`), the edit as JSON.
+     - `YooperGEDView\Tree\PendingChangesRepository` reads them, oldest first, and remembers the rows it gave
+       out. The inherited pages still keep all pending edits in one array (188 places read or change it) and
+       hand the whole array back; the repository then removes only the rows that left the array and adds only
+       what is new, in one transaction. Rows it never read are another editor's and are not touched. For each
+       record the edits keep their order: what follows a changed edit is written again after it.
+     - `read_changes()` and `write_changes()` keep their names and what they return. The lock file
+       (`Mutex`) around the write is gone; the transaction does its work.
+     - A `pgv_changes.json` in the index folder, from an earlier version or from `upgrade-from-pgv`, is taken
+       into the table the first time an editor loads a page and renamed to `pgv_changes.json.carried-over`.
+       It is renamed first: a file that cannot be renamed is not taken in, and the log says so, rather than
+       being taken in again on every page.
+
+     *Alternative:* change the 188 places to ask the database for one record's edits; that is the rewrite of
+     editing (Phase 4), not this. *Not done:* two editors changing the same record still both succeed, and the
+     later edit is the one accepted, as before; `upgrade-from-pgv` still writes the file and leaves the last
+     step to the site; rows whose JSON cannot be read are left in the table and shown nowhere.
+
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
   the media firewall is switched on for the tree. The container image does not run PHP in that folder; another
