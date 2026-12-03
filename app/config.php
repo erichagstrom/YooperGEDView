@@ -78,5 +78,23 @@ $USE_CLUSTRMAPS_ANALYTICS = false;				//-- Should this site link to ClustrMaps A
 $PGV_CLUSTRMAPS_SITE = "";						//-- This PGV site's URL, for use by ClustrMaps Analytics server
 $PGV_CLUSTRMAPS_SERVER = "";					//-- ClustrMaps server number assigned to handle your site's requests
 
+// YooperGEDView: this file is the same on every site and is not edited. What is set above is the program's own.
+// The settings of the site (its database, its address, its mail server) come from the environment and are
+// checked there (SiteSettings, which lists them); nothing writes PHP for them.
+if (!file_exists(__DIR__.'/../vendor/autoload.php')) {
+	die('Libraries are missing. Run "composer install" in the folder above the program.');
+}
+require_once __DIR__.'/../vendor/autoload.php';
 $CONFIGURED = false;
+$PGV_SETTINGS_PROBLEM = '';
+try {
+	foreach (\YooperGEDView\Site\SiteSettings::fromEnvironment(getenv())->variables() as $site_setting_name=>$site_setting_value) {
+		$$site_setting_name=$site_setting_value;
+	}
+	unset($site_setting_name, $site_setting_value);
+} catch (\YooperGEDView\Site\InvalidSiteSettings $ex) {
+	// The site does not start with a setting it cannot be run with. The message names the setting, not its value.
+	$PGV_SETTINGS_PROBLEM = $ex->getMessage();
+	unset($ex);
+}
 require_once './includes/session.php';

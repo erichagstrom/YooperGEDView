@@ -12,7 +12,12 @@ if [ ! -f "$root/vendor/autoload.php" ]; then echo "no vendor/ folder: run compo
 mkdir -p "$work/app" "$work/sessions"
 cp -a "$root/app/." "$work/app/"
 if [ ! -e "$work/vendor" ]; then ln -s "$root/vendor" "$work/vendor"; fi
-SITE_URL=${SITE_URL-http://127.0.0.1:$port/} php "$root/tests/write-test-config.php" "$work/app"
+# The site's settings come from the environment, as on a real site. An SQLite file in the site's index folder,
+# unless DB_TYPE is "mysql": then the database named by DB_HOST, DB_PORT, DB_NAME, DB_USER and DB_PASSWORD.
+# Tests ask for pages far faster than a person, so the limit on that is out of their way. SITE_URL may be
+# given empty, for a site that has not been told its address.
+export SITE_URL=${SITE_URL-http://127.0.0.1:$port/} MAX_VIEWS=${MAX_VIEWS-100000}
+if [ "${DB_TYPE-}" != mysql ]; then export DB_TYPE=sqlite DB_NAME="$work/app/index/test.sqlite"; fi
 echo "serving $work/app on http://127.0.0.1:$port" >&2
 # A changed file counts from the next request on: tests change a tree's settings and look at once.
 exec php -d display_errors=1 -d error_reporting=E_ALL -d opcache.revalidate_freq=0 -d session.save_path="$work/sessions" \

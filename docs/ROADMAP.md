@@ -89,7 +89,8 @@ Left over from Phase 1:
 - [x] A tree's other settings (`_conf.php`, 147 of them) are data in the database too, checked when saved; the file PhpGedView kept them in is read as text once and never run
 - [x] No PHP file in the index folder is run: not a tree's settings, and not `lang_settings.php`, `banned.php`, `search_engines.php` or `gedcoms.php` either
 - [x] `unserialize` replaced by JSON; values a moved site still holds in the old format are read without making objects (decision 115)
-- [ ] The site's own settings out of `config.php`: secrets from the environment, the rest in the database. Pending edits into a table
+- [x] The site's own settings come from the environment, checked; `config.php` is the same file on every site and nothing edits or generates it (decision 116)
+- [ ] The site's remaining choices (themes, session length, log rhythm) in the database, with a page to change them. Pending edits into a table
 - [x] `bin/yooper install` replaces the web installer for creating the first administrator
 - [x] One rule for a new password in every place it can be set (12 characters); `bin/yooper set-password` for when the link by mail cannot be used
 - [x] Delete `dir_editor.php`, `editlang*.php`, `pgvinfo.php`, `config_download.php`, `install.php`, `usermigrate*.php` (and `changelanguage.php`, which depended on them)
@@ -174,7 +175,7 @@ Goal: anyone with a PhpGedView 4.3.0 site gets to YooperGEDView with one command
   - [x] each tree's `*_priv.php` is read as text and its privacy settings are kept in the database from then on; a file with anything else in it is refused, and the tree is shown to administrators only until its settings are saved again
   - [x] says which old files and features are no longer used
   - [ ] works in place on the copy; it does not keep the old tables beside new ones, so going back means going back to the original
-  - [ ] `config.php` is not read: the database settings are given through the environment
+  - [x] `config.php` is not read: the database settings are given through the environment, to the command and to the site alike (decision 116)
   - [ ] media is left where it is; no checksums are recorded
 - Every later schema change is a numbered migration that runs on start-up, so upgrades between YooperGEDView versions use the same mechanism.
 - The upgrade is tested in CI on a made-up site shaped like one PhpGedView 4.3.0 left (no real family data). It is also tested on a database and index folder that 4.3.0 itself wrote: the reference site's (`tests/reference/moved.sh`).
@@ -189,7 +190,7 @@ All of it uses made-up data (`tests/fixtures/sample.ged`), so it can live in thi
 | Unit tests (`composer test`) | PHPUnit tests of the new code in `src/` | In CI, blocking |
 | Local server (`tests/serve.sh`) | Run the program on PHP 8.3 with SQLite; no Docker or database server needed | Works |
 | Container image | Builds, starts with MariaDB, creates its tables, refuses the settings folder, sets up an administrator with `bin/yooper install`, limits sign-ins | In CI, blocking |
-| Smoke test (`tests/smoke.sh`) | 371 checks on a freshly set-up site: about 115 pages and all 19 reports as visitor and administrator, no PHP error or warning, every POST form carrying its token, nothing loaded from another site; what each may see; exports; sign-in, session and forged-request rules; what the check for break-in attempts refuses and what it lets through; who is sent a media file | In CI, blocking |
+| Smoke test (`tests/smoke.sh`) | 374 checks on a freshly set-up site: about 115 pages and all 19 reports as visitor and administrator, no PHP error or warning, every POST form carrying its token, nothing loaded from another site; what each may see; exports; sign-in, session and forged-request rules; what the check for break-in attempts refuses and what it lets through; who is sent a media file | In CI, blocking |
 | Reference site | The untouched 4.3.0 release on PHP 5.6 + MariaDB in CI, loaded with the sample tree; its database dump is the "old site" every upgrade test starts from | Done (`tests/reference/`) |
 | Page comparison | Same requests against the reference site and the current code; differences must be explained | In CI, blocking (`tests/reference/compare.php`, explanations in `differences.php`): the words on the smoke test's pages, as visitor and administrator. Still to add: more pages and more shapes of data |
 | Privacy tests | What every person and family of the sample tree shows to a visitor, a member, a member limited to close relatives and the administrator, under six sets of privacy settings that the test makes on the settings page: the defaults, names of the living for members only, the dead for members only, privacy by year, relatives only, and rules for one person, one family and one user. The answers are written down (`tests/fixtures/privacy.txt`) and 4.3.0 itself is held against them. Under each, every page of the smoke test is read as each user for a date of a record private to them and for a name hidden from them | In CI, blocking (`tests/privacy.php`, run by the smoke test and by `tests/reference/moved.sh`). Still to add: `RESN` and rules for one fact, which need records the sample tree does not have, and people on the border of being taken for dead |

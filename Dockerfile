@@ -18,17 +18,14 @@ RUN apt-get update \
 ENV TRUSTED_PROXY=127.0.0.1
 COPY docker/apache.conf /etc/apache2/conf-enabled/zz-yooper.conf
 COPY docker/php.ini /usr/local/etc/php/conf.d/zz-yooper.ini
-COPY docker/config.settings.inc docker/build-config.php /usr/local/share/yooper/
 WORKDIR /var/www/yooper
 COPY --from=libraries /build/vendor ./vendor
 COPY src/ ./src/
 COPY bin/ ./bin/
 COPY app/ ./app/
-# Settings come from the environment (docker/config.settings.inc). Code is owned by root so the web server
+# Settings come from the environment (src/Site/SiteSettings.php lists them). Code is owned by root so the web server
 # cannot change it; only index/ (settings, logs, exports) and media/ (uploads) are writable.
-RUN php /usr/local/share/yooper/build-config.php app/config.php /usr/local/share/yooper/config.settings.inc \
- && php -l app/config.php \
- && chown -R root:root /var/www/yooper && chmod -R go-w /var/www/yooper \
+RUN chown -R root:root /var/www/yooper && chmod -R go-w /var/www/yooper \
  && chown -R www-data:www-data app/index app/media
 
 # The health check asks Apache for a static file: it must not depend on a tree being loaded.

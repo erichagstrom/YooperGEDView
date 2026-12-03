@@ -15,7 +15,7 @@ db_port=${REFERENCE_DB_PORT:-3399}
 context=$(mktemp -d)
 trap 'rm -rf "$context"' EXIT
 git -C "$root" archive "$release" app | tar -x -C "$context"
-php "$root/docker/build-config.php" "$context/app/config.php" "$here/settings.inc"
+php "$here/build-config.php" "$context/app/config.php" "$here/settings.inc"
 cp "$here/Dockerfile" "$here/php.ini" "$context/"
 cp "$root/tests/fixtures/sample.ged" "$context/app/index/sample.ged"
 
