@@ -20,5 +20,5 @@ export SITE_URL=${SITE_URL-http://127.0.0.1:$port/} MAX_VIEWS=${MAX_VIEWS-100000
 if [ "${DB_TYPE-}" != mysql ]; then export DB_TYPE=sqlite DB_NAME="$work/app/index/test.sqlite"; fi
 echo "serving $work/app on http://127.0.0.1:$port" >&2
 # A changed file counts from the next request on: tests change a tree's settings and look at once.
-exec php -d display_errors=1 -d error_reporting=E_ALL -d opcache.revalidate_freq=0 -d session.save_path="$work/sessions" \
+exec php -d display_errors=1 -d error_reporting=E_ALL -d opcache.revalidate_freq=0 -d request_order=GP -d session.save_path="$work/sessions" \
   -d sendmail_path="/usr/bin/tee -a $work/mail" -S "127.0.0.1:$port" -t "$work/app" "$root/tests/router.php"

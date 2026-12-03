@@ -790,6 +790,31 @@ why, and what the alternative was.
      later edit is the one accepted, as before; `upgrade-from-pgv` still writes the file and leaves the last
      step to the site; rows whose JSON cannot be read are left in the table and shown nowhere.
 
+119. **What a visitor sent is read through one object; the inherited pages move to it file by file.**
+     PhpGedView read `$_REQUEST`, `$_GET`, `$_POST` and `$_COOKIE` wherever a value was wanted, 1084 mentions
+     in all, and for a part of them through `safe_GET()` and its like, which check a value against a pattern.
+     - `YooperGEDView\Http\Request` holds the address, the form and the cookies of one request. It gives a
+       value out only if all of it matches a pattern the caller names, exactly as `safe_REQUEST()` did
+       (anchored, lists checked value by value, spaces around a value removed), so nothing a page receives
+       changes. `Source` says where to look: the address, the form, a cookie, or "the form's field, else the
+       address" for the pages that never decided.
+     - The `safe_*` helpers read through it. `safe_REQUEST($_REQUEST, 'name', ...)`, 62 calls, became
+       `safe_REQUEST('name', ...)`: it no longer takes PHP's merged array, and never looks at a cookie.
+     - `$_REQUEST` holds what the server's `request_order` says. The image had none set, so there a cookie
+       named like a form's field took the field's place in every direct read; the test server had `GP`. Both
+       are now `GP` (address, then form), and the image job checks it. A site not run from the image should
+       set `request_order = GP` too; pages moved to `Request` do not depend on it.
+     - The smoke test counts the mentions left in `app/` (1022). The number must match: more fails, and fewer
+       fails until the number is lowered, so it only goes down and each step is visible in a diff.
+     - The object is made again at each call for now: `editconfig_gedcom.php`, `search_ctrl.php` and
+       `family_ctrl.php` change `$_POST` or `$_REQUEST` after the request arrives and read the result back.
+       It becomes one object for the request when those are moved.
+
+     *Alternative:* convert everything in one change; 1022 edits to pages with few tests of their own cannot
+     be reviewed or bisected. *Not done:* the 1022 mentions themselves; `$_SERVER` and `$_FILES`, which stay
+     as they are for now; no page-level check that a cookie is not read in a field's place (none of the pages
+     tried showed a difference to test by), only the unit test and the image's setting.
+
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
   the media firewall is switched on for the tree. The container image does not run PHP in that folder; another

@@ -64,9 +64,9 @@ if (!isset($closewin)) {
 }
 
 // TODO Decide whether to use GET/POST and appropriate validation
-$pid     =safe_REQUEST($_REQUEST, 'pid', PGV_REGEX_XREF, PGV_USER_GEDCOM_ID);
-$action  =safe_REQUEST($_REQUEST, 'action');
-$closewin=safe_REQUEST($_REQUEST, 'closewin', '1', '0');
+$pid     =safe_REQUEST('pid', PGV_REGEX_XREF, PGV_USER_GEDCOM_ID);
+$action  =safe_REQUEST('action');
+$closewin=safe_REQUEST('closewin', '1', '0');
 
 //-- only allow editors or users who are editing their own individual or their immediate relatives
 if (!PGV_USER_CAN_EDIT) {

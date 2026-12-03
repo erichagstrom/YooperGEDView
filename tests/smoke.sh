@@ -433,6 +433,14 @@ check admin "index.php"
 # And no code of the program reads PHP's own format with PHP's own reader any more.
 if grep -rnE '(^|[^_a-zA-Z>:])unserialize[[:space:]]*\(' "$here/../app" "$here/../src" "$here/../bin" --include='*.php' | grep -v -E '^\S+:[0-9]+:[[:space:]]*(//|\*)' | grep -q .; then result other "nothing in the program calls unserialize()"
 else result ok "nothing in the program calls unserialize()"; fi
+
+# What a visitor sent is read in one place (Request). The inherited pages still read PHP's own arrays in many
+# places; they are moved over file by file, and this number only goes down: lower it when a file is done.
+direct_reads=1022
+found=$(grep -rhoE '[$]_(REQUEST|GET|POST|COOKIE)\b' "$here/../app" --include='*.php' | wc -l)
+if [ "$found" -eq "$direct_reads" ]; then result ok "the inherited pages name PHP's request arrays $direct_reads times, and no more"
+elif [ "$found" -lt "$direct_reads" ]; then result other "the inherited pages name PHP's request arrays $found times: lower direct_reads in this file from $direct_reads"
+else result other "the inherited pages name PHP's request arrays $found times, more than $direct_reads: read what was sent through pgv_request()"; fi
 # The fan chart's picture waits in the session for the request that shows it, as the picture itself.
 curl -s -o /dev/null -A "$agent" -b "$work/admin" -c "$work/admin" "$base/fanchart.php?rootid=I8"
 curl -s -o "$work/fan.png" -A "$agent" -b "$work/admin" -c "$work/admin" "$base/imageflush.php?image_type=png&image_name=fan"

@@ -798,7 +798,7 @@ function print_sources_stats_chart($type){
 }
 
 //--	========= start of main program =========
-$action	= safe_REQUEST($_REQUEST, 'action', PGV_REGEX_XREF);
+$action	= safe_REQUEST('action', PGV_REGEX_XREF);
 
 if ($action=="update") {
 	$x_as = $_POST["x-as"];
