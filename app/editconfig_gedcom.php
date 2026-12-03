@@ -243,7 +243,9 @@ if (!isset($sent_form["GEDCOMLANG"])) {
 $LANGUAGE = $USERLANG;
 $error_msg = "";
 
-if (!file_exists($path.$GEDFILENAME) && $source != "add_new_form") {
+// YooperGEDView: a tree that is in the database keeps its settings page when its GEDCOM file is no longer
+// where it was read from. PhpGedView turned the save into "add a tree" and dropped the changes without a word.
+if (!file_exists($path.$GEDFILENAME) && $source != "add_new_form" && !($source == "" && $action == "update" && !empty($ged_id) && get_gedcom_setting($ged_id, 'imported'))) {
 	$action="add";
 }
 if ($action=="update") {
