@@ -420,6 +420,20 @@ curl -s -o "$work/body" -A "$agent" -b "$work/csrf-a" -c "$work/csrf-a" "$base/e
 if [ "$(php "$here/pending-changes.php" "$work/site/app/index/test.sqlite" I5)" = 0 ] && no_errors; then result ok "and it is taken back from the pending changes"
 else result other "and it is taken back from the pending changes"; fi
 
+# A tree's settings page, sent with everything a browser sends and one field changed: the change is kept, and
+# the page tidies what was typed (an address without "http://" gets it). Then the same with the tree's GEDCOM
+# file gone from where it was read: PhpGedView took that save for "add a tree" and dropped it without a word.
+if [ "$(php "$here/save-tree-settings.php" "$base" "test-admin-password" sample.ged NEW_HOME_SITE_URL "example.org/first" 2> "$work/tree-errors")" = "http://example.org/first" ] && [ ! -s "$work/tree-errors" ]; then
+  result ok "a field changed on the tree's settings page is kept, tidied"
+else result other "a field changed on the tree's settings page is kept, tidied: $(head -c 200 "$work/tree-errors")"; fi
+tree_file=$(find "$work/site/app/index" -name sample.ged | head -n 1)
+mv "$tree_file" "$tree_file.away"
+if [ "$(php "$here/save-tree-settings.php" "$base" "test-admin-password" sample.ged NEW_HOME_SITE_URL "http://example.org/second" 2> "$work/tree-errors")" = "http://example.org/second" ] && [ ! -s "$work/tree-errors" ]; then
+  result ok "and is kept when the tree's GEDCOM file is no longer there"
+else result other "and is kept when the tree's GEDCOM file is no longer there: $(head -c 200 "$work/tree-errors")"; fi
+mv "$tree_file.away" "$tree_file"
+check admin "individual.php?pid=I5"
+
 # What the site keeps as one value in a column (the settings of a home page block, a FAQ entry) is JSON.
 # PhpGedView kept it in PHP's own format and read it with unserialize(), which makes whatever objects the text
 # describes. Values a moved site still holds in that format are read by a reader that knows no objects.

@@ -875,6 +875,16 @@ why, and what the alternative was.
      *Not done:* the listed fields are still unchecked text, and the settings page still takes `THEME_DIR`
      from the address by a line of its own. The lists were made by reading the two pages' forms and links;
      the steps of an import that runs out of time and goes on in a second request are not tried by a test.
+124. **A tree's settings are saved when its GEDCOM file is no longer where it was read from.** The settings
+     page turned every request into "add a tree" when the file named in the tree's path was missing, a save
+     included: the form came back and nothing was written, with no word about it. The trial on a copy of a
+     real site found it; its tree had been imported long ago and the file was gone. A tree lives in the
+     database, so the page now saves when the tree is there and has been imported. It still says that the
+     file is missing. `tests/save-tree-settings.php` sends the form with one field changed; the smoke test
+     runs it with the file there and with it moved away, and the second fails on the code before.
+
+     *Not done:* adding, uploading or replacing a tree still needs the file, as it should. The page's other
+     tidying has no test beyond the home page's address.
 
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
