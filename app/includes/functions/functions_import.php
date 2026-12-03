@@ -59,17 +59,17 @@ function import_req_variables($whichVars, $prepend='') {
 			}
 			break;
 		case 'C':			// Cookies
-			foreach ($_COOKIE as $key => $value) {
+			foreach (pgv_request()->allUnchecked(\YooperGEDView\Http\Source::Cookie) as $key => $value) {
 				$GLOBALS[$prepend.$key] = $value;
 			}
 			break;
 		case 'G':			// Get
-			foreach ($_GET as $key => $value) {
+			foreach (all_sent_GET() as $key => $value) {
 				$GLOBALS[$prepend.$key] = $value;
 			}
 			break;
 		case 'P':			// Post
-			foreach ($_POST as $key => $value) {
+			foreach (all_sent_POST() as $key => $value) {
 				$GLOBALS[$prepend.$key] = $value;
 			}
 			break;

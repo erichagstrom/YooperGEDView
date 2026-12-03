@@ -63,7 +63,7 @@ if (!PGV_USER_GEDCOM_ADMIN) {
 ## @import_request_variables('cgp');
 /*	PHP version 5.4.0 has *removed* the import_request_variables() function, so we now have to use a
  *	"roll-your-own" implementation!  Also, the input forms only use the "get" and "post" methods, so
- *	we shouldn't look at the $_COOKIE array. */
+ *	we shouldn't look at the cookies. */
 import_req_variables('gp');
 
 @ini_set('zlib.output_compression','0');

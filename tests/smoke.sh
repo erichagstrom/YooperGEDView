@@ -443,13 +443,12 @@ check admin "index.php"
 if grep -rnE '(^|[^_a-zA-Z>:])unserialize[[:space:]]*\(' "$here/../app" "$here/../src" "$here/../bin" --include='*.php' | grep -v -E '^\S+:[0-9]+:[[:space:]]*(//|\*)' | grep -q .; then result other "nothing in the program calls unserialize()"
 else result ok "nothing in the program calls unserialize()"; fi
 
-# What a visitor sent is read in one place (Request). The inherited pages still read PHP's own arrays in many
-# places; they are moved over file by file, and this number only goes down: lower it when a file is done.
-direct_reads=214
-found=$(grep -rhoE '[$]_(REQUEST|GET|POST|COOKIE)\b' "$here/../app" --include='*.php' | wc -l)
-if [ "$found" -eq "$direct_reads" ]; then result ok "the inherited pages name PHP's request arrays $direct_reads times, and no more"
-elif [ "$found" -lt "$direct_reads" ]; then result other "the inherited pages name PHP's request arrays $found times: lower direct_reads in this file from $direct_reads"
-else result other "the inherited pages name PHP's request arrays $found times, more than $direct_reads: read what was sent through pgv_request()"; fi
+# What a visitor sent is read in one place (Request): one line of the inherited code hands PHP's three arrays
+# to it, and nothing else in the program names them.
+found=$(grep -rnoE '[$]_(REQUEST|GET|POST|COOKIE)\b' "$here/../app" "$here/../bin" --include='*.php' | cut -d: -f1,3 | sort | tr '\n' ' ')
+wanted="$here/../app/includes/functions/functions.php:\$_COOKIE $here/../app/includes/functions/functions.php:\$_GET $here/../app/includes/functions/functions.php:\$_POST "
+if [ "$found" = "$wanted" ]; then result ok "PHP's request arrays are named once each, where the request object is made"
+else result other "PHP's request arrays are named outside pgv_request(): read what was sent through pgv_request() ($found)"; fi
 # The fan chart's picture waits in the session for the request that shows it, as the picture itself.
 curl -s -o /dev/null -A "$agent" -b "$work/admin" -c "$work/admin" "$base/fanchart.php?rootid=I8"
 curl -s -o "$work/fan.png" -A "$agent" -b "$work/admin" -c "$work/admin" "$base/imageflush.php?image_type=png&image_name=fan"

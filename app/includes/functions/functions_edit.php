@@ -2117,7 +2117,7 @@ function updateRest($inputRec, $levelOverride="no") {
 /**
 * Add new gedcom lines from interface update arrays
 * The edit_interface and add_simple_tag function produce the following
-* arrays incoming from the $_POST form
+* arrays incoming from the posted form
 * - $glevels[] - an array of the gedcom level for each line that was edited
 * - $tag[] - an array of the tags for each gedcom line that was edited
 * - $islink[] - an array of 1 or 0 values to tell whether the text is a link element and should be surrounded by @@
