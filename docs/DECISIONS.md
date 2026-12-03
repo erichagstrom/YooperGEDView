@@ -885,6 +885,22 @@ why, and what the alternative was.
 
      *Not done:* adding, uploading or replacing a tree still needs the file, as it should. The page's other
      tidying has no test beyond the home page's address.
+125. **The message page, for a visitor who has not signed in.** It is one of the four pages a visitor reaches
+     on a tree that wants a sign-in, and it sends mail. Read before the site went back on the internet:
+     - Writing to many users at once was refused for "all" unless the sender is an administrator, but not for
+       the two other groups (users who never signed in, users away for six months). Anyone could mail them.
+       All three are for administrators now.
+     - A visitor could write to any user whose name they knew or guessed. A visitor may now write to the tree's
+       contact and its webmaster, the two a visitor is shown a link for.
+     - The sender was a field of the form. A signed-in user could write under another user's name, and a
+       visitor under any user's. A signed-in user now writes as themselves; a visitor gives a mail address.
+     - That address needed only an @, and the server looked its host name up, so a stranger could make the
+       server ask for any name. It is now checked by its form (`FILTER_VALIDATE_EMAIL`) and nothing is looked up.
+     - What was typed went back into the form as HTML. It goes back as text.
+
+     *Not done:* nothing limits how many messages a visitor sends to the contact; a limit at the proxy in
+     front of the site is the stopgap. The page's "delete" action reads a variable nothing sets and deletes
+     nothing; it is left as it is. Other pages that print what was sent have not been read for this.
 
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless

@@ -434,6 +434,36 @@ else result other "and is kept when the tree's GEDCOM file is no longer there: $
 mv "$tree_file.away" "$tree_file"
 check admin "individual.php?pid=I5"
 
+# The message page is open to visitors who have not signed in. A visitor may write to the tree's contact and
+# nobody else: not to many users at once, not to a user whose name they guess, and not under a user's name.
+# What the visitor typed comes back in the form as text. PhpGedView did none of this.
+php "$here/save-tree-settings.php" "$base" "test-admin-password" sample.ged NEW_CONTACT_EMAIL admin > /dev/null 2> "$work/tree-errors"
+php "$here/save-tree-settings.php" "$base" "test-admin-password" sample.ged NEW_WEBMASTER_EMAIL admin > /dev/null 2>> "$work/tree-errors"
+db="$work/site/app/index/test.sqlite"
+php "$here/visitor-message.php" "$base" last_6mo "visitor@example.org" "To many at once" > "$work/body"
+if [ "$(php "$here/messages.php" "$db" "To many at once")" = 0 ] && grep -a -q "No recipient user was provided" "$work/body" && no_errors; then result ok "a visitor cannot write to many users at once"
+else result other "a visitor cannot write to many users at once"; fi
+php "$here/visitor-message.php" "$base" member "visitor@example.org" "To a guessed user" > "$work/body"
+if [ "$(php "$here/messages.php" "$db" "To a guessed user")" = 0 ] && grep -a -q "No recipient user was provided" "$work/body" && no_errors; then result ok "a visitor cannot write to a user who is not the tree's contact"
+else result other "a visitor cannot write to a user who is not the tree's contact"; fi
+php "$here/visitor-message.php" "$base" admin "visitor@example.org" "To the contact" member > "$work/body"
+if [ "$(php "$here/messages.php" "$db" "To the contact" "visitor@example.org")" = 1 ] && [ "$(php "$here/messages.php" "$db" "To the contact" member)" = 0 ] && no_errors \
+  && [ ! -s "$work/tree-errors" ]; then result ok "a visitor's message to the contact is kept under the address they gave, not under a user's name"
+else result other "a visitor's message to the contact is kept under the address they gave, not under a user's name: $(head -c 200 "$work/tree-errors")"; fi
+curl -s -o "$work/body" -A "$agent" -b "$work/approved" -c "$work/approved" "$base/message.php?to=admin"
+csrf=$(grep -a -o 'name="csrf" value="[0-9a-f]*"' "$work/body" | head -n 1 | cut -d'"' -f4)
+curl -s -o "$work/body" -A "$agent" -b "$work/approved" -c "$work/approved" -e "$base/message.php?to=admin" --data-urlencode "csrf=$csrf" \
+  --data "action=send&to=admin&from=relative&method=messaging2&body=Text" --data-urlencode "subject=From a member" "$base/message.php"
+if [ "$(php "$here/messages.php" "$db" "From a member" member)" = 1 ] && [ "$(php "$here/messages.php" "$db" "From a member" relative)" = 0 ] && no_errors; then
+  result ok "a signed-in user's message is from them, whatever the form says"
+else result other "a signed-in user's message is from them, whatever the form says"; fi
+# Without a mail address the message is not taken and the form comes back, holding what was typed as text. (A
+# request with such characters in its address is turned away before any page runs; a sent form is not.)
+php "$here/visitor-message.php" "$base" admin "not an address" '"><b>out-of-the-field' > "$work/body"
+if [ "$(php "$here/messages.php" "$db" '"><b>out-of-the-field')" = 0 ] && grep -a -q 'name="messageform"' "$work/body" && ! grep -a -q '<b>out-of-the-' "$work/body" \
+  && grep -a -q '&lt;b&gt;out-of-the-field' "$work/body" && no_errors; then result ok "a visitor's message without a mail address is not taken, and what they typed comes back as text"
+else result other "a visitor's message without a mail address is not taken, and what they typed comes back as text"; fi
+
 # What the site keeps as one value in a column (the settings of a home page block, a FAQ entry) is JSON.
 # PhpGedView kept it in PHP's own format and read it with unserialize(), which makes whatever objects the text
 # describes. Values a moved site still holds in that format are read by a reader that knows no objects.
