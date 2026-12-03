@@ -52,6 +52,10 @@ if (file_put_contents($argv[2] . '/sample.ged_conf.php', str_replace('$META_TITL
 $database->exec('DELETE FROM pgv_tree_settings');
 $database->exec("UPDATE pgv_gedcom_setting SET setting_value = '\${INDEX_DIRECTORY}sample.ged_conf.php' WHERE setting_name = 'config'");
 
-if (is_file($argv[2] . '/pgv_changes.json')) {
-    unlink($argv[2] . '/pgv_changes.json');
+// PhpGedView had no table for pending edits; whatever the test site holds there is not the old site's.
+$database->exec('DELETE FROM pgv_pending_change');
+foreach (['/pgv_changes.json', '/pgv_changes.json.carried-over'] as $file) {
+    if (is_file($argv[2] . $file)) {
+        unlink($argv[2] . $file);
+    }
 }
