@@ -92,6 +92,9 @@ class SearchControllerRoot extends BaseController {
 	var $mynotelist = array ();
 	var $multisiteResults = array ();
 	var $inputFieldNames = array ();
+	// YooperGEDView: the trees this page itself chose to search, by the name of their checkbox.  The page
+	// used to write them into the form PHP received.
+	var $treesChosenHere = array ();
 	var $replace = false;
 	var $replaceNames = false;
 	var $replacePlaces = false;
@@ -109,7 +112,7 @@ class SearchControllerRoot extends BaseController {
 			$this->action='general';
 		}
 
-		if (!empty ($_POST["topsearch"])) {
+		if (!empty (sent_POST("topsearch"))) {
 			$this->topsearch = true;
 			$this->isPostBack = true;
 			$this->srfams = 'yes';
@@ -119,33 +122,33 @@ class SearchControllerRoot extends BaseController {
 		}
 
 		// Get the query and remove slashes
-		if (isset ($_POST["query"])) {
+		if (was_sent_POST("query")) {
 			// Reset the "Search" text from the page header
-			if ($_POST["query"] == $pgv_lang["search"] || strlen($_POST["query"])<2 || preg_match("/^\.+$/", $_POST["query"])>0) {
+			if (sent_POST("query") == $pgv_lang["search"] || strlen(sent_POST("query"))<2 || preg_match("/^\.+$/", sent_POST("query"))>0) {
 				$this->query="";
 				$this->myquery="";
 			} else {
-				$this->query = $_POST["query"];
+				$this->query = sent_POST("query");
 				$this->myquery = htmlspecialchars($this->query,ENT_COMPAT,'UTF-8');
 			}
 		}
-		if (isset ($_POST["replace"])) {
-			$this->replace = $_POST["replace"];
+		if (was_sent_POST("replace")) {
+			$this->replace = sent_POST("replace");
 
-			if(isset($_POST["replaceNames"])) $this->replaceNames = true;
-			if(isset($_POST["replacePlaces"])) $this->replacePlaces = true;
-			if(isset($_POST["replacePlacesWord"])) $this->replacePlacesWord = true;
-			if(isset($_POST["replaceAll"])) $this->replaceAll = true;
+			if(was_sent_POST("replaceNames")) $this->replaceNames = true;
+			if(was_sent_POST("replacePlaces")) $this->replacePlaces = true;
+			if(was_sent_POST("replacePlacesWord")) $this->replacePlacesWord = true;
+			if(was_sent_POST("replaceAll")) $this->replaceAll = true;
 		}
 
-		// Aquire all the variables values from the $_POST
+		// Aquire all the variables values from the form
 		$varNames = array ("isPostBack", "action", "topsearch", "srfams", "srindi", "srsour", "srnote", "view", "soundex", "subaction", "nameprt", "tagfilter", "showasso", "resultsPageNum", "resultsPerPage", "totalResults", "totalGeneralResults", "indiResultsPrinted", "famResultsPrinted", "multiTotalResults", "srcResultsPrinted", "multiResultsPerPage", "myindilist", "mysourcelist", "mynotelist", "myfamlist");
 		$this->setPostValues($varNames);
 
 		if (!$this->isPostBack) {
 			// Enable the default gedcom for search
 			$str = str_replace(array (".", "-", " "), array ("_", "_", "_"), $GEDCOM);
-			$_POST["$str"] = $str;
+			$this->treesChosenHere["$str"] = true;
 		}
 
 		// Retrieve the gedcoms to search in
@@ -153,9 +156,9 @@ class SearchControllerRoot extends BaseController {
 		if ($ALLOW_CHANGE_GEDCOM && count($all_gedcoms)>1) {
 			foreach ($all_gedcoms as $ged_id=>$gedcom) {
 				$str = str_replace(array (".", "-", " "), array ("_", "_", "_"), $gedcom);
-				if (isset ($_POST["$str"]) || isset ($this->topsearch)) {
+				if (was_sent_POST("$str") || isset ($this->treesChosenHere["$str"]) || isset ($this->topsearch)) {
 					$this->sgeds[$ged_id] = $gedcom;
-					$_POST["$str"] = 'yes';
+					$this->treesChosenHere["$str"] = true;
 				}
 			}
 		} else {
@@ -166,29 +169,29 @@ class SearchControllerRoot extends BaseController {
 		$this->Sites = get_server_list();
 
 		// vars use for soundex search
-		if (!empty ($_POST["firstname"])) {
-			$this->firstname = $_POST["firstname"];
+		if (!empty (sent_POST("firstname"))) {
+			$this->firstname = sent_POST("firstname");
 			$this->myfirstname = $this->firstname;
 		} else {
 			$this->firstname="";
 			$this->myfirstname = "";
 		}
-		if (!empty ($_POST["lastname"])) {
-			$this->lastname = $_POST["lastname"];
+		if (!empty (sent_POST("lastname"))) {
+			$this->lastname = sent_POST("lastname");
 			$this->mylastname = $this->lastname;
 		} else {
 			$this->lastname="";
 			$this->mylastname = "";
 		}
-		if (!empty ($_POST["place"])) {
-			$this->place = $_POST["place"];
+		if (!empty (sent_POST("place"))) {
+			$this->place = sent_POST("place");
 			$this->myplace = $this->place;
 		} else {
 			$this->place="";
 			$this->myplace = "";
 		}
-		if (!empty ($_POST["year"])) {
-			$this->year = $_POST["year"];
+		if (!empty (sent_POST("year"))) {
+			$this->year = sent_POST("year");
 			$this->myyear = $this->year;
 		} else {
 			$this->year="";
@@ -200,50 +203,50 @@ class SearchControllerRoot extends BaseController {
 		};
 
 		// vars use for multisite search
-		if (!empty ($_POST["multiquery"])) {
-			$this->multiquery = $_POST["multiquery"];
+		if (!empty (sent_POST("multiquery"))) {
+			$this->multiquery = sent_POST("multiquery");
 			$this->mymultiquery = $this->multiquery;
 		} else {
 			$this->multiquery="";
 			$this->mymultiquery = "";
 		}
-		if (!empty ($_POST["name"])) {
-			$this->name = $_POST["name"];
+		if (!empty (sent_POST("name"))) {
+			$this->name = sent_POST("name");
 			$this->myname = $this->name;
 		} else {
 			$this->name="";
 			$this->myname = "";
 		}
-		if (!empty ($_POST["birthdate"])) {
-			$this->birthdate = $_POST["birthdate"];
+		if (!empty (sent_POST("birthdate"))) {
+			$this->birthdate = sent_POST("birthdate");
 			$this->mybirthdate = $this->birthdate;
 		} else {
 			$this->birthdate="";
 			$this->mybirthdate = "";
 		}
-		if (!empty ($_POST["birthplace"])) {
-			$this->birthplace = $_POST["birthplace"];
+		if (!empty (sent_POST("birthplace"))) {
+			$this->birthplace = sent_POST("birthplace");
 			$this->mybirthplace = $this->birthplace;
 		} else {
 			$this->birthplace="";
 			$this->mybirthplace = "";
 		}
-		if (!empty ($_POST["deathdate"])) {
-			$this->deathdate = $_POST["deathdate"];
+		if (!empty (sent_POST("deathdate"))) {
+			$this->deathdate = sent_POST("deathdate");
 			$this->mydeathdate = $this->deathdate;
 		} else {
 			$this->deathdate="";
 			$this->mydeathdate = "";
 		}
-		if (!empty ($_POST["deathplace"])) {
-			$this->deathplace = $_POST["deathplace"];
+		if (!empty (sent_POST("deathplace"))) {
+			$this->deathplace = sent_POST("deathplace");
 			$this->mydeathplace = $this->deathplace;
 		} else {
 			$this->deathplace="";
 			$this->mydeathplace = "";
 		}
-		if (!empty ($_POST["gender"])) {
-			$this->gender = $_POST["gender"];
+		if (!empty (sent_POST("gender"))) {
+			$this->gender = sent_POST("gender");
 			$this->mygender = $this->gender;
 		} else {
 			$this->gender="";
@@ -306,23 +309,23 @@ class SearchControllerRoot extends BaseController {
 
 	/**
 	 * setPostValues - Checks if the variable names ($varNames) are in
-	 * 					  the $_POST and if so assigns their values to
+	 * 					  the form and if so assigns their values to
 	 * 					  $this based on the variable name ($this->$varName).
 	 *
 	 * @param array $varNames - Array of variable names(strings).
 	 */
 	function setPostValues($varNames) {
 		foreach ($varNames as $key => $varName) {
-			if (isset ($_POST[$varName]))
+			if (was_sent_POST($varName))
 			{
 				if($varName == "action")
-				if($_POST[$varName] == "replace")
+				if(sent_POST($varName) == "replace")
 				if(!PGV_USER_CAN_ACCEPT)
 				{
 					$this->action = "general";
 					continue;
 				}
-				$this-> $varName = $_POST[$varName];
+				$this-> $varName = sent_POST($varName);
 			}
 		}
 	}
@@ -350,7 +353,7 @@ class SearchControllerRoot extends BaseController {
 
 		// Enable the default gedcom for search
 		$str = str_replace(array (".", "-", " "), array ("_", "_", "_"), $GEDCOM);
-		$_POST["$str"] = "yes";
+		$this->treesChosenHere["$str"] = true;
 
 		// Then see if an ID is typed in. If so, we might want to jump there.
 		if (isset ($this->query)) {
@@ -720,7 +723,7 @@ class SearchControllerRoot extends BaseController {
 				$i = 0;
 				foreach ($this->Sites as $key => $site) {
 					$vartemp = "server".$i;
-					if (isset ($_POST["$vartemp"])) {
+					if (was_sent_POST("$vartemp")) {
 						$serviceClient = ServiceClient :: getInstance($key);
 						$result = $serviceClient->search($my_query);
 						$this->multisiteResults[$key] = $result;
@@ -827,7 +830,7 @@ class SearchControllerRoot extends BaseController {
 			$i = 0;
 			foreach ($this->Sites as $server) {
 				$siteName = "server".$i;
-				if (isset ($_POST["$siteName"]))
+				if (was_sent_POST("$siteName"))
 				$sitesChecked ++;
 				$i ++;
 			}

@@ -100,6 +100,16 @@ final class RequestTest extends TestCase
         self::assertNull($request->unchecked(Source::Query, 'missing'));
     }
 
+    public function testEverythingSentInOnePlaceIsGivenOutAsItWasSent(): void
+    {
+        $request = new Request(['a' => ' 1 ', 'b' => ['x']], ['b' => 'form', 'c' => '<i>'], ['d' => 'cookie']);
+
+        self::assertSame(['a' => ' 1 ', 'b' => ['x']], $request->allUnchecked(Source::Query));
+        self::assertSame(['b' => 'form', 'c' => '<i>'], $request->allUnchecked(Source::Form));
+        self::assertSame(['d' => 'cookie'], $request->allUnchecked(Source::Cookie));
+        self::assertSame(['a' => ' 1 ', 'b' => 'form', 'c' => '<i>'], $request->allUnchecked(Source::FormOrQuery));
+    }
+
     public function testOneOfAFewValues(): void
     {
         $request = new Request(['show' => 'yes', 'other' => 'yesterday'], [], []);

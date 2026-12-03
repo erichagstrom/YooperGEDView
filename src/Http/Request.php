@@ -36,6 +36,22 @@ final readonly class Request
     }
 
     /**
+     * Everything that was sent in one place, by name and exactly as it was sent, checked against nothing. For
+     * the few inherited pages that walk through all of it; see unchecked().
+     *
+     * @return array<array-key, mixed>
+     */
+    public function allUnchecked(Source $from): array
+    {
+        return match ($from) {
+            Source::Query => $this->query,
+            Source::Form => $this->form,
+            Source::Cookie => $this->cookies,
+            Source::FormOrQuery => array_replace($this->query, $this->form),
+        };
+    }
+
+    /**
      * The value as it was sent, with spaces around it removed, if all of it matches the pattern; a list of
      * values (name[]=a&name[]=b) is given out if every one of them does. Otherwise the default.
      *

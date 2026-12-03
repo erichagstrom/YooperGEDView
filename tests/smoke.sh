@@ -445,7 +445,7 @@ else result ok "nothing in the program calls unserialize()"; fi
 
 # What a visitor sent is read in one place (Request). The inherited pages still read PHP's own arrays in many
 # places; they are moved over file by file, and this number only goes down: lower it when a file is done.
-direct_reads=306
+direct_reads=214
 found=$(grep -rhoE '[$]_(REQUEST|GET|POST|COOKIE)\b' "$here/../app" --include='*.php' | wc -l)
 if [ "$found" -eq "$direct_reads" ]; then result ok "the inherited pages name PHP's request arrays $direct_reads times, and no more"
 elif [ "$found" -lt "$direct_reads" ]; then result other "the inherited pages name PHP's request arrays $found times: lower direct_reads in this file from $direct_reads"

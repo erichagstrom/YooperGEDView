@@ -121,13 +121,13 @@ class FamilyRoot extends BaseController {
 		}
 
 		//-- add favorites action
-		if ($this->action=='addfav' && !empty($_REQUEST['gid']) && PGV_USER_NAME) {
-			$_REQUEST['gid'] = strtoupper($_REQUEST['gid']);
-			$indirec = find_family_record($_REQUEST['gid'], PGV_GED_ID);
+		if ($this->action=='addfav' && !empty(sent_REQUEST('gid')) && PGV_USER_NAME) {
+			$favorite_gid = strtoupper(sent_REQUEST('gid'));
+			$indirec = find_family_record($favorite_gid, PGV_GED_ID);
 			if ($indirec) {
 				$favorite = array(
 					'username' => PGV_USER_NAME,
-					'gid' => $_REQUEST['gid'],
+					'gid' => $favorite_gid,
 					'type' => 'FAM',
 					'file' => $GEDCOM,
 					'url' => '',
@@ -140,23 +140,23 @@ class FamilyRoot extends BaseController {
 
 		if (PGV_USER_CAN_ACCEPT) {
 			if ($this->action=='accept') {
-				if (accept_changes($_REQUEST['famid'].'_'.$GEDCOM)) {
+				if (accept_changes(sent_REQUEST('famid').'_'.$GEDCOM)) {
 					$this->show_changes = false;
 					$this->accept_success = true;
 					//-- check if we just deleted the record and redirect to index
-					$famrec = find_family_record($_REQUEST['famid'], PGV_GED_ID);
+					$famrec = find_family_record(sent_REQUEST('famid'), PGV_GED_ID);
 					if (empty($famrec)) {
 						header("Location: index.php?ctype=gedcom");
 						exit;
 					}
 					$this->family = new Family($famrec);
-					$this->parents = find_parents($_REQUEST['famid']);
+					$this->parents = find_parents(sent_REQUEST('famid'));
 				}
 			}
 
 			if ($this->action=='undo') {
 				$this->family->undoChange();
-				$this->parents = find_parents($_REQUEST['famid']);
+				$this->parents = find_parents(sent_REQUEST('famid'));
 			}
 		}
 

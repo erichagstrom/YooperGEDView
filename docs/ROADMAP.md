@@ -82,7 +82,7 @@ Left over from Phase 1:
 - [x] CSRF token on every POST request, enforced centrally and added to every form as the page goes out
 - [x] Links that change something (`?action=delete`, `?logout=1` and the like): a signed-in visitor sent to one by another site must confirm first
 - [ ] Those links become POST requests (with the router in Phase 3); the confirmation step then goes
-- [ ] One request object for all input; remove the direct superglobal reads file by file. Started (decision 119): `YooperGEDView\Http\Request` is there, the inherited `safe_*` helpers read through it, and a check holds the number of direct reads left (306 mentions, from 1084), which only goes down. Moved so far: every page but `editconfig_gedcom.php`, `search_ctrl.php`, `family_ctrl.php`, `session.php`, `functions.php` and `functions_import.php`, which change the arrays or walk through them and are moved by hand
+- [ ] One request object for all input; remove the direct superglobal reads file by file. Started (decision 119): `YooperGEDView\Http\Request` is there, the inherited `safe_*` helpers read through it, and a check holds the number of direct reads left (214 mentions, from 1084), which only goes down. Left: `editconfig_gedcom.php` (177) and `import_req_variables()`, which that page and `uploadgedcom.php` use to turn every field sent into a variable
 - [x] Remove every `eval`: blocks are called by a name checked against a fixed list, report conditions are worked out by a small interpreter, texts can name only listed values
 - [x] Pending edits are no longer a PHP file that is run: they are kept as data (`pgv_changes.json`)
 - [x] A tree's privacy settings are data in the database, checked when saved; the file PhpGedView kept them in is read as text once and never run
