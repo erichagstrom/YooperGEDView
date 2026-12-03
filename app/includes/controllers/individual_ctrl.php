@@ -133,8 +133,8 @@ class IndividualControllerRoot extends BaseController {
 		//-- visiting this individual
 		if($this->default_tab == -2)
 		{
-			if (isset($_COOKIE['lasttabs'])) {
-				$ct = preg_match("/".$this->pid."=(\d+)/", $_COOKIE['lasttabs'], $match);
+			if (was_sent_COOKIE('lasttabs')) {
+				$ct = preg_match("/".$this->pid."=(\d+)/", sent_COOKIE('lasttabs'), $match);
 				if ($ct>0) {
 					$this->default_tab = $match[1]-1;
 				}
@@ -145,8 +145,8 @@ class IndividualControllerRoot extends BaseController {
 		if (strstr((string)$this->action, 'ra_')!==false) $this->default_tab = 6;
 
 		//-- set the default tab from a request parameter
-		if (isset($_REQUEST['tab'])) {
-			$this->default_tab = $_REQUEST['tab'];
+		if (was_sent_REQUEST('tab')) {
+			$this->default_tab = sent_REQUEST('tab');
 		}
 
 		if ($this->default_tab<-2 || $this->default_tab>9) $this->default_tab=0;
@@ -247,7 +247,7 @@ class IndividualControllerRoot extends BaseController {
 		//-- handle ajax calls
 		if ($this->action=="ajax") {
 			$tab = 0;
-			if (isset($_REQUEST['tab'])) $tab = (int)$_REQUEST['tab']-1;
+			if (was_sent_REQUEST('tab')) $tab = (int)sent_REQUEST('tab')-1;
 			header("Content-Type: text/html; charset=$CHARACTER_SET");//AJAX calls do not have the meta tag headers and need this set
 			$this->getTab($tab);
 			//-- only get the requested tab and then exit
@@ -263,8 +263,8 @@ class IndividualControllerRoot extends BaseController {
 	*/
 	function addFavorite() {
 		global $GEDCOM;
-		if (PGV_USER_ID && !empty($_REQUEST["gid"])) {
-			$gid = strtoupper($_REQUEST["gid"]);
+		if (PGV_USER_ID && !empty(sent_REQUEST("gid"))) {
+			$gid = strtoupper(sent_REQUEST("gid"));
 			$indirec = find_person_record($gid, PGV_GED_ID);
 			if ($indirec) {
 				$favorite = array();
@@ -320,8 +320,8 @@ class IndividualControllerRoot extends BaseController {
 	*/
 	function getCookieTabString() {
 		$str = "";
-		if (isset($_COOKIE['lasttabs'])) {
-			$parts = explode(':', $_COOKIE['lasttabs']);
+		if (was_sent_COOKIE('lasttabs')) {
+			$parts = explode(':', sent_COOKIE('lasttabs'));
 			foreach($parts as $i=>$val) {
 				$inner = explode('=', $val);
 				if (count($inner)>1) {
@@ -1392,16 +1392,16 @@ class IndividualControllerRoot extends BaseController {
 		global $EXPAND_RELATIVES_EVENTS, $LANGUAGE, $lang_short_cut;
 		global $Fam_Navigator, $NAV_FACTS;
 
-		/*if (isset($_COOKIE['row_rela'])) $EXPAND_RELATIVES_EVENTS = ($_COOKIE['row_rela']);
-		if (isset($_COOKIE['row_histo'])) $EXPAND_HISTO_EVENTS = ($_COOKIE['row_histo']);
+		/*if (was_sent_COOKIE('row_rela')) $EXPAND_RELATIVES_EVENTS = (sent_COOKIE('row_rela'));
+		if (was_sent_COOKIE('row_histo')) $EXPAND_HISTO_EVENTS = (sent_COOKIE('row_histo'));
 		else*/ $EXPAND_HISTO_EVENTS = false;
 
 		//-- only need to add family facts on this tab
 		$this->indi->add_family_facts();
 
 		// Use Show or Hide Navigator Cookie -----------
-		if (isset($_COOKIE['famnav'])) {
-			$Fam_Navigator=$_COOKIE['famnav'];
+		if (was_sent_COOKIE('famnav')) {
+			$Fam_Navigator=sent_COOKIE('famnav');
 		}else{
 			$Fam_Navigator="YES";
 		}
@@ -1508,11 +1508,11 @@ class IndividualControllerRoot extends BaseController {
 		global $SHOW_LEVEL2_NOTES;
 		global $Fam_Navigator, $NAV_NOTES;
 
-		//if (isset($_COOKIE['row_note2'])) $SHOW_LEVEL2_NOTES = ($_COOKIE['row_note2']);
+		//if (was_sent_COOKIE('row_note2')) $SHOW_LEVEL2_NOTES = (sent_COOKIE('row_note2'));
 
 		// Use Show or Hide Navigator Cookie -----------
-		if (isset($_COOKIE['famnav'])) {
-			$Fam_Navigator=$_COOKIE['famnav'];
+		if (was_sent_COOKIE('famnav')) {
+			$Fam_Navigator=sent_COOKIE('famnav');
 		}else{
 			$Fam_Navigator="YES";
 		}
@@ -1624,12 +1624,12 @@ class IndividualControllerRoot extends BaseController {
 		global $SHOW_LEVEL2_NOTES;
 		global $Fam_Navigator, $NAV_SOURCES;
 
-		/*if (isset($_COOKIE['row_sour2'])) $SHOW_LEVEL2_SOURCES = ($_COOKIE['row_sour2']);
+		/*if (was_sent_COOKIE('row_sour2')) $SHOW_LEVEL2_SOURCES = (sent_COOKIE('row_sour2'));
 		else*/ $SHOW_LEVEL2_SOURCES = $SHOW_LEVEL2_NOTES;
 
 		// Use Show or Hide Navigator Cookie -----------
-		if (isset($_COOKIE['famnav'])) {
-			$Fam_Navigator=$_COOKIE['famnav'];
+		if (was_sent_COOKIE('famnav')) {
+			$Fam_Navigator=sent_COOKIE('famnav');
 		}else{
 			$Fam_Navigator="YES";
 		}
@@ -1745,8 +1745,8 @@ class IndividualControllerRoot extends BaseController {
 		global $Fam_Navigator, $NAV_MEDIA;
 
 		// Use Show or Hide Navigator Cookie -----------
-		if (isset($_COOKIE['famnav'])) {
-			$Fam_Navigator=$_COOKIE['famnav'];
+		if (was_sent_COOKIE('famnav')) {
+			$Fam_Navigator=sent_COOKIE('famnav');
 		}else{
 			$Fam_Navigator="YES";
 		}
@@ -1820,15 +1820,15 @@ class IndividualControllerRoot extends BaseController {
 		$ABBREVIATE_CHART_LABELS = false; // Override GEDCOM configuration
 
 		// Show or Hide Navigator -----------
-		if (isset($_COOKIE['famnav'])) {
-			$Fam_Navigator=$_COOKIE['famnav'];
+		if (was_sent_COOKIE('famnav')) {
+			$Fam_Navigator=sent_COOKIE('famnav');
 		}else{
 			$Fam_Navigator="YES";
 		}
 		if ($Fam_Navigator=="HIDE") {
 			print "<table border=\"0\" cellpadding=\"0\" width=\"100%\"><tr><td valign=\"top\" width=\"100%\" >";
 		}
-		//if (isset($_COOKIE['elderdate'])) $SHOW_AGE_DIFF = ($_COOKIE['elderdate']);
+		//if (was_sent_COOKIE('elderdate')) $SHOW_AGE_DIFF = (sent_COOKIE('elderdate'));
 		if (!$this->isPrintPreview()) {
 		?>
 		<table class="facts_table"><tr><td style="width:20%; padding:4px"></td><td class="descriptionbox rela">
@@ -2029,8 +2029,8 @@ class IndividualControllerRoot extends BaseController {
 		global $GM_MARKER_COLOR, $GM_MARKER_SIZE, $GM_PREFIX, $GM_POSTFIX, $GM_PRE_POST_MODE;
 
 		// Use Show or Hide Navigator Cookie -----------
-		if (isset($_COOKIE['famnav'])) {
-			$Fam_Navigator=$_COOKIE['famnav'];
+		if (was_sent_COOKIE('famnav')) {
+			$Fam_Navigator=sent_COOKIE('famnav');
 		}else{
 			$Fam_Navigator="YES";
 		}
@@ -2102,8 +2102,8 @@ class IndividualControllerRoot extends BaseController {
 	/*
 		global $pgv_lang, $pgv_changes, $factarray, $view;
 		// Show or Hide Navigator -----------
-		if (isset($_COOKIE['famnav'])) {
-			$Fam_Navigator=$_COOKIE['famnav'];
+		if (was_sent_COOKIE('famnav')) {
+			$Fam_Navigator=sent_COOKIE('famnav');
 		}else{
 			$Fam_Navigator="YES";
 		}
@@ -2137,8 +2137,8 @@ class IndividualControllerRoot extends BaseController {
 		global $Fam_Navigator, $NAV_ALBUM;
 
 		// Use Show or Hide Navigator Cookie -----------
-		if (isset($_COOKIE['famnav'])) {
-			$Fam_Navigator=$_COOKIE['famnav'];
+		if (was_sent_COOKIE('famnav')) {
+			$Fam_Navigator=sent_COOKIE('famnav');
 		}else{
 			$Fam_Navigator="YES";
 		}
@@ -2197,8 +2197,8 @@ class IndividualControllerRoot extends BaseController {
 		global $Fam_Navigator, $NAV_SPARE;
 
 		// Show or Hide Navigator -----------
-		if (isset($_COOKIE['famnav'])) {
-			$Fam_Navigator=$_COOKIE['famnav'];
+		if (was_sent_COOKIE('famnav')) {
+			$Fam_Navigator=sent_COOKIE('famnav');
 		}else{
 			$Fam_Navigator="YES";
 		}

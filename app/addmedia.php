@@ -33,7 +33,7 @@ require './config.php';
 require PGV_ROOT.'includes/functions/functions_print_lists.php';
 require PGV_ROOT.'includes/functions/functions_edit.php';
 
-// TODO use GET/POST, rather than $_REQUEST
+// TODO use GET/POST, rather than either
 // TODO decide what validation is required on these input parameters
 $pid        =safe_REQUEST('pid',         PGV_REGEX_XREF);
 $mid        =safe_REQUEST('mid',         PGV_REGEX_XREF);

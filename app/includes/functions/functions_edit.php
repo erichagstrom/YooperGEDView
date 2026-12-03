@@ -72,7 +72,7 @@ function checkChangeTime($pid, $gedrec, $last_time) {
 			$changeTime = mktime($chan_time[0], $chan_time[1], $chan_time[2], $chan_date->m, $chan_date->d, $chan_date->y);
 		}
 	}
-	if (isset($_REQUEST['linenum']) && $changeTime!=0 && $last_time && $changeTime > $last_time) {
+	if (was_sent_REQUEST('linenum') && $changeTime!=0 && $last_time && $changeTime > $last_time) {
 		echo "<span class=\"error\">", str_replace("#PID#", $pid, $pgv_lang["edit_concurrency_msg2"]), "<br /><br />";
 		if (!empty($changeUser)) echo str_replace(array("#CHANGEUSER#", "#CHANGEDATE#"), array($changeUser, date("d M Y H:i:s", $changeTime)), $pgv_lang["edit_concurrency_change"]), "<br /><br />";
 		echo $pgv_lang["edit_concurrency_reload"], "</span>";
@@ -157,7 +157,7 @@ function replace_gedrec($gid, $gedrec, $chan=true, $linkpid='') {
 		if (isset($backtrace[1])) $temp .= basename($backtrace[1]["file"])." (".$backtrace[1]["line"].")";
 		if (isset($backtrace[0])) $temp .= basename($backtrace[0]["file"])." (".$backtrace[0]["line"].")";
 		$action=PGV_SCRIPT_NAME;
-		if (!empty($_REQUEST['action'])) $action .= ' '.$_REQUEST['action'];
+		if (!empty(sent_REQUEST('action'))) $action .= ' '.sent_REQUEST('action');
 		AddToChangeLog($action.' '.$temp." Replacing gedcom record $gid ->" . PGV_USER_NAME ."<-");
 		return true;
 	}
@@ -201,7 +201,7 @@ function append_gedrec($gedrec, $chan=true, $linkpid='') {
 		if (isset($backtrace[1])) $temp .= basename($backtrace[1]["file"])." (".$backtrace[1]["line"].")";
 		if (isset($backtrace[0])) $temp .= basename($backtrace[0]["file"])." (".$backtrace[0]["line"].")";
 		$action=PGV_SCRIPT_NAME;
-		if (!empty($_REQUEST['action'])) $action .= ' '.$_REQUEST['action'];
+		if (!empty(sent_REQUEST('action'))) $action .= ' '.sent_REQUEST('action');
 		AddToChangeLog($action.' '.$temp." Appending new $type record $xref ->" . PGV_USER_NAME ."<-");
 		return $xref;
 	}
@@ -245,7 +245,7 @@ function delete_gedrec($gid, $linkpid='') {
 	if (isset($backtrace[1])) $temp .= basename($backtrace[1]["file"])." (".$backtrace[1]["line"].")";
 	if (isset($backtrace[0])) $temp .= basename($backtrace[0]["file"])." (".$backtrace[0]["line"].")";
 	$action=PGV_SCRIPT_NAME;
-	if (!empty($_REQUEST['action'])) $action .= ' '.$_REQUEST['action'];
+	if (!empty(sent_REQUEST('action'))) $action .= ' '.sent_REQUEST('action');
 	AddToChangeLog($action.' '.$temp." Deleting gedcom record $gid ->" . PGV_USER_NAME ."<-");
 	return true;
 }

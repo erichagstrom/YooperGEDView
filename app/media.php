@@ -227,19 +227,19 @@ $start=safe_REQUEST('start', PGV_REGEX_INTEGER, 0);
 $max=safe_REQUEST('max', PGV_REGEX_INTEGER, 20);
 $all=safe_REQUEST('all', 'yes', 'no');
 
-if (isset($_REQUEST['xref'])) $xref = $_REQUEST['xref'];
+if (was_sent_REQUEST('xref')) $xref = sent_REQUEST('xref');
 
 // If the user has overridden the defaults or changed the previous specifications for
 // Sort sequence, Thumbnail option, or Filter text save the new values for future use
-if (isset($_POST['sortby'])) {
+if (was_sent_POST('sortby')) {
 	$sortby = safe_POST('sortby', 'file', 'title');
 	$_SESSION['MMsortby'] = $sortby;
 } else $sortby = $_SESSION['MMsortby'];
-if (isset($_POST['showthumb'])) {
+if (was_sent_POST('showthumb')) {
 	$showthumb = safe_POST('showthumb', '1', '0');
 	$_SESSION['MMshowthumb'] = $showthumb;
 } else $showthumb = $_SESSION['MMshowthumb'];
-if (isset($_POST['filter'])) {
+if (was_sent_POST('filter')) {
 	$filter = safe_POST('filter', PGV_REGEX_NOSCRIPT);
 	$_SESSION['MMfilter'] = $filter;
 } else $filter = $_SESSION['MMfilter'];
