@@ -64,7 +64,7 @@ if (!PGV_USER_GEDCOM_ADMIN) {
 /*	PHP version 5.4.0 has *removed* the import_request_variables() function, so we now have to use a
  *	"roll-your-own" implementation!  Also, the input forms only use the "get" and "post" methods, so
  *	we shouldn't look at the cookies. */
-import_req_variables('gp');
+import_req_variables('gp', '', array('FILE', 'GEDFILENAME', 'UPFILE', 'action', 'autoContinue', 'bakfile', 'cancel', 'check', 'cleanup_needed', 'cleanup_places', 'continue', 'datetype', 'error', 'exists', 'ged', 'import', 'import_existing', 'importtime', 'keepmedia', 'l_isansi', 'no_upload', 'ok', 'override', 'path', 'stage', 'startimport', 'step', 'timelimit', 'utf8convert', 'verify', 'xreftype'));
 
 @ini_set('zlib.output_compression','0');
 

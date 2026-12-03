@@ -48,28 +48,34 @@ require_once PGV_ROOT.'includes/functions/functions_export.php';
  *		The import_request_variables() function _always_ imports the _FILES array.  We, however,
  *		will make that optional.
  */
-function import_req_variables($whichVars, $prepend='') {
+// YooperGEDView: $only names the fields a page takes. Anything else sent is left alone: it used to become a
+// variable too, whatever its name, and could stand in for one of the program's own.
+function import_req_variables($whichVars, $prepend='', $only=array()) {
 	$varList = strtoupper($whichVars);
 	while ($varList != '') {
 		$varType = substr($varList, 0, 1);		// Peel off the variable type (F: Files, C: Cookie, G: Get, P: Post)
 		switch ($varType) {
 		case 'F':			// Files
 			foreach ($_FILES as $key => $value) {
+				if (!in_array($key, $only, true)) continue;
 				$GLOBALS[$prepend.$key] = $value;
 			}
 			break;
 		case 'C':			// Cookies
 			foreach (pgv_request()->allUnchecked(\YooperGEDView\Http\Source::Cookie) as $key => $value) {
+				if (!in_array($key, $only, true)) continue;
 				$GLOBALS[$prepend.$key] = $value;
 			}
 			break;
 		case 'G':			// Get
 			foreach (all_sent_GET() as $key => $value) {
+				if (!in_array($key, $only, true)) continue;
 				$GLOBALS[$prepend.$key] = $value;
 			}
 			break;
 		case 'P':			// Post
 			foreach (all_sent_POST() as $key => $value) {
+				if (!in_array($key, $only, true)) continue;
 				$GLOBALS[$prepend.$key] = $value;
 			}
 			break;

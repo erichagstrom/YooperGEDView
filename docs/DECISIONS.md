@@ -861,6 +861,20 @@ why, and what the alternative was.
      at once for anyone else, but which variables they need should be written down and the rest refused.
      The settings page is tried by the tests only through the form that makes a new tree and the checks of
      saved settings; the tidying of each field has no test of its own.
+123. **The two pages that make variables of what was sent take only the fields they name.**
+     `import_req_variables()` stood in for PHP's removed `import_request_variables()`: on
+     `editconfig_gedcom.php` and `uploadgedcom.php` every field in the address or the form became a global
+     variable of the same name, the program's own included (the table prefix, the language texts, the index
+     folder). Both pages are for a tree's administrator, so this was a way for a link to make an
+     administrator's browser run those pages with the program's variables changed, not a way in for a
+     visitor. The function now takes a list of names and leaves everything else alone; each page lists the
+     fields its own forms and links send. The settings page reads the `NEW_...` fields from its copy of the
+     form (122), so only two of them are in its list. `tests/smoke.sh` sends both pages a table prefix and
+     the language texts and expects the page unchanged; on the code before, both checks fail.
+
+     *Not done:* the listed fields are still unchecked text, and the settings page still takes `THEME_DIR`
+     from the address by a line of its own. The lists were made by reading the two pages' forms and links;
+     the steps of an import that runs out of time and goes on in a second request are not tried by a test.
 
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
