@@ -848,6 +848,19 @@ why, and what the alternative was.
 
      *Not done:* `editconfig_gedcom.php` and `import_req_variables()`, which make a variable of every field
      sent; that page gets a change of its own. Until then the request object is still made at each call.
+122. **The request object is made once, and nothing else names PHP's request arrays.** The tree settings page
+     (`editconfig_gedcom.php`) tidied what the form sent by writing into `$_POST` (a slash after the media
+     folder, `http://` before the home page's address, the limits of a number) and then read it back.
+     It now takes one copy of the form when it starts (`$sent_form`) and tidies and reads that.
+     `import_req_variables()` reads the address, the form and the cookies through the request object.
+     With no writer left, `pgv_request()` keeps the one object for the whole request, and the check in
+     `tests/smoke.sh` is no longer a number that goes down: it names the one line that may mention the arrays.
+
+     *Not done:* `import_req_variables()` still makes a variable of every field sent to the two pages that
+     call it, as PHP's `register_globals` once did. Both pages are for a tree's administrator only and leave
+     at once for anyone else, but which variables they need should be written down and the rest refused.
+     The settings page is tried by the tests only through the form that makes a new tree and the checks of
+     saved settings; the tidying of each field has no test of its own.
 
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless

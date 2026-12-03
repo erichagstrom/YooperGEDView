@@ -63,12 +63,16 @@ require_once PGV_ROOT.'includes/functions/functions_UTF8.php';
 
 /**
  * What was sent with this request (YooperGEDView\Http\Request): the one place it is read from.
- * YooperGEDView: made again at each call for now, because some inherited pages still change $_POST after
- * the request arrives and then read it back through these functions.
+ * YooperGEDView: made once for the request. No page changes PHP's own arrays any more, and this line is the
+ * only one in the program that names them (tests/smoke.sh counts).
  * @return \YooperGEDView\Http\Request
  */
 function pgv_request() {
-	return new \YooperGEDView\Http\Request($_GET, $_POST, $_COOKIE);
+	static $request = null;
+	if ($request===null) {
+		$request = new \YooperGEDView\Http\Request($_GET, $_POST, $_COOKIE);
+	}
+	return $request;
 }
 
 function safe_POST($var, $regex=PGV_REGEX_NOSCRIPT, $default=null) {
@@ -81,13 +85,13 @@ function safe_COOKIE($var, $regex=PGV_REGEX_NOSCRIPT, $default=null) {
 	return safe_SENT(\YooperGEDView\Http\Source::Cookie, $var, $regex, $default);
 }
 // The form's field if it was sent, else the address; never a cookie.  YooperGEDView: for the pages that read
-// PHP's merged $_REQUEST, which on some servers let a cookie stand in for a form's field.
+// PHP's merged request array, which on some servers let a cookie stand in for a form's field.
 function safe_REQUEST($var, $regex=PGV_REGEX_NOSCRIPT, $default=null) {
 	return safe_SENT(\YooperGEDView\Http\Source::FormOrQuery, $var, $regex, $default);
 }
 
 // What was sent under a name, exactly as it was sent and checked against nothing; null if it was not sent.
-// YooperGEDView: these stand where the inherited pages read $_REQUEST, $_POST, $_GET or $_COOKIE directly.
+// YooperGEDView: these stand where the inherited pages read PHP's request arrays directly.
 // They change nothing a page receives; they make every such read go through the one Request.  New code names a
 // pattern (safe_GET() and the others above).
 function sent_REQUEST($var) {
