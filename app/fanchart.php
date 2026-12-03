@@ -412,7 +412,6 @@ function print_fan_chart($treeid, $fanw=640, $fandeg=270) {
 	ImagePng($image);
 	$image_data = ob_get_contents();
 	ob_end_clean();
-	$image_data = serialize($image_data);
 	unset ($_SESSION['image_data']);
 	$_SESSION['image_data']=$image_data;
 

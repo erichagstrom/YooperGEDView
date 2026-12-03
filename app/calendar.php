@@ -349,11 +349,16 @@ case 'year':
 	$cal_date->SetJDfromYMD();
 	$found_facts=apply_filter(get_calendar_events($ged_date->MinJD(), $ged_date->MaxJD(), $events), $filterof, $filtersx);
 	// Eliminate duplictes (e.g. BET JUL 1900 AND SEP 1900 will appear twice in 1900)
-	foreach ($found_facts as $key=>$value)
-		$found_facts[$key]=serialize($found_facts[$key]);
-	$found_facts=array_unique($found_facts);
-	foreach ($found_facts as $key=>$value)
-		$found_facts[$key]=unserialize($found_facts[$key]);
+	// YooperGEDView: the first of each is kept as it is, where it was; nothing is read back from text.
+	$seen_facts=array();
+	foreach ($found_facts as $key=>$value) {
+		$as_text=serialize($value);
+		if (isset($seen_facts[$as_text])) {
+			unset($found_facts[$key]);
+		} else {
+			$seen_facts[$as_text]=true;
+		}
+	}
 	break;
 }
 

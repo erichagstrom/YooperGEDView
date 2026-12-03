@@ -277,6 +277,18 @@ function get_tree_settings($ged_id=PGV_GED_ID) {
 }
 
 /**
+ * YooperGEDView: the value that a stored text stands for (JSON, or PhpGedView's serialize() format read without
+ * making objects). False when there is none, as unserialize() answered and the callers expect.
+ *
+ * @param string|null $stored
+ * @return mixed
+ */
+function stored_value_decode($stored) {
+	$value=\YooperGEDView\Storage\StoredValue::decode($stored===null ? null : (string)$stored);
+	return $value===null ? false : $value;
+}
+
+/**
  * The settings of a tree as the inherited code wants them: by the names of its variables, and with what the
  * settings file itself used to do when it was run.
  *
@@ -2852,7 +2864,9 @@ function get_report_list($force=false) {
 				$reportdat .= $data;
 			}
 			fclose($fp);
-			$files = unserialize($reportdat);
+			// YooperGEDView: the list is kept as JSON. A file in the old format is read once more, without making objects.
+			$files = stored_value_decode($reportdat);
+			if (!is_array($files)) $files = array();
 			foreach ($files as $indexval => $file) {
 				if (isset($file["title"][$LANGUAGE]) && (strlen($file["title"][$LANGUAGE])>1))
 					return $files;
@@ -2907,7 +2921,7 @@ function get_report_list($force=false) {
 	}
 
 	$fp = @fopen($INDEX_DIRECTORY."/reports.dat", "w");
-	@fwrite($fp, serialize($files));
+	@fwrite($fp, \YooperGEDView\Storage\StoredValue::encode($files));
 	@fclose($fp);
 	$logline = AddToLog("reports.dat updated");
  	check_in($logline, "reports.dat", $INDEX_DIRECTORY);

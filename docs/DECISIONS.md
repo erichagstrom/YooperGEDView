@@ -694,6 +694,28 @@ why, and what the alternative was.
      The smoke test's upload check sent only part of the form and passed on the status alone, with a fatal
      error in the page. It now sends the fields the form sends and reads the page.
 
+115. **Values kept in one column or one file are JSON, and nothing calls `unserialize()`.** PhpGedView kept the
+     settings of home page blocks, FAQ entries and its list of reports with `serialize()` and read them back
+     with `unserialize()`, which makes whatever objects the text describes: whoever can write such a value
+     (a database account, a restored backup, an import) can have code of the program's classes run.
+     - `YooperGEDView\Storage\StoredValue` writes JSON and reads JSON. The inherited code calls it where it
+       called `serialize()` and `unserialize()`.
+     - A site moved from PhpGedView holds its block settings and FAQ entries in the old format. They are still
+       read, by a reader written here that knows arrays, texts, numbers, true, false and nothing, and gives
+       the whole value up at anything else. PHP's own reader is not used even with objects switched off: the
+       rule against calling it (`docs/CODING-STANDARDS.md`) has no exception. A value is rewritten as JSON when
+       its page next saves it; nothing converts a site's rows in one go, since reading both costs nothing.
+     - Three uses were not storage at all and are gone: the fan chart wrapped its picture in `serialize()` to
+       put it in the session; the calendar turned events into text and back to drop duplicates, and now keeps
+       the first of each as it is; the user list looked for rights in settings that have not been written
+       since PhpGedView's schema 12 (left in, through the same reader).
+     - The smoke test stores a FAQ entry from its page, checks it is JSON, rewrites it in the old format and
+       reads it on the page, replaces it with the description of an object and finds no trace of it, and
+       fails if any `unserialize(` call appears in `app/`, `src/` or `bin/`.
+
+     Not done: a block's settings in the old format are covered by the unit tests of the reader, not by a page
+     test. `serialize()` is still called in one place, on the program's own values, to compare them.
+
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
   the media firewall is switched on for the tree. The container image does not run PHP in that folder; another
