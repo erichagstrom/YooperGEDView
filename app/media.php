@@ -215,17 +215,17 @@ if (!isset($_SESSION['MMsortby'])) {
 }
 
 // TODO Determine source and validation requirements for these variables
-$filename=decrypt(safe_REQUEST($_REQUEST, 'filename'));
-$directory=safe_REQUEST($_REQUEST, 'directory', PGV_REGEX_NOSCRIPT, $MEDIA_DIRECTORY);
-$movetodir=safe_REQUEST($_REQUEST, 'movetodir');
-$movefile=safe_REQUEST($_REQUEST, 'movefile');
-$action=safe_REQUEST($_REQUEST, 'action', PGV_REGEX_ALPHA, 'filter');
-$subclick=safe_REQUEST($_REQUEST, 'subclick', PGV_REGEX_ALPHA, 'none');
-$media=safe_REQUEST($_REQUEST, 'media');
-$level=safe_REQUEST($_REQUEST, 'level', PGV_REGEX_INTEGER, 0);
-$start=safe_REQUEST($_REQUEST, 'start', PGV_REGEX_INTEGER, 0);
-$max=safe_REQUEST($_REQUEST, 'max', PGV_REGEX_INTEGER, 20);
-$all=safe_REQUEST($_REQUEST, 'all', 'yes', 'no');
+$filename=decrypt(safe_REQUEST('filename'));
+$directory=safe_REQUEST('directory', PGV_REGEX_NOSCRIPT, $MEDIA_DIRECTORY);
+$movetodir=safe_REQUEST('movetodir');
+$movefile=safe_REQUEST('movefile');
+$action=safe_REQUEST('action', PGV_REGEX_ALPHA, 'filter');
+$subclick=safe_REQUEST('subclick', PGV_REGEX_ALPHA, 'none');
+$media=safe_REQUEST('media');
+$level=safe_REQUEST('level', PGV_REGEX_INTEGER, 0);
+$start=safe_REQUEST('start', PGV_REGEX_INTEGER, 0);
+$max=safe_REQUEST('max', PGV_REGEX_INTEGER, 20);
+$all=safe_REQUEST('all', 'yes', 'no');
 
 if (isset($_REQUEST['xref'])) $xref = $_REQUEST['xref'];
 

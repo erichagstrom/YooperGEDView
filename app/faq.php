@@ -37,18 +37,18 @@ global $PGV_IMAGES, $faqs;
 print_header($pgv_lang["faq_list"]);
 
 // -- Get all of the _POST variables we're interested in
-$action     = safe_REQUEST($_REQUEST, 'action',      PGV_REGEX_UNSAFE, 'show');
-$adminedit  = safe_REQUEST($_REQUEST, 'adminedit',   PGV_REGEX_UNSAFE, PGV_USER_GEDCOM_ADMIN);
-$type       = safe_REQUEST($_REQUEST, 'type',        PGV_REGEX_UNSAFE);
-$oldGEDCOM  = safe_REQUEST($_REQUEST, 'oldGEDCOM',   PGV_REGEX_UNSAFE);
-$whichGEDCOM= safe_REQUEST($_REQUEST, 'whichGEDCOM', PGV_REGEX_UNSAFE);
-$oldOrder   = safe_REQUEST($_REQUEST, 'oldOrder',    PGV_REGEX_UNSAFE);
-$order      = safe_REQUEST($_REQUEST, 'order',       PGV_REGEX_UNSAFE);
-$header     = safe_REQUEST($_POST,    'header',      PGV_REGEX_UNSAFE);
-$body       = safe_REQUEST($_POST,    'body',        PGV_REGEX_UNSAFE);
-$pidh       = safe_REQUEST($_REQUEST, 'pidh',        PGV_REGEX_UNSAFE);
-$pidb       = safe_REQUEST($_REQUEST, 'pidb',        PGV_REGEX_UNSAFE);
-$id         = safe_REQUEST($_REQUEST, 'id',          PGV_REGEX_UNSAFE);
+$action     = safe_REQUEST('action',      PGV_REGEX_UNSAFE, 'show');
+$adminedit  = safe_REQUEST('adminedit',   PGV_REGEX_UNSAFE, PGV_USER_GEDCOM_ADMIN);
+$type       = safe_REQUEST('type',        PGV_REGEX_UNSAFE);
+$oldGEDCOM  = safe_REQUEST('oldGEDCOM',   PGV_REGEX_UNSAFE);
+$whichGEDCOM= safe_REQUEST('whichGEDCOM', PGV_REGEX_UNSAFE);
+$oldOrder   = safe_REQUEST('oldOrder',    PGV_REGEX_UNSAFE);
+$order      = safe_REQUEST('order',       PGV_REGEX_UNSAFE);
+$header     = safe_POST('header',      PGV_REGEX_UNSAFE);
+$body       = safe_POST('body',        PGV_REGEX_UNSAFE);
+$pidh       = safe_REQUEST('pidh',        PGV_REGEX_UNSAFE);
+$pidb       = safe_REQUEST('pidb',        PGV_REGEX_UNSAFE);
+$id         = safe_REQUEST('id',          PGV_REGEX_UNSAFE);
 
 // NOTE: Commit the faq data to the DB
 if ($action=="commit") {

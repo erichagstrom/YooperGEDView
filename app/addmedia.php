@@ -35,20 +35,20 @@ require PGV_ROOT.'includes/functions/functions_edit.php';
 
 // TODO use GET/POST, rather than $_REQUEST
 // TODO decide what validation is required on these input parameters
-$pid        =safe_REQUEST($_REQUEST, 'pid',         PGV_REGEX_XREF);
-$mid        =safe_REQUEST($_REQUEST, 'mid',         PGV_REGEX_XREF);
-$gid        =safe_REQUEST($_REQUEST, 'gid',         PGV_REGEX_XREF);
-$linktoid   =safe_REQUEST($_REQUEST, 'linktoid',    PGV_REGEX_XREF);
-$action     =safe_REQUEST($_REQUEST, 'action',      PGV_REGEX_NOSCRIPT, 'showmediaform');
-$folder     =safe_REQUEST($_REQUEST, 'folder',      PGV_REGEX_UNSAFE);
-$oldFolder  =safe_REQUEST($_REQUEST, 'oldFolder',   PGV_REGEX_UNSAFE);
-$filename   =safe_REQUEST($_REQUEST, 'filename',    PGV_REGEX_UNSAFE);
-$oldFilename=safe_REQUEST($_REQUEST, 'oldFilename', PGV_REGEX_UNSAFE, $filename);
-$level      =safe_REQUEST($_REQUEST, 'level',       PGV_REGEX_UNSAFE);
-$text       =safe_REQUEST($_REQUEST, 'text',        PGV_REGEX_UNSAFE);
-$tag        =safe_REQUEST($_REQUEST, 'tag',         PGV_REGEX_UNSAFE);
-$islink     =safe_REQUEST($_REQUEST, 'islink',      PGV_REGEX_UNSAFE);
-$glevels    =safe_REQUEST($_REQUEST, 'glevels',     PGV_REGEX_UNSAFE);
+$pid        =safe_REQUEST('pid',         PGV_REGEX_XREF);
+$mid        =safe_REQUEST('mid',         PGV_REGEX_XREF);
+$gid        =safe_REQUEST('gid',         PGV_REGEX_XREF);
+$linktoid   =safe_REQUEST('linktoid',    PGV_REGEX_XREF);
+$action     =safe_REQUEST('action',      PGV_REGEX_NOSCRIPT, 'showmediaform');
+$folder     =safe_REQUEST('folder',      PGV_REGEX_UNSAFE);
+$oldFolder  =safe_REQUEST('oldFolder',   PGV_REGEX_UNSAFE);
+$filename   =safe_REQUEST('filename',    PGV_REGEX_UNSAFE);
+$oldFilename=safe_REQUEST('oldFilename', PGV_REGEX_UNSAFE, $filename);
+$level      =safe_REQUEST('level',       PGV_REGEX_UNSAFE);
+$text       =safe_REQUEST('text',        PGV_REGEX_UNSAFE);
+$tag        =safe_REQUEST('tag',         PGV_REGEX_UNSAFE);
+$islink     =safe_REQUEST('islink',      PGV_REGEX_UNSAFE);
+$glevels    =safe_REQUEST('glevels',     PGV_REGEX_UNSAFE);
 
 $update_CHAN=!safe_POST_bool('preserve_last_changed');
 

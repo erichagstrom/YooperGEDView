@@ -33,25 +33,25 @@ uasort($countries, "stringsort");
 
 // TODO work out whether to use GET/POST for these
 // TODO decide what (if any) validation is required on these parameters
-$action =safe_REQUEST($_REQUEST, 'action',  PGV_REGEX_UNSAFE);
-$linenum=safe_REQUEST($_REQUEST, 'linenum', PGV_REGEX_UNSAFE);
-$pid    =safe_REQUEST($_REQUEST, 'pid',     PGV_REGEX_XREF);
-$famid  =safe_REQUEST($_REQUEST, 'famid',   PGV_REGEX_XREF);
-$text   =safe_REQUEST($_REQUEST, 'text',    PGV_REGEX_UNSAFE);
-$tag    =safe_REQUEST($_REQUEST, 'tag',     PGV_REGEX_UNSAFE);
-$famtag =safe_REQUEST($_REQUEST, 'famtag',  PGV_REGEX_UNSAFE);
-$glevels=safe_REQUEST($_REQUEST, 'glevels', PGV_REGEX_UNSAFE);
-$islink =safe_REQUEST($_REQUEST, 'islink',  PGV_REGEX_UNSAFE);
-$type   =safe_REQUEST($_REQUEST, 'type',    PGV_REGEX_UNSAFE);
-$fact   =safe_REQUEST($_REQUEST, 'fact',    PGV_REGEX_UNSAFE);
-$option =safe_REQUEST($_REQUEST, 'option',  PGV_REGEX_UNSAFE);
+$action =safe_REQUEST('action',  PGV_REGEX_UNSAFE);
+$linenum=safe_REQUEST('linenum', PGV_REGEX_UNSAFE);
+$pid    =safe_REQUEST('pid',     PGV_REGEX_XREF);
+$famid  =safe_REQUEST('famid',   PGV_REGEX_XREF);
+$text   =safe_REQUEST('text',    PGV_REGEX_UNSAFE);
+$tag    =safe_REQUEST('tag',     PGV_REGEX_UNSAFE);
+$famtag =safe_REQUEST('famtag',  PGV_REGEX_UNSAFE);
+$glevels=safe_REQUEST('glevels', PGV_REGEX_UNSAFE);
+$islink =safe_REQUEST('islink',  PGV_REGEX_UNSAFE);
+$type   =safe_REQUEST('type',    PGV_REGEX_UNSAFE);
+$fact   =safe_REQUEST('fact',    PGV_REGEX_UNSAFE);
+$option =safe_REQUEST('option',  PGV_REGEX_UNSAFE);
 
-$assist =safe_REQUEST($_REQUEST, 'assist',  PGV_REGEX_UNSAFE);
-$noteid =safe_REQUEST($_REQUEST, 'noteid',  PGV_REGEX_UNSAFE);
+$assist =safe_REQUEST('assist',  PGV_REGEX_UNSAFE);
+$noteid =safe_REQUEST('noteid',  PGV_REGEX_UNSAFE);
 
-$pid_array  =safe_REQUEST($_REQUEST, 'pid_array', PGV_REGEX_XREF);
-$pids_array_add =safe_REQUEST($_REQUEST, 'pids_array_add', PGV_REGEX_XREF);
-$pids_array_edit =safe_REQUEST($_REQUEST, 'pids_array_edit', PGV_REGEX_XREF);
+$pid_array  =safe_REQUEST('pid_array', PGV_REGEX_XREF);
+$pids_array_add =safe_REQUEST('pids_array_add', PGV_REGEX_XREF);
+$pids_array_edit =safe_REQUEST('pids_array_edit', PGV_REGEX_XREF);
 
 $update_CHAN=!safe_POST_bool('preserve_last_changed');
 

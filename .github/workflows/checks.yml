@@ -129,6 +129,8 @@ jobs:
             if grep -q 'raw-file-text\|42-was-run\|6\*7' media-body.txt; then echo "media/$name was handed out or run"; exit 1; fi
           done
           docker compose exec -T web rm app/media/ci-raw.txt app/media/ci-run.php
+          # PHP's merged request array holds the address and the form only: a cookie cannot stand in for a field.
+          test "$(docker compose exec -T web php -r 'echo ini_get("request_order");')" = GP
       - name: The program starts and reaches the database
         run: |
           set -eu

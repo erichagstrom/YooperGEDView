@@ -61,14 +61,29 @@ require_once PGV_ROOT.'includes/functions/functions_UTF8.php';
 // to validate against a list of valid languages and supply a sensible default.
 ////////////////////////////////////////////////////////////////////////////////
 
+/**
+ * What was sent with this request (YooperGEDView\Http\Request): the one place it is read from.
+ * YooperGEDView: made again at each call for now, because some inherited pages still change $_POST after
+ * the request arrives and then read it back through these functions.
+ * @return \YooperGEDView\Http\Request
+ */
+function pgv_request() {
+	return new \YooperGEDView\Http\Request($_GET, $_POST, $_COOKIE);
+}
+
 function safe_POST($var, $regex=PGV_REGEX_NOSCRIPT, $default=null) {
-	return safe_REQUEST($_POST, $var, $regex, $default);
+	return safe_SENT(\YooperGEDView\Http\Source::Form, $var, $regex, $default);
 }
 function safe_GET($var, $regex=PGV_REGEX_NOSCRIPT, $default=null) {
-	return safe_REQUEST($_GET, $var, $regex, $default);
+	return safe_SENT(\YooperGEDView\Http\Source::Query, $var, $regex, $default);
 }
 function safe_COOKIE($var, $regex=PGV_REGEX_NOSCRIPT, $default=null) {
-	return safe_REQUEST($_COOKIE, $var, $regex, $default);
+	return safe_SENT(\YooperGEDView\Http\Source::Cookie, $var, $regex, $default);
+}
+// The form's field if it was sent, else the address; never a cookie.  YooperGEDView: for the pages that read
+// PHP's merged $_REQUEST, which on some servers let a cookie stand in for a form's field.
+function safe_REQUEST($var, $regex=PGV_REGEX_NOSCRIPT, $default=null) {
+	return safe_SENT(\YooperGEDView\Http\Source::FormOrQuery, $var, $regex, $default);
 }
 
 function safe_GET_integer($var, $min, $max, $default) {
@@ -98,15 +113,11 @@ function safe_POST_xref($var, $default=null) {
 	return safe_POST($var, PGV_REGEX_XREF, $default);
 }
 
-function safe_REQUEST($arr, $var, $regex=PGV_REGEX_NOSCRIPT, $default=null) {
+function safe_SENT($from, $var, $regex=PGV_REGEX_NOSCRIPT, $default=null) {
 	if (is_array($regex)) {
 		$regex='(?:'.join('|', $regex).')';
 	}
-	if (array_key_exists($var, $arr) && preg_match_recursive('~^'.addcslashes($regex, '~').'$~', $arr[$var])) {
-		return trim_recursive($arr[$var]);
-	} else {
-		return $default;
-	}
+	return pgv_request()->matching($from, (string)$var, $regex, $default);
 }
 
 function encode_url($url, $entities=true) {
@@ -124,40 +135,6 @@ function decode_url($url, $entities=true) {
 	}
 	$url = rawurldecode($url); // GEDCOM names can legitimately contain " " and "+"
 	return $url;
-}
-
-function preg_match_recursive($regex, $var) {
-	if (is_scalar($var)) {
-		return preg_match($regex, $var);
-	} else {
-		if (is_array($var)) {
-			foreach ($var as $k=>$v) {
-				if (!preg_match_recursive($regex, $v)) {
-					return false;
-				}
-			}
-			return true;
-		} else {
-			// Neither scalar nor array.  Object?
-			return false;
-		}
-	}
-}
-
-function trim_recursive($var) {
-	if (is_scalar($var)) {
-		return trim($var);
-	} else {
-		if (is_array($var)) {
-			foreach ($var as $k=>$v) {
-				$var[$k]=trim_recursive($v);
-			}
-			return $var;
-		} else {
-			// Neither scalar nor array.  Object?
-			return $var;
-		}
-	}
 }
 
 /**

@@ -36,11 +36,11 @@ define('PGV_MOD_OO', 2);
 define('PGV_MOD_V2', 3);
 
 // Sanitize all input
-$mod		= safe_REQUEST($_REQUEST, 'mod',		PGV_REGEX_MODNAME, '');
-$name		= safe_REQUEST($_REQUEST, 'name',		PGV_REGEX_MODNAME, '');
-$pgvaction	= safe_REQUEST($_REQUEST, 'pgvaction',	PGV_REGEX_MODNAME, 'index');
-$class		= safe_REQUEST($_REQUEST, 'class',		PGV_REGEX_MODNAME, $mod);
-$method		= safe_REQUEST($_REQUEST, 'method',		PGV_REGEX_MODNAME, 'main');
+$mod		= safe_REQUEST('mod',		PGV_REGEX_MODNAME, '');
+$name		= safe_REQUEST('name',		PGV_REGEX_MODNAME, '');
+$pgvaction	= safe_REQUEST('pgvaction',	PGV_REGEX_MODNAME, 'index');
+$class		= safe_REQUEST('class',		PGV_REGEX_MODNAME, $mod);
+$method		= safe_REQUEST('method',		PGV_REGEX_MODNAME, 'main');
 if (empty($mod))		unset($mod);
 if (empty($name))		unset($name);
 if (empty($pgvaction))	unset($pgvaction);
