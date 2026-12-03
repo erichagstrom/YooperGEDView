@@ -159,3 +159,4 @@ search.php?action=general&query=%C3%85kerstr%C3%B6m&srindi=yes
 search.php?action=soundex&firstname=Bjorn&soundex=DaitchM
 manageservers.php
 auditlog.php
+siteconfig.php

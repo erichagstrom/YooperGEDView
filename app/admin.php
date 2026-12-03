@@ -212,7 +212,7 @@ echo PGV_JS_START, 'function showchanges() {window.location.reload();}', PGV_JS_
 	</tr>
 	<tr>
 		<td class="optionbox width50"><?php print_help_link("help_faq.php", "qm"); ?><a href="faq.php"><?php echo $pgv_lang["faq_list"];?></a></td>
-	<td class="optionbox width50"><?php print_help_link("help_managesites", "qm"); ?><a href="manageservers.php"><?php echo $pgv_lang["link_manage_servers"];?></a><br /><a href="auditlog.php"><?php echo $pgv_lang["audit_log"];?></a></td>
+	<td class="optionbox width50"><?php print_help_link("help_managesites", "qm"); ?><a href="manageservers.php"><?php echo $pgv_lang["link_manage_servers"];?></a><br /><a href="auditlog.php"><?php echo $pgv_lang["audit_log"];?></a><br /><a href="siteconfig.php"><?php echo $pgv_lang["site_choices"];?></a><?php if ($PGV_CHOICES_PROBLEM!=='') echo ' <span class="error">', $pgv_lang["site_choices_broken"], '</span>'; ?></td>
 	</tr>
 	<tr>
 			<td class="optionbox width50">&nbsp;</td>

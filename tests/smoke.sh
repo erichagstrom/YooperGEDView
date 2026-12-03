@@ -149,6 +149,47 @@ sign_in "$work/markup" "o'brien & sons" "whatever-it-is"
 expect admin "auditlog.php" has "o&#039;brien &amp; sons"
 expect admin "auditlog.php" lacks "o'brien & sons"
 
+# The choices for the whole site are kept in the database and changed on a page of their own, by administrators.
+# save_choices <themes 1|0> <seconds> <log rhythm> <sender name>: send the form; the answer is in $work/body.
+save_choices() {
+  local csrf
+  csrf=$(token "$work/admin")
+  curl -s -L -o "$work/body" -A "$agent" -b "$work/admin" -c "$work/admin" --data-urlencode "csrf=$csrf" --data-urlencode "PGV_SMTP_FROM_NAME=$4" \
+    --data "action=save&ALLOW_USER_THEMES=$1&ALLOW_CHANGE_GEDCOM=1&PGV_SESSION_TIME=$2&LOGFILE_CREATE=$3&PGV_STORE_MESSAGES=1&PGV_SIMPLE_MAIL=1" "$base/siteconfig.php"
+}
+expect admin "admin.php" has "siteconfig.php"
+expect admin "siteconfig.php" has 'name="PGV_SESSION_TIME" size="6" maxlength="6" value="7200"'
+expect admin "edituser.php" has 'name="form_theme"'
+went=$(followed visitor siteconfig.php)
+if [ "$went" = "200 $base/login.php?url=siteconfig.php" ]; then result ok "a visitor who asks for the site's choices is sent to sign in"
+else result other "a visitor who asks for the site's choices is sent to sign in: $went"; fi
+expect approved "siteconfig.php" lacks "PGV_SESSION_TIME"
+save_choices 0 900 yearly "Sample & Sons Tree"
+if grep -a -q "The choices were saved." "$work/body" && no_errors; then result ok "the site's choices are saved from their page"
+else result other "the site's choices are saved from their page"; fi
+expect admin "siteconfig.php" has 'maxlength="6" value="900"'
+expect admin "siteconfig.php" has 'value="Sample &amp; Sons Tree"'
+expect admin "siteconfig.php" has '<option value="yearly" selected="selected">'
+expect admin "edituser.php" lacks 'name="form_theme"'
+expect admin "auditlog.php" has "Choices for the whole site updated"
+# A choice the program cannot use is refused by name, what was typed is shown again, and nothing is saved.
+save_choices 1 60 daily "Another Name"
+if grep -a -q "Nothing was saved: PGV_SESSION_TIME must be" "$work/body" && grep -a -q 'value="Another Name"' "$work/body" && no_errors; then
+  result ok "a session length the program cannot use is refused, and what was typed is shown again"
+else result other "a session length the program cannot use is refused, and what was typed is shown again"; fi
+expect admin "siteconfig.php" has 'value="Sample &amp; Sons Tree"'
+expect admin "edituser.php" lacks 'name="form_theme"'
+# A stored choice that cannot be used does not stop the site: it runs on the defaults and says so to its
+# administrators, and saving the page mends it.
+php "$here/site-choice.php" "$work/site/app/index/test.sqlite" LOGFILE_CREATE whenever
+expect admin "admin.php" has "so the site runs on the defaults"
+expect admin "siteconfig.php" has "LOGFILE_CREATE must be one of"
+expect admin "edituser.php" has 'name="form_theme"'
+expect visitor "login.php" lacks "LOGFILE_CREATE"
+save_choices 1 7200 monthly ""
+expect admin "admin.php" lacks "so the site runs on the defaults"
+expect admin "siteconfig.php" has '<option value="monthly" selected="selected">'
+
 # A media file is as private as the record it belongs to. Nothing under media/ is handed out as a file: every
 # such address goes to the program, which checks who is asking. PhpGedView served the folder as it was, so a
 # photograph could be had by anyone with its address, whatever the tree's privacy rules or its sign-in said.
@@ -329,7 +370,6 @@ attach_picture() {
   upload_status addmedia.php mediafile "$1" action=newentry ged=sample.ged linktoid=I1 level=1 genthumb=yes folder= \
     'glevels[]=1' 'islink[]=' 'tag[]=FILE' 'text[]=' 'glevels[]=2' 'islink[]=' 'tag[]=TITL' 'text[]=A test picture'
 }
-no_errors() { ! grep -a -q -E 'Fatal error|Warning|Deprecated|ERROR [0-9]+:' "$work/body"; }
 php "$here/picture.php" make "$work/large.png" 400 300
 if [ "$(attach_picture "$work/large.png")" = 200 ] && no_errors && grep -a -q "Update successful" "$work/body" \
   && [ "$(php "$here/picture.php" width "$stored/thumbs/large.png")" -gt 0 ]; then result ok "a larger picture, sent with the whole form, gets a thumbnail that is a picture"
