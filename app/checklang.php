@@ -30,7 +30,7 @@ require './config.php';
 print_header("checklang");
 
 // args
-$lang=@$_GET["lang"];
+$lang=@sent_GET("lang");
 if (!isset($lang)) $lang="";
 
 // reading flags directory

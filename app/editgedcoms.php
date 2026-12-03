@@ -177,7 +177,7 @@ foreach ($all_gedcoms as $ged_id=>$ged_name) {
 			/** deactivate [ 1573749 ]
 			 * -- activating based on a request parameter instead of a config parameter
 			 */
-			if(!empty($_REQUEST['check_download'])){
+			if(!empty(sent_REQUEST('check_download'))){
 				$url = check_gedcom_downloadable(get_gedcom_setting($ged_id, 'path'));
 				if ($url!==false) {
 					print "<br />\n";

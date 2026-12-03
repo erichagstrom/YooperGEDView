@@ -123,8 +123,8 @@ class MediaControllerRoot extends IndividualController{
 		if (!PGV_USER_ID) {
 			return;
 		}
-		if (!empty($_REQUEST["gid"])) {
-			$gid = strtoupper($_REQUEST["gid"]);
+		if (!empty(sent_REQUEST("gid"))) {
+			$gid = strtoupper(sent_REQUEST("gid"));
 			$mediarec = find_media_record($gid, get_id_from_gedcom($GEDCOM));
 			if ($mediarec) {
 				$favorite = array();

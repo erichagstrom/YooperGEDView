@@ -381,8 +381,8 @@ case 'delete':
 		}
 		else {
 			$mediaid='';
-			if (isset($_REQUEST['mediaid'])) {
-				$mediaid = $_REQUEST['mediaid'];
+			if (was_sent_REQUEST('mediaid')) {
+				$mediaid = sent_REQUEST('mediaid');
 			}
 			//-- when deleting a media link
 			//-- $linenum comes is an OBJE and the $mediaid to delete should be set
@@ -555,7 +555,7 @@ case 'add':
 	break;
 //------------------------------------------------------------------------------
 case 'addchild':
-	print_indi_form("addchildaction", $famid, "", "", "CHIL", @$_REQUEST["gender"]);
+	print_indi_form("addchildaction", $famid, "", "", "CHIL", @sent_REQUEST("gender"));
 	break;
 //------------------------------------------------------------------------------
 case 'addspouse':
@@ -675,7 +675,7 @@ case 'linkfamaction':
 			$gedrec .= "\n";
 			if ($itag=="FAMC") {
 				$pedigree="";
-				if (isset($_REQUEST['pedigree'])) $pedigree = $_REQUEST['pedigree'];
+				if (was_sent_REQUEST('pedigree')) $pedigree = sent_REQUEST('pedigree');
 				switch ($pedigree) {
 				case 'birth':
 					$gedrec .= "1 FAMC @$famid@\n2 PEDI $pedigree";
@@ -850,7 +850,7 @@ case 'addsourceaction':
 		phpinfo(INFO_VARIABLES);
 	}
 	$newgedrec = "0 @XREF@ SOUR\n";
-	if (isset($_REQUEST['EVEN'])) $EVEN = $_REQUEST['EVEN'];
+	if (was_sent_REQUEST('EVEN')) $EVEN = sent_REQUEST('EVEN');
 	if (!empty($EVEN) && count($EVEN)>0) {
 		$newgedrec .= "1 DATA\n";
 		$newgedrec .= "2 EVEN ".implode(",", $EVEN)."\n";
@@ -858,14 +858,14 @@ case 'addsourceaction':
 		if (!empty($EVEN_PLAC)) $newgedrec .= "3 PLAC ".$EVEN_PLAC."\n";
 		if (!empty($AGNC))      $newgedrec .= "2 AGNC ".$AGNC."\n";
 	}
-	if (isset($_REQUEST['ABBR'])) $ABBR = $_REQUEST['ABBR'];
-	if (isset($_REQUEST['TITL'])) $TITL = $_REQUEST['TITL'];
-	if (isset($_REQUEST['_HEB'])) $_HEB = $_REQUEST['_HEB'];
-	if (isset($_REQUEST['ROMN'])) $ROMN = $_REQUEST['ROMN'];
-	if (isset($_REQUEST['AUTH'])) $AUTH = $_REQUEST['AUTH'];
-	if (isset($_REQUEST['PUBL'])) $PUBL = $_REQUEST['PUBL'];
-	if (isset($_REQUEST['REPO'])) $REPO = $_REQUEST['REPO'];
-	if (isset($_REQUEST['CALN'])) $CALN = $_REQUEST['CALN'];
+	if (was_sent_REQUEST('ABBR')) $ABBR = sent_REQUEST('ABBR');
+	if (was_sent_REQUEST('TITL')) $TITL = sent_REQUEST('TITL');
+	if (was_sent_REQUEST('_HEB')) $_HEB = sent_REQUEST('_HEB');
+	if (was_sent_REQUEST('ROMN')) $ROMN = sent_REQUEST('ROMN');
+	if (was_sent_REQUEST('AUTH')) $AUTH = sent_REQUEST('AUTH');
+	if (was_sent_REQUEST('PUBL')) $PUBL = sent_REQUEST('PUBL');
+	if (was_sent_REQUEST('REPO')) $REPO = sent_REQUEST('REPO');
+	if (was_sent_REQUEST('CALN')) $CALN = sent_REQUEST('CALN');
 	if (!empty($ABBR)) $newgedrec .= "1 ABBR $ABBR\n";
 	if (!empty($TITL)) {
 		$newgedrec .= "1 TITL $TITL\n";
@@ -959,7 +959,7 @@ case 'addnoteaction':
 	}
 	$newgedrec  = "0 @XREF@ NOTE\n";
 
-	if (isset($_REQUEST['EVEN'])) $EVEN = $_REQUEST['EVEN'];
+	if (was_sent_REQUEST('EVEN')) $EVEN = sent_REQUEST('EVEN');
 	if (!empty($EVEN) && count($EVEN)>0) {
 		$newgedrec .= "1 DATA\n";
 		$newgedrec .= "2 EVEN ".implode(",", $EVEN)."\n";
@@ -967,16 +967,16 @@ case 'addnoteaction':
 		if (!empty($EVEN_PLAC)) $newgedrec .= "3 PLAC ".$EVEN_PLAC."\n";
 		if (!empty($AGNC))      $newgedrec .= "2 AGNC ".$AGNC."\n";
 	}
-	if (isset($_REQUEST['ABBR'])) $ABBR = $_REQUEST['ABBR'];
-	if (isset($_REQUEST['TITL'])) $TITL = $_REQUEST['TITL'];
-	if (isset($_REQUEST['DATE'])) $DATE = $_REQUEST['DATE'];
-	if (isset($_REQUEST['NOTE'])) $NOTE = $_REQUEST['NOTE'];
-	if (isset($_REQUEST['_HEB'])) $_HEB = $_REQUEST['_HEB'];
-	if (isset($_REQUEST['ROMN'])) $ROMN = $_REQUEST['ROMN'];
-	if (isset($_REQUEST['AUTH'])) $AUTH = $_REQUEST['AUTH'];
-	if (isset($_REQUEST['PUBL'])) $PUBL = $_REQUEST['PUBL'];
-	if (isset($_REQUEST['REPO'])) $REPO = $_REQUEST['REPO'];
-	if (isset($_REQUEST['CALN'])) $CALN = $_REQUEST['CALN'];
+	if (was_sent_REQUEST('ABBR')) $ABBR = sent_REQUEST('ABBR');
+	if (was_sent_REQUEST('TITL')) $TITL = sent_REQUEST('TITL');
+	if (was_sent_REQUEST('DATE')) $DATE = sent_REQUEST('DATE');
+	if (was_sent_REQUEST('NOTE')) $NOTE = sent_REQUEST('NOTE');
+	if (was_sent_REQUEST('_HEB')) $_HEB = sent_REQUEST('_HEB');
+	if (was_sent_REQUEST('ROMN')) $ROMN = sent_REQUEST('ROMN');
+	if (was_sent_REQUEST('AUTH')) $AUTH = sent_REQUEST('AUTH');
+	if (was_sent_REQUEST('PUBL')) $PUBL = sent_REQUEST('PUBL');
+	if (was_sent_REQUEST('REPO')) $REPO = sent_REQUEST('REPO');
+	if (was_sent_REQUEST('CALN')) $CALN = sent_REQUEST('CALN');
 
 	if (!empty($NOTE)) {
 		$newlines = preg_split("/\r?\n/", $NOTE, -1);
@@ -1031,7 +1031,7 @@ case 'addnoteaction':
 //------------------------------------------------------------------------------
 //-- add new Shared Note census event using GEDFact assistant
 case 'addnewnote_assisted':
-	if (isset($_REQUEST['pid'])) $pid = $_REQUEST['pid'];
+	if (was_sent_REQUEST('pid')) $pid = sent_REQUEST('pid');
 	global $pid;
 
 	echo PGV_JS_START;
@@ -1299,14 +1299,14 @@ case 'addrepoaction':
 		phpinfo(INFO_VARIABLES);
 	}
 	$newgedrec = "0 @XREF@ REPO\n";
-	if (isset($_REQUEST['NAME'])) $NAME = $_REQUEST['NAME'];
-	if (isset($_REQUEST['_HEB'])) $_HEB = $_REQUEST['_HEB'];
-	if (isset($_REQUEST['ROMN'])) $ROMN = $_REQUEST['ROMN'];
-	if (isset($_REQUEST['ADDR'])) $ADDR = $_REQUEST['ADDR'];
-	if (isset($_REQUEST['PHON'])) $PHON = $_REQUEST['PHON'];
-	if (isset($_REQUEST['FAX'])) $FAX = $_REQUEST['FAX'];
-	if (isset($_REQUEST['EMAIL'])) $EMAIL = $_REQUEST['EMAIL'];
-	if (isset($_REQUEST['WWW'])) $WWW = $_REQUEST['WWW'];
+	if (was_sent_REQUEST('NAME')) $NAME = sent_REQUEST('NAME');
+	if (was_sent_REQUEST('_HEB')) $_HEB = sent_REQUEST('_HEB');
+	if (was_sent_REQUEST('ROMN')) $ROMN = sent_REQUEST('ROMN');
+	if (was_sent_REQUEST('ADDR')) $ADDR = sent_REQUEST('ADDR');
+	if (was_sent_REQUEST('PHON')) $PHON = sent_REQUEST('PHON');
+	if (was_sent_REQUEST('FAX')) $FAX = sent_REQUEST('FAX');
+	if (was_sent_REQUEST('EMAIL')) $EMAIL = sent_REQUEST('EMAIL');
+	if (was_sent_REQUEST('WWW')) $WWW = sent_REQUEST('WWW');
 
 	if (!empty($NAME)) {
 		$newgedrec .= "1 NAME $NAME\n";
@@ -1341,7 +1341,7 @@ case 'addrepoaction':
 //------------------------------------------------------------------------------
 //-- get the new incoming raw gedcom record and store it in the file
 case 'updateraw':
-	if (isset($_REQUEST['newgedrec'])) $newgedrec = $_REQUEST['newgedrec'];
+	if (was_sent_REQUEST('newgedrec')) $newgedrec = sent_REQUEST('newgedrec');
 	if (PGV_DEBUG) {
 		phpinfo(INFO_VARIABLES);
 		DumpString($newgedrec);
@@ -1364,8 +1364,8 @@ case 'update':
 	 * If $cens_pids is not set, then the array created is just the current $pid.
 	 * -----------------------------------------------------------------------------
 	 */
-	if (isset($_REQUEST['pids_array_add'])) $pids_array = $_REQUEST['pids_array_add'];
-	if (isset($_REQUEST['pids_array_edit'])) $pids_array = $_REQUEST['pids_array_edit'];
+	if (was_sent_REQUEST('pids_array_add')) $pids_array = sent_REQUEST('pids_array_add');
+	if (was_sent_REQUEST('pids_array_edit')) $pids_array = sent_REQUEST('pids_array_edit');
 
 	if (isset($pids_array) && $pids_array!="no_array") {
 		$cens_pids=explode(', ', $pids_array);
@@ -1399,7 +1399,7 @@ case 'update':
 		if (in_array($tag[0], $emptyfacts) && array_unique($text)==array("") && !$islink[0]) $text[0]="Y";
 		//-- check for photo update
 		if (count($_FILES)>0) {
-			if (isset($_REQUEST['folder'])) $folder = $_REQUEST['folder'];
+			if (was_sent_REQUEST('folder')) $folder = sent_REQUEST('folder');
 			// The folder stays inside the media folder: no "..", no other drive, nothing but a plain path
 			if (!isset($folder) || !is_string($folder) || strpos($folder, '..')!==false || !preg_match('~^[A-Za-z0-9_ /.-]*$~', $folder)) $folder = "";
 			$uploaded_files = array();
@@ -1447,19 +1447,19 @@ case 'update':
 			}
 
 			if (!isset($glevels)) $glevels = array();
-			if (isset($_REQUEST['NAME'])) $NAME = $_REQUEST['NAME'];
-			if (isset($_REQUEST['TYPE'])) $TYPE = $_REQUEST['TYPE'];
-			if (isset($_REQUEST['NPFX'])) $NPFX = $_REQUEST['NPFX'];
-			if (isset($_REQUEST['GIVN'])) $GIVN = $_REQUEST['GIVN'];
-			if (isset($_REQUEST['NICK'])) $NICK = $_REQUEST['NICK'];
-			if (isset($_REQUEST['SPFX'])) $SPFX = $_REQUEST['SPFX'];
-			if (isset($_REQUEST['SURN'])) $SURN = $_REQUEST['SURN'];
-			if (isset($_REQUEST['NSFX'])) $NSFX = $_REQUEST['NSFX'];
-			if (isset($_REQUEST['ROMN'])) $ROMN = $_REQUEST['ROMN'];
-			if (isset($_REQUEST['FONE'])) $FONE = $_REQUEST['FONE'];
-			if (isset($_REQUEST['_HEB'])) $_HEB = $_REQUEST['_HEB'];
-			if (isset($_REQUEST['_AKA'])) $_AKA = $_REQUEST['_AKA'];
-			if (isset($_REQUEST['_MARNM'])) $_MARNM = $_REQUEST['_MARNM'];
+			if (was_sent_REQUEST('NAME')) $NAME = sent_REQUEST('NAME');
+			if (was_sent_REQUEST('TYPE')) $TYPE = sent_REQUEST('TYPE');
+			if (was_sent_REQUEST('NPFX')) $NPFX = sent_REQUEST('NPFX');
+			if (was_sent_REQUEST('GIVN')) $GIVN = sent_REQUEST('GIVN');
+			if (was_sent_REQUEST('NICK')) $NICK = sent_REQUEST('NICK');
+			if (was_sent_REQUEST('SPFX')) $SPFX = sent_REQUEST('SPFX');
+			if (was_sent_REQUEST('SURN')) $SURN = sent_REQUEST('SURN');
+			if (was_sent_REQUEST('NSFX')) $NSFX = sent_REQUEST('NSFX');
+			if (was_sent_REQUEST('ROMN')) $ROMN = sent_REQUEST('ROMN');
+			if (was_sent_REQUEST('FONE')) $FONE = sent_REQUEST('FONE');
+			if (was_sent_REQUEST('_HEB')) $_HEB = sent_REQUEST('_HEB');
+			if (was_sent_REQUEST('_AKA')) $_AKA = sent_REQUEST('_AKA');
+			if (was_sent_REQUEST('_MARNM')) $_MARNM = sent_REQUEST('_MARNM');
 
 			if (!empty($NAME)) $newged .= "1 NAME $NAME\n";
 			if (!empty($TYPE)) $newged .= "2 TYPE $TYPE\n";
@@ -1470,7 +1470,7 @@ case 'update':
 			if (!empty($SURN)) $newged .= "2 SURN $SURN\n";
 			if (!empty($NSFX)) $newged .= "2 NSFX $NSFX\n";
 
-			if (isset($_REQUEST['NOTE'])) $NOTE = $_REQUEST['NOTE'];
+			if (was_sent_REQUEST('NOTE')) $NOTE = sent_REQUEST('NOTE');
 			if (!empty($NOTE)) {
 				$newlines = preg_split("/\r?\n/", $NOTE, -1 );
 				for ($k=0; $k<count($newlines); $k++) {
@@ -1513,19 +1513,19 @@ case 'update':
 				}
 
 				if (!isset($glevels)) $glevels = array();
-				if (isset($_REQUEST['NAME'])) $NAME = $_REQUEST['NAME'];
-				if (isset($_REQUEST['TYPE'])) $TYPE = $_REQUEST['TYPE'];
-				if (isset($_REQUEST['NPFX'])) $NPFX = $_REQUEST['NPFX'];
-				if (isset($_REQUEST['GIVN'])) $GIVN = $_REQUEST['GIVN'];
-				if (isset($_REQUEST['NICK'])) $NICK = $_REQUEST['NICK'];
-				if (isset($_REQUEST['SPFX'])) $SPFX = $_REQUEST['SPFX'];
-				if (isset($_REQUEST['SURN'])) $SURN = $_REQUEST['SURN'];
-				if (isset($_REQUEST['NSFX'])) $NSFX = $_REQUEST['NSFX'];
-				if (isset($_REQUEST['ROMN'])) $ROMN = $_REQUEST['ROMN'];
-				if (isset($_REQUEST['FONE'])) $FONE = $_REQUEST['FONE'];
-				if (isset($_REQUEST['_HEB'])) $_HEB = $_REQUEST['_HEB'];
-				if (isset($_REQUEST['_AKA'])) $_AKA = $_REQUEST['_AKA'];
-				if (isset($_REQUEST['_MARNM'])) $_MARNM = $_REQUEST['_MARNM'];
+				if (was_sent_REQUEST('NAME')) $NAME = sent_REQUEST('NAME');
+				if (was_sent_REQUEST('TYPE')) $TYPE = sent_REQUEST('TYPE');
+				if (was_sent_REQUEST('NPFX')) $NPFX = sent_REQUEST('NPFX');
+				if (was_sent_REQUEST('GIVN')) $GIVN = sent_REQUEST('GIVN');
+				if (was_sent_REQUEST('NICK')) $NICK = sent_REQUEST('NICK');
+				if (was_sent_REQUEST('SPFX')) $SPFX = sent_REQUEST('SPFX');
+				if (was_sent_REQUEST('SURN')) $SURN = sent_REQUEST('SURN');
+				if (was_sent_REQUEST('NSFX')) $NSFX = sent_REQUEST('NSFX');
+				if (was_sent_REQUEST('ROMN')) $ROMN = sent_REQUEST('ROMN');
+				if (was_sent_REQUEST('FONE')) $FONE = sent_REQUEST('FONE');
+				if (was_sent_REQUEST('_HEB')) $_HEB = sent_REQUEST('_HEB');
+				if (was_sent_REQUEST('_AKA')) $_AKA = sent_REQUEST('_AKA');
+				if (was_sent_REQUEST('_MARNM')) $_MARNM = sent_REQUEST('_MARNM');
 
 				if (!empty($NAME)) $newged .= "1 NAME $NAME\n";
 				if (!empty($TYPE)) $newged .= "2 TYPE $TYPE\n";
@@ -1536,7 +1536,7 @@ case 'update':
 				if (!empty($SURN)) $newged .= "2 SURN $SURN\n";
 				if (!empty($NSFX)) $newged .= "2 NSFX $NSFX\n";
 
-				if (isset($_REQUEST['NOTE'])) $NOTE = $_REQUEST['NOTE'];
+				if (was_sent_REQUEST('NOTE')) $NOTE = sent_REQUEST('NOTE');
 				if (!empty($NOTE)) {
 					$newlines = preg_split("/\r?\n/", $NOTE, -1 );
 					for ($k=0; $k<count($newlines); $k++) {
@@ -1594,7 +1594,7 @@ case 'addchildaction':
 	if (!empty($famid)) {
 		$gedrec .= "\n";
 		$PEDI="";
-		if (isset($_REQUEST['PEDI'])) $PEDI = $_REQUEST['PEDI'];
+		if (was_sent_REQUEST('PEDI')) $PEDI = sent_REQUEST('PEDI');
 		switch ($PEDI) {
 		case 'birth':
 			$gedrec.="1 FAMC @$famid@\n2 PEDI $PEDI";
@@ -1779,7 +1779,7 @@ case 'linkspouseaction':
 
 	splitSOUR(); // separate SOUR record from the rest
 
-	if (isset($_REQUEST['spid'])) $spid = $_REQUEST['spid'];
+	if (was_sent_REQUEST('spid')) $spid = sent_REQUEST('spid');
 	if (!empty($spid)) {
 		if (isset($pgv_changes[$spid.'_'.PGV_GEDCOM])) $gedrec = find_updated_record($spid, PGV_GED_ID);
 		else $gedrec = find_person_record($spid, PGV_GED_ID);
@@ -2043,7 +2043,7 @@ case 'deletenote':
 case 'deletesource':
 case 'deleterepo':
 
-if (isset($_REQUEST['action'])) $action = $_REQUEST['action'];
+if (was_sent_REQUEST('action')) $action = sent_REQUEST('action');
 
 	if (PGV_DEBUG) {
 		phpinfo(INFO_VARIABLES);
@@ -2183,7 +2183,7 @@ case 'reorder_media_update': // Update sort using popup
 	if (PGV_DEBUG) {
 		phpinfo(INFO_VARIABLES);
 	}
-	if (isset($_REQUEST['order1'])) $order1 = $_REQUEST['order1'];
+	if (was_sent_REQUEST('order1')) $order1 = sent_REQUEST('order1');
 	$lines = explode("\n", $gedrec);
 	$newgedrec = "";
 	foreach ($lines as $line) {
@@ -2200,9 +2200,9 @@ case 'reorder_media_update': // Update sort using popup
 	$success = (replace_gedrec($pid, $newgedrec, $update_CHAN));
 	if ($success) echo "<br />", $pgv_lang["update_successful"], "<br /><br />";
 		// $mediaordsuccess='yes';
-		if ($_COOKIE['lasttabs'][strlen($_COOKIE['lasttabs'])-1]==8) {
+		if (substr((string)sent_COOKIE('lasttabs'), -1)==8) {
 			$link = "individual.php?pid=$pid&tab=7&show_changes=yes";
-		}elseif ($_COOKIE['lasttabs'][strlen($_COOKIE['lasttabs'])-1]==7) {
+		}elseif (substr((string)sent_COOKIE('lasttabs'), -1)==7) {
 			$link = "individual.php?pid=$pid&tab=6&show_changes=yes";
 		}else{
 			$link = "individual.php?pid=$pid&tab=3&show_changes=yes";
@@ -2238,7 +2238,7 @@ case 'al_reorder_media_update': // Update sort using Album Page
 	if (PGV_DEBUG) {
 		phpinfo(INFO_VARIABLES);
 	}
-	if (isset($_REQUEST['order1'])) $order1 = $_REQUEST['order1'];
+	if (was_sent_REQUEST('order1')) $order1 = sent_REQUEST('order1');
 
 	function SwapArray($Array){
 		$Values = array();
@@ -2246,7 +2246,7 @@ case 'al_reorder_media_update': // Update sort using Album Page
 			$Values[$Val] = $Key;
 		return $Values;
 	}
-	if (isset($_REQUEST['order2'])) $order2 = $_REQUEST['order2'];
+	if (was_sent_REQUEST('order2')) $order2 = sent_REQUEST('order2');
 	$order2 = SwapArray(explode(",", substr($order2, 0, -1)));
 
 	$lines = explode("\n", $gedrec);
@@ -2489,7 +2489,7 @@ case 'changefamily_update':
 	$children = $family->getChildren();
 	$updated = false;
 	//-- add the new father link
-	if (isset($_REQUEST['HUSB'])) $HUSB = $_REQUEST['HUSB'];
+	if (was_sent_REQUEST('HUSB')) $HUSB = sent_REQUEST('HUSB');
 	if (!empty($HUSB) && (is_null($father) || $father->getXref()!=$HUSB)) {
 		if (strstr($gedrec, "1 HUSB")!==false)
 			$gedrec = preg_replace("/1 HUSB @.*@/", "1 HUSB @$HUSB@", $gedrec);
@@ -2527,7 +2527,7 @@ case 'changefamily_update':
 		}
 	}
 	//-- add the new mother link
-	if (isset($_REQUEST['WIFE'])) $WIFE = $_REQUEST['WIFE'];
+	if (was_sent_REQUEST('WIFE')) $WIFE = sent_REQUEST('WIFE');
 	if (!empty($WIFE) && (is_null($mother) || $mother->getXref()!=$WIFE)) {
 		if (strstr($gedrec, "1 WIFE")!==false)
 			$gedrec = preg_replace("/1 WIFE @.*@/", "1 WIFE @$WIFE@", $gedrec);
@@ -2569,8 +2569,8 @@ case 'changefamily_update':
 	$i=0;
 	$var = "CHIL".$i;
 	$newchildren = array();
-	while (isset($_REQUEST[$var])) {
-		$CHIL = $_REQUEST[$var];
+	while (was_sent_REQUEST($var)) {
+		$CHIL = sent_REQUEST($var);
 		if (!empty($CHIL)) {
 			$newchildren[] = $CHIL;
 			if (strpos($gedrec, "1 CHIL @$CHIL@")===false) {
@@ -2674,7 +2674,7 @@ case 'reorder_update':
 	if (PGV_DEBUG) {
 		phpinfo(INFO_VARIABLES);
 	}
-	if (isset($_REQUEST['order'])) $order = $_REQUEST['order'];
+	if (was_sent_REQUEST('order')) $order = sent_REQUEST('order');
 	asort($order);
 	reset($order);
 	$newgedrec = $gedrec;
@@ -2746,7 +2746,7 @@ case 'reorder_fams_update':
 	if (PGV_DEBUG) {
 		phpinfo(INFO_VARIABLES);
 	}
-	if (isset($_REQUEST['order'])) $order = $_REQUEST['order'];
+	if (was_sent_REQUEST('order')) $order = sent_REQUEST('order');
 	asort($order);
 	reset($order);
 	$lines = explode("\n", $gedrec);
@@ -2771,7 +2771,7 @@ case 'reorder_fams_update':
 //-- the following section provides a hook for modules
 //-- for reuse of editing functions from forms
 case 'mod_edit_fact':
-	if (isset($_REQUEST['mod'])) $mod = $_REQUEST['mod'];
+	if (was_sent_REQUEST('mod')) $mod = sent_REQUEST('mod');
 	require_once PGV_ROOT.'modules/'.$mod.'/'.$mod.'.php';
 	$module = new $mod();
 	if (method_exists($module, "edit_fact")) {
@@ -2782,11 +2782,11 @@ case 'mod_edit_fact':
 
 
 // Redirect to new record, if requested
-if (isset($_REQUEST['goto'])) {
-	$goto = $_REQUEST['goto'];
+if (was_sent_REQUEST('goto')) {
+	$goto = sent_REQUEST('goto');
 }
-if (isset($_REQUEST['link'])) {
-	$link = $_REQUEST['link'];
+if (was_sent_REQUEST('link')) {
+	$link = sent_REQUEST('link');
 }
 if (empty($goto) || empty($link)) {
 	$link='';

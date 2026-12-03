@@ -191,7 +191,7 @@ if ($MULTI_MEDIA) {
 				$title .= $pgv_lang["random_picture"];
 				$content = "<div id=\"random_picture_container$index\">";
 				if ($config['controls']=='yes') {
-					if ($config['start']=='yes' || (isset($_COOKIE['rmblockplay'])&&$_COOKIE['rmblockplay']=='true')) $image = "stop";
+					if ($config['start']=='yes' || (was_sent_COOKIE('rmblockplay')&&sent_COOKIE('rmblockplay')=='true')) $image = "stop";
 					else $image = "rarrow";
 					$linkNextImage = "<a href=\"javascript: ".$pgv_lang["next_image"]."\" onclick=\"return ajaxBlock('random_picture$index', 'print_random_media', '$side', $index, '$ctype', true);\"><img src=\"{$PGV_IMAGE_DIR}/{$PGV_IMAGES['rdarrow']['other']}\" border=\"0\" alt=\"{$pgv_lang['next_image']}\" title=\"{$pgv_lang['next_image']}\" /></a>";
 

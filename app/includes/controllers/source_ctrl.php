@@ -115,8 +115,8 @@ class SourceControllerRoot extends BaseController {
 	function addFavorite() {
 		global $GEDCOM;
 		if (empty($this->uname)) return;
-		if (!empty($_REQUEST["gid"])) {
-			$gid = strtoupper($_REQUEST["gid"]);
+		if (!empty(sent_REQUEST("gid"))) {
+			$gid = strtoupper(sent_REQUEST("gid"));
 			$indirec = find_source_record($gid, PGV_GED_ID);
 			if ($indirec) {
 				$favorite = array();

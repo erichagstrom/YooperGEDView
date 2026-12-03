@@ -980,7 +980,7 @@ class MenuBar
 
 		if ($ALLOW_THEME_DROPDOWN && $ALLOW_USER_THEMES && !$SEARCH_SPIDER) {
 			$tqstring = PGV_QUERY_STRING;
-			if (isset($_REQUEST['mod'])) $tqstring = PGV_QUERY_STRING . '&amp;mod=' . $_REQUEST['mod'];
+			if (was_sent_REQUEST('mod')) $tqstring = PGV_QUERY_STRING . '&amp;mod=' . sent_REQUEST('mod');
 			$frompage = PGV_SCRIPT_NAME.normalize_query_string($tqstring);
 			// encode frompage so we can get back to where we started after the theme change
 			$frompage = base64_encode($frompage);

@@ -317,7 +317,7 @@ function print_family_children($famid, $childid = "", $sosa = 0, $label="", $per
 	$newchildren = array();
 	$oldchildren = array();
 	if (PGV_USER_CAN_EDIT) {
-		if ((isset($_REQUEST['show_changes'])&&$_REQUEST['show_changes']=='yes') && (isset($pgv_changes[$famid . "_" . $GEDCOM]))) {
+		if ((was_sent_REQUEST('show_changes')&&sent_REQUEST('show_changes')=='yes') && (isset($pgv_changes[$famid . "_" . $GEDCOM]))) {
 			$newrec = find_updated_record($famid, $ged_id);
 			$ct = preg_match_all("/1 CHIL @(.*)@/", $newrec, $match, PREG_SET_ORDER);
 			if ($ct > 0) {

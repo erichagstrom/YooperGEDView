@@ -121,7 +121,7 @@ echo '<tr><td colspan="2" class="list_label"><input type="submit" value="', $pgv
 echo '</table></form><hr />';
 // Do not run until user clicks "show", as default page may take a while to load.
 // Instead, show some useful help info.
-if (!isset($_POST['action'])) {
+if (!was_sent_POST('action')) {
 	echo '<p>', $pgv_lang['gedcheck_text'], '</p><hr />';
 	print_footer();
 	exit();

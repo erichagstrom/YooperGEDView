@@ -47,15 +47,15 @@ global $show_full, $tabno;
 $show_full="1";
 
 // Gets current clicked tab to set $tabno -----------
-if (isset($_COOKIE['lastclick'])) {
-	$tabno=$_COOKIE['lastclick']-1;
+if (was_sent_COOKIE('lastclick')) {
+	$tabno=sent_COOKIE('lastclick')-1;
 }else{
 	$tabno=0;
 }
 
 
 // Debug only -----------------------------------------
-// echo "Lastclick =" . $_COOKIE['lastclick'];
+// echo "Lastclick =" . sent_COOKIE('lastclick');
 //echo "<br />";
 //print "TAB =" . $tabno;
 

@@ -231,7 +231,7 @@ $tab=0;		// initialize tab index
 <?php
 
 $sessname = session_name();
-if (!isset($_COOKIE[$sessname])) print "<center><div class=\"error width50\">".$pgv_lang["cookie_help"]."</div></center><br /><br />";
+if (!was_sent_COOKIE($sessname)) print "<center><div class=\"error width50\">".$pgv_lang["cookie_help"]."</div></center><br /><br />";
 
 // The "lost password" link is always shown: it is the only way most users of a moved site can set a password.
 // Only asking for a new account depends on the site allowing that.

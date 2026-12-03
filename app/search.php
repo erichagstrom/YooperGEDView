@@ -412,8 +412,8 @@ if ($controller->action == "multisite") {
 		foreach ($controller->Sites as $server) {
 			print "<input tabindex=\"$i\" type=\"checkbox\" ";
 			$vartemp = "server".$i;
-			if (isset ($_REQUEST["$vartemp"])) {
-				if ($_REQUEST["$vartemp"] == "on")
+			if (was_sent_REQUEST("$vartemp")) {
+				if (sent_REQUEST("$vartemp") == "on")
 					print "checked=\"checked\" value=\"on\" ";
 			} else
 				if (!$controller->isPostBack)
@@ -631,7 +631,7 @@ function printDatabaseSelector() {
 			$str = str_replace(array (".", "-", " "), array ("_", "_", "_"), $gedcom);
 			$controller->inputFieldNames[] = "$str";
 			print "<input type=\"checkbox\" ";
-			if (isset ($_REQUEST["$str"]))
+			if (was_sent_REQUEST("$str"))
 				print "checked=\"checked\" ";
 			print "value=\"yes\" name=\"".$str."\""." /><span dir=$TEXT_DIRECTION>".PrintReady(get_gedcom_setting($ged_id, 'title'), true)."</span><br />";
 		}

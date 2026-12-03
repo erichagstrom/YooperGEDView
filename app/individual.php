@@ -300,7 +300,7 @@ function tempObj(tab, oXmlHttp) {
 
 
 function setfamnav() {
-	<?php if (isset($_COOKIE['famnav']) && $_COOKIE['famnav']=="YES" ) { ?>
+	<?php if (was_sent_COOKIE('famnav') && sent_COOKIE('famnav')=="YES" ) { ?>
 		document.cookie = "famnav=NO";
 	<?php }else{ ?>
 		document.cookie = "famnav=YES";

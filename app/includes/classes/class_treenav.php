@@ -62,9 +62,9 @@ class TreeNav {
 
 		$this->name = $name;
 		//-- handle AJAX requests
-		if (!empty($_REQUEST['navAjax'])) {
+		if (!empty(sent_REQUEST('navAjax'))) {
 			//-- embedded tree for mashups
-			if ($_REQUEST['navAjax']=='embed') {
+			if (sent_REQUEST('navAjax')=='embed') {
 				global $SERVER_URL;
 				global $stylesheet;
 				?>
@@ -83,24 +83,24 @@ class TreeNav {
 					print "document.writeln('".str_replace("'", "\\'", $line)."');\n";
 				exit;
 			}
-			if (isset($_REQUEST['allSpouses'])) {
-				if ($_REQUEST['allSpouses']=='false' || $_REQUEST['allSpouses']==false) $this->allSpouses = false;
+			if (was_sent_REQUEST('allSpouses')) {
+				if (sent_REQUEST('allSpouses')=='false' || sent_REQUEST('allSpouses')==false) $this->allSpouses = false;
 				else $this->allSpouses = true;
 			}
-			if (!empty($_REQUEST['details'])) {
+			if (!empty(sent_REQUEST('details'))) {
 				$this->getDetails($this->rootPerson);
 			}
-			else if (!empty($_REQUEST['newroot'])) {
-				if (!empty($_REQUEST['drawport'])) $this->drawViewport('', "", "150px");
+			else if (!empty(sent_REQUEST('newroot'))) {
+				if (!empty(sent_REQUEST('drawport'))) $this->drawViewport('', "", "150px");
 				else {
 					$fam = null;
 					if ($this->allSpouses) $this->drawPersonAllSpouses($this->rootPerson, 4, 0);
 					else $this->drawPerson($this->rootPerson, 4, 0, $fam);
 				}
 			}
-			else if (!empty($_REQUEST['parent'])) {
+			else if (!empty(sent_REQUEST('parent'))) {
 				$person = $this->rootPerson;
-				if ($_REQUEST['parent']=='f') {
+				if (sent_REQUEST('parent')=='f') {
 					$cfamily = $person->getPrimaryChildFamily();
 					if (!empty($cfamily)) {
 						$father = $cfamily->getHusband();
@@ -252,10 +252,10 @@ class TreeNav {
 		//if (!$person->canDisplayDetails()) return;
 
 		$families = array();
-		if (!empty($_REQUEST['famid'])) {
-			$famid = $_REQUEST['famid'];
+		if (!empty(sent_REQUEST('famid'))) {
+			$famid = sent_REQUEST('famid');
 			if ($famid!='all') {
-				$family = Family::getInstance($_REQUEST['famid']);
+				$family = Family::getInstance(sent_REQUEST('famid'));
 				if (!empty($family)) $families[] = $family;
 			}
 			else {

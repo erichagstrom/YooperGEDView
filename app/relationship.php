@@ -439,13 +439,13 @@ function getRelationshipSentence($node, $pid1, $pid2) {
 }
 
 $show_full=$PEDIGREE_FULL_DETAILS;
-if (isset($_REQUEST['show_full'])) $show_full = $_REQUEST['show_full'];
-if (!isset($_REQUEST['path_to_find'])) {
+if (was_sent_REQUEST('show_full')) $show_full = sent_REQUEST('show_full');
+if (!was_sent_REQUEST('path_to_find')) {
 	$path_to_find = 0;
 	$pretty = 1;
 	unset($_SESSION["relationships"]);
 }
-else $path_to_find = $_REQUEST['path_to_find'];
+else $path_to_find = sent_REQUEST('path_to_find');
 if ($path_to_find == -1) {
 	$path_to_find = 0;
 	unset($_SESSION["relationships"]);
@@ -468,12 +468,12 @@ $title_string = "";
 $pid1=safe_GET_xref('pid1');
 $pid2=safe_GET_xref('pid2');
 
-if (!isset($_REQUEST['followspouse'])) $followspouse = 0;
-else $followspouse = $_REQUEST['followspouse'];
-if (!isset($_REQUEST['pretty'])) $pretty = 0;
-else $pretty = $_REQUEST['pretty'];
-if (!isset($_REQUEST['asc'])) $asc=1;
-else $asc = $_REQUEST['asc'];
+if (!was_sent_REQUEST('followspouse')) $followspouse = 0;
+else $followspouse = sent_REQUEST('followspouse');
+if (!was_sent_REQUEST('pretty')) $pretty = 0;
+else $pretty = sent_REQUEST('pretty');
+if (!was_sent_REQUEST('asc')) $asc=1;
+else $asc = sent_REQUEST('asc');
 if ($asc=="") $asc=1;
 if (empty($pid1)) {
 	$followspouse = 1;

@@ -42,7 +42,7 @@ $controller = new HourglassController();
 $controller->init();
 
 // -- print html header information
-if (isset($_REQUEST['type']) && $_REQUEST['type']=='desc')
+if (was_sent_REQUEST('type') && sent_REQUEST('type')=='desc')
 	$controller->print_descendency($controller->pid, 1, false);
 else
 	$controller->print_person_pedigree($controller->pid, 0);
