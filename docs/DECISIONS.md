@@ -740,6 +740,33 @@ why, and what the alternative was.
      themes, session length, how often a new log is started, the analytics services) are still its fixed
      defaults with no way to change them but the file; they belong in the database with a page of their own.
 
+117. **The choices for the whole site are rows in the database, changed on a page.** After 116 seven lines of
+     `config.php` were still a site's only way to choose: nobody could change them without editing a file the
+     program ships. Now:
+     - `YooperGEDView\Site\SiteChoices` holds them and checks them: members pick their own theme (yes/no),
+       visitors and members switch between trees (yes/no), seconds an unused session lasts (300 to 86400),
+       how often a new log file is started (none, daily, weekly, monthly, yearly), messages are kept for the
+       member to read on the site (yes/no), mail shows the address only (yes/no), and the name mail is sent
+       under (100 characters, one line, no `<`, `>` or `"`). The defaults are what PhpGedView shipped.
+     - They are kept in `pgv_site_setting`, the table PhpGedView already had for the site's own values, one
+       row each under the name the pages have always used. No new table and no schema step: the column is
+       255 characters, too short for all of them as one JSON value, and a moved site already has the table.
+     - `siteconfig.php`, for site administrators, shows and saves them. All seven are checked together and
+       saved in one transaction, or none is; a refusal names the choice and shows again what was typed. A
+       save is recorded in the audit log.
+     - A stored choice the program cannot use (a row changed by hand) does not stop the site, unlike a wrong
+       setting in the environment (116): the site runs on the defaults for all seven, the administration
+       menu and the page say which choice is wrong, and saving the page mends it. Stopping would lock the
+       administrator out of the one page that repairs it.
+     - The seven lines are gone from `config.php`.
+
+     *Alternative:* a column for each choice in a table of their own; more to migrate for no gain while the
+     inherited pages read them as variables. *Not offered on the page, and fixed in code:* visitors cannot
+     register (116); the three analytics services, which the Content-Security-Policy stops from loading in
+     any case; committing files to CVS or Subversion; the pause between page views. *Not done:* the dead
+     code for those is still there; the session length has no end-to-end check, only the unit tests of the
+     limits.
+
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
   the media firewall is switched on for the tree. The container image does not run PHP in that folder; another

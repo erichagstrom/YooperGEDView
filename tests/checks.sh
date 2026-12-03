@@ -55,3 +55,6 @@ expect() {
 result() {
   if [ "$1" = ok ]; then pass=$((pass + 1)); report "PASS  $2"; else fail=$((fail + 1)); report "FAIL  $2"; fi
 }
+
+# no_errors: the page in $work/body shows no PHP message.
+no_errors() { ! grep -a -q -E 'Fatal error|Warning|Deprecated|ERROR [0-9]+:' "$work/body"; }

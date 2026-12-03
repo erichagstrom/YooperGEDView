@@ -48,6 +48,13 @@ return [
     ['side' => 'new', 'page' => '~^admin\.php~', 'line' => '~^What administrators did, and who signed in$~',
         'why' => 'The same: the link to that page in the administration menu.'],
 
+    ['side' => 'new', 'page' => '~^siteconfig\.php~', 'line' => '~~',
+        'why' => 'The page on which administrators set the choices for the whole site is new. PhpGedView set them on editconfig.php, which rewrote config.php; that page is gone.'],
+    ['side' => 'old', 'page' => '~^siteconfig\.php~', 'line' => '~~',
+        'why' => 'The same: PhpGedView has no such page, and its web server says so.'],
+    ['side' => 'new', 'page' => '~^admin\.php~', 'line' => '~^Choices for the whole site$~',
+        'why' => 'The same: the link to that page in the administration menu.'],
+
     // The old release fails on these pages and shows its own error text; this program does not.
     ['side' => 'old', 'page' => '~^medialist\.php\?action=filter$~', 'line' => '~usort\(\)|^\d Error occurred on|^\d called from line~',
         'why' => 'PhpGedView sorts a list it never made when no media matches.'],

@@ -301,6 +301,24 @@ if (!file_exists(PGV_ROOT.'../vendor/autoload.php')) {
 }
 require_once PGV_ROOT.'../vendor/autoload.php';
 
+// What the administrator chose for the whole site (SiteChoices), from the database; what PhpGedView shipped
+// for anything not chosen.  YooperGEDView: these were lines in config.php, which the settings page rewrote.
+$PGV_CHOICES_PROBLEM = '';
+$site_choices = \YooperGEDView\Site\SiteChoices::defaults();
+if (PGV_DB::isConnected()) {
+	try {
+		$site_choices = (new \YooperGEDView\Site\SiteChoicesRepository(PGV_DB::getPDO(), $TBLPREFIX))->find();
+	} catch (\YooperGEDView\Site\InvalidSiteChoices $ex) {
+		// The site runs on the defaults; the administration page says why, and saving the choices again mends it.
+		$PGV_CHOICES_PROBLEM = $ex->getMessage();
+		unset($ex);
+	}
+}
+foreach ($site_choices->variables() as $site_choice_name=>$site_choice_value) {
+	$$site_choice_name=$site_choice_value;
+}
+unset($site_choices, $site_choice_name, $site_choice_value);
+
 // A new password must be this long, wherever it is set (PasswordPolicy).  Not used for signing in.
 define('PGV_REGEX_PASSWORD', '.{'.\YooperGEDView\Security\PasswordPolicy::MIN_LENGTH.','.\YooperGEDView\Security\PasswordPolicy::MAX_LENGTH.'}');
 
