@@ -25,6 +25,7 @@ test checks that it comes out as written.
 | `approve-user.php` | Marks a user of the test site as not yet approved and approves them on their page in user administration, as an administrator does; prints the page the site answers with. Used by `smoke.sh` | PHP `curl`, `dom` and `pdo_sqlite` |
 | `unapprove-user.php` | Marks a user of the test site as not yet approved by an administrator; used by `smoke.sh` | PHP `pdo_sqlite` |
 | `old-settings-file.php` | Leaves the test site's tree with no settings saved and a settings file in the index folder, as a tree moved from PhpGedView is found. Used by `smoke.sh` | PHP `pdo_sqlite` |
+| `picture.php` | Makes a plain PNG picture of a given size, or prints a picture's width; used by `smoke.sh` for uploads and thumbnails | PHP `gd` |
 | `privacy-rule.php` | Sets or removes the privacy rule for one record of the test site's tree in the database; used by `smoke.sh` | PHP `pdo_sqlite` |
 | `tree-setting.php` | Changes one setting of the test site's tree in the database; used by `smoke.sh` | PHP `pdo_sqlite` |
 | `rename-user.php` | Changes a user name in the test site; used by `smoke.sh` | PHP `pdo_sqlite` |

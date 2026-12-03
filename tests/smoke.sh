@@ -322,6 +322,28 @@ else result other "the administrator is sent an upload by its media address"; fi
 curl -s -g -m 120 -A "$agent" -b "$work/visitor" -c "$work/visitor" -o "$work/sent.png" "$base/media/photo.png"
 if cmp -s "$work/photo.png" "$work/sent.png"; then result other "a visitor was sent an upload that no record names"
 else result ok "a visitor is not sent it while no record names it"; fi
+# A picture big enough to need a thumbnail gets one. PhpGedView saved every kind of thumbnail with the quality
+# number of a JPEG, which PHP 8 refuses for a PNG: the thumbnail was an empty file (found on the trial).
+# attach_picture <file>: send it with the fields the upload form sends, attached to person I1; the status.
+attach_picture() {
+  upload_status addmedia.php mediafile "$1" action=newentry ged=sample.ged linktoid=I1 level=1 genthumb=yes folder= \
+    'glevels[]=1' 'islink[]=' 'tag[]=FILE' 'text[]=' 'glevels[]=2' 'islink[]=' 'tag[]=TITL' 'text[]=A test picture'
+}
+no_errors() { ! grep -a -q -E 'Fatal error|Warning|Deprecated|ERROR [0-9]+:' "$work/body"; }
+php "$here/picture.php" make "$work/large.png" 400 300
+if [ "$(attach_picture "$work/large.png")" = 200 ] && no_errors && grep -a -q "Update successful" "$work/body" \
+  && [ "$(php "$here/picture.php" width "$stored/thumbs/large.png")" -gt 0 ]; then result ok "a larger picture, sent with the whole form, gets a thumbnail that is a picture"
+else result other "a larger picture, sent with the whole form, gets a thumbnail that is a picture"; fi
+# A tree whose GEDCOM file is gone can still be edited. The tree is set to keep that file in step with accepted
+# edits; with the file missing, accepting one ended in a server error after the record was made, and left its
+# lock behind (found on the trial, where the file was never copied).
+mv "$work/site/app/index/sample.ged" "$work/sample.ged.away"
+curl -s -o "$work/body" -w '%{http_code}' -A "$agent" -b "$work/csrf-a" -c "$work/csrf-a" "$base/edit_changes.php?action=acceptall&ged=sample.ged" > "$work/accept-status"
+if [ "$(cat "$work/accept-status")" = 200 ] && no_errors && grep -a -q "Changes successfully accepted" "$work/body" \
+  && grep -q "GEDCOM file of tree .* is not there" "$work"/site/app/index/pgv-*.log; then result ok "an edit to a tree without its GEDCOM file is accepted, and the log says the file is not there"
+else result other "an edit to a tree without its GEDCOM file is accepted, and the log says the file is not there"; fi
+mv "$work/sample.ged.away" "$work/site/app/index/sample.ged"
+expect admin "individual.php?pid=I1" has "large.png"
 cp "$work/photo.png" "$work/second.png"
 upload_status edit_interface.php anything "$work/second.png" action=update folder= > /dev/null
 if cmp -s "$work/photo.png" "$stored/second.png" && [ ! -e "$work/site/app/media/second.png" ]; then result ok "the quick upload keeps its file there too"

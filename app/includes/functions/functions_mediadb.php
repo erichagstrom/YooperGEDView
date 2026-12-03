@@ -1750,7 +1750,8 @@ function cropImage($image, $destination, $left, $top, $right, $bottom) {
 	$img = imagecreatetruecolor($cwidth, $cheight);
 	$org_img = $imCreateFunc($image);
 	imagecopyresampled($img, $org_img, 0, 0, $left, $top, $cwidth, $cheight, $width, $height);
-	$imSendFunc($img, $destination, 90);		// The last parameter (quality) is meaningful only to the imagejpeg() function.
+	// YooperGEDView: 90 is a quality for JPEG only. PNG takes 0 to 9 there and PHP 8 refuses 90, leaving an empty file.
+	if ($imageType=='jpeg') imagejpeg($img, $destination, 90); else $imSendFunc($img, $destination);
 	break;
 
 	// Clean up, to avoid excessive memory usage
@@ -1989,7 +1990,8 @@ function generate_thumbnail($filename, $thumbnail) {
 	// resample the original image into the thumbnail
 	imagecopyresampled($thumb, $img, 0, 0, 0, 0, $widthThumb, $heightThumb, $widthImg, $heightImg);
 	// save the thumbnail to a file
-	$imSendFunc($thumb, filename_decode($thumbnail), 90);		// The last parameter (quality) is meaningful only to the imagejpeg() function.
+	// YooperGEDView: 90 is a quality for JPEG only. PNG takes 0 to 9 there and PHP 8 refuses 90, leaving an empty file.
+	if ($type=='jpeg') imagejpeg($thumb, filename_decode($thumbnail), 90); else $imSendFunc($thumb, filename_decode($thumbnail));
 	// free up memory
 	imagedestroy($img);
 	imagedestroy($thumb);
