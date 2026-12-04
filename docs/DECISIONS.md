@@ -911,8 +911,6 @@ why, and what the alternative was.
 - The old language strings for the mailed password (`mail04_line03` to `05`, `pwreqinfo`) are unused.
 - Help texts and language strings for the deleted pages are still in the language files.
 - Basic HTTP authentication (`?auth=basic`) is still there. It now shares the limit on failed attempts.
-- `usermigrate*.php` can still import accounts with old hashes (which no longer work); the pages are due for
-  deletion.
 
 ### Found on the way, not changed (for Phase 2)
 - The check for break-in attempts still refuses any address that holds `<`, `>`, `"`, `%`, `{`, `}` or `;` once

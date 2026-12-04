@@ -1,7 +1,28 @@
 # Roadmap: from PhpGedView 4.3.0 to YooperGEDView
 
-Status: Phase 1 (runs on PHP 8.3) done as far as the tests reach; Phase 2 (security core) under way. Scope: `app/` (PhpGedView 4.3.0). Backend first; pages keep their
-current look until Phase 5.
+Status: Phase 1 (runs on PHP 8.3) done as far as the tests reach. Phase 2 (security core) done but for what is
+listed under "Next". A first site runs the program on the internet: moved from PhpGedView 4.3.0 with
+`upgrade-from-pgv`, behind a proxy that carries HTTPS, every tree behind a sign-in. Scope: `app/`
+(PhpGedView 4.3.0). Backend first; pages keep their current look until Phase 5.
+
+## Next
+
+With a site on the internet the order is: what a stranger can reach first, then what protects an account, then
+the large rebuilding of Phase 3. Each line is one pull request or a short run of them.
+
+1. [ ] **A limit on the messages a visitor can send** to a tree's contact (left open by decision 125).
+2. [ ] **Basic HTTP authentication goes** (`?auth=basic`, used by the RSS and iCal pages): a second way to try
+   passwords, without the sign-in page's protections around it.
+3. [ ] **Two-factor sign-in (TOTP)**, brought forward from Phase 4. It needs no templates, and the sign-in page
+   is all that stands between a stranger and the living.
+4. [ ] **The site's log is clean after the smoke test**: the test reads pages, not the log, and errors no page
+   shows are known to be there.
+5. [ ] **Names of the living hidden from visitors by default** on a new tree (today only their details are).
+6. [ ] **The actions the tests do not reach**: saving edits, accepting changes, uploading media, creating users.
+   Each gets a test before Phase 3 moves the code under it.
+7. [ ] **Base images pinned by digest**, and a first tagged release, so that a site names a version, not a commit.
+8. [ ] Phase 3, starting with the front controller and router; the links that change something become POST
+   requests with it.
 
 ## What the code looks like today
 
@@ -118,7 +139,7 @@ Left over from Phase 1:
 ### Phase 4. Output layer (still the same look)
 - [ ] Templates with escaping on by default; HTML moves out of the logic functions (`functions_print*.php`, 692 hand-escaped spots today)
 - [ ] Translations to a standard format (gettext or equivalent), English only; adding a language is one file
-- [ ] Two-factor sign-in (TOTP or passkeys)
+- [ ] Passkeys, as a second way beside the one-time codes (TOTP) that "Next" brings forward
 
 ### Phase 5. Later
 - Statistics charts drawn on the site itself (they were Google chart images, removed in Phase 2).
@@ -200,8 +221,8 @@ All of it uses made-up data (`tests/fixtures/sample.ged`), so it can live in thi
 
 ## Who uses what
 - **This repository** is the product: what gets released and deployed.
-- **A site running PhpGedView 4.3.0** is the client: it changes nothing until a release exists, then runs
-  `upgrade-from-pgv`. Client sites never carry patches of their own; anything they need goes into a release here.
+- **A site running PhpGedView 4.3.0** is the client: it runs `upgrade-from-pgv` on a copy, tries the result, and
+  then runs one fixed version of the program. The first such site is live. Client sites never carry patches of their own; anything they need goes into a release here.
 
 ## Still open
 - Which features can go? Candidates: SOAP service, remote-site links, Gramps export, RSS, iCal, hit counter, multi-tree support. Current default: SOAP, remote-site links and the hit counter go; the rest stay.
