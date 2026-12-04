@@ -102,6 +102,14 @@ for query in Set sleep Cast Drop Join; do
 done
 if [ "$(status "indilist.php?")" = 200 ] && [ "$(status "indilist.php?surname=Maki&")" = 200 ]; then result ok "an address that ends in ? or & is answered"
 else result other "an address that ends in ? or & is answered"; fi
+# One door: every page is reached through the front controller, which has a list of them. A PHP file of the
+# program that is not a page is not found, whatever it would do if it were run; other files are served as files.
+for not_a_page in config.php front.php includes/session.php blocks/login_block.php themes/standard/header.php index.php/extra nothing.php; do
+  if [ "$(status "$not_a_page")" = 404 ]; then result ok "$not_a_page is not a page: not found"
+  else result other "$not_a_page is not a page: not found (HTTP $(status "$not_a_page"))"; fi
+done
+if [ "$(status "GPL.txt")" = 200 ] && [ "$(status "")" = 200 ] && [ "$(status "?ctype=gedcom")" = 200 ]; then result ok "a file that is not PHP is served, and the site's address alone is its first page"
+else result other "a file that is not PHP is served, and the site's address alone is its first page"; fi
 # What is still refused, each followed by an ordinary request that must be answered: nobody is shut out.
 # refused <what> <page> [browser]
 refused() {

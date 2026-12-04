@@ -120,6 +120,12 @@ jobs:
           test "$(status index/index.php)" = 403
           test "$(status includes/session.php)" = 403
           test "$(status install.php)" = 404
+          # One door: a PHP file that is not on the front controller's list of pages is not run by being asked for.
+          for name in config.php front.php blocks/login_block.php themes/standard/header.php index.php/extra nothing.php; do
+            test "$(status "$name")" = 404 || { echo "$name was answered with $(status "$name"), not 404"; exit 1; }
+          done
+          test "$(status "")" != 404
+          test "$(status "themes/standard/style.css")" = 200
           # Nothing in the media folder is handed out as a file or run: the address goes to the program.
           docker compose exec -T web sh -c 'echo raw-file-text > app/media/ci-raw.txt; echo "<?php echo 6*7, \"-was-run\";" > app/media/ci-run.php'
           for name in ci-raw.txt ci-run.php; do

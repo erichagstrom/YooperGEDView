@@ -15,7 +15,9 @@ composer install
 tests/serve.sh 8099        # http://127.0.0.1:8099, SQLite, throw-away copy
 tests/smoke.sh             # sets up a site with the sample tree and checks it
 ```
-`Dockerfile` and `compose.yaml` build the same program on Apache with MariaDB. To set up a new site there:
+`Dockerfile` and `compose.yaml` build the same program on Apache with MariaDB. There, every request for a page
+goes through `app/front.php`, which runs only the pages on its list (`docker/apache.conf` has the rule).
+To set up a new site there:
 ```bash
 cp .env.example .env       # then set the two passwords in it
 docker compose up --build --detach --wait
