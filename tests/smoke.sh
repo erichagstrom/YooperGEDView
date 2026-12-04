@@ -505,6 +505,11 @@ while read -r verdict what; do
 done < <(php "$here/two-factor.php" "$base" member "test-member-password" password-alone)
 sign_in "$work/approved" member "test-member-password"
 
+# User administration: an administrator adds a user, who signs in, and deletes them again.
+while read -r verdict what; do
+  if [ "$verdict" = ok ] && no_errors; then result ok "user administration: $what"; else result other "user administration: $what"; fi
+done < <(php "$here/user-admin.php" "$base" "test-admin-password")
+
 # What the site keeps as one value in a column (the settings of a home page block, a FAQ entry) is JSON.
 # PhpGedView kept it in PHP's own format and read it with unserialize(), which makes whatever objects the text
 # describes. Values a moved site still holds in that format are read by a reader that knows no objects.
