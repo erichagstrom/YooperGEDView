@@ -93,7 +93,7 @@ Left over from Phase 1:
 - [ ] PHPStan baseline for `app/`, then make that check blocking
 - [x] `bin/yooper install` creates the first administrator, so the container image can set up a new site without the web installer
 - [x] Behind a reverse proxy, the container image takes the visitor's address and HTTPS from the proxy, and from nobody else
-- [ ] Pin the base images by digest
+- [x] The base images are pinned by digest, and Dependabot offers newer ones (decision 130)
 
 ### Phase 2. Security core
 - [x] Passwords: `password_hash` (Argon2id). No old hashes need migrating; every account gets a reset

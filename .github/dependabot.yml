@@ -9,10 +9,22 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # Another PHP or MariaDB version is a decision, not an update.
+    ignore:
+      - dependency-name: php
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: mariadb
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
   - package-ecosystem: docker-compose
     directories: ["/", "/tests/reference"]
     schedule:
       interval: weekly
+    # Another PHP or MariaDB version is a decision, not an update.
+    ignore:
+      - dependency-name: php
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: mariadb
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
   - package-ecosystem: composer
     directory: /
     schedule:

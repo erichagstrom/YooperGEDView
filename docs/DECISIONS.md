@@ -967,6 +967,16 @@ why, and what the alternative was.
 
      *Not done:* this covers what the smoke test asks for. The page comparison and the privacy tests run
      against sites of their own, whose logs are not read.
+130. **The base images are named by digest, and Dependabot moves the names.** `php:8.3-apache` named whatever
+     that tag pointed at on the day of the build, so two builds of one commit could differ, and a site's
+     `update.sh` could bring in a change nobody had looked at. Each image is now named `tag@sha256:…`, the
+     digest of the list for all architectures.
+     - A pin nobody moves goes without the image's security fixes, which is worse than no pin. So
+       `.github/dependabot.yml` asks GitHub to open a pull request each week when an image has a newer
+       digest, and likewise for Composer packages and workflow actions. Each runs the checks like any other.
+     - It is told not to offer another PHP or MariaDB version (8.4, 11.8): those are decisions, not updates.
+     - The database image in the workflow's `services:` is not read by Dependabot and is moved by hand with
+       the one in `compose.yaml`. The reference site's images were pinned already and are never moved.
 
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
