@@ -85,6 +85,9 @@ print_header($pgv_lang["two_factor"]);
 
 echo '<div class="center"><h2>', $pgv_lang["two_factor"], '</h2>';
 echo '<p class="width60 center">', $pgv_lang["two_factor_about"], '</p>';
+if ($REQUIRE_ADMIN_TWO_STEP && PGV_USER_IS_ADMIN && twoFactorKey(PGV_USER_ID)==='') {
+	echo '<p class="width60 center"><b>', $pgv_lang["two_factor_required"], '</b></p>';
+}
 if ($two_factor_message!=='') {
 	echo '<p><span class="error"><b>', $two_factor_message, '</b></span></p>';
 }

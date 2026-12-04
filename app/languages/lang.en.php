@@ -843,6 +843,7 @@ $pgv_lang["two_factor_code"]			= "Code from your authenticator app, or one of yo
 $pgv_lang["two_factor_wrong_code"]		= "That code is not right.  Codes from the app change every half minute, and every code works once.";
 $pgv_lang["two_factor_about"]			= "With two-step sign-in, signing in takes your password and then a six-digit code from an authenticator app on your phone.  Someone who learns your password cannot sign in without the phone.";
 $pgv_lang["two_factor_is_on"]			= "Two-step sign-in is on for your account.";
+$pgv_lang["two_factor_required"]		= "This site asks its administrators to use two-step sign-in.  Set it up here to go on; until then no other page opens.";
 $pgv_lang["two_factor_is_off"]			= "Two-step sign-in is off for your account.";
 $pgv_lang["two_factor_set_up"]			= "Set up two-step sign-in";
 $pgv_lang["two_factor_scan"]			= "Scan this picture with an authenticator app, or type the key below into it.  Then enter the code the app shows.  Nothing changes until you do.";

@@ -660,6 +660,13 @@ if (PGV_USER_ID && safe_GET_bool('logout')) {
 	exit;
 }
 
+// YooperGEDView: a site may ask two-step sign-in of its administrators (SiteChoices).  One who has not set
+// it up is taken to the page for it, whatever was asked for: an administrator's password alone opens nothing.
+if ($REQUIRE_ADMIN_TWO_STEP && PGV_USER_ID && PGV_DB::isConnected() && PGV_USER_IS_ADMIN && PGV_SCRIPT_NAME!='twofactor.php' && twoFactorKey(PGV_USER_ID)==='') {
+	header("Location: ".PGV_SERVER_NAME.PGV_SCRIPT_PATH."twofactor.php");
+	exit;
+}
+
 // Load all the language variables and language-specific functions
 loadLanguage($LANGUAGE, true);
 
