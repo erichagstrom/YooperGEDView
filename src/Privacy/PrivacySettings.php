@@ -75,6 +75,16 @@ final readonly class PrivacySettings
     }
 
     /**
+     * The settings a tree made in this program starts with: the ones PhpGedView ships, but with the names of
+     * the living for signed-in members. PhpGedView shows every visitor who is alive and how they are related,
+     * and hides only their dates. A tree that was there before keeps what it had.
+     */
+    public static function forNewTree(): self
+    {
+        return self::fromArray(['SHOW_LIVING_NAMES' => self::LEVELS['PGV_PRIV_USER']]);
+    }
+
+    /**
      * Settings under which only administrators are shown anything. For a tree whose own settings cannot be read:
      * showing too little is put right by an administrator, showing too much is not put right at all.
      */

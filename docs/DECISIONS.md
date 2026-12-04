@@ -977,6 +977,19 @@ why, and what the alternative was.
      - It is told not to offer another PHP or MariaDB version (8.4, 11.8): those are decisions, not updates.
      - The database image in the workflow's `services:` is not read by Dependabot and is moved by hand with
        the one in `compose.yaml`. The reference site's images were pinned already and are never moved.
+131. **A tree made in this program starts with the names of the living hidden from visitors.** PhpGedView
+     ships with them shown: a visitor reads who is alive, who their parents, spouse and children are, and is
+     kept only from the dates. For a family site that is the wrong way round, and an administrator who never
+     opens the privacy page never learns of it.
+     - Only a new tree: `editconfig_gedcom.php` saves `PrivacySettings::forNewTree()` when it adds one, which
+       is what PhpGedView ships with that one level set to signed-in members. An administrator can set it
+       back on the privacy page.
+     - A tree that is there already keeps what it has, also when it never saved any settings and so runs on
+       PhpGedView's; and a tree that comes with a privacy file of PhpGedView's takes that file's settings.
+       Nothing an upgrade does changes who is shown what.
+     - `PrivacySettings::defaults()` therefore stays what PhpGedView ships, and the answers in
+       `tests/fixtures/privacy.txt` stay that release's: the privacy test sets the level back before each
+       round of questions. The smoke test checks the new start on its own.
 
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
@@ -998,8 +1011,6 @@ why, and what the alternative was.
 - A member who is shown living people only when they are close relatives, and is not shown a niece, is still
   shown the family she is a child of, with her in it (`relative`, F4 and I10 in `tests/fixtures/privacy.txt`).
   PhpGedView 4.3.0 does the same.
-- By default, names of living people are shown to visitors (`$SHOW_LIVING_NAMES = $PRIV_PUBLIC`); only their
-  details are hidden. A safer default would hide the names too.
 
 ### Known risk: comparisons that changed meaning in PHP 8
 Item 8 is one case of a wider change: in PHP 8, `0 == ''` and `0 == 'abc'` are false where PHP 5 said true. Such

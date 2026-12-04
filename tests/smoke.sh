@@ -121,6 +121,11 @@ refused "a program that is not a browser" "index.php" "curl/8.5.0"
 if grep -a -q -F "MSG>Script injection detected; script terminated." "$work/site/app/index/"pgv-*.log && ! grep -a -q "blocked for 1 hour" "$work/site/app/index/"pgv-*.log; then result ok "the refused requests are in the log"
 else result other "the refused requests are in the log"; fi
 
+# A tree made in this program starts with the names of the living kept from visitors. PhpGedView's showed them.
+expect visitor "individual.php?pid=I9" lacks "Sara"
+expect visitor "indilist.php?surname=Peterson" lacks "Sara"
+expect admin "individual.php?pid=I9" has "Sara"
+
 # Who is shown what: every person and family of the sample tree, to a visitor, to two kinds of member and to the
 # administrator, as PhpGedView 4.3.0 decides it (tests/fixtures/privacy.txt); and no page holds a private date.
 if php "$here/privacy.php" "$base" "test-admin-password" > "$work/privacy" 2>&1; then result ok "each kind of user is shown what PhpGedView would show them: $(tail -n 1 "$work/privacy")"

@@ -276,7 +276,13 @@ if ($action=="update") {
 	}
 
 	// Create the gedcom if it doesn't already exist
+	// YooperGEDView: a tree that is new here, with no privacy file of PhpGedView's to take over, starts
+	// with the names of the living hidden from visitors (PrivacySettings::forNewTree).
+	$tree_is_new=!get_id_from_gedcom($FILE);
 	$ged_id=get_id_from_gedcom($FILE, true);
+	if ($tree_is_new && $ged_id && $gedcom_privacy=="privacy.php") {
+		set_privacy_settings($ged_id, \YooperGEDView\Privacy\PrivacySettings::forNewTree());
+	}
 	set_gedcom_setting($ged_id, 'config',  $gedcom_config);
 	set_gedcom_setting($ged_id, 'privacy', $gedcom_privacy);
 	set_gedcom_setting($ged_id, 'title',   $gedcom_title);

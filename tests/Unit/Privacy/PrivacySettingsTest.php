@@ -55,6 +55,14 @@ final class PrivacySettingsTest extends TestCase
         self::assertSame(['SSN' => ['show' => 0, 'details' => 0]], $defaults['global_facts']);
     }
 
+    public function testANewTreeHidesTheNamesOfTheLivingFromVisitorsAndIsOtherwiseAsShipped(): void
+    {
+        $new = PrivacySettings::forNewTree()->toArray();
+
+        self::assertSame(PrivacySettings::LEVELS['PGV_PRIV_USER'], $new['SHOW_LIVING_NAMES']);
+        self::assertSame(PrivacySettings::defaults()->toArray(), array_replace($new, ['SHOW_LIVING_NAMES' => 2]));
+    }
+
     public function testWhatIsLeftOutHasItsDefaultAndTheRestIsKept(): void
     {
         $settings = PrivacySettings::fromArray(self::CUSTOMISED)->toArray();
