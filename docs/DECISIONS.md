@@ -1137,6 +1137,13 @@ why, and what the alternative was.
      - `session.php` gives the session its token where it starts holding pages back for it.
      - Known and left: a signed-in user who sends the sign-in form with a wrong password is signed out, and
        the page that follows raises a warning in the log about a session setting that is gone.
+144. **The media manager and the message window change something only when sent by POST.** `media.php`
+     deleted a file, removed a media object, moved a file between the open and the protected folder and made
+     thumbnails from links; `message.php` deleted a message from an address.
+     - The eleven actions of `media.php` that delete, move or make something count only when sent by POST;
+       in an address they are dropped and the list is shown. Its six links send the footer's form (139).
+     - `message.php` deletes only when sent by POST. Nothing in the program opens that address any more (the
+       home page deletes messages itself, 141); the JavaScript that did is changed all the same.
 
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless

@@ -39,6 +39,10 @@ $from_email=was_sent_REQUEST('from_email') ? sent_REQUEST('from_email') : '';
 $from_name =was_sent_REQUEST('from_name' ) ? sent_REQUEST('from_name' ) : '';
 $to        =was_sent_REQUEST('to'        ) ? sent_REQUEST('to'        ) : '';
 $action    =was_sent_REQUEST('action'    ) ? sent_REQUEST('action'    ) : 'compose';
+// YooperGEDView: a message is deleted only when a form sent it by POST; in an address the action is dropped
+if ($action==='delete' && sent_POST('action')!=='delete') {
+	$action='compose';
+}
 $from      =was_sent_REQUEST('from'      ) ? sent_REQUEST('from'      ) : '';
 $time      =was_sent_REQUEST('time'      ) ? sent_REQUEST('time'      ) : '';
 

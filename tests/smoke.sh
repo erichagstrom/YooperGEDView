@@ -534,6 +534,20 @@ fav "$favourites"
 if [ -n "$fv_id" ] && ! grep -a -q "'deletefav')" "$work/body" && no_errors; then result ok "the form with the token removes it"
 else result other "the form with the token removes it"; fi
 
+# The media manager deletes a file only when sent by POST. PhpGedView deleted, moved and made files from links.
+media_files() { find "$work/site/app/media" "$stored" -type f | wc -l; }
+fav "$base/media.php?subclick=all"
+delete_file=$(grep -a -o "post_action('media.php?[^']*', 'deletefile')" "$work/body" | head -n 1 | cut -d"'" -f2 | sed 's/&amp;/\&/g')
+files_before=$(media_files)
+fav "$base/$delete_file&action=deletefile"
+fav --data "action=deletefile" "$base/$delete_file"
+if [ -n "$delete_file" ] && [ "$(media_files)" = "$files_before" ] && ! grep -a -q "media.php?[^\"']*action=\(deletefile\|removeobject\|thumbnail\|move\)" "$work/body"; then
+  result ok "an address that asks the media manager to delete a file, or a form without the token, deletes none"
+else result other "an address that asks the media manager to delete a file, or a form without the token, deletes none"; fi
+fav --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=deletefile" "$base/$delete_file"
+if [ -n "$delete_file" ] && [ "$(media_files)" -lt "$files_before" ] && no_errors; then result ok "the media manager's form with the token deletes the file"
+else result other "the media manager's form with the token deletes the file ($files_before files before, $(media_files) after)"; fi
+
 # A tree's settings page, sent with everything a browser sends and one field changed: the change is kept, and
 # the page tidies what was typed (an address without "http://" gets it). Then the same with the tree's GEDCOM
 # file gone from where it was read: PhpGedView took that save for "add a tree" and dropped it without a word.
