@@ -220,6 +220,11 @@ $directory=safe_REQUEST('directory', PGV_REGEX_NOSCRIPT, $MEDIA_DIRECTORY);
 $movetodir=safe_REQUEST('movetodir');
 $movefile=safe_REQUEST('movefile');
 $action=safe_REQUEST('action', PGV_REGEX_ALPHA, 'filter');
+// YooperGEDView: what deletes, moves or makes a file is done only when sent by POST, which carries the
+// session's token.  In an address these actions are dropped and the list is shown.
+if (in_array($action, array('deletedir', 'thumbnail', 'moveprotected', 'movestandard', 'movedirprotected', 'movedirstandard', 'setpermsfix', 'upload', 'removeobject', 'removelinks', 'deletefile'), true) && sent_POST('action')!==$action) {
+	$action='filter';
+}
 $subclick=safe_REQUEST('subclick', PGV_REGEX_ALPHA, 'none');
 $media=safe_REQUEST('media');
 $level=safe_REQUEST('level', PGV_REGEX_INTEGER, 0);
@@ -860,10 +865,10 @@ if (check_media_structure()) {
 	<?php
 		$tempURL = "media.php?";
 		if (!empty($subclick)) $tempURL .= "subclick={$subclick}&";
-		$tempURL .= "action=thumbnail&all=yes&level={$level}&directory={$directory}";
+		$tempURL .= "all=yes&level={$level}&directory={$directory}";
 		?>
 	<td class="descriptionbox wrap width25" <?php print $legendAlign;?>><?php print_help_link("gen_missing_thumbs_help", "qm"); ?><?php print $pgv_lang["gen_missing_thumbs_lbl"]; ?></td>
-	<td class="optionbox wrap"><a href="<?php print encode_url($tempURL);?>"><?php print $pgv_lang["gen_missing_thumbs"];?></a></td></tr>
+	<td class="optionbox wrap"><a href="javascript:;" onclick="<?php print post_action_onclick($tempURL, 'thumbnail'); /* YooperGEDView: sent by POST */ ?>"><?php print $pgv_lang["gen_missing_thumbs"];?></a></td></tr>
 	</table>
 </form>
 <?php
@@ -1051,15 +1056,15 @@ if (check_media_structure()) {
 							}
 							if (!$isExternal && $objectCount<2) {
 								$tempURL = "media.php?";
-								$tempURL .= "action=deletefile&subclick={$subclick}&filename=".encrypt($media['FILE'])."&directory={$directory}&level={$level}&xref={$media['XREF']}&gedfile={$media['GEDFILE']}";
-								print "<a href=\"".encode_url($tempURL)."\" onclick=\"return confirm('".$pgv_lang["confirm_delete_file"]."');\">".$pgv_lang["delete_file"]."</a><br />";
+								$tempURL .= "subclick={$subclick}&filename=".encrypt($media['FILE'])."&directory={$directory}&level={$level}&xref={$media['XREF']}&gedfile={$media['GEDFILE']}";
+								print "<a href=\"javascript:;\" onclick=\"if (confirm('".$pgv_lang["confirm_delete_file"]."')) ".post_action_onclick($tempURL, 'deletefile')." return false;\">".$pgv_lang["delete_file"]."</a><br />"; // YooperGEDView: sent by POST
 							}
 
 							// Remove Object
 							if (!empty($media["XREF"])) {
 								$tempURL = "media.php?";
-								$tempURL .= "action=removeobject&subclick={$subclick}&filename=".encrypt($media['FILE'])."&directory={$directory}&level={$level}&xref={$media['XREF']}&gedfile={$media['GEDFILE']}";
-								print "<a href=\"".encode_url($tempURL)."\" onclick=\"return confirm('".$pgv_lang["confirm_remove_object"]."');\">".$pgv_lang["remove_object"]."</a><br />";
+								$tempURL .= "subclick={$subclick}&filename=".encrypt($media['FILE'])."&directory={$directory}&level={$level}&xref={$media['XREF']}&gedfile={$media['GEDFILE']}";
+								print "<a href=\"javascript:;\" onclick=\"if (confirm('".$pgv_lang["confirm_remove_object"]."')) ".post_action_onclick($tempURL, 'removeobject')." return false;\">".$pgv_lang["remove_object"]."</a><br />"; // YooperGEDView: sent by POST
 							}
 
 							// Remove links
@@ -1079,10 +1084,10 @@ if (check_media_structure()) {
 							// Move image between standard and protected directories
 							if ($USE_MEDIA_FIREWALL && ($media["EXISTS"] > 1)) {
 								$tempURL = "media.php?";
-								if ($media["EXISTS"] == 2) $tempURL .= "action=moveprotected";
-								if ($media["EXISTS"] == 3) $tempURL .= "action=movestandard";
-								$tempURL .= "&filename=".encrypt($media['FILE'])."&directory={$directory}&level={$level}&xref={$media['XREF']}&gedfile=".$media["GEDFILE"];
-								print "<a href=\"".encode_url($tempURL)."\">".$pgv_lang["moveto_".$media["EXISTS"]]."</a><br />";
+								// YooperGEDView: sent by POST
+								$tempAction = $media["EXISTS"] == 2 ? "moveprotected" : "movestandard";
+								$tempURL .= "filename=".encrypt($media['FILE'])."&directory={$directory}&level={$level}&xref={$media['XREF']}&gedfile=".$media["GEDFILE"];
+								print "<a href=\"javascript:;\" onclick=\"".post_action_onclick($tempURL, $tempAction)."\">".$pgv_lang["moveto_".$media["EXISTS"]]."</a><br />";
 							}
 
 							// Generate thumbnail
@@ -1091,8 +1096,8 @@ if (check_media_structure()) {
 								if ($ct>0) $ext = strtolower(trim($match[1]));
 								if ($ext=="jpg" || $ext=="jpeg" || $ext=="gif" || $ext=="png") {
 									$tempURL = "media.php?";
-									$tempURL .= "action=thumbnail&all=no&level={$level}&directory={$directory}&filename=".encrypt($media["FILE"]);
-									print "<a href=\"".encode_url($tempURL)."\">".$pgv_lang["gen_thumb"]."</a>";
+									$tempURL .= "all=no&level={$level}&directory={$directory}&filename=".encrypt($media["FILE"]);
+									print "<a href=\"javascript:;\" onclick=\"".post_action_onclick($tempURL, 'thumbnail')."\">".$pgv_lang["gen_thumb"]."</a>"; // YooperGEDView: sent by POST
 								}
 							}
 

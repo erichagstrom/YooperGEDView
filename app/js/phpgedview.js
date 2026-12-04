@@ -436,7 +436,7 @@ function reply(username, subject) {
 }
 
 function delete_message(id) {
-	window.open('message.php?action=delete&id='+id+"&"+sessionname+"="+sessionid, '_blank', 'top=50,left=50,width=600,height=500,resizable=1,scrollbars=1');
+	post_action_window('message.php?id='+id+"&"+sessionname+"="+sessionid, 'delete', 'top=50,left=50,width=600,height=500,resizable=1,scrollbars=1');
 	return false;
 }
 
