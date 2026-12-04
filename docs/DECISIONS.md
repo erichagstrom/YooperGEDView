@@ -1086,6 +1086,13 @@ why, and what the alternative was.
      - The link "Delete" in the list is a small form with a button; the question before it is the same.
      - This is the first page done so; the others follow one at a time, and the confirmation step for
        addresses from other sites stays until the last has.
+138. **A pending edit is accepted or taken back only by a form.** `edit_changes.php`, the list of edits that
+     wait for a moderator, did all four of its actions (`accept`, `undo`, `acceptall`, `undoall`) from links.
+     - The page reads its action only from a form sent by POST; an address that names one shows the list and
+       does nothing. Each link is a small form with a button, and "undo all" asks the same question first.
+     - Not done here: the "accept all" and "undo all" entries in the menu of a record's own page (person,
+       family, source, media, note, repository) are still links to that page with `action=accept` or
+       `action=undo`. They are menu entries, not text on the page, and are the next page of this work.
 
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless

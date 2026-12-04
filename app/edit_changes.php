@@ -35,10 +35,29 @@ if (!PGV_USER_CAN_ACCEPT) {
 
 $pgv_changes = read_changes();
 
-$action=safe_GET('action');
-$cid   =safe_GET('cid');
-$index =safe_GET('index');
-$ged   =safe_GET('ged');
+// YooperGEDView: an edit is accepted or taken back only when a form sent it, which carries the session's
+// token.  An address that names such an action shows the list and does nothing.
+$action=safe_POST('action', array('undo', 'accept', 'undoall', 'acceptall'));
+$cid   =safe_POST('cid');
+$index =safe_POST('index');
+$ged   =safe_POST('ged');
+
+/**
+ * YooperGEDView: a button that sends one action of this page by POST, where there was a link.
+ *
+ * @param array<string,string> $fields
+ */
+function edit_changes_button($fields, $label, $confirm='') {
+	$html='<form method="post" action="edit_changes.php" style="display:inline;"';
+	if ($confirm!='') {
+		$html.=' onsubmit="return confirm(\''.htmlspecialchars(addslashes($confirm), ENT_QUOTES, 'UTF-8').'\');"';
+	}
+	$html.='>';
+	foreach ($fields as $name=>$value) {
+		$html.='<input type="hidden" name="'.$name.'" value="'.htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8').'" />';
+	}
+	return $html.'<input type="submit" value="'.htmlspecialchars($label, ENT_QUOTES, 'UTF-8').'" /></form>';
+}
 
 print_simple_header($pgv_lang['review_changes']);
 ?>
@@ -128,7 +147,7 @@ if (empty($pgv_changes)) {
 				$output.='</tr>';
 			}
 			if ($i==count($changes)-1) {
-				$output .= "<td class=\"list_value $TEXT_DIRECTION\"><a href=\"".encode_url("edit_changes.php?action=accept&cid={$cid}")."\">".$pgv_lang['accept']."</a></td>";
+				$output .= "<td class=\"list_value $TEXT_DIRECTION\">".edit_changes_button(array('action'=>'accept', 'cid'=>$cid), $pgv_lang['accept'])."</td>";
 			} else {
 				$output .= "<td class=\"list_value $TEXT_DIRECTION\">&nbsp;</td>";
 			}
@@ -141,7 +160,7 @@ if (empty($pgv_changes)) {
  			$output .= "<td class=\"list_value $TEXT_DIRECTION\">".format_timestamp($change['time'])."</td>";
 			$output .= "<td class=\"list_value $TEXT_DIRECTION\">".$change['gedcom']."</td>";
 			if ($i==count($changes)-1) {
-				$output .= "<td class=\"list_value $TEXT_DIRECTION\"><a href=\"".encode_url("edit_changes.php?action=undo&cid={$cid}&index={$i}")."\">".$pgv_lang['undo']."</a></td>";
+				$output .= "<td class=\"list_value $TEXT_DIRECTION\">".edit_changes_button(array('action'=>'undo', 'cid'=>$cid, 'index'=>$i), $pgv_lang['undo'])."</td>";
 			} else {
 				$output .= "<td class=\"list_value $TEXT_DIRECTION\">&nbsp;</td>";
 			}
@@ -167,7 +186,7 @@ if (empty($pgv_changes)) {
 	$count = 0;
 	foreach ($changedgedcoms as $ged=>$value) {
 		if ($count!=0) $output2.="<br /><br />";
-		$output2 .= "<a href=\"".encode_url("edit_changes.php?action=acceptall&ged={$ged}")."\">$ged - ".$pgv_lang['accept_all']."</a>";
+		$output2 .= edit_changes_button(array('action'=>'acceptall', 'ged'=>$ged), "$ged - ".$pgv_lang['accept_all']);
 		$count ++;
 	}
 	$output2 .= "</td>";
@@ -178,7 +197,7 @@ if (empty($pgv_changes)) {
 	$count = 0;
 	foreach ($changedgedcoms as $ged=>$value) {
 		if ($count!=0) $output2.="<br /><br />";
-		$output2 .= "<a href=\"".encode_url("edit_changes.php?action=undoall&ged={$ged}")."\" onclick=\"return confirm('".$pgv_lang['undo_all_confirm']."');\">$ged - ".$pgv_lang['undo_all']."</a>";
+		$output2 .= edit_changes_button(array('action'=>'undoall', 'ged'=>$ged), "$ged - ".$pgv_lang['undo_all'], $pgv_lang['undo_all_confirm']);
 		$count ++;
 	}
 	$output2 .= '</td></tr></table>';

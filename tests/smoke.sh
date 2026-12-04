@@ -420,7 +420,7 @@ else result other "a larger picture, sent with the whole form, gets a thumbnail 
 # edits; with the file missing, accepting one ended in a server error after the record was made, and left its
 # lock behind (found on the trial, where the file was never copied).
 mv "$work/site/app/index/sample.ged" "$work/sample.ged.away"
-curl -s -o "$work/body" -w '%{http_code}' -A "$agent" -b "$work/csrf-a" -c "$work/csrf-a" "$base/edit_changes.php?action=acceptall&ged=sample.ged" > "$work/accept-status"
+curl -s -o "$work/body" -w '%{http_code}' -A "$agent" -b "$work/csrf-a" -c "$work/csrf-a" --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=acceptall&ged=sample.ged" "$base/edit_changes.php" > "$work/accept-status"
 if [ "$(cat "$work/accept-status")" = 200 ] && no_errors && grep -a -q "Changes successfully accepted" "$work/body" \
   && grep -q "GEDCOM file of tree .* is not there" "$work"/site/app/index/pgv-*.log; then result ok "an edit to a tree without its GEDCOM file is accepted, and the log says the file is not there"
 else result other "an edit to a tree without its GEDCOM file is accepted, and the log says the file is not there"; fi
@@ -458,7 +458,17 @@ php "$here/quick-update.php" "$base" "test-admin-password" I5 GIVN "Quick-Test O
 if [ ! -s "$work/quick-errors" ] && no_errors && [ "$(php "$here/pending-changes.php" "$work/site/app/index/test.sqlite" I5 "Quick-Test O'Given (2nd)")" = 1 ]; then
   result ok "a field changed on the quick update form waits to be accepted as it was typed"
 else result other "a field changed on the quick update form waits to be accepted as it was typed: $(head -c 200 "$work/quick-errors")"; fi
+# An edit is accepted or taken back by a form sent by POST. PhpGedView did both from a link, so an address in
+# an e-mail or on another site could do it for whoever followed it while signed in.
 curl -s -o "$work/body" -A "$agent" -b "$work/csrf-a" -c "$work/csrf-a" "$base/edit_changes.php?action=undo&cid=I5_sample.ged&index=0"
+curl -s -o "$work/body" -A "$agent" -b "$work/csrf-a" -c "$work/csrf-a" "$base/edit_changes.php?action=acceptall&ged=sample.ged"
+if [ "$(php "$here/pending-changes.php" "$work/site/app/index/test.sqlite" I5)" = 1 ] && no_errors && grep -a -q 'name="action" value="undo"' "$work/body" \
+  && ! grep -a -q "edit_changes.php?action=" "$work/body"; then result ok "an address that asks for an edit to be accepted or taken back does neither"
+else result other "an address that asks for an edit to be accepted or taken back does neither"; fi
+curl -s -o "$work/body" -A "$agent" -b "$work/csrf-a" -c "$work/csrf-a" --data "action=undo&cid=I5_sample.ged&index=0" "$base/edit_changes.php"
+if [ "$(php "$here/pending-changes.php" "$work/site/app/index/test.sqlite" I5)" = 1 ]; then result ok "nor does a form without the session's token"
+else result other "nor does a form without the session's token"; fi
+curl -s -o "$work/body" -A "$agent" -b "$work/csrf-a" -c "$work/csrf-a" --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=undo&cid=I5_sample.ged&index=0" "$base/edit_changes.php"
 if [ "$(php "$here/pending-changes.php" "$work/site/app/index/test.sqlite" I5)" = 0 ] && no_errors; then result ok "and it is taken back from the pending changes"
 else result other "and it is taken back from the pending changes"; fi
 
