@@ -46,6 +46,9 @@ const SETTINGS = [
         ['v_new_user_privacy_username' => 'member', 'v_new_user_privacy_access_ID' => 'I7', 'v_new_user_privacy_access_option' => 'PGV_PRIV_NONE'],
     ],
 ];
+// A tree made in this program starts with the names of the living hidden from visitors, which PhpGedView's do
+// not. The answers written down are PhpGedView's, so each set of settings starts from what PhpGedView ships.
+const AS_PHPGEDVIEW_SHIPS = ['v_SHOW_LIVING_NAMES' => 'PGV_PRIV_PUBLIC'];
 const MONTHS = [
     'JAN' => 'January', 'FEB' => 'February', 'MAR' => 'March', 'APR' => 'April', 'MAY' => 'May', 'JUN' => 'June',
     'JUL' => 'July', 'AUG' => 'August', 'SEP' => 'September', 'OCT' => 'October', 'NOV' => 'November', 'DEC' => 'December',
@@ -255,6 +258,8 @@ $answers = 0;
 $looked = 0;
 foreach (SETTINGS as $settings => $steps) {
     $changed = true;
+    $steps = $steps === [] ? [[]] : $steps;
+    $steps[0] += AS_PHPGEDVIEW_SHIPS;
     changeSettings($base, $jars['admin'], $steps);
     /** @var array<string, list<string>> $private user => the records that are private to them */
     $private = [];
