@@ -1093,6 +1093,18 @@ why, and what the alternative was.
      - Not done here: the "accept all" and "undo all" entries in the menu of a record's own page (person,
        family, source, media, note, repository) are still links to that page with `action=accept` or
        `action=undo`. They are menu entries, not text on the page, and are the next page of this work.
+139. **A record's page accepts or takes back its edits only by a form.** The six record pages (person,
+     family, source, media, note, repository) and three charts (ancestry, descendancy, hourglass) did
+     `action=accept` and `action=undo` from the address; "accept all" and "undo all" in a record's menu were
+     links to it.
+     - `record_action_asked()` gives a controller its action: `accept` and `undo` count only when sent by
+       POST, and in an address are dropped. Every other action of those pages is read as before.
+     - A menu entry cannot hold a form, so the footer of every page a signed-in reader gets holds one hidden
+       form, `post_action_form`, and `post_action(url, action)` in `phpgedview.js` sends it. Being a form in
+       the page, it goes out with the session's token like any other. The two menu entries call it.
+     - The same form is there for the links still to be done (removing a favourite, deleting a tree).
+     - Without JavaScript the two menu entries do nothing; the list of pending edits (138) does the same
+       work with plain buttons.
 
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless

@@ -468,7 +468,19 @@ else result other "an address that asks for an edit to be accepted or taken back
 curl -s -o "$work/body" -A "$agent" -b "$work/csrf-a" -c "$work/csrf-a" --data "action=undo&cid=I5_sample.ged&index=0" "$base/edit_changes.php"
 if [ "$(php "$here/pending-changes.php" "$work/site/app/index/test.sqlite" I5)" = 1 ]; then result ok "nor does a form without the session's token"
 else result other "nor does a form without the session's token"; fi
-curl -s -o "$work/body" -A "$agent" -b "$work/csrf-a" -c "$work/csrf-a" --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=undo&cid=I5_sample.ged&index=0" "$base/edit_changes.php"
+# The same on the record's own page, where "undo all" and "accept all" are in the menu: the menu entry sends
+# the form in the page's footer, and the action in an address does nothing.
+curl -s -o "$work/body" -A "$agent" -b "$work/csrf-a" -c "$work/csrf-a" "$base/individual.php?pid=I5&action=undo"
+if [ "$(php "$here/pending-changes.php" "$work/site/app/index/test.sqlite" I5)" = 1 ] && no_errors && grep -a -q "post_action('individual.php?pid=I5&amp;ged=sample.ged', 'undo')" "$work/body" \
+  && grep -a -q 'id="post_action_form"' "$work/body"; then result ok "a record's page asked by address to take back its edits does not, and its menu sends a form"
+else result other "a record's page asked by address to take back its edits does not, and its menu sends a form"; fi
+for page in "family.php?famid=F1" "source.php?sid=S1" "hourglass.php?pid=I5" "descendancy.php?pid=I5" "ancestry.php?rootid=I5"; do
+  curl -s -o "$work/body" -A "$agent" -b "$work/csrf-a" -c "$work/csrf-a" "$base/$page&action=undo"
+done
+curl -s -o "$work/body" -A "$agent" -b "$work/csrf-a" -c "$work/csrf-a" --data "action=undo" "$base/individual.php?pid=I5"
+if [ "$(php "$here/pending-changes.php" "$work/site/app/index/test.sqlite" I5)" = 1 ]; then result ok "nor do the charts of that person, nor a form without the session's token"
+else result other "nor do the charts of that person, nor a form without the session's token"; fi
+curl -s -o "$work/body" -A "$agent" -b "$work/csrf-a" -c "$work/csrf-a" --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=undo" "$base/individual.php?pid=I5"
 if [ "$(php "$here/pending-changes.php" "$work/site/app/index/test.sqlite" I5)" = 0 ] && no_errors; then result ok "and it is taken back from the pending changes"
 else result other "and it is taken back from the pending changes"; fi
 

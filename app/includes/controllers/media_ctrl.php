@@ -275,10 +275,10 @@ class MediaControllerRoot extends IndividualController{
 			$menu->addSubmenu($submenu);
 
 			if (PGV_USER_CAN_ACCEPT) {
-				$submenu = new Menu($pgv_lang["undo_all"], encode_url("mediaviewer.php?mid={$this->pid}&action=undo"));
+				$submenu = new Menu($pgv_lang["undo_all"], '#'); $submenu->addOnclick(post_action_onclick("mediaviewer.php?mid={$this->pid}", 'undo')); // YooperGEDView: sent by POST
 				$submenu->addClass("submenuitem$ff", "submenuitem_hover$ff");
 				$menu->addSubmenu($submenu);
-				$submenu = new Menu($pgv_lang["accept_all"], encode_url("mediaviewer.php?mid={$this->pid}&action=accept"));
+				$submenu = new Menu($pgv_lang["accept_all"], '#'); $submenu->addOnclick(post_action_onclick("mediaviewer.php?mid={$this->pid}", 'accept')); // YooperGEDView: sent by POST
 				$submenu->addClass("submenuitem$ff", "submenuitem_hover$ff");
 				$menu->addSubmenu($submenu);
 			}

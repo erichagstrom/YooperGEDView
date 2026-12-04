@@ -408,13 +408,13 @@ class FamilyRoot extends BaseController {
 
 			if (PGV_USER_CAN_ACCEPT) {
 				// edit_fam / accept_all
-				$submenu = new Menu($pgv_lang["undo_all"], encode_url("family.php?famid={$this->famid}&action=undo"));
+				$submenu = new Menu($pgv_lang["undo_all"], '#'); $submenu->addOnclick(post_action_onclick("family.php?famid={$this->famid}", 'undo')); // YooperGEDView: sent by POST
 				if (!empty($PGV_IMAGES["edit_fam"]["small"])) {
 					$submenu->addIcon("{$PGV_IMAGE_DIR}/{$PGV_IMAGES['edit_fam']['small']}");
 				}
 				$submenu->addClass("submenuitem$ff", "submenuitem_hover$ff");
 				$menu->addSubmenu($submenu);
-				$submenu = new Menu($pgv_lang["accept_all"], encode_url("family.php?famid={$this->famid}&action=accept"));
+				$submenu = new Menu($pgv_lang["accept_all"], '#'); $submenu->addOnclick(post_action_onclick("family.php?famid={$this->famid}", 'accept')); // YooperGEDView: sent by POST
 				if (!empty($PGV_IMAGES["edit_fam"]["small"])) {
 					$submenu->addIcon("{$PGV_IMAGE_DIR}/{$PGV_IMAGES['edit_fam']['small']}");
 				}

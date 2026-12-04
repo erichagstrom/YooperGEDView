@@ -241,12 +241,12 @@ class RepositoryControllerRoot extends BaseController {
 			if (PGV_USER_CAN_ACCEPT)
 			{
 				// edit_repository / accept_all
-				$submenu = new Menu($pgv_lang["undo_all"], encode_url("repo.php?rid={$this->rid}&action=undo"));
+				$submenu = new Menu($pgv_lang["undo_all"], '#'); $submenu->addOnclick(post_action_onclick("repo.php?rid={$this->rid}", 'undo')); // YooperGEDView: sent by POST
 				$submenu->addClass("submenuitem$ff", "submenuitem_hover$ff");
 				if (!empty($PGV_IMAGES["edit_repo"]["small"]))
 					$submenu->addIcon("{$PGV_IMAGE_DIR}/{$PGV_IMAGES['edit_repo']['small']}");
 				$menu->addSubmenu($submenu);
-				$submenu = new Menu($pgv_lang['accept_all'], encode_url("repo.php?rid={$this->rid}&action=accept"));
+				$submenu = new Menu($pgv_lang['accept_all'], '#'); $submenu->addOnclick(post_action_onclick("repo.php?rid={$this->rid}", 'accept')); // YooperGEDView: sent by POST
 				if (!empty($PGV_IMAGES["edit_repo"]["small"]))
 					$submenu->addIcon("{$PGV_IMAGE_DIR}/{$PGV_IMAGES['edit_repo']['small']}");
 				$submenu->addClass("submenuitem{$ff}", "submenuitem_hover{$ff}");

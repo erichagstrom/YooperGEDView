@@ -123,7 +123,7 @@ class DescendancyControllerRoot extends BaseController {
 	$pbheight = $bheight+14;
 
 	$this->show_changes=safe_GET('show_changes');
-	$this->action      =safe_GET('action');
+	$this->action      =record_action_asked(safe_GET('action')); // YooperGEDView
 
 	// Validate form variables
 	$this->pid=check_rootid($this->pid);

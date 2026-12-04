@@ -42,7 +42,7 @@ class BaseController {
 	 */
 	function __construct() {
 		$this->view        =safe_GET('view', 'preview');
-		$this->action      =safe_GET('action');
+		$this->action      =record_action_asked(safe_GET('action')); // YooperGEDView
 		$this->show_changes=safe_GET('show_changes', 'no', 'yes')=='yes'; // if not specified, then default to "yes"
 	}
 
