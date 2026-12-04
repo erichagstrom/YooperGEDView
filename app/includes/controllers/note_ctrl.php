@@ -242,12 +242,12 @@ class NoteControllerRoot extends BaseController {
 			if (PGV_USER_CAN_ACCEPT)
 			{
 				// edit_shared note / accept_all
-				$submenu = new Menu($pgv_lang["undo_all"], encode_url("note.php?nid={$this->nid}&action=undo"));
+				$submenu = new Menu($pgv_lang["undo_all"], '#'); $submenu->addOnclick(post_action_onclick("note.php?nid={$this->nid}", 'undo')); // YooperGEDView: sent by POST
 				$submenu->addClass("submenuitem$ff", "submenuitem_hover$ff");
 				if (!empty($PGV_IMAGES["notes"]["small"]))
 					$submenu->addIcon("{$PGV_IMAGE_DIR}/{$PGV_IMAGES['notes']['small']}");
 				$menu->addSubmenu($submenu);
-				$submenu = new Menu($pgv_lang['accept_all'], encode_url("note.php?nid={$this->nid}&action=accept"));
+				$submenu = new Menu($pgv_lang['accept_all'], '#'); $submenu->addOnclick(post_action_onclick("note.php?nid={$this->nid}", 'accept')); // YooperGEDView: sent by POST
 				if (!empty($PGV_IMAGES["notes"]["small"]))
 					$submenu->addIcon("{$PGV_IMAGE_DIR}/{$PGV_IMAGES['notes']['small']}");
 				$submenu->addClass("submenuitem{$ff}", "submenuitem_hover{$ff}");

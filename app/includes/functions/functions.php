@@ -120,6 +120,19 @@ function was_sent_REQUEST($var) {
 function was_sent_POST($var) {
 	return sent_POST($var)!==null;
 }
+/**
+ * YooperGEDView: the action a record's page was asked for.  Accepting or taking back the edits to the record
+ * counts only when a form sent it by POST, which carries the session's token; in an address it is dropped.
+ */
+function record_action_asked($action) {
+	if (in_array(sent_POST('action'), array('accept', 'undo'), true)) {
+		return sent_POST('action');
+	}
+	if ($action==='accept' || $action==='undo') {
+		return null;
+	}
+	return $action;
+}
 function was_sent_GET($var) {
 	return sent_GET($var)!==null;
 }

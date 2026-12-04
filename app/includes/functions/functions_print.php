@@ -647,6 +647,11 @@ function print_footer() {
 	if (!isset($footer_count)) $footer_count = 1;
 	else $footer_count++;
 	echo "<!-- begin footer -->";
+	// YooperGEDView: the form that post_action() in phpgedview.js sends, for a menu entry that changes something.
+	// It is a form in the page so that it goes out with the session's token like every other.
+	if (PGV_USER_ID) {
+		echo '<form id="post_action_form" method="post" action="" style="display:none;"><input type="hidden" name="action" value="" /></form>';
+	}
 	if ($view!="preview") {
 		require $footerfile;
 	} else {
@@ -669,6 +674,14 @@ function print_footer() {
 	}
 	echo linkWebAnalytics();
 	echo '</body></html>';
+}
+
+/**
+ * YooperGEDView: the onclick of a menu entry that sends an action to a page by POST, where there was a link
+ * with the action in its address.
+ */
+function post_action_onclick($url, $action) {
+	return "return post_action('".encode_url($url)."', '".$action."');";
 }
 
 // Page footer for popup/edit windows

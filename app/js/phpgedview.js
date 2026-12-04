@@ -1451,3 +1451,14 @@ function include_js(file) {
 			printlinktwo.style.display="inline";
 		}
 	}
+
+	// YooperGEDView: send an action to a page by POST, with the form the footer of every page holds for it
+	function post_action(url, action) {
+		var form = document.getElementById("post_action_form");
+		if (form) {
+			form.action = url;
+			form.elements["action"].value = action;
+			form.submit();
+		}
+		return false;
+	}

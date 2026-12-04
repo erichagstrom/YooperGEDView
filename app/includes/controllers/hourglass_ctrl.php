@@ -91,7 +91,7 @@ class HourglassControllerRoot extends BaseController {
 		// This is passed as a global.  A parameter would be better...
 		$show_full=$this->show_full;
 
-		if (!empty(sent_REQUEST("action"))) $this->action = sent_REQUEST("action");
+		if (!empty(sent_REQUEST("action"))) $this->action = record_action_asked(sent_REQUEST("action")); // YooperGEDView
 		if (!empty($rootid)) $this->pid = $rootid;
 
 		//-- flip the arrows for RTL languages
