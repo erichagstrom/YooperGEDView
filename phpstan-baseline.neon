@@ -1,0 +1,1327 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Instantiated class FCKeditor not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/blocks/block_htmlplus.php
+
+		-
+			message: '#^Instantiated class FCKeditor not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/blocks/html_block.php
+
+		-
+			message: '#^Undefined variable\: \$pid$#'
+			identifier: variable.undefined
+			count: 1
+			path: app/blocks/login_block.php
+
+		-
+			message: '#^Undefined variable\: \$ctype$#'
+			identifier: variable.undefined
+			count: 1
+			path: app/blocks/review_changes.php
+
+		-
+			message: '#^Class stats referenced with incorrect case\: Stats\.$#'
+			identifier: class.nameCase
+			count: 1
+			path: app/blocks/top10_givnnames.php
+
+		-
+			message: '#^Class Person referenced with incorrect case\: person\.$#'
+			identifier: class.nameCase
+			count: 2
+			path: app/blocks/yahrzeit.php
+
+		-
+			message: '#^Path in require\(\) "\./config\.dist" is not a file or it does not exist\.$#'
+			identifier: require.fileNotFound
+			count: 1
+			path: app/editconfig_help.php
+
+		-
+			message: '#^Instantiated class FCKeditor not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/editnews.php
+
+		-
+			message: '#^Access to an undefined property FeedCreator\:\:\$_timeout\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/includes/classes/class_feedcreator.php
+
+		-
+			message: '#^Access to an undefined property HtmlDescribable\:\:\$description\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/includes/classes/class_feedcreator.php
+
+		-
+			message: '#^Access to an undefined property PIECreator01\:\:\$truncSize\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/includes/classes/class_feedcreator.php
+
+		-
+			message: '#^Method FeedCreator\:\:createFeed\(\) should return string but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: app/includes/classes/class_feedcreator.php
+
+		-
+			message: '#^Static call to instance method FeedCreator\:\:iTrunc\(\)\.$#'
+			identifier: method.staticCall
+			count: 1
+			path: app/includes/classes/class_feedcreator.php
+
+		-
+			message: '#^Function find_person_record invoked with 1 parameter, 2 required\.$#'
+			identifier: arguments.count
+			count: 2
+			path: app/includes/classes/class_geclippings.php
+
+		-
+			message: '#^Function find_source_record invoked with 1 parameter, 2 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: app/includes/classes/class_geclippings.php
+
+		-
+			message: '#^Call to an undefined method GedcomRecord\:\:getAllEvents\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/includes/classes/class_gedcomrecord.php
+
+		-
+			message: '#^Path in require_once\(\) "includes/classes/class_event\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: app/includes/classes/class_gedcomrecord.php
+
+		-
+			message: '#^Path in require_once\(\) "includes/classes/class_family\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: app/includes/classes/class_gedcomrecord.php
+
+		-
+			message: '#^Path in require_once\(\) "includes/classes/class_media\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: app/includes/classes/class_gedcomrecord.php
+
+		-
+			message: '#^Path in require_once\(\) "includes/classes/class_note\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: app/includes/classes/class_gedcomrecord.php
+
+		-
+			message: '#^Path in require_once\(\) "includes/classes/class_person\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: app/includes/classes/class_gedcomrecord.php
+
+		-
+			message: '#^Path in require_once\(\) "includes/classes/class_repository\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: app/includes/classes/class_gedcomrecord.php
+
+		-
+			message: '#^Path in require_once\(\) "includes/classes/class_serviceclient\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: app/includes/classes/class_gedcomrecord.php
+
+		-
+			message: '#^Path in require_once\(\) "includes/classes/class_source\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: app/includes/classes/class_gedcomrecord.php
+
+		-
+			message: '#^Path in require_once\(\) "includes/functions/functions_edit\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: app/includes/classes/class_gedcomrecord.php
+
+		-
+			message: '#^Method Media\:\:setFileProperties\(\) should return nothing but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: app/includes/classes/class_media.php
+
+		-
+			message: '#^Method Person\:\:add_asso_facts\(\) should return records but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: app/includes/classes/class_person.php
+
+		-
+			message: '#^Method Person\:\:add_children_facts\(\) should return records but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: app/includes/classes/class_person.php
+
+		-
+			message: '#^Method Person\:\:add_historical_facts\(\) should return records but return statement is missing\.$#'
+			identifier: return.missing
+			count: 2
+			path: app/includes/classes/class_person.php
+
+		-
+			message: '#^Method Person\:\:add_parents_facts\(\) should return records but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: app/includes/classes/class_person.php
+
+		-
+			message: '#^Method Person\:\:add_spouse_facts\(\) should return records but return statement is missing\.$#'
+			identifier: return.missing
+			count: 2
+			path: app/includes/classes/class_person.php
+
+		-
+			message: '#^Method Person\:\:add_stepsiblings_facts\(\) should return records but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: app/includes/classes/class_person.php
+
+		-
+			message: '#^Undefined variable\: \$currentElement$#'
+			identifier: variable.undefined
+			count: 1
+			path: app/includes/classes/class_reportbase.php
+
+		-
+			message: '#^Undefined variable\: \$desc$#'
+			identifier: variable.undefined
+			count: 1
+			path: app/includes/classes/class_reportbase.php
+
+		-
+			message: '#^Undefined variable\: \$fact$#'
+			identifier: variable.undefined
+			count: 1
+			path: app/includes/classes/class_reportbase.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''BOGOT'' \(''BOGOT'', ''BOGOT''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: app/includes/config_data.php
+
+		-
+			message: '#^Access to an undefined property AncestryControllerRoot\:\:\$ancestry\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/includes/controllers/ancestry_ctrl.php
+
+		-
+			message: '#^Access to an undefined property AncestryControllerRoot\:\:\$hour\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/includes/controllers/ancestry_ctrl.php
+
+		-
+			message: '#^Call to an undefined method AncestryControllerRoot\:\:acceptChanges\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/includes/controllers/ancestry_ctrl.php
+
+		-
+			message: '#^Call to an undefined method AncestryControllerRoot\:\:addFavorite\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/includes/controllers/ancestry_ctrl.php
+
+		-
+			message: '#^Access to an undefined property DescendancyControllerRoot\:\:\$desc\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/includes/controllers/descendancy_ctrl.php
+
+		-
+			message: '#^Call to an undefined method DescendancyControllerRoot\:\:acceptChanges\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/includes/controllers/descendancy_ctrl.php
+
+		-
+			message: '#^Call to an undefined method DescendancyControllerRoot\:\:addFavorite\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/includes/controllers/descendancy_ctrl.php
+
+		-
+			message: '#^Method FamilyRoot\:\:getReportsMenu\(\) should return Menu but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: app/includes/controllers/family_ctrl.php
+
+		-
+			message: '#^Access to an undefined property HourglassControllerRoot\:\:\$hourPerson\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/includes/controllers/hourglass_ctrl.php
+
+		-
+			message: '#^Call to an undefined method HourglassControllerRoot\:\:acceptChanges\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/includes/controllers/hourglass_ctrl.php
+
+		-
+			message: '#^Result of method HourglassControllerRoot\:\:print_descendency\(\) \(void\) is used\.$#'
+			identifier: method.void
+			count: 1
+			path: app/includes/controllers/hourglass_ctrl.php
+
+		-
+			message: '#^Function build_indiv_map not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: app/includes/controllers/individual_ctrl.php
+
+		-
+			message: '#^Function create_indiv_buttons not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: app/includes/controllers/individual_ctrl.php
+
+		-
+			message: '#^Instantiated class ra_functions not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/includes/controllers/individual_ctrl.php
+
+		-
+			message: '#^Method IndividualControllerRoot\:\:canShowGedcomRecord\(\) should return bool but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: app/includes/controllers/individual_ctrl.php
+
+		-
+			message: '#^Method IndividualControllerRoot\:\:getHighlightedObject\(\) should return string but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: app/includes/controllers/individual_ctrl.php
+
+		-
+			message: '#^Method IndividualControllerRoot\:\:printChildrenRows\(\) should return html but return statement is missing\.$#'
+			identifier: return.missing
+			count: 2
+			path: app/includes/controllers/individual_ctrl.php
+
+		-
+			message: '#^Method IndividualControllerRoot\:\:printFamilyHeader\(\) should return html but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: app/includes/controllers/individual_ctrl.php
+
+		-
+			message: '#^Method IndividualControllerRoot\:\:printParentsRows\(\) should return html but return statement is missing\.$#'
+			identifier: return.missing
+			count: 2
+			path: app/includes/controllers/individual_ctrl.php
+
+		-
+			message: '#^Undefined variable\: \$GEDCOM$#'
+			identifier: variable.undefined
+			count: 1
+			path: app/includes/controllers/individual_ctrl.php
+
+		-
+			message: '#^Function addFamily not found\.$#'
+			identifier: function.notFound
+			count: 6
+			path: app/includes/controllers/lifespan_ctrl.php
+
+		-
+			message: '#^Method MediaControllerRoot\:\:canShowGedcomRecord\(\) should return bool but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: app/includes/controllers/media_ctrl.php
+
+		-
+			message: '#^Function adjust_subtree not found\.$#'
+			identifier: function.notFound
+			count: 3
+			path: app/includes/controllers/pedigree_ctrl.php
+
+		-
+			message: '#^Function collapse_tree not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: app/includes/controllers/pedigree_ctrl.php
+
+		-
+			message: '#^Accessing self\:\:\$DB_ENGINE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_0_1.php
+
+		-
+			message: '#^Accessing self\:\:\$UTF8_TABLE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_0_1.php
+
+		-
+			message: '#^Accessing self\:\:\$VARCHAR_TYPE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 2
+			path: app/includes/db_schema/db_schema_0_1.php
+
+		-
+			message: '#^Calling self\:\:exec\(\) outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_0_1.php
+
+		-
+			message: '#^Calling self\:\:table_exists\(\) outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_0_1.php
+
+		-
+			message: '#^Accessing self\:\:\$AUTO_ID_TYPE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 2
+			path: app/includes/db_schema/db_schema_10_11.php
+
+		-
+			message: '#^Accessing self\:\:\$CHAR_TYPE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_10_11.php
+
+		-
+			message: '#^Accessing self\:\:\$COL_FILE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_10_11.php
+
+		-
+			message: '#^Accessing self\:\:\$DB_ENGINE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 2
+			path: app/includes/db_schema/db_schema_10_11.php
+
+		-
+			message: '#^Accessing self\:\:\$ID_TYPE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_10_11.php
+
+		-
+			message: '#^Accessing self\:\:\$INT1_TYPE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 4
+			path: app/includes/db_schema/db_schema_10_11.php
+
+		-
+			message: '#^Accessing self\:\:\$UTF8_TABLE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 2
+			path: app/includes/db_schema/db_schema_10_11.php
+
+		-
+			message: '#^Accessing self\:\:\$VARCHAR_TYPE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 2
+			path: app/includes/db_schema/db_schema_10_11.php
+
+		-
+			message: '#^Calling self\:\:exec\(\) outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 4
+			path: app/includes/db_schema/db_schema_10_11.php
+
+		-
+			message: '#^Calling self\:\:table_exists\(\) outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 2
+			path: app/includes/db_schema/db_schema_10_11.php
+
+		-
+			message: '#^Accessing self\:\:\$AUTO_ID_TYPE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 2
+			path: app/includes/db_schema/db_schema_11_12.php
+
+		-
+			message: '#^Accessing self\:\:\$COL_FILE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 2
+			path: app/includes/db_schema/db_schema_11_12.php
+
+		-
+			message: '#^Accessing self\:\:\$DB_ENGINE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 5
+			path: app/includes/db_schema/db_schema_11_12.php
+
+		-
+			message: '#^Accessing self\:\:\$ID_TYPE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 2
+			path: app/includes/db_schema/db_schema_11_12.php
+
+		-
+			message: '#^Accessing self\:\:\$UTF8_TABLE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 5
+			path: app/includes/db_schema/db_schema_11_12.php
+
+		-
+			message: '#^Accessing self\:\:\$VARCHAR_TYPE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 9
+			path: app/includes/db_schema/db_schema_11_12.php
+
+		-
+			message: '#^Calling self\:\:exec\(\) outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 7
+			path: app/includes/db_schema/db_schema_11_12.php
+
+		-
+			message: '#^Calling self\:\:prepare\(\) outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_11_12.php
+
+		-
+			message: '#^Calling self\:\:table_exists\(\) outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 5
+			path: app/includes/db_schema/db_schema_11_12.php
+
+		-
+			message: '#^Accessing self\:\:\$DB_ENGINE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_12_13.php
+
+		-
+			message: '#^Accessing self\:\:\$ID_TYPE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_12_13.php
+
+		-
+			message: '#^Accessing self\:\:\$INT4_TYPE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_12_13.php
+
+		-
+			message: '#^Accessing self\:\:\$UTF8_TABLE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_12_13.php
+
+		-
+			message: '#^Accessing self\:\:\$VARCHAR_TYPE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 2
+			path: app/includes/db_schema/db_schema_12_13.php
+
+		-
+			message: '#^Calling self\:\:exec\(\) outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_12_13.php
+
+		-
+			message: '#^Calling self\:\:table_exists\(\) outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_12_13.php
+
+		-
+			message: '#^Accessing self\:\:\$DB_ENGINE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_13_14.php
+
+		-
+			message: '#^Accessing self\:\:\$UTF8_TABLE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_13_14.php
+
+		-
+			message: '#^Accessing self\:\:\$VARCHAR_TYPE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 3
+			path: app/includes/db_schema/db_schema_13_14.php
+
+		-
+			message: '#^Calling self\:\:exec\(\) outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_13_14.php
+
+		-
+			message: '#^Calling self\:\:table_exists\(\) outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_13_14.php
+
+		-
+			message: '#^Accessing self\:\:\$AUTO_ID_TYPE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_14_15.php
+
+		-
+			message: '#^Accessing self\:\:\$DB_ENGINE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_14_15.php
+
+		-
+			message: '#^Accessing self\:\:\$INT1_TYPE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_14_15.php
+
+		-
+			message: '#^Accessing self\:\:\$INT4_TYPE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_14_15.php
+
+		-
+			message: '#^Accessing self\:\:\$UTF8_TABLE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_14_15.php
+
+		-
+			message: '#^Accessing self\:\:\$VARCHAR_TYPE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 2
+			path: app/includes/db_schema/db_schema_14_15.php
+
+		-
+			message: '#^Calling self\:\:exec\(\) outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 3
+			path: app/includes/db_schema/db_schema_14_15.php
+
+		-
+			message: '#^Calling self\:\:table_exists\(\) outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_14_15.php
+
+		-
+			message: '#^Accessing self\:\:\$DB_ENGINE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_15_16.php
+
+		-
+			message: '#^Accessing self\:\:\$ID_TYPE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_15_16.php
+
+		-
+			message: '#^Accessing self\:\:\$INT4_TYPE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_15_16.php
+
+		-
+			message: '#^Accessing self\:\:\$UTF8_TABLE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_15_16.php
+
+		-
+			message: '#^Accessing self\:\:\$VARCHAR_TYPE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_15_16.php
+
+		-
+			message: '#^Calling self\:\:exec\(\) outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 2
+			path: app/includes/db_schema/db_schema_15_16.php
+
+		-
+			message: '#^Calling self\:\:table_exists\(\) outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_15_16.php
+
+		-
+			message: '#^Accessing self\:\:\$COL_FILE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_16_17.php
+
+		-
+			message: '#^Accessing self\:\:\$DB_ENGINE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_16_17.php
+
+		-
+			message: '#^Accessing self\:\:\$TEXT_TYPE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_16_17.php
+
+		-
+			message: '#^Accessing self\:\:\$UTF8_TABLE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_16_17.php
+
+		-
+			message: '#^Calling self\:\:exec\(\) outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_16_17.php
+
+		-
+			message: '#^Calling self\:\:table_exists\(\) outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_16_17.php
+
+		-
+			message: '#^Accessing self\:\:\$COL_FILE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_17_18.php
+
+		-
+			message: '#^Accessing self\:\:\$DB_ENGINE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_17_18.php
+
+		-
+			message: '#^Accessing self\:\:\$LONGTEXT_TYPE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_17_18.php
+
+		-
+			message: '#^Accessing self\:\:\$UTF8_TABLE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_17_18.php
+
+		-
+			message: '#^Calling self\:\:exec\(\) outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_17_18.php
+
+		-
+			message: '#^Calling self\:\:table_exists\(\) outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_17_18.php
+
+		-
+			message: '#^Accessing self\:\:\$AUTO_ID_TYPE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_18_19.php
+
+		-
+			message: '#^Accessing self\:\:\$DB_ENGINE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_18_19.php
+
+		-
+			message: '#^Accessing self\:\:\$INT4_TYPE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_18_19.php
+
+		-
+			message: '#^Accessing self\:\:\$UTF8_TABLE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_18_19.php
+
+		-
+			message: '#^Accessing self\:\:\$VARCHAR_TYPE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 3
+			path: app/includes/db_schema/db_schema_18_19.php
+
+		-
+			message: '#^Calling self\:\:exec\(\) outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 2
+			path: app/includes/db_schema/db_schema_18_19.php
+
+		-
+			message: '#^Calling self\:\:table_exists\(\) outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_18_19.php
+
+		-
+			message: '#^Accessing self\:\:\$AUTO_ID_TYPE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_19_20.php
+
+		-
+			message: '#^Accessing self\:\:\$DB_ENGINE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_19_20.php
+
+		-
+			message: '#^Accessing self\:\:\$LONGTEXT_TYPE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_19_20.php
+
+		-
+			message: '#^Accessing self\:\:\$UTF8_TABLE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_19_20.php
+
+		-
+			message: '#^Accessing self\:\:\$VARCHAR_TYPE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_19_20.php
+
+		-
+			message: '#^Calling self\:\:exec\(\) outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_19_20.php
+
+		-
+			message: '#^Calling self\:\:table_exists\(\) outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_19_20.php
+
+		-
+			message: '#^Accessing self\:\:\$COL_TAG outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_1_2.php
+
+		-
+			message: '#^Accessing self\:\:\$COL_XREF outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_1_2.php
+
+		-
+			message: '#^Accessing self\:\:\$DB_ENGINE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 5
+			path: app/includes/db_schema/db_schema_1_2.php
+
+		-
+			message: '#^Accessing self\:\:\$INT4_TYPE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 8
+			path: app/includes/db_schema/db_schema_1_2.php
+
+		-
+			message: '#^Accessing self\:\:\$TEXT_TYPE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 6
+			path: app/includes/db_schema/db_schema_1_2.php
+
+		-
+			message: '#^Accessing self\:\:\$UTF8_TABLE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 5
+			path: app/includes/db_schema/db_schema_1_2.php
+
+		-
+			message: '#^Accessing self\:\:\$VARCHAR_TYPE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 17
+			path: app/includes/db_schema/db_schema_1_2.php
+
+		-
+			message: '#^Calling self\:\:column_exists\(\) outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 4
+			path: app/includes/db_schema/db_schema_1_2.php
+
+		-
+			message: '#^Calling self\:\:exec\(\) outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 16
+			path: app/includes/db_schema/db_schema_1_2.php
+
+		-
+			message: '#^Calling self\:\:table_exists\(\) outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 7
+			path: app/includes/db_schema/db_schema_1_2.php
+
+		-
+			message: '#^Accessing self\:\:\$AUTO_ID_TYPE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_20_21.php
+
+		-
+			message: '#^Accessing self\:\:\$DB_ENGINE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_20_21.php
+
+		-
+			message: '#^Accessing self\:\:\$INT4_TYPE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_20_21.php
+
+		-
+			message: '#^Accessing self\:\:\$UTF8_TABLE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_20_21.php
+
+		-
+			message: '#^Accessing self\:\:\$VARCHAR_TYPE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_20_21.php
+
+		-
+			message: '#^Calling self\:\:exec\(\) outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 3
+			path: app/includes/db_schema/db_schema_20_21.php
+
+		-
+			message: '#^Calling self\:\:table_exists\(\) outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_20_21.php
+
+		-
+			message: '#^Accessing self\:\:\$CHAR_TYPE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 4
+			path: app/includes/db_schema/db_schema_2_3.php
+
+		-
+			message: '#^Accessing self\:\:\$COL_CAL outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_2_3.php
+
+		-
+			message: '#^Accessing self\:\:\$COL_DAY outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_2_3.php
+
+		-
+			message: '#^Accessing self\:\:\$COL_FILE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 12
+			path: app/includes/db_schema/db_schema_2_3.php
+
+		-
+			message: '#^Accessing self\:\:\$COL_JD outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 4
+			path: app/includes/db_schema/db_schema_2_3.php
+
+		-
+			message: '#^Accessing self\:\:\$COL_MON outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 2
+			path: app/includes/db_schema/db_schema_2_3.php
+
+		-
+			message: '#^Accessing self\:\:\$COL_TAG outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 4
+			path: app/includes/db_schema/db_schema_2_3.php
+
+		-
+			message: '#^Accessing self\:\:\$COL_XREF outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 17
+			path: app/includes/db_schema/db_schema_2_3.php
+
+		-
+			message: '#^Accessing self\:\:\$COL_YEAR outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_2_3.php
+
+		-
+			message: '#^Accessing self\:\:\$DB_ENGINE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 13
+			path: app/includes/db_schema/db_schema_2_3.php
+
+		-
+			message: '#^Accessing self\:\:\$INT4_TYPE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 13
+			path: app/includes/db_schema/db_schema_2_3.php
+
+		-
+			message: '#^Accessing self\:\:\$LONGTEXT_TYPE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 6
+			path: app/includes/db_schema/db_schema_2_3.php
+
+		-
+			message: '#^Accessing self\:\:\$TEXT_TYPE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 5
+			path: app/includes/db_schema/db_schema_2_3.php
+
+		-
+			message: '#^Accessing self\:\:\$UTF8_TABLE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 13
+			path: app/includes/db_schema/db_schema_2_3.php
+
+		-
+			message: '#^Accessing self\:\:\$VARCHAR_TYPE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 17
+			path: app/includes/db_schema/db_schema_2_3.php
+
+		-
+			message: '#^Calling self\:\:column_exists\(\) outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 26
+			path: app/includes/db_schema/db_schema_2_3.php
+
+		-
+			message: '#^Calling self\:\:exec\(\) outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 77
+			path: app/includes/db_schema/db_schema_2_3.php
+
+		-
+			message: '#^Calling self\:\:table_exists\(\) outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 20
+			path: app/includes/db_schema/db_schema_2_3.php
+
+		-
+			message: '#^Accessing self\:\:\$CHAR_TYPE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_3_4.php
+
+		-
+			message: '#^Accessing self\:\:\$COL_CAL outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_3_4.php
+
+		-
+			message: '#^Accessing self\:\:\$COL_DAY outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_3_4.php
+
+		-
+			message: '#^Accessing self\:\:\$COL_FILE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_3_4.php
+
+		-
+			message: '#^Accessing self\:\:\$COL_JD outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 2
+			path: app/includes/db_schema/db_schema_3_4.php
+
+		-
+			message: '#^Accessing self\:\:\$COL_MON outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_3_4.php
+
+		-
+			message: '#^Accessing self\:\:\$COL_TAG outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_3_4.php
+
+		-
+			message: '#^Accessing self\:\:\$COL_XREF outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_3_4.php
+
+		-
+			message: '#^Accessing self\:\:\$COL_YEAR outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_3_4.php
+
+		-
+			message: '#^Calling self\:\:column_exists\(\) outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_3_4.php
+
+		-
+			message: '#^Calling self\:\:exec\(\) outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 11
+			path: app/includes/db_schema/db_schema_3_4.php
+
+		-
+			message: '#^Accessing self\:\:\$COL_FILE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_4_5.php
+
+		-
+			message: '#^Accessing self\:\:\$COL_XREF outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 2
+			path: app/includes/db_schema/db_schema_4_5.php
+
+		-
+			message: '#^Calling self\:\:exec\(\) outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 3
+			path: app/includes/db_schema/db_schema_4_5.php
+
+		-
+			message: '#^Accessing self\:\:\$COL_FILE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_5_6.php
+
+		-
+			message: '#^Accessing self\:\:\$COL_XREF outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_5_6.php
+
+		-
+			message: '#^Calling self\:\:exec\(\) outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 2
+			path: app/includes/db_schema/db_schema_5_6.php
+
+		-
+			message: '#^Accessing self\:\:\$COL_FILE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_6_7.php
+
+		-
+			message: '#^Accessing self\:\:\$COL_XREF outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 1
+			path: app/includes/db_schema/db_schema_6_7.php
+
+		-
+			message: '#^Calling self\:\:exec\(\) outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 2
+			path: app/includes/db_schema/db_schema_6_7.php
+
+		-
+			message: '#^Accessing self\:\:\$COL_FILE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 2
+			path: app/includes/db_schema/db_schema_7_8.php
+
+		-
+			message: '#^Accessing self\:\:\$COL_XREF outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 2
+			path: app/includes/db_schema/db_schema_7_8.php
+
+		-
+			message: '#^Calling self\:\:exec\(\) outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 4
+			path: app/includes/db_schema/db_schema_7_8.php
+
+		-
+			message: '#^Accessing self\:\:\$COL_FILE outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 5
+			path: app/includes/db_schema/db_schema_8_9.php
+
+		-
+			message: '#^Accessing self\:\:\$COL_TAG outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 2
+			path: app/includes/db_schema/db_schema_8_9.php
+
+		-
+			message: '#^Accessing self\:\:\$COL_XREF outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 5
+			path: app/includes/db_schema/db_schema_8_9.php
+
+		-
+			message: '#^Calling self\:\:exec\(\) outside of class scope\.$#'
+			identifier: outOfClass.self
+			count: 12
+			path: app/includes/db_schema/db_schema_8_9.php
+
+		-
+			message: '#^Undefined variable\: \$UTF8_textleft$#'
+			identifier: variable.undefined
+			count: 1
+			path: app/includes/functions/functions_UTF8.php
+
+		-
+			message: '#^Function unlinkMedia\(\) should return bool but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: app/includes/functions/functions_edit.php
+
+		-
+			message: '#^Result of function debug_print_backtrace \(void\) is used\.$#'
+			identifier: function.void
+			count: 1
+			path: app/includes/functions/functions_edit.php
+
+		-
+			message: '#^Undefined variable\: \$j$#'
+			identifier: variable.undefined
+			count: 1
+			path: app/includes/functions/functions_media_reorder.php
+
+		-
+			message: '#^Undefined variable\: \$row$#'
+			identifier: variable.undefined
+			count: 1
+			path: app/includes/functions/functions_media_reorder.php
+
+		-
+			message: '#^Function picture_clip not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: app/includes/functions/functions_mediadb.php
+
+		-
+			message: '#^Undefined variable\: \$pid$#'
+			identifier: variable.undefined
+			count: 1
+			path: app/includes/functions/functions_mediadb.php
+
+		-
+			message: '#^Undefined variable\: \$factarray$#'
+			identifier: variable.undefined
+			count: 3
+			path: app/includes/functions/functions_print.php
+
+		-
+			message: '#^Undefined variable\: \$whichID$#'
+			identifier: variable.undefined
+			count: 2
+			path: app/includes/functions/functions_print.php
+
+		-
+			message: '#^Inner named functions are not supported by PHPStan\. Consider refactoring to an anonymous function, class method, or a top\-level\-defined function\. See issue \#165 \(https\://github\.com/phpstan/phpstan/issues/165\) for more details\.$#'
+			identifier: function.inner
+			count: 1
+			path: app/includes/functions/functions_rss.php
+
+		-
+			message: '#^Undefined variable\: \$filename$#'
+			identifier: variable.undefined
+			count: 1
+			path: app/includes/functions/functions_rss.php
+
+		-
+			message: '#^File ends with a trailing whitespace\. This may cause problems when running the code in the web browser\. Remove the closing \?\> mark or remove the whitespace\.$#'
+			identifier: whitespace.fileEnd
+			count: 1
+			path: app/includes/media_reorder.php
+
+		-
+			message: '#^Path in require\(\) "includes/media_reorder_count\.php" is not a file or it does not exist\.$#'
+			identifier: require.fileNotFound
+			count: 1
+			path: app/includes/media_tab_head.php
+
+		-
+			message: '#^Path in require\(\) "privacy\.php" is not a file or it does not exist\.$#'
+			identifier: require.fileNotFound
+			count: 1
+			path: app/includes/session.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''Σ'' \("Σ", "Σ"\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: app/includes/specialchars.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''Ϊ'' \("Ϊ", "Ϊ"\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: app/includes/specialchars.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''Ϋ'' \("Ϋ", "Ϋ"\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: app/includes/specialchars.php
+
+		-
+			message: '#^File ends with a trailing whitespace\. This may cause problems when running the code in the web browser\. Remove the closing \?\> mark or remove the whitespace\.$#'
+			identifier: whitespace.fileEnd
+			count: 1
+			path: app/mediaviewer.php
+
+		-
+			message: '#^Function create_map not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: app/placelist.php
+
+		-
+			message: '#^Function map_scripts not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: app/placelist.php
+
+		-
+			message: '#^Undefined variable\: \$controller$#'
+			identifier: variable.undefined
+			count: 1
+			path: app/search.php
+
+		-
+			message: '#^Instantiated class ra_functions not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/source.php
