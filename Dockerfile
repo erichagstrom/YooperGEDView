@@ -1,10 +1,10 @@
 # YooperGEDView on the official PHP 8.3 image. Development status: see docs/ROADMAP.md before exposing this anywhere.
-FROM composer:2 AS libraries
+FROM composer:2@sha256:5b2137f112f939a92788ceb5e55f54859d9dbf467a44037cf7760bdda949f365 AS libraries
 WORKDIR /build
 COPY composer.json composer.lock ./
 RUN composer install --no-dev --no-interaction --no-progress --ignore-platform-reqs
 
-FROM php:8.3-apache
+FROM php:8.3-apache@sha256:28e8ffe3a7265b554113c252d42f1367edcc7f2d4d925f87c31b8529e1e58fcd
 RUN apt-get update \
  && apt-get install -y --no-install-recommends libfreetype6-dev libjpeg62-turbo-dev libpng-dev libzip-dev \
  && docker-php-ext-configure gd --with-freetype --with-jpeg \

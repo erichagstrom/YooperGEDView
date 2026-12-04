@@ -14,7 +14,7 @@ jobs:
     # lives as long as this job and holds made-up data only, so its password is no secret.
     services:
       mariadb:
-        image: mariadb:11.4
+        image: mariadb:11.4@sha256:221c31c85c2243416cd7067326bc803694243bcf1d1edd3e655bee3e3124a476
         env:
           MARIADB_DATABASE: yooper_test
           MARIADB_USER: yooper_test

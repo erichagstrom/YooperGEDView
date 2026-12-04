@@ -1,0 +1,23 @@
+# The base images are pinned by digest (Dockerfile, the compose files), so that a build today and a build next
+# month start from the same bytes. A pin that nobody moves goes without the images' security fixes: this asks
+# GitHub to open a pull request when a pinned image, a Composer package or a workflow action has a newer version.
+# The checks run on each as on any pull request. The image of the database in .github/workflows/checks.yml is
+# not covered and is moved by hand, together with the one in compose.yaml.
+version: 2
+updates:
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker-compose
+    directories: ["/", "/tests/reference"]
+    schedule:
+      interval: weekly
+  - package-ecosystem: composer
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
