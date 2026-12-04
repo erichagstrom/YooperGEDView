@@ -568,21 +568,21 @@ function print_header($title, $head="", $use_alternate_styles=true) {
 	$javascript .= 'function delete_record(pid, linenum, mediaid) {
 		if (!mediaid) mediaid="";
 		if (confirm(\''.$pgv_lang["check_delete"].'\')) {
-			window.open(\'edit_interface.php?action=delete&pid=\'+pid+\'&linenum=\'+linenum+\'&mediaid=\'+mediaid+"&"+sessionname+"="+sessionid, \'_blank\', \'top=50, left=50, width=600, height=500, resizable=1, scrollbars=1\');
+			post_action_window(\'edit_interface.php?pid=\'+pid+\'&linenum=\'+linenum+\'&mediaid=\'+mediaid+"&"+sessionname+"="+sessionid, \'delete\', \'top=50, left=50, width=600, height=500, resizable=1, scrollbars=1\');
 		}
 		return false;
 	}
 
 	function deleteperson(pid) {
 		if (confirm(\''.$pgv_lang["confirm_delete_person"].'\')) {
-			window.open(\'edit_interface.php?action=deleteperson&pid=\'+pid+"&"+sessionname+"="+sessionid, \'_blank\', \'top=50, left=50, width=600, height=500, resizable=1, scrollbars=1\');
+			post_action_window(\'edit_interface.php?pid=\'+pid+"&"+sessionname+"="+sessionid, \'deleteperson\', \'top=50, left=50, width=600, height=500, resizable=1, scrollbars=1\');
 		}
 		return false;
 	}
 
 	function deleterepository(pid) {
 		if (confirm(\''.$pgv_lang["confirm_delete_repo"].'\')) {
-			window.open(\'edit_interface.php?action=deleterepo&pid=\'+pid+"&"+sessionname+"="+sessionid, \'_blank\', \'top=50, left=50, width=600, height=500, resizable=1, scrollbars=1\');
+			post_action_window(\'edit_interface.php?pid=\'+pid+"&"+sessionname+"="+sessionid, \'deleterepo\', \'top=50, left=50, width=600, height=500, resizable=1, scrollbars=1\');
 		}
 		return false;
 	}
@@ -687,6 +687,11 @@ function post_action_onclick($url, $action) {
 // Page footer for popup/edit windows
 function print_simple_footer() {
 	global $SHOW_STATS;
+
+	// YooperGEDView: the form that post_action() sends, as in print_footer()
+	if (PGV_USER_ID) {
+		echo '<form id="post_action_form" method="post" action="" style="display:none;"><input type="hidden" name="action" value="" /></form>';
+	}
 
 	if ($SHOW_STATS || PGV_DEBUG) {
 		echo execution_stats();

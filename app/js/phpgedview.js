@@ -340,7 +340,7 @@ function addClipboardRecord(pid, fact) {
 	factfield = document.getElementById(fact);
 	if (factfield) {
 		factvalue = factfield.options[factfield.selectedIndex].value;
-		window.open('edit_interface.php?action=paste&pid='+pid+'&fact='+factvalue.substr(10)+"&"+sessionname+"="+sessionid+"&accesstime="+accesstime, '_blank', 'top=50,left=50,width=600,height=500,resizable=1,scrollbars=1');
+		post_action_window('edit_interface.php?pid='+pid+'&fact='+factvalue.substr(10)+"&"+sessionname+"="+sessionid+"&accesstime="+accesstime, 'paste', 'top=50,left=50,width=600,height=500,resizable=1,scrollbars=1');
 	}
 	return false;
 }
@@ -441,17 +441,17 @@ function delete_message(id) {
 }
 
 function delete_family(famid) {
-	window.open('edit_interface.php?famid='+famid+"&"+sessionname+"="+sessionid+"&accesstime="+accesstime+"&action=deletefamily", '_blank', 'top=50,left=50,width=600,height=500,resizable=1,scrollbars=1');
+	post_action_window('edit_interface.php?famid='+famid+"&"+sessionname+"="+sessionid+"&accesstime="+accesstime, 'deletefamily', 'top=50,left=50,width=600,height=500,resizable=1,scrollbars=1');
 	return false;
 }
 
 function deletesource(pid) {
-	 window.open('edit_interface.php?action=deletesource&pid='+pid+"&"+sessionname+"="+sessionid+"&accesstime="+accesstime, '_blank', 'top=50,left=50,width=600,height=500,resizable=1,scrollbars=1');
+	 post_action_window('edit_interface.php?pid='+pid+"&"+sessionname+"="+sessionid+"&accesstime="+accesstime, 'deletesource', 'top=50,left=50,width=600,height=500,resizable=1,scrollbars=1');
 	 return false;
 }
 
 function deletenote(pid) {
-	 window.open('edit_interface.php?action=deletenote&pid='+pid+"&"+sessionname+"="+sessionid+"&accesstime="+accesstime, '_blank', 'top=50,left=50,width=600,height=500,resizable=1,scrollbars=1');
+	 post_action_window('edit_interface.php?pid='+pid+"&"+sessionname+"="+sessionid+"&accesstime="+accesstime, 'deletenote', 'top=50,left=50,width=600,height=500,resizable=1,scrollbars=1');
 	 return false;
 }
 
@@ -1450,6 +1450,19 @@ function include_js(file) {
 			printlink.style.display="inline";
 			printlinktwo.style.display="inline";
 		}
+	}
+
+	// YooperGEDView: the same, into a new window: for what the editing window does without asking anything more
+	function post_action_window(url, action, features) {
+		var form = document.getElementById("post_action_form");
+		if (form) {
+			var name = "pgv_post_" + (new Date()).getTime();
+			window.open("", name, features);
+			form.target = name;
+			post_action(url, action);
+			form.target = "";
+		}
+		return false;
 	}
 
 	// YooperGEDView: send an action to a page by POST, with the form the footer of every page holds for it
