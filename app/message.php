@@ -89,7 +89,21 @@ if (($action=="send")&&(isset($_SESSION["good_to_send"]))&&($_SESSION["good_to_s
 		AddToLog('Invalid page referer while trying to send a message.  Possible spam attack.');
 		$action="compose";
 	}
-	if ($action!="compose") {
+	// YooperGEDView: a visitor who has not signed in gets a few messages an hour, and all such visitors together
+	// a number a day. Each one is mail to the tree's contact, sent by the site; PhpGedView had no limit.
+	if ($action!="compose" && !PGV_USER_ID) {
+		$visitor_messages=new \YooperGEDView\Security\VisitorMessageLimit(new \YooperGEDView\Security\VisitorMessageRepository(PGV_DB::getPDO(), $TBLPREFIX));
+		$visitor_address=isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '';
+		if ($visitor_messages->isReached($visitor_address, time())) {
+			print "<center><br /><span class=\"error\">".$pgv_lang["too_many_messages"]."</span>\n";
+			print "<br /><br /></center>";
+			AddToLog('A message from a visitor was refused: the limit on such messages is reached.');
+			$action="refused";
+		} else {
+			$visitor_messages->record($visitor_address, time());
+		}
+	}
+	if ($action=="send") {
 		$bulkMail = false;
 		$toarray = array($to);
 		if ($to == "all") {

@@ -898,9 +898,20 @@ why, and what the alternative was.
        server ask for any name. It is now checked by its form (`FILTER_VALIDATE_EMAIL`) and nothing is looked up.
      - What was typed went back into the form as HTML. It goes back as text.
 
-     *Not done:* nothing limits how many messages a visitor sends to the contact; a limit at the proxy in
-     front of the site is the stopgap. The page's "delete" action reads a variable nothing sets and deletes
+     *Not done:* (the limit on a visitor's messages came with 126.) The page's "delete" action reads a variable nothing sets and deletes
      nothing; it is left as it is. Other pages that print what was sent have not been read for this.
+126. **A visitor who has not signed in can send a few messages, not any number.** Each is mail to the tree's
+     contact, sent by the site under its own name, so the page could be used to fill an inbox and to get the
+     site's mail refused elsewhere. Counted in a table of their own (`visitor_message`, schema 21: an address
+     and a time, not the message): three an hour from one address, and twenty a day from all such visitors
+     together, so that many addresses cannot do what one may not. A message is counted when it is about to be
+     sent; one refused for another reason is not. Past the limit the page says so and shows no form. Rows
+     older than a day are deleted as new ones are written. Signed-in users are not limited: they are known,
+     and an administrator can remove one.
+
+     *Not done:* the two numbers are fixed in the program, not choices of the site. Counting and writing are
+     two steps, so requests arriving together can pass the limit by one or two. A visitor behind an address
+     shared with others (a mobile network) shares its three. Every refusal is a line in the site's log.
 
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
