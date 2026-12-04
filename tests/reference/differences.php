@@ -41,6 +41,12 @@ return [
     ['side' => 'new', 'page' => '~^media\.php~', 'line' => '~^\[Move to (standard|protected)\]$~',
         'why' => 'The other half of the same: with the protected folder always in use, the media page offers to move a folder\'s files into it or out of it. PhpGedView shows these links when its media firewall is switched on.'],
 
+    ['side' => 'new', 'page' => '~^checks\.php~', 'line' => '~~',
+        'why' => 'The page that lists what in the tree looks like a mistake is new.'],
+    ['side' => 'old', 'page' => '~^checks\.php~', 'line' => '~~',
+        'why' => 'The same: PhpGedView has no such page, and its web server says so.'],
+    ['side' => 'new', 'line' => '~^Check the tree$~',
+        'why' => 'The menu of a signed-in user who can edit leads to that page.'],
     ['side' => 'new', 'page' => '~^twofactor\.php~', 'line' => '~~',
         'why' => 'The page on which a user turns one-time codes at sign-in on and off is new.'],
     ['side' => 'old', 'page' => '~^twofactor\.php~', 'line' => '~~',

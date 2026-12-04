@@ -530,6 +530,16 @@ while read -r verdict what; do
   if [ "$verdict" = ok ] && no_errors; then result ok "user administration: $what"; else result other "user administration: $what"; fi
 done < <(php "$here/user-admin.php" "$base" "test-admin-password")
 
+# What in the tree looks like a mistake, on a page for those who can edit it.
+expect admin "checks.php" has "Check the tree"
+expect admin "checks.php" has "Father under 13 when the child was born (1)"
+expect admin "checks.php" has "(I11), aged -9"
+expect admin "checks.php" has "No date of birth or christening (3)"
+expect admin "index.php" has 'checks.php'
+went=$(followed visitor checks.php)
+if [ "$went" = "200 $base/login.php?url=checks.php" ]; then result ok "a visitor who asks for the checks is sent to sign in"
+else result other "a visitor who asks for the checks is sent to sign in: $went"; fi
+
 # What the site keeps as one value in a column (the settings of a home page block, a FAQ entry) is JSON.
 # PhpGedView kept it in PHP's own format and read it with unserialize(), which makes whatever objects the text
 # describes. Values a moved site still holds in that format are read by a reader that knows no objects.
