@@ -61,8 +61,9 @@ only other place to take the address from is the request, and a request can name
 ## Two-step sign-in
 Each user can turn on one-time codes for their own account (the link is on their account page): signing in
 then takes the password and a six-digit code from an authenticator app (TOTP). The page shows the key as a
-picture drawn by the site itself and as text. A user who loses the phone is helped on the server:
-`bin/yooper two-factor-off <user-name>` turns it off and signs them out everywhere.
+picture drawn by the site itself and as text. Turning it on also shows ten codes to keep on paper: each signs
+the user in once in place of a code from the app, for the day the phone is lost. A user with neither is helped
+on the server: `bin/yooper two-factor-off <user-name>` turns it off and signs them out everywhere.
 
 ## Outgoing mail
 The site mails password links and messages between users through an SMTP server. The container image has no

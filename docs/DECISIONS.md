@@ -991,6 +991,24 @@ why, and what the alternative was.
        `tests/fixtures/privacy.txt` stay that release's: the privacy test sets the level back before each
        round of questions. The smoke test checks the new start on its own.
 
+132. **Turning two-step sign-in on gives the user ten codes to keep on paper.** Without them a lost or broken
+     phone locks the user out until someone with a shell on the server runs `bin/yooper two-factor-off`, and on
+     a family site that someone is the person locked out.
+     - Ten codes of ten digits, shown once, on the page that confirms it is on. Each is taken wherever a
+       code from the app is (signing in, turning it off) and works once. Digits, so that the field and what a
+       phone's keyboard offers for it stay as they are; six digits are a code from the app, ten a paper one.
+     - The site keeps a SHA-256 hash of each (`YooperGEDView\Security\RecoveryCodes`, user setting
+       `totp_recovery`). The codes are random, so a slow password hash would add nothing; and whoever reads
+       the database has the key of the app beside them anyway.
+     - A wrong one counts as a failed sign-in, as a wrong code from the app does. Ten among ten thousand
+       million leaves nothing to guess at within what the limit on sign-ins allows.
+     - Turning it off checks the password before the code, so that a right code is spent only when it does
+       something.
+
+     *Not done:* new codes without turning it off and on again; a warning when few are left (the page says
+     how many are). The smoke test signs in with a paper code; turning it off with one goes through the same
+     function and is not tested on the page.
+
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
   the media firewall is switched on for the tree. The container image does not run PHP in that folder; another
