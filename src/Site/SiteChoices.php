@@ -6,8 +6,8 @@ namespace YooperGEDView\Site;
 
 /**
  * What an administrator may choose for the whole site, on a page: whether members pick their own theme and
- * switch between trees, how long an idle session lasts, how often a new log file is started, and how
- * messages are kept and addressed. PhpGedView kept these in `config.php`, which its settings page rewrote.
+ * switch between trees, how long an idle session lasts, how often a new log file is started, how
+ * messages are kept and addressed, and whether administrators must use two-step sign-in. PhpGedView kept these in `config.php`, which its settings page rewrote.
  *
  * Where the site runs (database, address, mail server) is not here: that comes from the environment
  * (SiteSettings).
@@ -32,6 +32,7 @@ final readonly class SiteChoices
         'PGV_STORE_MESSAGES' => '1',
         'PGV_SIMPLE_MAIL' => '1',
         'PGV_SMTP_FROM_NAME' => '',
+        'REQUIRE_ADMIN_TWO_STEP' => '0',
     ];
 
     private function __construct(
@@ -42,6 +43,7 @@ final readonly class SiteChoices
         public bool $messagesAreKept,
         public bool $mailShowsAddressOnly,
         public string $senderName,
+        public bool $administratorsNeedTwoStep,
     ) {}
 
     public static function defaults(): self
@@ -93,6 +95,7 @@ final readonly class SiteChoices
             self::yesOrNo('PGV_STORE_MESSAGES', $values['PGV_STORE_MESSAGES']),
             self::yesOrNo('PGV_SIMPLE_MAIL', $values['PGV_SIMPLE_MAIL']),
             $sender,
+            self::yesOrNo('REQUIRE_ADMIN_TWO_STEP', $values['REQUIRE_ADMIN_TWO_STEP']),
         );
     }
 
@@ -111,6 +114,7 @@ final readonly class SiteChoices
             'PGV_STORE_MESSAGES' => $this->messagesAreKept ? '1' : '0',
             'PGV_SIMPLE_MAIL' => $this->mailShowsAddressOnly ? '1' : '0',
             'PGV_SMTP_FROM_NAME' => $this->senderName,
+            'REQUIRE_ADMIN_TWO_STEP' => $this->administratorsNeedTwoStep ? '1' : '0',
         ];
     }
 
@@ -129,6 +133,7 @@ final readonly class SiteChoices
             'PGV_STORE_MESSAGES' => $this->messagesAreKept,
             'PGV_SIMPLE_MAIL' => $this->mailShowsAddressOnly,
             'PGV_SMTP_FROM_NAME' => $this->senderName,
+            'REQUIRE_ADMIN_TWO_STEP' => $this->administratorsNeedTwoStep,
         ];
     }
 

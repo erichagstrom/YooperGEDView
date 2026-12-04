@@ -47,7 +47,7 @@ final class SiteChoicesRepositoryTest extends TestCase
 
         self::assertSame($choices->toStored(), $this->repository->find()->toStored());
         self::assertSame('19', $this->database->query("SELECT site_setting_value FROM pgv_site_setting WHERE site_setting_name = 'PGV_SCHEMA_VERSION'")->fetchColumn());
-        self::assertSame(8, (int) $this->database->query('SELECT COUNT(*) FROM pgv_site_setting')->fetchColumn());
+        self::assertSame(9, (int) $this->database->query('SELECT COUNT(*) FROM pgv_site_setting')->fetchColumn());
     }
 
     public function testAStoredChoiceTheProgramCannotUseIsReported(): void

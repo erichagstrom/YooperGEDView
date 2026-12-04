@@ -43,7 +43,7 @@ try {
 
 $site_choice_problem='';
 if (was_sent_POST('action') && sent_POST('action')==='save') {
-	// Only the seven choices are read from the form.  All are checked together; all are saved, or none.
+	// Only the choices are read from the form.  All are checked together; all are saved, or none.
 	$site_choice_sent=array();
 	foreach ($site_choice_names as $site_choice_name) {
 		$site_choice_sent[$site_choice_name]=was_sent_POST($site_choice_name) && is_string(sent_POST($site_choice_name)) ? sent_POST($site_choice_name) : '';
@@ -94,6 +94,7 @@ echo '</select></td></tr>';
 echo '<tr><td class="descriptionbox wrap">', $pgv_lang["site_choice_store_messages"], '</td><td class="optionbox">', $site_choice_yes_no('PGV_STORE_MESSAGES'), '</td></tr>';
 echo '<tr><td class="descriptionbox wrap">', $pgv_lang["site_choice_simple_mail"], '</td><td class="optionbox">', $site_choice_yes_no('PGV_SIMPLE_MAIL'), '</td></tr>';
 echo '<tr><td class="descriptionbox wrap">', $pgv_lang["site_choice_sender"], '</td><td class="optionbox"><input type="text" name="PGV_SMTP_FROM_NAME" size="40" maxlength="100" value="', $site_choice_text($site_choice_values['PGV_SMTP_FROM_NAME']), '" /></td></tr>';
+echo '<tr><td class="descriptionbox wrap">', $pgv_lang["site_choice_admin_two_step"], '</td><td class="optionbox">', $site_choice_yes_no('REQUIRE_ADMIN_TWO_STEP'), '</td></tr>';
 echo '<tr><td class="topbottombar" colspan="2"><input type="submit" value="', $pgv_lang["save"], '" /></td></tr>';
 echo '</table></form></div>';
 

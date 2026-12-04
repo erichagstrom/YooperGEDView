@@ -169,12 +169,12 @@ expect admin "auditlog.php" has "o&#039;brien &amp; sons"
 expect admin "auditlog.php" lacks "o'brien & sons"
 
 # The choices for the whole site are kept in the database and changed on a page of their own, by administrators.
-# save_choices <themes 1|0> <seconds> <log rhythm> <sender name>: send the form; the answer is in $work/body.
+# save_choices <themes 1|0> <seconds> <log rhythm> <sender name> [administrators need two-step sign-in 1|0]: send the form; the answer is in $work/body.
 save_choices() {
   local csrf
   csrf=$(token "$work/admin")
   curl -s -L -o "$work/body" -A "$agent" -b "$work/admin" -c "$work/admin" --data-urlencode "csrf=$csrf" --data-urlencode "PGV_SMTP_FROM_NAME=$4" \
-    --data "action=save&ALLOW_USER_THEMES=$1&ALLOW_CHANGE_GEDCOM=1&PGV_SESSION_TIME=$2&LOGFILE_CREATE=$3&PGV_STORE_MESSAGES=1&PGV_SIMPLE_MAIL=1" "$base/siteconfig.php"
+    --data "action=save&ALLOW_USER_THEMES=$1&ALLOW_CHANGE_GEDCOM=1&PGV_SESSION_TIME=$2&LOGFILE_CREATE=$3&PGV_STORE_MESSAGES=1&PGV_SIMPLE_MAIL=1&REQUIRE_ADMIN_TWO_STEP=${5:-0}" "$base/siteconfig.php"
 }
 expect admin "admin.php" has "siteconfig.php"
 expect admin "siteconfig.php" has 'name="PGV_SESSION_TIME" size="6" maxlength="6" value="7200"'
@@ -208,6 +208,21 @@ expect visitor "login.php" lacks "LOGFILE_CREATE"
 save_choices 1 7200 monthly ""
 expect admin "admin.php" lacks "so the site runs on the defaults"
 expect admin "siteconfig.php" has '<option value="monthly" selected="selected">'
+# A site can ask two-step sign-in of its administrators. One who has not set it up is taken to the page for it,
+# whatever page was asked for, and can still sign out; other users are left alone.
+save_choices 1 7200 monthly "" 1
+went=$(followed admin "individual.php?pid=I1")
+if [ "$went" = "200 $base/twofactor.php" ] && no_errors; then result ok "an administrator without two-step sign-in is taken to the page for it when the site asks it of them"
+else result other "an administrator without two-step sign-in is taken to the page for it when the site asks it of them: $went"; fi
+expect admin "twofactor.php" has "asks its administrators to use two-step sign-in"
+expect admin "twofactor.php" has 'name="twofactorstart"'
+went=$(followed approved "individual.php?pid=I1")
+if [ "$went" = "200 $base/individual.php?pid=I1" ]; then result ok "and a member is not"
+else result other "and a member is not: $went"; fi
+php "$here/site-choice.php" "$work/site/app/index/test.sqlite" REQUIRE_ADMIN_TWO_STEP 0
+went=$(followed admin "individual.php?pid=I1")
+if [ "$went" = "200 $base/individual.php?pid=I1" ]; then result ok "without the choice, the administrator goes where they asked"
+else result other "without the choice, the administrator goes where they asked: $went"; fi
 
 # A media file is as private as the record it belongs to. Nothing under media/ is handed out as a file: every
 # such address goes to the program, which checks who is asking. PhpGedView served the folder as it was, so a

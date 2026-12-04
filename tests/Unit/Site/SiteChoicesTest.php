@@ -24,6 +24,7 @@ final class SiteChoicesTest extends TestCase
                 'PGV_STORE_MESSAGES' => true,
                 'PGV_SIMPLE_MAIL' => true,
                 'PGV_SMTP_FROM_NAME' => '',
+                'REQUIRE_ADMIN_TWO_STEP' => false,
             ],
             SiteChoices::defaults()->variables(),
         );
@@ -47,6 +48,16 @@ final class SiteChoicesTest extends TestCase
         self::assertArrayNotHasKey('PGV_SCHEMA_VERSION', $choices->variables());
     }
 
+    public function testASiteCanAskTwoStepSignInOfItsAdministrators(): void
+    {
+        $choices = SiteChoices::fromStored(['REQUIRE_ADMIN_TWO_STEP' => '1']);
+
+        self::assertTrue($choices->administratorsNeedTwoStep);
+        self::assertSame('1', $choices->toStored()['REQUIRE_ADMIN_TWO_STEP']);
+        self::assertTrue($choices->variables()['REQUIRE_ADMIN_TWO_STEP']);
+        self::assertFalse(SiteChoices::defaults()->administratorsNeedTwoStep);
+    }
+
     public function testWhatIsStoredReadsBackTheSame(): void
     {
         $stored = [
@@ -57,6 +68,7 @@ final class SiteChoicesTest extends TestCase
             'PGV_STORE_MESSAGES' => '0',
             'PGV_SIMPLE_MAIL' => '0',
             'PGV_SMTP_FROM_NAME' => "O'Brien & Sons",
+            'REQUIRE_ADMIN_TWO_STEP' => '1',
         ];
 
         self::assertSame($stored, SiteChoices::fromStored($stored)->toStored());

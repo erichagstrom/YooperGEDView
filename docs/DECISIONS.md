@@ -1009,6 +1009,20 @@ why, and what the alternative was.
      how many are). The smoke test signs in with a paper code; turning it off with one goes through the same
      function and is not tested on the page.
 
+133. **A site can require two-step sign-in of its administrators.** An administrator's password opens the
+     users, the settings and every living person's record; on a site that has decided so, it opens nothing
+     alone.
+     - One more of the choices for the whole site (`REQUIRE_ADMIN_TWO_STEP`, off unless chosen). With it on,
+       `session.php` sends an administrator who has not set two-step sign-in up to `twofactor.php`, whatever
+       page was asked for. Signing out still works. Other users are not asked.
+     - It is checked on every request and not at sign-in, so that it also holds for a session that was open
+       when the choice was made, and for an administrator whose codes were turned off on the server.
+     - Nobody is locked out by it: setting it up takes a phone and a minute, and the page is the one place
+       that still opens. The administrator who turns the choice on without having it is the first to be
+       sent there.
+
+     *Not done:* requiring it of everyone who can edit, which a site may come to want.
+
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
   the media firewall is switched on for the tree. The container image does not run PHP in that folder; another

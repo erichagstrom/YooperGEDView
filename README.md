@@ -64,6 +64,8 @@ then takes the password and a six-digit code from an authenticator app (TOTP). T
 picture drawn by the site itself and as text. Turning it on also shows ten codes to keep on paper: each signs
 the user in once in place of a code from the app, for the day the phone is lost. A user with neither is helped
 on the server: `bin/yooper two-factor-off <user-name>` turns it off and signs them out everywhere.
+A site can ask it of its administrators (Administration, the choices for the whole site): one who has not set
+it up is taken to the page for it after signing in, and to no other page until it is on.
 
 ## Outgoing mail
 The site mails password links and messages between users through an SMTP server. The container image has no

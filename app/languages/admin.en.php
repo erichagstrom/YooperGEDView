@@ -330,6 +330,7 @@ $pgv_lang["site_choice_session"]				= "Seconds an unused session lasts (300 to 8
 $pgv_lang["site_choice_log"]					= "A new log file is started";
 $pgv_lang["site_choice_store_messages"]			= "Messages sent through the site are kept for the member to read here";
 $pgv_lang["site_choice_simple_mail"]			= "Mail shows the address only, without the name";
+$pgv_lang["site_choice_admin_two_step"]			= "Administrators must use two-step sign-in.  One who has not set it up is taken to the page for it after signing in, and to no other page until it is on.";
 $pgv_lang["site_choice_sender"]					= "Name that mail from the site is sent under (may be empty)";
 $pgv_lang["settings_not_saved"]					= "The settings of this GEDCOM were not changed.";
 $pgv_lang["privacy_not_saved"]					= "The privacy settings were not changed.";
