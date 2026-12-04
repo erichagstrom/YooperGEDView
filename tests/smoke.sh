@@ -73,7 +73,21 @@ php "$here/tree-setting.php" "$work/site/app/index/test.sqlite" REQUIRE_AUTHENTI
 went=$(followed visitor indilist.php)
 if [ "$went" = "200 $base/login.php?url=indilist.php" ]; then result ok "where everyone must sign in, a visitor is sent to sign in"
 else result other "where everyone must sign in, a visitor is sent to sign in: $went"; fi
+# PhpGedView took a user name and password by Basic HTTP authentication when the address said auth=basic, and
+# on the iCal page always. The right password given that way opens nothing now, and a wrong one is not an attempt.
+basic() { curl -s -g -m 120 -D "$work/basic-headers" -o "$work/body" -w '%{http_code} %{redirect_url}' -A "$agent" -H "Authorization: Basic $(printf 'admin:%s' "$2" | base64)" "$base/$1"; }
+went=$(basic "individual.php?pid=I1&auth=basic" test-admin-password)
+if [ "${went%%\?*}" = "302 $base/login.php" ] && ! grep -a -q -i '^set-cookie:.*pgv_rem\|^www-authenticate' "$work/basic-headers" && ! grep -a -q "Maki" "$work/body"; then
+  result ok "where everyone must sign in, a password sent by Basic HTTP authentication opens nothing"
+else result other "where everyone must sign in, a password sent by Basic HTTP authentication opens nothing: $went"; fi
 php "$here/tree-setting.php" "$work/site/app/index/test.sqlite" REQUIRE_AUTHENTICATION false
+before=$(php "$here/failed-sign-ins.php" "$work/site/app/index/test.sqlite" admin)
+went=$(basic "ical.php?pid=I8" test-admin-password)
+went_wrong=$(basic "ical.php?pid=I8" not-the-password)
+if [ "${went%%\?*}" = "302 $base/login.php" ] && [ "${went_wrong%%\?*}" = "302 $base/login.php" ] && ! grep -a -q -i '^www-authenticate' "$work/basic-headers" \
+  && ! grep -a -q "VCALENDAR" "$work/body" && [ "$(php "$here/failed-sign-ins.php" "$work/site/app/index/test.sqlite" admin)" = "$before" ]; then
+  result ok "the iCal page sends a visitor to sign in, asks for no password itself, and counts no attempt"
+else result other "the iCal page sends a visitor to sign in, asks for no password itself, and counts no attempt: $went / $went_wrong"; fi
 went=$(followed visitor indilist.php)
 if [ "$went" = "200 $base/indilist.php" ]; then result ok "none of that shut the visitor out"; else result other "none of that shut the visitor out: $went"; fi
 

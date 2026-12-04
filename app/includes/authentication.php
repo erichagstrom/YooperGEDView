@@ -46,10 +46,9 @@ define('PGV_AUTHENTICATION_PHP', '');
  * The username is stored in the <var>$_SESSION["pgv_user"]</var> session variable.
  * @param string $user_name the username for the user attempting to login
  * @param string $password the plain text password to test
- * @param boolean $basic true if the userName and password were retrived via Basic HTTP authentication. Defaults to false. At this point, this is only used for logging
  * @return the user_id if sucessful, false otherwise
  */
-function authenticateUser($user_name, $password, $basic=false) {
+function authenticateUser($user_name, $password) {
 	// If we were already logged in, log out first
 	if (getUserId()) {
 		userLogout(getUserId());
@@ -59,7 +58,7 @@ function authenticateUser($user_name, $password, $basic=false) {
 	$throttle=signInThrottle();
 	$remote_addr=isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '';
 	if ($throttle->isBlocked((string)$user_name, $remote_addr, time())) {
-		AddToLog(($basic ? 'Basic HTTP Authentication' : 'Login').' Refused, too many failed attempts ->'.$user_name.'<-');
+		AddToLog('Login Refused, too many failed attempts ->'.$user_name.'<-');
 		return false;
 	}
 
@@ -87,13 +86,13 @@ function authenticateUser($user_name, $password, $basic=false) {
 				$_SESSION['session_mark'] = (string)get_user_setting($user_id, 'session_mark');
 				$_SESSION['pgv_user'] = $user_id;
 				$throttle->recordSuccess((string)$user_name, $remote_addr, time());
-				AddToLog(($basic ? 'Basic HTTP Authentication' :'Login'). ' Successful');
+				AddToLog('Login Successful');
 				return $user_id;
 			}
 		}
 	}
 	$throttle->recordFailure((string)$user_name, $remote_addr, time());
-	AddToLog(($basic ? 'Basic HTTP Authentication' : 'Login').' Failed ->'.$user_name.'<-');
+	AddToLog('Login Failed ->'.$user_name.'<-');
 	return false;
 }
 
@@ -204,32 +203,6 @@ function signInThrottle() {
 		$throttle=new \YooperGEDView\Security\SignInThrottle(new \YooperGEDView\Security\SignInAttemptRepository(PGV_DB::getPDO(), $TBLPREFIX));
 	}
 	return $throttle;
-}
-
-/**
- * authenticate a username and password using Basic HTTP Authentication
- *
- * This function uses authenticateUser(), for authentication, but retrives the userName and password provided via basic auth.
- * @return bool return true if the user is already logged in or the basic HTTP auth username and password credentials match a user in the database return false if they don't
- * @TODO Security audit for this functionality
- * @TODO Do we really need a return value here?
- * @TODO should we reauthenticate the user even if already logged in?
- * @TODO do we need to set the user language and other jobs done in login.php? Should that loading be moved to a function called from the authenticateUser function?
- */
-function basicHTTPAuthenticateUser() {
-	global $pgv_lang;
-	$user_id = getUserId();
-	if (empty($user_id)){ //not logged in.
-		if (!isset($_SERVER['PHP_AUTH_USER']) || !isset($_SERVER['PHP_AUTH_PW'])
-				|| (! authenticateUser($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW'], true))) {
-			header('WWW-Authenticate: Basic realm="' . $pgv_lang["basic_realm"] . '"');
-			header('HTTP/1.0 401 Unauthorized');
-			echo $pgv_lang["basic_auth_failure"] ;
-			exit;
-		}
-	} else { //already logged in or successful basic authentication
-		return true; //probably not needed
-	}
 }
 
 /**

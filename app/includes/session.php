@@ -688,11 +688,9 @@ if (PGV_SCRIPT_NAME!='editconfig_help.php') {
 	}
 
 	if ($REQUIRE_AUTHENTICATION && !PGV_USER_ID && !in_array(PGV_SCRIPT_NAME, array('login.php', 'login_register.php', 'client.php', 'genservice.php', 'help_text.php', 'message.php'))) {
-		if (!empty(sent_REQUEST('auth')) && sent_REQUEST('auth')=='basic') {
-			// if user is attempting basic authentication
-			// TODO: Update if digest auth is ever implemented
-			basicHTTPAuthenticateUser();
-		} else {
+		// YooperGEDView: PhpGedView took a user name and password by Basic HTTP authentication here when the
+		// address said auth=basic. There is one way to sign in: the sign-in page.
+		{
 			if (PGV_SCRIPT_NAME=='index.php') {
 				$url='index.php?ctype=gedcom&ged='.PGV_GEDCOM;
 			} else {
