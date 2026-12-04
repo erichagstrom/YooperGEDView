@@ -1054,6 +1054,28 @@ why, and what the alternative was.
        one argument where it takes two. They sit in code no test reaches. Each is to be fixed, and its
        entry deleted, when a test reaches it; the level is raised after that.
 
+136. **Every page is reached through one door.** The first step of Phase 3. PhpGedView is 80-odd scripts in
+     the folder the web server serves, each its own way in, and beside them hundreds of files that are only
+     ever included, each relying on a line at its top to refuse being run on its own.
+     - `app/front.php` is where the web server now sends every request for a page. It asks
+       `YooperGEDView\Http\Routes` which page the address leads to and runs that script; an address that is
+       not on the list is answered "not found". The list is the 83 page scripts by name, the site's address
+       alone (its first page), and everything under `media/` (the check of who is asking). A unit test holds
+       the list against the files in `app/`, so a page cannot be added or dropped without it.
+     - Nothing about a page changes: same addresses, same scripts, same output. The script is told its own
+       name as the running script, as before, since the program works out where the site is from that. It
+       runs in the scope of `front.php`, which therefore has no variables of its own.
+     - In the image, Apache rewrites every address that ends in `.php`, and the site's address alone, to
+       `front.php`, and refuses anything after a script's name (`AcceptPathInfo Off`). Pictures, scripts and
+       styles are served as files. The test server's router does the same. A site on another web server
+       that has no such rule runs as before, page by page, until the scripts move out of the served folder.
+     - What this buys today is small: a PHP file that is not a page cannot be run by asking for it, by a
+       rule in one place and not by a line in each file. What it is for is the next steps: checks that
+       stand in front of every page, and pages replaced one at a time behind an address that stays.
+
+     *Not done:* the scripts are still in the served folder; no check has moved in front of the pages yet;
+     addresses still end in `.php`.
+
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
   the media firewall is switched on for the tree. The container image does not run PHP in that folder; another
