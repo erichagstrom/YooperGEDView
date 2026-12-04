@@ -912,6 +912,18 @@ why, and what the alternative was.
      *Not done:* the two numbers are fixed in the program, not choices of the site. Counting and writing are
      two steps, so requests arriving together can pass the limit by one or two. A visitor behind an address
      shared with others (a mobile network) shares its three. Every refusal is a line in the site's log.
+127. **There is one way to sign in: the sign-in page.** PhpGedView also took a user name and password by Basic
+     HTTP authentication: on any page of a tree that wants a sign-in when the address said `auth=basic`, and
+     on the iCal page always. The right password given that way signed the caller in, with a session, from one
+     request that carried no token and came from no form; a wrong one was a guess like any other. It shared
+     the limit on failed attempts, but what is added to the sign-in page later (a second factor) would not
+     have been asked for there. The function is deleted. `auth=basic` means nothing and the visitor is sent
+     to the sign-in page; the iCal page, which was for signed-in users only, sends anyone else there too.
+
+     *Not done:* a calendar program can no longer fetch the iCal page with a user name and password; a
+     signed-in user downloads the file in the browser. A feed for programs would need a key of its own, made
+     for that and nothing else. The language strings for the old prompt (`basic_realm`,
+     `basic_auth_failure`, `basic_auth`, `feed_login`) and the commented-out code in `rss.php` are left.
 
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
@@ -921,7 +933,6 @@ why, and what the alternative was.
 - An add-on's language file that refers to other `GLOBALS` names in its texts will find them not replaced.
 - The old language strings for the mailed password (`mail04_line03` to `05`, `pwreqinfo`) are unused.
 - Help texts and language strings for the deleted pages are still in the language files.
-- Basic HTTP authentication (`?auth=basic`) is still there. It now shares the limit on failed attempts.
 
 ### Found on the way, not changed (for Phase 2)
 - The check for break-in attempts still refuses any address that holds `<`, `>`, `"`, `%`, `{`, `}` or `;` once
