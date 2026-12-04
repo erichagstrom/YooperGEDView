@@ -1111,6 +1111,13 @@ why, and what the alternative was.
        the footer's form (139); it could not be a form of its own, because the list it is in is one.
      - After deleting, the page stopped at its redirect in name only: the rest was still made with the deleted
        tree in its list, and PHP 8 complained about the settings it no longer had. It stops there now.
+141. **The home pages change something only by a form.** `index.php` removed a favourite, a message or a
+     news item from a link, and took `addfav` from the address as readily as from its forms.
+     - Its four actions that change something (`addfav`, `deletefav`, `deletemessage`, `deletenews`) count
+       only when sent by POST. The nine "delete" and "remove" links in the blocks ask their question and
+       then send the footer's form (139); the form that deletes the ticked messages is sent by POST.
+     - Not done: "add to favourites" in a record's menu is still a link to that record's page. Adding a
+       favourite by address loses nobody anything, so it waits for the menus to be reworked.
 
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless

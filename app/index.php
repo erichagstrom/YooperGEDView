@@ -36,8 +36,13 @@ if (!isset($CONFIGURED)) {
 }
 
 if (was_sent_REQUEST('action')) $action = sent_REQUEST('action');
+// YooperGEDView: a favourite is added or removed, and a message or a news item deleted, only when a form sent
+// it by POST, which carries the session's token.  In an address these actions are dropped.
+if (isset($action) && in_array($action, array('addfav', 'deletefav', 'deletemessage', 'deletenews'), true) && sent_POST('action')!==$action) {
+	$action='';
+}
 if (was_sent_REQUEST('ctype')) $ctype = sent_REQUEST('ctype');
-$message_id = safe_GET('message_id');
+$message_id = safe_REQUEST('message_id'); // YooperGEDView: the form of the messages block is sent by POST
 $gid = safe_POST("gid");
 $favnote = safe_POST("favnote");
 $favtype = safe_POST("favtype");

@@ -87,7 +87,7 @@ function print_user_news($block, $config, $side, $index) {
 		$news["text"] = nl2br($news["text"]);
 		$content .= PrintReady($news["text"])."<br /><br />";
 		$content .= "<a href=\"javascript:;\" onclick=\"editnews('$key'); return false;\">".$pgv_lang["edit"]."</a> | ";
-		$content .= "<a href=\"".encode_url("index.php?action=deletenews&news_id={$key}&ctype={$ctype}")."\" onclick=\"return confirm('".$pgv_lang["confirm_journal_delete"]."');\">".$pgv_lang["delete"]."</a><br />";
+		$content .= "<a href=\"javascript:;\" onclick=\"if (confirm('".$pgv_lang["confirm_journal_delete"]."')) ".post_action_onclick("index.php?news_id={$key}&ctype={$ctype}", 'deletenews')." return false;\">".$pgv_lang["delete"]."</a><br />";
 		$content .= "</div><br />";
 	}
 	if (PGV_USER_ID) {

@@ -101,7 +101,7 @@ function print_user_favorites($block, $config, $side, $index) {
 		$content .= "<table width=\"{$tableWidth}\" style=\"border:none\" cellspacing=\"{$cellSpacing}\" class=\"center $TEXT_DIRECTION\">";
 		foreach($userfavs as $key=>$favorite) {
 			if (isset($favorite["id"])) $key=$favorite["id"];
-			$removeFavourite = "<a class=\"font9\" href=\"".encode_url("index.php?ctype={$ctype}&action=deletefav&fv_id={$key}")."\" onclick=\"return confirm('".$pgv_lang["confirm_fav_remove"]."');\">".$pgv_lang["remove"]."</a><br />";
+			$removeFavourite = "<a class=\"font9\" href=\"javascript:;\" onclick=\"if (confirm('".$pgv_lang["confirm_fav_remove"]."')) ".post_action_onclick("index.php?ctype={$ctype}&fv_id={$key}", 'deletefav')." return false;\">".$pgv_lang["remove"]."</a><br />";
 			$current_gedcom = $GEDCOM;
 			$GEDCOM = $favorite["file"];
 			$content .= "<tr><td>";
