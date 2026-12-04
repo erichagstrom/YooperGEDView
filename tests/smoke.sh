@@ -840,6 +840,18 @@ else result other "the code in that file did not run, and the log says the setti
 old_privacy --none
 expect visitor "individual.php?pid=I11" has "about 1850"
 
+# A tree is deleted only by a form sent by POST. PhpGedView deleted one from a link: the whole tree, for
+# whoever followed an address while signed in as an administrator. This is the last thing asked of this site.
+curl -s -o "$work/body" -A "$agent" -b "$work/moved" -c "$work/moved" "$base/editgedcoms.php?action=delete&ged=sample.ged"
+curl -s -o "$work/body" -A "$agent" -b "$work/moved" -c "$work/moved" --data "action=delete" "$base/editgedcoms.php?ged=sample.ged"
+curl -s -o "$work/body" -A "$agent" -b "$work/moved" -c "$work/moved" "$base/editgedcoms.php"
+if grep -a -q "post_action('editgedcoms.php?ged=sample.ged', 'delete')" "$work/body" && ! grep -a -q "editgedcoms.php?action=delete" "$work/body" && no_errors; then result ok "an address that asks for a tree to be deleted, or a form without the session's token, deletes none"
+else result other "an address that asks for a tree to be deleted, or a form without the session's token, deletes none"; fi
+curl -s -o "$work/body" -A "$agent" -b "$work/moved" -c "$work/moved" --data-urlencode "csrf=$(token "$work/moved")" --data "action=delete" "$base/editgedcoms.php?ged=sample.ged"
+curl -s -o "$work/body" -A "$agent" -b "$work/moved" -c "$work/moved" "$base/editgedcoms.php"
+if ! grep -a -q "sample.ged" "$work/body" && no_errors; then result ok "the form with the token deletes it"
+else result other "the form with the token deletes it"; fi
+
 # A site that has not been told its own address mails no password link: the only address it could put in one is
 # the one the request names. A second site, started without SITE_URL, shows that.
 kill $server 2>/dev/null

@@ -1105,6 +1105,12 @@ why, and what the alternative was.
      - The same form is there for the links still to be done (removing a favourite, deleting a tree).
      - Without JavaScript the two menu entries do nothing; the list of pending edits (138) does the same
        work with plain buttons.
+140. **A tree is deleted, or made the default, only by a form.** `editgedcoms.php` deleted a whole tree from
+     a link, `action=delete&ged=…`, and its form for the default tree was sent by GET.
+     - Both actions are read only from a form sent by POST. "Delete" asks the same question and then sends
+       the footer's form (139); it could not be a form of its own, because the list it is in is one.
+     - After deleting, the page stopped at its redirect in name only: the rest was still made with the deleted
+       tree in its list, and PHP 8 complained about the settings it no longer had. It stops there now.
 
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
