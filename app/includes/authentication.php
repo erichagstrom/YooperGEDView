@@ -77,15 +77,19 @@ function authenticateUser($user_name, $password) {
 				if ($hasher->needsRehash($dbpassword)) {
 					set_user_password($user_id, $hasher->hash($password));
 				}
-				set_user_setting($user_id, 'loggedin', 'Y');
-				//-- reset the user's session, under a new session id
-				$_SESSION = array();
-				session_regenerate_id(true);
-				$_SESSION['initiated'] = true;
-				$_SESSION['last_activity'] = time();
-				$_SESSION['session_mark'] = (string)get_user_setting($user_id, 'session_mark');
-				$_SESSION['pgv_user'] = $user_id;
-				$throttle->recordSuccess((string)$user_name, $remote_addr, time());
+				// YooperGEDView: a user who has set up one-time codes is not signed in by the password alone.
+				// The session remembers, for a few minutes, whose password was right; login.php asks for the code.
+				if (twoFactorKey($user_id)!=='') {
+					$_SESSION = array();
+					session_regenerate_id(true);
+					$_SESSION['initiated'] = true;
+					$_SESSION['last_activity'] = time();
+					$_SESSION['two_factor_user'] = $user_id;
+					$_SESSION['two_factor_since'] = time();
+					AddToLog('Login: password accepted, code asked for ->'.$user_name.'<-');
+					return false;
+				}
+				signInUser($user_id, $user_name);
 				AddToLog('Login Successful');
 				return $user_id;
 			}
@@ -94,6 +98,78 @@ function authenticateUser($user_name, $password) {
 	$throttle->recordFailure((string)$user_name, $remote_addr, time());
 	AddToLog('Login Failed ->'.$user_name.'<-');
 	return false;
+}
+
+/**
+ * Makes this session the user's, under a new session id, and notes the sign-in
+ * @param string $user_id
+ * @param string $user_name
+ */
+function signInUser($user_id, $user_name) {
+	set_user_setting($user_id, 'loggedin', 'Y');
+	$_SESSION = array();
+	session_regenerate_id(true);
+	$_SESSION['initiated'] = true;
+	$_SESSION['last_activity'] = time();
+	$_SESSION['session_mark'] = (string)get_user_setting($user_id, 'session_mark');
+	$_SESSION['pgv_user'] = $user_id;
+	signInThrottle()->recordSuccess((string)$user_name, isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '', time());
+}
+
+/**
+ * The key of the user's one-time codes (YooperGEDView\Security\Totp)
+ * @param string $user_id
+ * @return string the key; '' when the user has not set up one-time codes
+ */
+function twoFactorKey($user_id) {
+	$key=(string)get_user_setting($user_id, 'totp_key');
+	return (new \YooperGEDView\Security\Totp())->isKey($key) ? $key : '';
+}
+
+/**
+ * The user whose password this session gave correctly and who has yet to give a one-time code
+ * @return string the user's id; '' when there is none, or the password was given more than five minutes ago
+ */
+function twoFactorPendingUser() {
+	if (empty($_SESSION['two_factor_user']) || !isset($_SESSION['two_factor_since']) || time()-(int)$_SESSION['two_factor_since']>300) {
+		unset($_SESSION['two_factor_user'], $_SESSION['two_factor_since']);
+		return '';
+	}
+	return $_SESSION['two_factor_user'];
+}
+
+/**
+ * The second step of signing in: the one-time code of the user whose password this session gave
+ *
+ * A wrong code counts as a failed sign-in, so codes cannot be guessed at any faster than passwords.
+ * A code is taken once: the half minute it was for is kept, and no code for that one or an earlier one is taken again.
+ * @param string $code what was typed
+ * @return the user_id if sucessful, false otherwise
+ */
+function authenticateSecondFactor($code) {
+	$user_id=twoFactorPendingUser();
+	if (!$user_id) {
+		return false;
+	}
+	$user_name=(string)get_user_name($user_id);
+	$key=twoFactorKey($user_id);
+	$throttle=signInThrottle();
+	$remote_addr=isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '';
+	if ($key==='' || $throttle->isBlocked($user_name, $remote_addr, time())) {
+		unset($_SESSION['two_factor_user'], $_SESSION['two_factor_since']);
+		AddToLog('Login Refused at the code, too many failed attempts ->'.$user_name.'<-');
+		return false;
+	}
+	$step=(new \YooperGEDView\Security\Totp())->accept($key, (string)$code, time(), (int)get_user_setting($user_id, 'totp_step'));
+	if ($step===null) {
+		$throttle->recordFailure($user_name, $remote_addr, time());
+		AddToLog('Login Failed, wrong code ->'.$user_name.'<-');
+		return false;
+	}
+	set_user_setting($user_id, 'totp_step', (string)$step);
+	signInUser($user_id, $user_name);
+	AddToLog('Login Successful, with a code');
+	return $user_id;
 }
 
 /**

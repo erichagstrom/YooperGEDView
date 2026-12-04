@@ -92,4 +92,14 @@ final readonly class UserRepository
             ->prepare('INSERT INTO ' . $this->settingTable . ' (user_id, setting_name, setting_value) VALUES (?, ?, ?)')
             ->execute([$userId, $name, $value]);
     }
+
+    /**
+     * Removes one of the user's settings. Nothing happens when it had no value.
+     */
+    public function removeSetting(int $userId, string $name): void
+    {
+        $this->database
+            ->prepare('DELETE FROM ' . $this->settingTable . ' WHERE user_id = ? AND setting_name = ?')
+            ->execute([$userId, $name]);
+    }
 }

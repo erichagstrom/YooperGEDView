@@ -924,6 +924,29 @@ why, and what the alternative was.
      signed-in user downloads the file in the browser. A feed for programs would need a key of its own, made
      for that and nothing else. The language strings for the old prompt (`basic_realm`,
      `basic_auth_failure`, `basic_auth`, `feed_login`) and the commented-out code in `rss.php` are left.
+128. **A user can ask the site for a one-time code after the password (two-step sign-in).** The sign-in page
+     is all that stands between a stranger and the living, and a password can be guessed, reused or phished.
+     - The codes are TOTP (RFC 6238, SHA-1, six digits, thirty seconds), which every authenticator app
+       reads; `YooperGEDView\Security\Totp` is checked against the standard's own examples. A code is good
+       for its half minute and the one before and after, and once: the half minute last used is kept with
+       the user, and nothing for it or earlier is taken again.
+     - Turning it on (`twofactor.php`, linked from the account page): the site makes a key, shows it as a QR
+       picture and as text, and keeps it in the session until the user types a code that shows the app has
+       it. Only then is it the user's key. The picture is drawn on the server with the QR code of TCPDF,
+       which the program already has, as SVG in the page: the key is sent to no other site. Other sessions
+       open as that user are ended, since they got in by the password alone.
+     - Signing in: a right password for such a user signs nobody in. The session, under a new id, remembers
+       for five minutes whose password it was, and the sign-in page asks for the code. A wrong code counts
+       as a failed sign-in, in the same record and under the same limit as a wrong password, so codes cannot
+       be guessed at faster than passwords. The link for a lost password still only sets a password: reading
+       the user's mail does not get past the code.
+     - Turning it off takes the password and a code, on the same page. For a lost phone:
+       `bin/yooper two-factor-off <user>` on the server, noted in the log like the other commands.
+
+     *Not done:* it is each user's choice; a site cannot yet require it of administrators, and an
+     administrator cannot see on the user page who has it. There are no codes to keep on paper: a lost phone
+     needs someone with the server. The key is kept in the user's settings as it is, not encrypted, so a copy
+     of the database holds it (as it holds the password hashes). Passkeys stay in Phase 4.
 
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless

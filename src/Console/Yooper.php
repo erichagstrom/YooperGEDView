@@ -37,6 +37,7 @@ final readonly class Yooper
         Usage: bin/yooper install <user-name> --email=<address> [--first-name=<name>] [--last-name=<name>]
                bin/yooper set-password <user-name>
                bin/yooper password-link <user-name> [--hours=<number>] [--approve]
+               bin/yooper two-factor-off <user-name>
                bin/yooper upgrade-from-pgv --index=<folder> [--apply]
 
         install            Creates the site's first administrator.
@@ -46,6 +47,8 @@ final readonly class Yooper
                            send mail to: pass the link on yourself. Needs SITE_URL, the site's own address.
                            An account that no administrator has approved cannot sign in whatever its
                            password: the command says so, and with --approve it approves the account too.
+        two-factor-off     Turns two-step sign-in off for a user who has lost the phone with the authenticator
+                           app, and signs them out everywhere. Their password then signs them in again.
         upgrade-from-pgv   Looks over a copy of a PhpGedView 4.3.0 site (its database, and its "index" folder)
                            and says what moving it to this program involves. With --apply it makes the
                            changes that are needed before the program is started on it. Use a copy.
@@ -58,7 +61,7 @@ final readonly class Yooper
         The database is found through the environment: DB_TYPE (mysql, pgsql or sqlite), DB_HOST, DB_PORT,
         DB_NAME, DB_USER, DB_PASSWORD, and DB_PREFIX for the table prefix (pgv_ when not set).
 
-        set-password and password-link note what they did in the site's log (pgv-<year><month>.log in the
+        set-password, password-link and two-factor-off note what they did in the site's log (pgv-<year><month>.log in the
         site's index folder), never the password or the link. YOOPER_INDEX names that folder when it is
         not app/index beside this program.
 
@@ -110,6 +113,7 @@ final readonly class Yooper
                 'install' => $this->install($this->administratorFrom(array_slice($arguments, 1)), $environment, $input),
                 'set-password' => $this->setPassword($this->userNameFrom(array_slice($arguments, 1)), $environment, $input),
                 'password-link' => $this->passwordLink(array_slice($arguments, 1), $environment),
+                'two-factor-off' => $this->twoFactorOff($this->userNameFrom(array_slice($arguments, 1)), $environment),
                 'upgrade-from-pgv' => $this->upgradeFromPgv(array_slice($arguments, 1), $environment),
                 default => throw new InvalidArgumentException('Unknown command "' . $arguments[0] . '".'),
             };
@@ -174,6 +178,33 @@ final readonly class Yooper
 
         return 'The password of "' . $userName . '" has been changed, and their open sessions are ended.'
             . $this->logged('Password of user ' . $userName . ' was set on the command line (set-password)', $database, $prefix);
+    }
+
+    /**
+     * @param array<string, string> $environment
+     */
+    private function twoFactorOff(string $userName, array $environment): string
+    {
+        $prefix = $this->tablePrefix($environment);
+        $database = $this->database($environment);
+        if (!(new AdministratorRepository($database, $prefix))->tablesExist()) {
+            throw new CommandFailed('The database has no tables yet. Open the site in a browser once, then run this again.');
+        }
+        $users = new UserRepository($database, $prefix);
+        $userId = $users->idOf($userName);
+        if ($userId === null) {
+            throw new CommandFailed('There is no user called "' . $userName . '".');
+        }
+        if ($users->setting($userId, 'totp_key') === null) {
+            return 'Two-step sign-in is not on for "' . $userName . '". Nothing was changed.';
+        }
+        $users->removeSetting($userId, 'totp_key');
+        $users->removeSetting($userId, 'totp_step');
+        // A new mark ends every session the user has open: see endOtherSessions() in the program.
+        $users->setSetting($userId, 'session_mark', bin2hex(random_bytes(8)));
+
+        return 'Two-step sign-in is off for "' . $userName . '", and their open sessions are ended. Their password signs them in.'
+            . $this->logged('Two-step sign-in of user ' . $userName . ' was turned off on the command line (two-factor-off)', $database, $prefix);
     }
 
     /**

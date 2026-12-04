@@ -493,6 +493,18 @@ curl -s -o "$work/body" -A "$agent" -b "$work/approved" -c "$work/approved" -e "
 if [ "$(php "$here/messages.php" "$db" "From a member, after the limit" member)" = 1 ] && no_errors; then result ok "and a signed-in user's message is still taken"
 else result other "and a signed-in user's message is still taken"; fi
 
+# Two-step sign-in: a user turns on one-time codes for their own account, and from then on the password alone
+# signs nobody in. A code works once. Someone who has lost the phone is helped on the server's command line.
+while read -r verdict what; do
+  if [ "$verdict" = ok ] && no_errors; then result ok "two-step sign-in: $what"; else result other "two-step sign-in: $what"; fi
+done < <(php "$here/two-factor.php" "$base" member "test-member-password" on)
+if DB_TYPE=sqlite DB_NAME="$db" "$here/../bin/yooper" two-factor-off member | grep -q 'Two-step sign-in is off for "member"'; then result ok "bin/yooper two-factor-off turns it off"
+else result other "bin/yooper two-factor-off turns it off"; fi
+while read -r verdict what; do
+  if [ "$verdict" = ok ] && no_errors; then result ok "after that, $what"; else result other "after that, $what"; fi
+done < <(php "$here/two-factor.php" "$base" member "test-member-password" password-alone)
+sign_in "$work/approved" member "test-member-password"
+
 # What the site keeps as one value in a column (the settings of a home page block, a FAQ entry) is JSON.
 # PhpGedView kept it in PHP's own format and read it with unserialize(), which makes whatever objects the text
 # describes. Values a moved site still holds in that format are read by a reader that knows no objects.
