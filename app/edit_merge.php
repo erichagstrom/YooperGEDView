@@ -41,6 +41,8 @@ $keep2=safe_POST('keep2', PGV_REGEX_UNSAFE);
 if (empty($keep1)) $keep1=array();
 if (empty($keep2)) $keep2=array();
 
+// YooperGEDView: the page's title is one of the administrators' texts, and is used before anything else loads them
+loadLangFile("pgv_admin");
 print_header($pgv_lang["merge_records"]);
 
 if ($ENABLE_AUTOCOMPLETE) require PGV_ROOT.'js/autocomplete.js.htm';

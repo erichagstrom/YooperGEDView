@@ -803,6 +803,14 @@ for page in index.php login.php admin.php; do
   else result other "with a setting it cannot run with, $page names the setting and not its value ($code)"; fi
 done
 
+# Nothing went wrong that no page showed. The checks above read pages; an error PHP reports while a page is
+# being sent to a form's target, or before its header, is in no page. PHP's built-in server writes each to its
+# output, and the program writes each to the site's log.
+unseen=$( { cat "$work"/*.log | grep -a -o 'PHP \(Warning\|Deprecated\|Notice\|Fatal error\|Parse error\):.*' | sed "s|$work/[a-z]*/||"
+  cat "$work"/*/app/index/pgv-*.log | grep -a -o 'ERROR [0-9]*:.*'; } | sort | uniq -c | sort -rn)
+if [ -z "$unseen" ]; then result ok "the servers' output and the sites' logs hold no PHP error"
+else result other "the servers' output and the sites' logs hold no PHP error"; report "$unseen"; fi
+
 # Repeat the failures at the end, where they are easy to find.
 grep "^FAIL" "$log" || true
 echo "$pass passed, $fail failed"

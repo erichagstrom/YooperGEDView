@@ -1381,6 +1381,11 @@ case 'update':
 
 	// Cycle through each individual concerned defined by $cens_pids array.
 	foreach ($cens_pids as $pid) {
+		// YooperGEDView: a form sent without the fields the page makes names no record and has no texts
+		$gedrec = '';
+		if (!is_array($text)) $text = array("");
+		if (!is_array($tag)) $tag = array("");
+		if (!is_array($islink)) $islink = array(0);
 		if (isset($pid)) {
 			$gedrec = find_updated_record($pid, PGV_GED_ID);
 			if (empty($gedrec)) $gedrec = find_gedcom_record($pid, PGV_GED_ID);

@@ -29,6 +29,9 @@
 define('PGV_SCRIPT_NAME', 'inverselink.php');
 require './config.php';
 require PGV_ROOT.'includes/functions/functions_edit.php';
+
+// YooperGEDView: the page's title is one of the editors' texts, and is used before anything else loads them
+loadLangFile("pgv_editor");
 	
 //-- page parameters and checking
 $linktoid	= safe_GET_xref('linktoid');

@@ -3040,7 +3040,8 @@ class stats {
 		if ($type == 'list') {
 			return "<ul>\n{$top10}</ul>\n";
 		}
-		return $top10;
+		// YooperGEDView: when privacy hides every pair there is nothing to show. PhpGedView handed back an array, which prints as "Array".
+		return is_array($top10) ? '' : $top10;
 	}
 
 	function largestFamily() {return $this->_familyQuery('full');}
