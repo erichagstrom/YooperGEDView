@@ -1076,6 +1076,17 @@ why, and what the alternative was.
      *Not done:* the scripts are still in the served folder; no check has moved in front of the pages yet;
      addresses still end in `.php`.
 
+137. **A user is added, changed or deleted only by a form.** `useradmin.php` took its action from the
+     address as readily as from a form, and deleting a user was a link. A link carries no token: what kept
+     another site from sending a signed-in administrator to it was the confirmation step of decision 38
+     alone.
+     - The four actions that change something (`createuser`, `edituser2`, `deleteuser`, `cleanup2`) are done
+       only when a form sent by POST named them, which the central check has then found the session's token
+       on. An address that names one shows the list of users and does nothing.
+     - The link "Delete" in the list is a small form with a button; the question before it is the same.
+     - This is the first page done so; the others follow one at a time, and the confirmation step for
+       addresses from other sites stays until the last has.
+
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
   the media firewall is switched on for the tree. The container image does not run PHP in that folder; another
