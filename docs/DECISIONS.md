@@ -1118,6 +1118,16 @@ why, and what the alternative was.
        then send the footer's form (139); the form that deletes the ticked messages is sent by POST.
      - Not done: "add to favourites" in a record's menu is still a link to that record's page. Adding a
        favourite by address loses nobody anything, so it waits for the menus to be reworked.
+142. **The editing window changes a record only when sent by POST.** `edit_interface.php` read its action
+     from the address or a form alike. Its forms were all sent by POST already, but deleting a fact, a
+     person, a family, a source, a note or a repository, and pasting a copied fact, were windows opened on an
+     address: the record was changed for any editor who followed that address while signed in.
+     - The 26 actions of that window that change something without asking anything more count only when
+       sent by POST; in an address they are dropped and the window opens empty.
+     - `post_action_window(url, action, features)` opens the window and sends the footer's form (139) into
+       it; the seven `window.open` calls use it. The footer of the small windows holds that form too.
+     - Not in the list, because one address both shows their form and takes it: `addmedia_links` and
+       `mod_edit_fact`.
 
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless

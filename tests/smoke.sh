@@ -484,9 +484,26 @@ curl -s -o "$work/body" -A "$agent" -b "$work/csrf-a" -c "$work/csrf-a" --data-u
 if [ "$(php "$here/pending-changes.php" "$work/site/app/index/test.sqlite" I5)" = 0 ] && no_errors; then result ok "and it is taken back from the pending changes"
 else result other "and it is taken back from the pending changes"; fi
 
+# The editing window deletes a record only when sent by POST. PhpGedView opened it on an address that named
+# the record, and the record was deleted for whoever followed that address while signed in as an editor.
+fav() { curl -s -o "$work/body" -A "$agent" -b "$work/csrf-a" -c "$work/csrf-a" "$@"; }
+pending_i6() { php "$here/pending-changes.php" "$work/site/app/index/test.sqlite" I6; }
+fav "$base/edit_interface.php?action=deleteperson&pid=I6"
+gone_by_address=$(pending_i6)
+fav --data "action=deleteperson" "$base/edit_interface.php?pid=I6"
+if [ "$gone_by_address" = 0 ] && [ "$(pending_i6)" = 0 ]; then result ok "an address that asks the editing window to delete a person, or a form without the token, deletes nobody"
+else result other "an address that asks the editing window to delete a person, or a form without the token, deletes nobody"; fi
+fav --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=deleteperson" "$base/edit_interface.php?pid=I6"
+if [ "$(pending_i6)" = 1 ] && no_errors; then result ok "the form with the token does, and the deletion waits to be accepted"
+else result other "the form with the token does, and the deletion waits to be accepted"; fi
+fav --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=undo&cid=I6_sample.ged&index=0" "$base/edit_changes.php"
+fav "$base/individual.php?pid=I1"
+if [ "$(pending_i6)" = 0 ] && grep -a -q "post_action_window('edit_interface.php?pid='+pid+\"&\"+sessionname" "$work/body" && ! grep -a -q "edit_interface.php?action=delete" "$work/body"; then
+  result ok "it is taken back, and a person's page deletes through that form"
+else result other "it is taken back, and a person's page deletes through that form"; fi
+
 # A favourite is added by a form and removed by one. PhpGedView removed a favourite, a message or a news item
 # from a link on the home page.
-fav() { curl -s -o "$work/body" -A "$agent" -b "$work/csrf-a" -c "$work/csrf-a" "$@"; }
 # The home page fetches each of its blocks after it has loaded; this is the address of the favourites.
 favourites="$base/index.php?action=ajax&block=print_user_favorites&side=main&bindex=2&ctype=user"
 fav --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=addfav&gid=I3&favnote=" "$base/index.php?ctype=user"

@@ -34,6 +34,17 @@ uasort($countries, "stringsort");
 // TODO work out whether to use GET/POST for these
 // TODO decide what (if any) validation is required on these parameters
 $action =safe_REQUEST('action',  PGV_REGEX_UNSAFE);
+// YooperGEDView: what this window does without asking anything more is done only when sent by POST, which
+// carries the session's token.  The forms of this window always were; deleting and pasting were addresses.
+if (in_array($action, array(
+	'delete', 'deleteperson', 'deletefamily', 'deletenote', 'deletesource', 'deleterepo', 'paste',
+	'linkfamaction', 'addsourceaction', 'addnoteaction', 'addnoteaction_assisted', 'addrepoaction',
+	'updateraw', 'update', 'addchildaction', 'addspouseaction', 'linkspouseaction', 'addnewparentaction',
+	'addopfchildaction', 'reset_media_update', 'reorder_media_update', 'al_reset_media_update',
+	'al_reorder_media_update', 'changefamily_update', 'reorder_update', 'reorder_fams_update',
+), true) && sent_POST('action')!==$action) {
+	$action='';
+}
 $linenum=safe_REQUEST('linenum', PGV_REGEX_UNSAFE);
 $pid    =safe_REQUEST('pid',     PGV_REGEX_XREF);
 $famid  =safe_REQUEST('famid',   PGV_REGEX_XREF);
