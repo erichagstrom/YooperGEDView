@@ -463,6 +463,21 @@ php "$here/visitor-message.php" "$base" admin "not an address" '"><b>out-of-the-
 if [ "$(php "$here/messages.php" "$db" '"><b>out-of-the-field')" = 0 ] && grep -a -q 'name="messageform"' "$work/body" && ! grep -a -q '<b>out-of-the-' "$work/body" \
   && grep -a -q '&lt;b&gt;out-of-the-field' "$work/body" && no_errors; then result ok "a visitor's message without a mail address is not taken, and what they typed comes back as text"
 else result other "a visitor's message without a mail address is not taken, and what they typed comes back as text"; fi
+# A visitor who has not signed in gets three messages an hour from one address. One was sent above; the two
+# refused for whom they were to and the one without an address were not counted. A signed-in user is not limited.
+php "$here/visitor-message.php" "$base" admin "visitor@example.org" "Second from a visitor" > /dev/null
+php "$here/visitor-message.php" "$base" admin "visitor@example.org" "Third from a visitor" > /dev/null
+php "$here/visitor-message.php" "$base" admin "visitor@example.org" "Fourth from a visitor" > "$work/body"
+if [ "$(php "$here/messages.php" "$db" "Second from a visitor")" = 1 ] && [ "$(php "$here/messages.php" "$db" "Third from a visitor")" = 1 ] \
+  && [ "$(php "$here/messages.php" "$db" "Fourth from a visitor")" = 0 ] && grep -a -q "Too many messages have been sent" "$work/body" \
+  && ! grep -a -q 'name="messageform"' "$work/body" && no_errors; then result ok "a visitor's fourth message within the hour is refused"
+else result other "a visitor's fourth message within the hour is refused"; fi
+curl -s -o "$work/body" -A "$agent" -b "$work/approved" -c "$work/approved" "$base/message.php?to=admin"
+csrf=$(grep -a -o 'name="csrf" value="[0-9a-f]*"' "$work/body" | head -n 1 | cut -d'"' -f4)
+curl -s -o "$work/body" -A "$agent" -b "$work/approved" -c "$work/approved" -e "$base/message.php?to=admin" --data-urlencode "csrf=$csrf" \
+  --data "action=send&to=admin&method=messaging2&body=Text" --data-urlencode "subject=From a member, after the limit" "$base/message.php"
+if [ "$(php "$here/messages.php" "$db" "From a member, after the limit" member)" = 1 ] && no_errors; then result ok "and a signed-in user's message is still taken"
+else result other "and a signed-in user's message is still taken"; fi
 
 # What the site keeps as one value in a column (the settings of a home page block, a FAQ entry) is JSON.
 # PhpGedView kept it in PHP's own format and read it with unserialize(), which makes whatever objects the text

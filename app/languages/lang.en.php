@@ -1339,6 +1339,7 @@ $pgv_lang["reply"]					= "Reply";
 $pgv_lang["message_deleted"]		= "Message Deleted";
 $pgv_lang["message_sent"]			= "Message sent to #TO_USER#";
 $pgv_lang["message_failed"]			= "Message could not be sent";
+$pgv_lang["too_many_messages"]		= "Too many messages have been sent.  Please try again later.";
 $pgv_lang["message_error"]			= "PHPMailer error: ";
 $pgv_lang["message_invalid_from"]	= "Invalid sender address: &lt#email#&gt";
 $pgv_lang["message_invalid_to"]		= "Invalid recipient address: &lt#email#&gt";
