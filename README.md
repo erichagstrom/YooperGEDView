@@ -67,6 +67,11 @@ on the server: `bin/yooper two-factor-off <user-name>` turns it off and signs th
 A site can ask it of its administrators (Administration, the choices for the whole site): one who has not set
 it up is taken to the page for it after signing in, and to no other page until it is on.
 
+## Checking a tree
+"Check the tree", in the menu of anyone who can edit, lists what in the current tree looks like a mistake:
+dates in an order that cannot be, parents too young or too old, a person who may have been entered twice, and
+what is missing. It reads what the site already holds, changes nothing and sends nothing anywhere.
+
 ## Outgoing mail
 The site mails password links and messages between users through an SMTP server. The container image has no
 mail program of its own: until `SMTP_HOST` is set (see `.env.example`), nothing is sent, and a user who has lost

@@ -1023,6 +1023,25 @@ why, and what the alternative was.
 
      *Not done:* requiring it of everyone who can edit, which a site may come to want.
 
+134. **The program looks through a tree for what is most likely a mistake.** The first step of Phase 6, taken
+     before Phase 3 because it needs nothing from it and is useful on the day it arrives: a tree that came
+     through several programs over twenty years holds dates typed into the wrong person.
+     - `YooperGEDView\Checks\ConsistencyChecks` reads what the program already keeps for every record (dates
+       as day numbers, the links between people and families, names as sorted) with a dozen plain queries
+       for one tree, and compares in PHP. No query differs between MariaDB and SQLite, and the tests run on
+       made-up rows.
+     - Nineteen checks, with fixed limits: over 110 at death, parents under 13, a mother over 55, a father
+       over 80, a child more than a year after the father's death, married under 13. A date that names only
+       a year counts as its last day where that favours the record. The limits are not settings: a setting
+       would be one more thing to get wrong, and a finding is a question, not a verdict.
+     - `checks.php` lists the findings by check, each with a link to the record, for whoever can edit the
+       tree. A record the reader may not see is left out, so the page says nothing the tree's privacy
+       settings would not. Lists stop at 200.
+     - It changes nothing and sends nothing anywhere.
+
+     *Not done:* marking a finding as right as it is, so that it stops being listed; names that are alike
+     but not spelled the same; a count on the home page.
+
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
   the media firewall is switched on for the tree. The container image does not run PHP in that folder; another

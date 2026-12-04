@@ -124,6 +124,14 @@ class MenuBar
 			$submenu->addClass("submenuitem$ff", "submenuitem_hover$ff", "", "icon_small_mygedview");
 			$menu->addSubmenu($submenu);
 		}
+		// YooperGEDView: what in the tree looks like a mistake, for those who can put it right
+		if (PGV_USER_CAN_EDIT) {
+			$submenu = new Menu($pgv_lang["checks"], "checks.php");
+			if (!empty($PGV_IMAGES["mygedview"]["small"]))
+				$submenu->addIcon($PGV_IMAGE_DIR."/".$PGV_IMAGES["mygedview"]["small"]);
+			$submenu->addClass("submenuitem$ff", "submenuitem_hover$ff", "", "icon_small_mygedview");
+			$menu->addSubmenu($submenu);
+		}
 		if (PGV_USER_GEDCOM_ID) {
 			// Determine whether the Quick Update form can be shown
 			$showQuickForm = false;

@@ -160,4 +160,5 @@ search.php?action=soundex&firstname=Bjorn&soundex=DaitchM
 manageservers.php
 auditlog.php
 twofactor.php
+checks.php
 siteconfig.php

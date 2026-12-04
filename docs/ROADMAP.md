@@ -153,11 +153,12 @@ Left over from Phase 1:
 ### Phase 6. Checking and enriching the data
 Finding mistakes in a tree, and help from outside sources. In this order, each step useful without the next.
 
-- [ ] **Consistency checks, on the site's own data, sending nothing anywhere.** Dates out of order (died before
-  born, married after dying), parents too young or too old, children born after a parent died, people old
-  enough to be dead with no death recorded, possible duplicates, missing basics. A page for editors that lists
-  what was found; each finding leads to the record. A first form of these checks exists as SQL outside this
-  repository and has been tried on a real tree.
+- [x] **Consistency checks, on the site's own data, sending nothing anywhere** (decision 134). Dates out of
+  order (died before born, married after dying), parents too young or too old, children born after a parent
+  died, people old enough to be dead with no death recorded, possible duplicates, missing basics. A page for
+  editors (`checks.php`, "Check the tree" in the menu) lists what was found; each finding leads to the record.
+  Still to come: marking a finding as looked at and right as it is, and likeness of names beyond the same
+  spelling.
 - [ ] **Places.** Standard names and coordinates from a place gazetteer (GeoNames, or OpenStreetMap's Nominatim,
   which can be run on the site's own server). Only place names are sent, never people.
 - [ ] **Suggestions from shared trees, for people who have died.** WikiTree first: its API is open and holds
@@ -217,7 +218,7 @@ All of it uses made-up data (`tests/fixtures/sample.ged`), so it can live in thi
 | Unit tests (`composer test`) | PHPUnit tests of the new code in `src/` | In CI, blocking |
 | Local server (`tests/serve.sh`) | Run the program on PHP 8.3 with SQLite; no Docker or database server needed | Works |
 | Container image | Builds, starts with MariaDB, creates its tables, refuses the settings folder, sets up an administrator with `bin/yooper install`, limits sign-ins | In CI, blocking |
-| Smoke test (`tests/smoke.sh`) | 445 checks on a freshly set-up site: about 115 pages and all 19 reports as visitor and administrator, no PHP error or warning, every POST form carrying its token, nothing loaded from another site; what each may see; exports; sign-in, session and forged-request rules; what the check for break-in attempts refuses and what it lets through; who is sent a media file | In CI, blocking |
+| Smoke test (`tests/smoke.sh`) | 452 checks on a freshly set-up site: about 115 pages and all 19 reports as visitor and administrator, no PHP error or warning, every POST form carrying its token, nothing loaded from another site; what each may see; exports; sign-in, session and forged-request rules; what the check for break-in attempts refuses and what it lets through; who is sent a media file | In CI, blocking |
 | Reference site | The untouched 4.3.0 release on PHP 5.6 + MariaDB in CI, loaded with the sample tree; its database dump is the "old site" every upgrade test starts from | Done (`tests/reference/`) |
 | Page comparison | Same requests against the reference site and the current code; differences must be explained | In CI, blocking (`tests/reference/compare.php`, explanations in `differences.php`): the words on the smoke test's pages, as visitor and administrator. Still to add: more pages and more shapes of data |
 | Privacy tests | What every person and family of the sample tree shows to a visitor, a member, a member limited to close relatives and the administrator, under six sets of privacy settings that the test makes on the settings page: the defaults, names of the living for members only, the dead for members only, privacy by year, relatives only, and rules for one person, one family and one user. The answers are written down (`tests/fixtures/privacy.txt`) and 4.3.0 itself is held against them. Under each, every page of the smoke test is read as each user for a date of a record private to them and for a name hidden from them | In CI, blocking (`tests/privacy.php`, run by the smoke test and by `tests/reference/moved.sh`). Still to add: `RESN` and rules for one fact, which need records the sample tree does not have, and people on the border of being taken for dead |
