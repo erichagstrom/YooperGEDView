@@ -41,6 +41,12 @@ return [
     ['side' => 'new', 'page' => '~^media\.php~', 'line' => '~^\[Move to (standard|protected)\]$~',
         'why' => 'The other half of the same: with the protected folder always in use, the media page offers to move a folder\'s files into it or out of it. PhpGedView shows these links when its media firewall is switched on.'],
 
+    ['side' => 'new', 'page' => '~^twofactor\.php~', 'line' => '~~',
+        'why' => 'The page on which a user turns one-time codes at sign-in on and off is new.'],
+    ['side' => 'old', 'page' => '~^twofactor\.php~', 'line' => '~~',
+        'why' => 'The same: PhpGedView has no such page, and its web server says so.'],
+    ['side' => 'new', 'page' => '~^edituser\.php~', 'line' => '~^Two-step sign-in( is off for your account\. Two-step sign-in)?$~',
+        'why' => 'The account page says whether the user signs in with one-time codes, and leads to the page for it.'],
     ['side' => 'new', 'page' => '~^auditlog\.php~', 'line' => '~~',
         'why' => 'The page on which administrators read what was done to the site, and who signed in, is new.'],
     ['side' => 'old', 'page' => '~^auditlog\.php~', 'line' => '~~',

@@ -401,6 +401,43 @@ final class YooperTest extends TestCase
         self::assertStringNotContainsString('could not be noted', $this->output);
     }
 
+    public function testTwoFactorOffRemovesTheKeyEndsTheUsersSessionsAndIsNoted(): void
+    {
+        $database = $this->siteWithAnna();
+        $this->withLog();
+        $database->exec("INSERT INTO pgv_user_setting (user_id, setting_name, setting_value) VALUES (1, 'totp_key', 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ')");
+        $database->exec("INSERT INTO pgv_user_setting (user_id, setting_name, setting_value) VALUES (1, 'totp_step', '56666667')");
+        $database->exec("INSERT INTO pgv_user_setting (user_id, setting_name, setting_value) VALUES (1, 'session_mark', 'before')");
+
+        self::assertSame(Yooper::OK, $this->yooper(['two-factor-off', 'anna']), $this->errors);
+
+        $settings = $this->settings($database);
+        self::assertArrayNotHasKey('totp_key', $settings);
+        self::assertArrayNotHasKey('totp_step', $settings);
+        self::assertNotSame('before', $settings['session_mark']);
+        self::assertStringContainsString('Two-step sign-in is off for "anna"', $this->output);
+        self::assertStringContainsString(' - Two-step sign-in of user anna was turned off on the command line (two-factor-off)', $this->log());
+    }
+
+    public function testTwoFactorOffChangesNothingForAUserWhoDoesNotUseIt(): void
+    {
+        $database = $this->siteWithAnna();
+        $database->exec("INSERT INTO pgv_user_setting (user_id, setting_name, setting_value) VALUES (1, 'session_mark', 'before')");
+
+        self::assertSame(Yooper::OK, $this->yooper(['two-factor-off', 'anna']), $this->errors);
+
+        self::assertSame(['session_mark' => 'before'], $this->settings($database));
+        self::assertStringContainsString('is not on for "anna"', $this->output);
+    }
+
+    public function testTwoFactorOffForAUserWhoIsNotThereFails(): void
+    {
+        $this->siteWithAnna();
+
+        self::assertSame(Yooper::FAILED, $this->yooper(['two-factor-off', 'nobody']));
+        self::assertStringContainsString('There is no user called "nobody"', $this->errors);
+    }
+
     public function testWhatIsDoneOnTheCommandLineIsAlsoInTheTableTheAuditPageReads(): void
     {
         $database = $this->siteWithAnna();

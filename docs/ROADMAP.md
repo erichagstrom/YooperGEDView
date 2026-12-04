@@ -14,8 +14,9 @@ the large rebuilding of Phase 3. Each line is one pull request or a short run of
    twenty a day from all visitors together (decision 126).
 2. [x] **Basic HTTP authentication is gone** (`?auth=basic`, and the iCal page): it was a second way to try
    passwords, and to sign in, without the sign-in page around it (decision 127).
-3. [ ] **Two-factor sign-in (TOTP)**, brought forward from Phase 4. It needs no templates, and the sign-in page
-   is all that stands between a stranger and the living.
+3. [x] **Two-step sign-in (TOTP)**, brought forward from Phase 4: each user can turn on one-time codes for
+   their own account (decision 128). Still to come: a site that requires it of administrators, and codes to
+   keep on paper for a lost phone.
 4. [ ] **The site's log is clean after the smoke test**: the test reads pages, not the log, and errors no page
    shows are known to be there.
 5. [ ] **Names of the living hidden from visitors by default** on a new tree (today only their details are).
@@ -189,7 +190,7 @@ behind a reverse proxy with TLS. Phase 3 is the largest piece of work by far. Ro
 ## Upgrade path from PhpGedView 4.3.0
 Goal: anyone with a PhpGedView 4.3.0 site gets to YooperGEDView with one command and no hand editing.
 
-- One command-line tool, `bin/yooper`, with `install` (new site), `set-password` and `password-link` (an account whose password cannot be reset by mail: the administrator sets one, or hands the user a one-time link) and `upgrade-from-pgv` (existing site). No web installer: it was one of the weak points.
+- One command-line tool, `bin/yooper`, with `install` (new site), `set-password` and `password-link` (an account whose password cannot be reset by mail: the administrator sets one, or hands the user a one-time link), `two-factor-off` (a user who has lost the phone with their one-time codes) and `upgrade-from-pgv` (existing site). No web installer: it was one of the weak points.
 - `upgrade-from-pgv` takes a copy of the old database and of the old `index/` folder. What it does today:
   - [x] looks first and changes nothing (a report; `--apply` makes the changes)
   - [x] never runs a file from the old site: `pgv_changes.php` is read as text and carried over as data, and refused if it holds anything but pending changes
@@ -213,7 +214,7 @@ All of it uses made-up data (`tests/fixtures/sample.ged`), so it can live in thi
 | Unit tests (`composer test`) | PHPUnit tests of the new code in `src/` | In CI, blocking |
 | Local server (`tests/serve.sh`) | Run the program on PHP 8.3 with SQLite; no Docker or database server needed | Works |
 | Container image | Builds, starts with MariaDB, creates its tables, refuses the settings folder, sets up an administrator with `bin/yooper install`, limits sign-ins | In CI, blocking |
-| Smoke test (`tests/smoke.sh`) | 413 checks on a freshly set-up site: about 115 pages and all 19 reports as visitor and administrator, no PHP error or warning, every POST form carrying its token, nothing loaded from another site; what each may see; exports; sign-in, session and forged-request rules; what the check for break-in attempts refuses and what it lets through; who is sent a media file | In CI, blocking |
+| Smoke test (`tests/smoke.sh`) | 427 checks on a freshly set-up site: about 115 pages and all 19 reports as visitor and administrator, no PHP error or warning, every POST form carrying its token, nothing loaded from another site; what each may see; exports; sign-in, session and forged-request rules; what the check for break-in attempts refuses and what it lets through; who is sent a media file | In CI, blocking |
 | Reference site | The untouched 4.3.0 release on PHP 5.6 + MariaDB in CI, loaded with the sample tree; its database dump is the "old site" every upgrade test starts from | Done (`tests/reference/`) |
 | Page comparison | Same requests against the reference site and the current code; differences must be explained | In CI, blocking (`tests/reference/compare.php`, explanations in `differences.php`): the words on the smoke test's pages, as visitor and administrator. Still to add: more pages and more shapes of data |
 | Privacy tests | What every person and family of the sample tree shows to a visitor, a member, a member limited to close relatives and the administrator, under six sets of privacy settings that the test makes on the settings page: the defaults, names of the living for members only, the dead for members only, privacy by year, relatives only, and rules for one person, one family and one user. The answers are written down (`tests/fixtures/privacy.txt`) and 4.3.0 itself is held against them. Under each, every page of the smoke test is read as each user for a date of a record private to them and for a name hidden from them | In CI, blocking (`tests/privacy.php`, run by the smoke test and by `tests/reference/moved.sh`). Still to add: `RESN` and rules for one fact, which need records the sample tree does not have, and people on the border of being taken for dead |

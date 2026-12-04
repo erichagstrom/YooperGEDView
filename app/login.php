@@ -35,6 +35,7 @@ $type    =safe_POST('type',     array('full', 'simple'));
 $action  =safe_POST('action');
 $username=safe_POST('username', PGV_REGEX_USERNAME);
 $password=safe_POST('password', '.{1,1000}');
+$code    =safe_POST('code',     '[0-9 ]{6,12}');
 $usertime=safe_POST('usertime');
 $pid     =safe_POST('pid',      PGV_REGEX_XREF);
 $ged     =safe_POST('ged',      get_all_gedcoms(), $GEDCOM);
@@ -54,8 +55,11 @@ if (empty($url)) {
 
 $message='';
 
-if ($action=='login') {
-	if ($user_id=authenticateUser($username, $password)) {
+// YooperGEDView: a user who has set up one-time codes signs in in two steps. The password comes first
+// (action "login"); when it is right the session waits for the code (action "code").
+$two_factor_name=twoFactorPendingUser() ? (string)get_user_name(twoFactorPendingUser()) : '';
+if ($action=='login' || $action=='code') {
+	if ($user_id=($action=='code' ? authenticateSecondFactor($code) : authenticateUser($username, $password))) {
 		if ($usertime) {
 			$_SESSION['usertime']=@strtotime($usertime);
 		} else {
@@ -116,7 +120,12 @@ if ($action=='login') {
 
 		header("Location: ".encode_url($url, false));
 		exit;
+	} elseif (twoFactorPendingUser()) {
+		$message = $action=='code' ? $pgv_lang["two_factor_wrong_code"] : '';
 	} else {
+		if ($action=='code') {
+			$username = $two_factor_name;
+		}
 		$message = signInThrottle()->isBlocked((string)$username, isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '', time()) ? $pgv_lang["too_many_logins"] : $pgv_lang["no_login"];
 	}
 } else {
@@ -190,6 +199,29 @@ else {
 	}
 }
 $tab=0;		// initialize tab index
+if (twoFactorPendingUser()) {
+	// YooperGEDView: the second step. The same hidden fields as the first, so that the visitor ends up where they were going.
+	?>
+	<form name="codeform" method="post" action="<?php print $LOGIN_URL; ?>">
+		<input type="hidden" name="action" value="code" />
+		<input type="hidden" name="url" value="<?php print htmlentities($url,ENT_COMPAT,'UTF-8'); ?>" />
+		<input type="hidden" name="ged" value="<?php if (isset($ged)) print htmlentities($ged,ENT_COMPAT,'UTF-8'); else print htmlentities($GEDCOM,ENT_COMPAT,'UTF-8'); ?>" />
+		<input type="hidden" name="pid" value="<?php if (isset($pid)) print htmlentities($pid,ENT_COMPAT,'UTF-8'); ?>" />
+		<input type="hidden" name="type" value="<?php print htmlentities($type,ENT_COMPAT,'UTF-8'); ?>" />
+		<?php
+		if (!empty($message)) print "<span class='error'><br /><b>$message</b><br /><br /></span>\r\n";
+		?>
+		<table class="center facts_table width50">
+			<tr><td class="topbottombar" colspan="2"><?php print $pgv_lang["two_factor"]; ?></td></tr>
+			<tr>
+				<td class="descriptionbox <?php print $TEXT_DIRECTION; ?> wrap width50"><?php print $pgv_lang["two_factor_code"]; ?></td>
+				<td class="optionbox <?php print $TEXT_DIRECTION; ?>"><input type="text" tabindex="1" name="code" size="10" maxlength="12" autocomplete="one-time-code" inputmode="numeric" class="formField" /></td>
+			</tr>
+			<tr><td class="topbottombar" colspan="2"><input type="submit" tabindex="2" value="<?php print $pgv_lang["login"]; ?>" />&nbsp;</td></tr>
+		</table>
+	</form><br /><br />
+	<?php
+} else {
 	?>
 	<form name="loginform" method="post" action="<?php print $LOGIN_URL; ?>" onsubmit="t = new Date(); document.loginform.usertime.value=t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate()+' '+t.getHours()+':'+t.getMinutes()+':'+t.getSeconds(); return true;">
 		<input type="hidden" name="action" value="login" />
@@ -229,6 +261,7 @@ $tab=0;		// initialize tab index
 		</table>
 </form><br /><br />
 <?php
+}
 
 $sessname = session_name();
 if (!was_sent_COOKIE($sessname)) print "<center><div class=\"error width50\">".$pgv_lang["cookie_help"]."</div></center><br /><br />";
@@ -251,7 +284,7 @@ if (!was_sent_COOKIE($sessname)) print "<center><div class=\"error width50\">".$
 print "</div><br /><br />";
 ?>
 <script language="JavaScript" type="text/javascript">
-	document.loginform.username.focus();
+	if (document.loginform) document.loginform.username.focus(); else document.codeform.code.focus();
 </script>
 <?php
 if ($type=="full") print_footer();

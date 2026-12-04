@@ -58,6 +58,12 @@ Set `SITE_URL` (see `.env.example`) to the address people open the site by, such
 Links in mail are built from it. Without it the site mails no password link at all, and says so in its log: the
 only other place to take the address from is the request, and a request can name any address it likes.
 
+## Two-step sign-in
+Each user can turn on one-time codes for their own account (the link is on their account page): signing in
+then takes the password and a six-digit code from an authenticator app (TOTP). The page shows the key as a
+picture drawn by the site itself and as text. A user who loses the phone is helped on the server:
+`bin/yooper two-factor-off <user-name>` turns it off and signs them out everywhere.
+
 ## Outgoing mail
 The site mails password links and messages between users through an SMTP server. The container image has no
 mail program of its own: until `SMTP_HOST` is set (see `.env.example`), nothing is sent, and a user who has lost

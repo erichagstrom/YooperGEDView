@@ -251,6 +251,10 @@ echo print_help_link('edituser_conf_password_help', 'qm', '', false, true);
 echo $pgv_lang['confirm'], '</td><td class="optionbox">';
 echo '<input type="password" name="form_pass2" tabindex="', ++$tab, '" /></td></tr>';
 
+// YooperGEDView: one-time codes at sign-in are turned on and off on a page of their own
+echo '<tr><td class="descriptionbox wrap">', $pgv_lang['two_factor'], '</td><td class="optionbox">';
+echo twoFactorKey(PGV_USER_ID)!=='' ? $pgv_lang['two_factor_is_on'] : $pgv_lang['two_factor_is_off'], ' <a href="twofactor.php">', $pgv_lang['two_factor'], '</a></td></tr>';
+
 if ($ENABLE_MULTI_LANGUAGE) {
 	echo '<tr><td class="descriptionbox wrap">';
 	echo print_help_link('edituser_change_lang_help', 'qm', '', false, true);
