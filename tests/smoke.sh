@@ -484,6 +484,29 @@ curl -s -o "$work/body" -A "$agent" -b "$work/csrf-a" -c "$work/csrf-a" --data-u
 if [ "$(php "$here/pending-changes.php" "$work/site/app/index/test.sqlite" I5)" = 0 ] && no_errors; then result ok "and it is taken back from the pending changes"
 else result other "and it is taken back from the pending changes"; fi
 
+# A favourite is added by a form and removed by one. PhpGedView removed a favourite, a message or a news item
+# from a link on the home page.
+fav() { curl -s -o "$work/body" -A "$agent" -b "$work/csrf-a" -c "$work/csrf-a" "$@"; }
+# The home page fetches each of its blocks after it has loaded; this is the address of the favourites.
+favourites="$base/index.php?action=ajax&block=print_user_favorites&side=main&bindex=2&ctype=user"
+fav --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=addfav&gid=I3&favnote=" "$base/index.php?ctype=user"
+fav "$favourites"
+remove=$(grep -a -o "post_action('index.php?ctype=user&amp;fv_id=[0-9]*', 'deletefav')" "$work/body" | head -1)
+fv_id=$(echo "$remove" | grep -o 'fv_id=[0-9]*' | cut -d= -f2)
+if [ -n "$fv_id" ] && no_errors; then result ok "a favourite added on the home page is there, with a form to remove it"
+else result other "a favourite added on the home page is there, with a form to remove it"; fi
+fav "$base/index.php?ctype=user&action=deletefav&fv_id=$fv_id"
+fav --data "action=deletefav" "$base/index.php?ctype=user&fv_id=$fv_id"
+fav "$base/index.php?ctype=user&action=addfav&gid=I4"
+fav "$favourites"
+if [ -n "$fv_id" ] && [ "$(grep -a -o "fv_id=[0-9]*', 'deletefav')" "$work/body" | sort -u | wc -l)" = 1 ] && ! grep -a -q "index.php?[^\"']*action=delete" "$work/body"; then
+  result ok "an address that asks for a favourite to be removed or added, or a form without the token, does neither"
+else result other "an address that asks for a favourite to be removed or added, or a form without the token, does neither"; fi
+fav --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=deletefav" "$base/index.php?ctype=user&fv_id=$fv_id"
+fav "$favourites"
+if [ -n "$fv_id" ] && ! grep -a -q "'deletefav')" "$work/body" && no_errors; then result ok "the form with the token removes it"
+else result other "the form with the token removes it"; fi
+
 # A tree's settings page, sent with everything a browser sends and one field changed: the change is kept, and
 # the page tidies what was typed (an address without "http://" gets it). Then the same with the tree's GEDCOM
 # file gone from where it was read: PhpGedView took that save for "add a tree" and dropped it without a word.

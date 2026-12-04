@@ -77,7 +77,7 @@ class stats_ui extends stats
 			$content .= "<table width=\"99%\" style=\"border:none\" cellspacing=\"3px\" class=\"center {$TEXT_DIRECTION}\">";
 			foreach($userfavs as $k=>$favorite) {
 				if(isset($favorite['id'])){$k = $favorite['id'];}
-				$removeFavourite = "<a class=\"font9\" href=\"".encode_url("index.php?ctype={$ctype}&action=deletefav&fv_id={$k}")."\" onclick=\"return confirm('{$pgv_lang['confirm_fav_remove']}');\">{$pgv_lang['remove']}</a><br />\n";
+				$removeFavourite = "<a class=\"font9\" href=\"javascript:;\" onclick=\"if (confirm('{$pgv_lang['confirm_fav_remove']}')) ".post_action_onclick("index.php?ctype={$ctype}&fv_id={$k}", 'deletefav')." return false;\">{$pgv_lang['remove']}</a><br />\n";
 				if(!$isged) {
 					$current_gedcom = $GEDCOM;
 					$GEDCOM = $favorite['file'];
@@ -209,7 +209,7 @@ class stats_ui extends stats
 
 		$usermessages = getUserMessages(PGV_USER_NAME);
 
-		$content = "<form name=\"messageform\" action=\"\" onsubmit=\"return confirm('{$pgv_lang['confirm_message_delete']}');\">";
+		$content = "<form name=\"messageform\" method=\"post\" action=\"\" onsubmit=\"return confirm('{$pgv_lang['confirm_message_delete']}');\">";
 		if(count($usermessages) == 0) {
 			$content .= "{$pgv_lang['no_messages']}<br />\n";
 		}
@@ -275,7 +275,7 @@ class stats_ui extends stats
 				if($user_id) {
 					$content .= "<a href=\"javascript:;\" onclick=\"reply('{$user_id}', '{$message['subject']}'); return false;\">{$pgv_lang['reply']}</a> | ";
 				}
-				$content .= "<a href=\"".encode_url("index.php?action=deletemessage&message_id={$k}")."\" onclick=\"return confirm('{$pgv_lang['confirm_message_delete']}');\">{$pgv_lang['delete']}</a></div></td>\n</tr>\n";
+				$content .= "<a href=\"javascript:;\" onclick=\"if (confirm('{$pgv_lang['confirm_message_delete']}')) ".post_action_onclick("index.php?message_id={$k}", 'deletemessage')." return false;\">{$pgv_lang['delete']}</a></div></td>\n</tr>\n";
 			}
 			$content .= "</table>\n"
 				."<input type=\"submit\" value=\"{$pgv_lang['delete_selected_messages']}\" /><br />\n<br />\n"
@@ -352,7 +352,7 @@ class stats_ui extends stats
 			$news['text'] = strtr($news['text'], $trans);
 			$content .= PrintReady($news['text'])."<br />\n<br />\n"
 				."<a href=\"javascript:;\" onclick=\"editnews('{$k}'); return false;\">{$pgv_lang['edit']}</a> | "
-				."<a href=\"".encode_url("index.php?action=deletenews&news_id={$k}&ctype={$ctype}")."\" onclick=\"return confirm('{$pgv_lang['confirm_journal_delete']}');\">{$pgv_lang['delete']}</a><br />\n"
+				."<a href=\"javascript:;\" onclick=\"if (confirm('{$pgv_lang['confirm_journal_delete']}')) ".post_action_onclick("index.php?news_id={$k}&ctype={$ctype}", 'deletenews')." return false;\">{$pgv_lang['delete']}</a><br />\n"
 				."</div><br />\n"
 			;
 		}
@@ -449,7 +449,7 @@ class stats_ui extends stats
 			if(PGV_USER_GEDCOM_ADMIN) {
 				$content .= "<hr size=\"1\" />"
 					."<a href=\"javascript:;\" onclick=\"editnews('{$k}'); return false;\">{$pgv_lang['edit']}</a> | "
-					."<a href=\"".encode_url("index.php?action=deletenews&news_id={$k}&ctype={$ctype}")."\" onclick=\"return confirm('{$pgv_lang['confirm_news_delete']}');\">{$pgv_lang['delete']}</a><br />"
+					."<a href=\"javascript:;\" onclick=\"if (confirm('{$pgv_lang['confirm_news_delete']}')) ".post_action_onclick("index.php?news_id={$k}&ctype={$ctype}", 'deletenews')." return false;\">{$pgv_lang['delete']}</a><br />"
 				;
 			}
 			$content .= "</div>\n";

@@ -55,7 +55,7 @@ function print_user_messages($block, $config, $side, $index) {
 	if ($TEXT_DIRECTION=="rtl") $title .= getRLM();
 
 	$content = "";
-	$content .= "<form name=\"messageform\" action=\"\" onsubmit=\"return confirm('".$pgv_lang["confirm_message_delete"]."');\">";
+	$content .= "<form name=\"messageform\" method=\"post\" action=\"\" onsubmit=\"return confirm('".$pgv_lang["confirm_message_delete"]."');\">";
 	if (count($usermessages)==0) {
 		$content .= $pgv_lang["no_messages"]."<br />";
 	} else {
@@ -125,7 +125,7 @@ function print_user_messages($block, $config, $side, $index) {
 			if ($user_id) {
 				$content .= "<a href=\"javascript:;\" onclick=\"reply('".$user_id."', '".$message["subject"]."'); return false;\">".$pgv_lang["reply"]."</a> | ";
 			}
-			$content .= "<a href=\"".encode_url("index.php?action=deletemessage&message_id={$key}")."\" onclick=\"return confirm('".$pgv_lang["confirm_message_delete"]."');\">".$pgv_lang["delete"]."</a></div></td></tr>";
+			$content .= "<a href=\"javascript:;\" onclick=\"if (confirm('".$pgv_lang["confirm_message_delete"]."')) ".post_action_onclick("index.php?message_id={$key}", 'deletemessage')." return false;\">".$pgv_lang["delete"]."</a></div></td></tr>";
 		}
 		$content .= "</table>";
 		$content .= "<input type=\"submit\" value=\"".$pgv_lang["delete_selected_messages"]."\" /><br /><br />";
