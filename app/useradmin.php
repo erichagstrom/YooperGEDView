@@ -60,6 +60,11 @@ $sort                    =safe_POST('sort'     );
 $ged                     =safe_POST('ged'      );
 
 $action                  =safe_GET('action',   $ALL_ACTIONS,              $action);
+// YooperGEDView: what adds, changes or deletes a user is done only when a form sent it, which carries the
+// session's token.  An address that names such an action shows the list of users and does nothing.
+if (in_array($action, array('createuser', 'edituser2', 'deleteuser', 'cleanup2')) && !(was_sent_POST('action') && sent_POST('action')===$action)) {
+	$action='listusers';
+}
 $usrlang                 =safe_GET('usrlang',  array_keys($pgv_language), $usrlang);
 $username                =safe_GET('username', PGV_REGEX_USERNAME,        $username);
 $filter                  =safe_GET('filter',   PGV_REGEX_NOSCRIPT,        $filter);
@@ -705,7 +710,8 @@ if ($action == "listusers") {
 		echo "</td>\n";
 		if ($view != "preview") {
 			echo "\t<td class=\"optionbox wrap\">";
-			if (PGV_USER_ID!=$user_id) echo "<a href=\"", encode_url("useradmin.php?action=deleteuser&username={$user_name}&sort={$sort}&filter={$filter}&usrlang={$usrlang}&ged={$ged}"), "\" onclick=\"return confirm('", $pgv_lang["confirm_user_delete"], " $user_name');\">", $pgv_lang["delete"], "</a>";
+			// YooperGEDView: deleting is a form sent by POST, not a link
+			if (PGV_USER_ID!=$user_id) echo "<form method=\"post\" action=\"useradmin.php\" style=\"display:inline;\" onsubmit=\"return confirm('", $pgv_lang["confirm_user_delete"], " ", htmlspecialchars($user_name, ENT_QUOTES, 'UTF-8'), "');\"><input type=\"hidden\" name=\"action\" value=\"deleteuser\" /><input type=\"hidden\" name=\"username\" value=\"", htmlspecialchars($user_name, ENT_QUOTES, 'UTF-8'), "\" /><input type=\"submit\" value=\"", $pgv_lang["delete"], "\" /></form>";
 			echo "</td>\n";
 		}
 		echo "</tr>\n";

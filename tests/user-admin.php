@@ -82,7 +82,12 @@ check(!signsIn($base, NEW_USER, NEW_PASSWORD . 'x'), 'and not with another');
 $page = request($base . 'useradmin.php', $admin, ['pass2' => NEW_PASSWORD . 'x'] + $wanted + $form['fields']);
 check(str_contains($page, 'class="error"') && listed($base, $admin) === 1, 'a second user of the same name is refused');
 
-request($base . 'useradmin.php?action=deleteuser&username=' . NEW_USER, $admin);
-check(listed($base, $admin) === 0, 'the administrator deletes the user');
+// Deleting is a form with the session's token, not a link: an address that says "delete" does nothing.
+$page = request($base . 'useradmin.php?action=deleteuser&username=' . NEW_USER, $admin);
+check(listed($base, $admin) === 1 && str_contains($page, 'name="action" value="deleteuser"'), 'an address that asks for the user to be deleted deletes nobody');
+request($base . 'useradmin.php?action=createuser&username=another&pass1=' . NEW_PASSWORD . '&pass2=' . NEW_PASSWORD, $admin);
+check(!str_contains(request($base . 'useradmin.php?action=listusers', $admin), 'username=another&amp;'), 'nor does one that asks for a user to be added add one');
+request($base . 'useradmin.php', $admin, ['action' => 'deleteuser', 'username' => NEW_USER, 'csrf' => $form['fields']['csrf'] ?? '']);
+check(listed($base, $admin) === 0, 'the administrator deletes the user with the form for it');
 check(!signsIn($base, NEW_USER, NEW_PASSWORD), 'who can then no longer sign in');
 unlink($admin);
