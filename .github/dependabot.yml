@@ -29,6 +29,11 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # A package's next major version changes what the code must call: PHPUnit 13 and TCPDF 7 both failed the
+    # checks on the day they were first offered. Those are taken on purpose, not offered each week.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
