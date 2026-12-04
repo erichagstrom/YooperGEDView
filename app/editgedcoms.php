@@ -34,9 +34,11 @@ loadLangFile("pgv_confighelp");
 
 $all_gedcoms=get_all_gedcoms();
 asort($all_gedcoms);
-$action     =safe_GET('action', array('delete', 'setdefault'));
+// YooperGEDView: a tree is deleted, or made the default, only when a form sent it by POST, which carries the
+// session's token.  An address that names either shows the list and does nothing.
+$action     =safe_POST('action', array('delete', 'setdefault'));
 $ged        =safe_GET('ged',         $all_gedcoms);
-$default_ged=safe_GET('default_ged', $all_gedcoms);
+$default_ged=safe_POST('default_ged', $all_gedcoms);
 
 /**
  * Check if a gedcom file is downloadable over the internet
@@ -69,11 +71,12 @@ if (!PGV_USER_GEDCOM_ADMIN) {
 	header("Location: login.php?url=editgedcoms.php");
 	exit;
 }
-if ($action=="delete") {
+if ($action=="delete" && $ged!==null) {
 	AddToAuditLog("Tree ".$ged." deleted");
 	delete_gedcom(get_id_from_gedcom($ged));
 	// Reload this page, otherwise the page header will still reference the now-deleted gedcom
 	header("Location: editgedcoms.php");
+	exit; // YooperGEDView: the rest of the page was made, and thrown away, with the deleted tree still in its list
 }
 
 print_header($pgv_lang["gedcom_adm_head"]);
@@ -89,7 +92,7 @@ if (($action=="setdefault") && in_array($default_ged, $all_gedcoms)) {
 print "<br /><br />";
 ?>
 <span class="subheaders"><?php print_text("current_gedcoms"); ?></span><br />
-<form name="defaultform" method="get" action="editgedcoms.php">
+<form name="defaultform" method="post" action="editgedcoms.php">
 <input type="hidden" name="action" value="setdefault" />
 <?php
 // Default gedcom choice
@@ -203,7 +206,8 @@ foreach ($all_gedcoms as $ged_id=>$ged_name) {
 		echo '</td>';
 
 		print "<td valign=\"top\">";		// Column 5  (Delete action)
-		print "<a href=\"".encode_url("editgedcoms.php?action=delete&ged={$ged_name}")."\" onclick=\"return confirm('".$pgv_lang["confirm_gedcom_delete"]." ".str_replace("'", "\'", $ged_name)."?');\">".$pgv_lang["delete"]."</a>";
+		// YooperGEDView: sent by POST, with the form in the page's footer (this link is inside another form)
+		print "<a href=\"javascript:;\" onclick=\"if (confirm('".$pgv_lang["confirm_gedcom_delete"]." ".str_replace("'", "\'", $ged_name)."?')) ".post_action_onclick("editgedcoms.php?ged={$ged_name}", 'delete')." return false;\">".$pgv_lang["delete"]."</a>";
 		print "&nbsp;&nbsp;";
 		print "</td>";
 
