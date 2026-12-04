@@ -160,16 +160,45 @@ function authenticateSecondFactor($code) {
 		AddToLog('Login Refused at the code, too many failed attempts ->'.$user_name.'<-');
 		return false;
 	}
-	$step=(new \YooperGEDView\Security\Totp())->accept($key, (string)$code, time(), (int)get_user_setting($user_id, 'totp_step'));
-	if ($step===null) {
+	$kind=twoFactorCodeAccepted($user_id, $code);
+	if ($kind==='') {
 		$throttle->recordFailure($user_name, $remote_addr, time());
 		AddToLog('Login Failed, wrong code ->'.$user_name.'<-');
 		return false;
 	}
-	set_user_setting($user_id, 'totp_step', (string)$step);
 	signInUser($user_id, $user_name);
-	AddToLog('Login Successful, with a code');
+	AddToLog($kind==='paper' ? 'Login Successful, with a paper code: '.twoFactorPaperCodesLeft($user_id).' left' : 'Login Successful, with a code');
 	return $user_id;
+}
+
+/**
+ * Takes what a user typed at the second step: a code from their authenticator app, or one of the codes they
+ * were given to keep on paper.  A code that is taken is spent: neither kind works twice.
+ * @param int $user_id
+ * @param string $typed
+ * @return string 'app' or 'paper' for the kind of code it was; '' when it is neither
+ */
+function twoFactorCodeAccepted($user_id, $typed) {
+	$step=(new \YooperGEDView\Security\Totp())->accept(twoFactorKey($user_id), (string)$typed, time(), (int)get_user_setting($user_id, 'totp_step'));
+	if ($step!==null) {
+		set_user_setting($user_id, 'totp_step', (string)$step);
+		return 'app';
+	}
+	$kept=(new \YooperGEDView\Security\RecoveryCodes())->spend((string)get_user_setting($user_id, 'totp_recovery'), (string)$typed);
+	if ($kept!==null) {
+		set_user_setting($user_id, 'totp_recovery', $kept);
+		return 'paper';
+	}
+	return '';
+}
+
+/**
+ * How many of a user's paper codes have not been used
+ * @param int $user_id
+ * @return int
+ */
+function twoFactorPaperCodesLeft($user_id) {
+	return (new \YooperGEDView\Security\RecoveryCodes())->left((string)get_user_setting($user_id, 'totp_recovery'));
 }
 
 /**

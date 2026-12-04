@@ -90,6 +90,8 @@ $page = send($base, $jars[0], 'twofactor.php', 'twofactorconfirm', ['code' => $w
 check(str_contains($page, 'That code is not right') && str_contains($page, 'name="twofactorconfirm"'), 'a wrong code does not turn it on');
 $page = send($base, $jars[0], 'twofactor.php', 'twofactorconfirm', ['code' => $totp->codeAt($key, ($step - 1) * 30)]);
 check(str_contains($page, 'Two-step sign-in is now on') && str_contains($page, 'name="twofactoroff"') && !str_contains($page, $key), 'the right code turns it on, and the key is not shown again');
+$paper = preg_match('/id="papercodes"[^>]*>([0-9 ]+(?:<br \/>[0-9 ]+){9})<\/p>/', $page, $match) === 1 ? explode('<br />', $match[1]) : [];
+check(count($paper) === 10 && !str_contains(request($base . 'twofactor.php', $jars[0]), $paper[0]), 'ten codes to keep on paper are shown with it, once');
 check(signedIn($base, $jars[0]) && !signedIn($base, $jars[2]), 'the session that turned it on stays, and another that was open as the same user is ended');
 
 // Signing in.
@@ -106,6 +108,17 @@ check(str_contains($page, 'name="twofactoroff"') && signedIn($base, $jars[1]), '
 password($base, $jars[2], $user, $password);
 send($base, $jars[2], 'login.php?url=twofactor.php', 'codeform', ['code' => $totp->codeAt($key, $step * 30)]);
 check(!signedIn($base, $jars[2]), 'a code that signed the user in does not do so again');
+
+// The phone is lost: a paper code does what a code from the app does, once.
+$lost = jar();
+password($base, $lost, $user, $password);
+$page = send($base, $lost, 'login.php?url=twofactor.php', 'codeform', ['code' => $paper[0] ?? '']);
+check(signedIn($base, $lost) && str_contains($page, 'Paper codes not yet used: 9.'), 'a paper code signs the user in, and the page says how many are left');
+$again = jar();
+password($base, $again, $user, $password);
+send($base, $again, 'login.php?url=twofactor.php', 'codeform', ['code' => $paper[0] ?? '']);
+check(!signedIn($base, $again), 'the same paper code does not do so again');
+array_map(unlink(...), [$lost, $again]);
 
 // Turning it off on the page takes the password and a code.
 $page = send($base, $jars[1], 'twofactor.php', 'twofactoroff', ['password' => $password, 'code' => $wrong($key)]);

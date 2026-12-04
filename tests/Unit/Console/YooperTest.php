@@ -407,6 +407,7 @@ final class YooperTest extends TestCase
         $this->withLog();
         $database->exec("INSERT INTO pgv_user_setting (user_id, setting_name, setting_value) VALUES (1, 'totp_key', 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ')");
         $database->exec("INSERT INTO pgv_user_setting (user_id, setting_name, setting_value) VALUES (1, 'totp_step', '56666667')");
+        $database->exec("INSERT INTO pgv_user_setting (user_id, setting_name, setting_value) VALUES (1, 'totp_recovery', '[]')");
         $database->exec("INSERT INTO pgv_user_setting (user_id, setting_name, setting_value) VALUES (1, 'session_mark', 'before')");
 
         self::assertSame(Yooper::OK, $this->yooper(['two-factor-off', 'anna']), $this->errors);
@@ -414,6 +415,7 @@ final class YooperTest extends TestCase
         $settings = $this->settings($database);
         self::assertArrayNotHasKey('totp_key', $settings);
         self::assertArrayNotHasKey('totp_step', $settings);
+        self::assertArrayNotHasKey('totp_recovery', $settings);
         self::assertNotSame('before', $settings['session_mark']);
         self::assertStringContainsString('Two-step sign-in is off for "anna"', $this->output);
         self::assertStringContainsString(' - Two-step sign-in of user anna was turned off on the command line (two-factor-off)', $this->log());

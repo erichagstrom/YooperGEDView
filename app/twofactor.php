@@ -34,6 +34,7 @@ $two_factor_password=(string)safe_POST('password', '.{1,1000}');
 $two_factor=new \YooperGEDView\Security\Totp();
 $two_factor_message='';
 $two_factor_done='';
+$two_factor_paper=array();
 
 if ($two_factor_action=='start' && twoFactorKey(PGV_USER_ID)==='') {
 	// The key waits in the session until a code shows that the user's app has it.
@@ -47,6 +48,10 @@ if ($two_factor_action=='start' && twoFactorKey(PGV_USER_ID)==='') {
 	} else {
 		set_user_setting(PGV_USER_ID, 'totp_key', $_SESSION['two_factor_new_key']);
 		set_user_setting(PGV_USER_ID, 'totp_step', (string)$two_factor_step);
+		// Codes to keep on paper for when the phone is gone: shown now, and never again
+		$two_factor_recovery=new \YooperGEDView\Security\RecoveryCodes();
+		$two_factor_paper=$two_factor_recovery->newCodes();
+		set_user_setting(PGV_USER_ID, 'totp_recovery', $two_factor_recovery->toKeep($two_factor_paper));
 		unset($_SESSION['two_factor_new_key']);
 		// Whoever else is signed in as this user got in by the password alone
 		endOtherSessions(PGV_USER_ID);
@@ -61,14 +66,15 @@ if ($two_factor_action=='start' && twoFactorKey(PGV_USER_ID)==='') {
 	if ($two_factor_throttle->isBlocked(PGV_USER_NAME, $two_factor_address, time())) {
 		$two_factor_message=$pgv_lang["too_many_logins"];
 	} else {
-		$two_factor_step=$two_factor->accept(twoFactorKey(PGV_USER_ID), $two_factor_code, time(), (int)get_user_setting(PGV_USER_ID, 'totp_step'));
-		if ($two_factor_step===null || !(new \YooperGEDView\Security\PasswordHasher())->verify($two_factor_password, (string)get_user_password(PGV_USER_ID))) {
+		// The password first: a right code is spent only when it turns something off
+		if (!(new \YooperGEDView\Security\PasswordHasher())->verify($two_factor_password, (string)get_user_password(PGV_USER_ID)) || twoFactorCodeAccepted(PGV_USER_ID, $two_factor_code)==='') {
 			$two_factor_throttle->recordFailure(PGV_USER_NAME, $two_factor_address, time());
 			AddToLog('One-time codes at sign-in not turned off: wrong password or code');
 			$two_factor_message=$pgv_lang["two_factor_wrong_off"];
 		} else {
 			set_user_setting(PGV_USER_ID, 'totp_key', '');
 			set_user_setting(PGV_USER_ID, 'totp_step', '');
+			set_user_setting(PGV_USER_ID, 'totp_recovery', '');
 			AddToLog('One-time codes at sign-in turned off');
 			$two_factor_done=$pgv_lang["two_factor_now_off"];
 		}
@@ -85,6 +91,10 @@ if ($two_factor_message!=='') {
 if ($two_factor_done!=='') {
 	echo '<p><b>', $two_factor_done, '</b></p>';
 }
+if ($two_factor_paper) {
+	echo '<p class="width60 center">', $pgv_lang["two_factor_paper"], '</p>';
+	echo '<p id="papercodes" style="font-family:monospace; font-size:120%;">', implode('<br />', $two_factor_paper), '</p>';
+}
 
 if (twoFactorKey(PGV_USER_ID)!=='') {
 	echo '<p>', $pgv_lang["two_factor_is_on"], '</p>';
@@ -96,6 +106,7 @@ if (twoFactorKey(PGV_USER_ID)!=='') {
 	echo '<tr><td class="descriptionbox">', $pgv_lang["two_factor_code"], '</td><td class="optionbox"><input type="text" name="code" size="10" maxlength="12" autocomplete="one-time-code" inputmode="numeric" /></td></tr>';
 	echo '<tr><td class="topbottombar" colspan="2"><input type="submit" value="', $pgv_lang["two_factor_turn_off"], '" /></td></tr>';
 	echo '</table></form>';
+	echo '<p class="width60 center">', str_replace('#N#', (string)twoFactorPaperCodesLeft(PGV_USER_ID), $pgv_lang["two_factor_paper_left"]), '</p>';
 	echo '<p class="width60 center">', $pgv_lang["two_factor_lost"], '</p>';
 } elseif (!empty($_SESSION['two_factor_new_key']) && $two_factor->isKey((string)$_SESSION['two_factor_new_key'])) {
 	$two_factor_key=$_SESSION['two_factor_new_key'];

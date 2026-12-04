@@ -200,6 +200,7 @@ final readonly class Yooper
         }
         $users->removeSetting($userId, 'totp_key');
         $users->removeSetting($userId, 'totp_step');
+        $users->removeSetting($userId, 'totp_recovery');
         // A new mark ends every session the user has open: see endOtherSessions() in the program.
         $users->setSetting($userId, 'session_mark', bin2hex(random_bytes(8)));
 
