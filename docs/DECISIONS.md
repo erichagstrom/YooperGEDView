@@ -947,6 +947,26 @@ why, and what the alternative was.
      administrator cannot see on the user page who has it. There are no codes to keep on paper: a lost phone
      needs someone with the server. The key is kept in the user's settings as it is, not encrypted, so a copy
      of the database holds it (as it holds the password hashes). Passkeys stay in Phase 4.
+129. **The smoke test fails on an error that no page shows.** It read pages. An error PHP reports before a
+     page's header, or while a form's target answers, is in no page: it goes to the site's log and the
+     server's output, and one run left 94 lines there. The test now reads both at its end and fails on any.
+     What was there, each fixed where it arose:
+     - Four pages (`inverselink.php`, `manageservers.php`, `edit_merge.php`, `export_gedcom.php`) used a text
+       for their title before loading the language file it is in. A visitor sent away from them got a
+       warning in the log each time. They load the file first.
+     - `addmedia.php`, sent a file without the form's other fields, saved the file and then stopped at
+       `count(null)` (a fatal error in PHP 8), leaving a file no record names. It now makes the record, with
+       the file in it. `edit_interface.php`, sent the same way, raised four warnings and does not now.
+     - The statistics page printed the word "Array" where privacy hides every pair of siblings.
+     - Nine places handed `null` to a function that wants text (deprecated in PHP 8.1, an error in 9): the
+       feed link in every theme's header, the sign-in form, the Gramps export, the guess at whether someone
+       has died, the name of a media record with no file.
+     - The check found one more the day it was written: the form for the one-time code (128) was drawn in
+       the request that had just emptied the session, and logged a warning for a value every session
+       starts with. After a right password the browser is now sent to the form as a request of its own.
+
+     *Not done:* this covers what the smoke test asks for. The page comparison and the privacy tests run
+     against sites of their own, whose logs are not read.
 
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
@@ -962,9 +982,6 @@ why, and what the alternative was.
   decoded, so a search for `50%` or `a;b` gets a 403. It goes when output is escaped by templates (Phase 4).
 - The same check refuses any program that does not call itself a browser or a known search engine (`curl`,
   `Wget`, `Python`, an empty name). A monitoring probe has to name a browser.
-- The site's log holds errors that no page shows. One run of the smoke test leaves `Undefined array key
-  "merge_records"` from `edit_merge.php` there, and there may be more: the smoke test reads pages, not the log.
-  A check that the log is clean after a run would find them all.
 - A rule for one user cannot be made in a browser. The settings page lists users by number and sends the
   number, and accepts only a user name, so the rule is dropped without a word. PhpGedView 4.3.0 does the same.
   The privacy test sends the name, which the page takes, to try the rule itself.

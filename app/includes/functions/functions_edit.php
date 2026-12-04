@@ -92,7 +92,7 @@ function checkChangeTime($pid, $gedrec, $last_time) {
 function replace_gedrec($gid, $gedrec, $chan=true, $linkpid='') {
 	global $fcontents, $pgv_changes, $manual_save, $pgv_private_records;
 
-	$gid = strtoupper($gid);
+	$gid = strtoupper((string)$gid);
 	//-- restore any data that was hidden during privatizing
 	if (isset($pgv_private_records[$gid])) {
 		$privatedata = trim(get_last_private_data($gid));
@@ -2140,6 +2140,8 @@ function updateRest($inputRec, $levelOverride="no") {
 function handle_updates($newged, $levelOverride="no") {
 	global $glevels, $islink, $tag, $uploaded_files, $text, $NOTE, $WORD_WRAPPED_NOTES;
 
+	// YooperGEDView: a form sent without its fields has nothing to update. PHP 8 stops the page at count(null).
+	if (!is_array($glevels)) $glevels = array();
 	if ($levelOverride=="no" || count($glevels)==0) $levelAdjust = 0;
 	else $levelAdjust = $levelOverride - $glevels[0];
 

@@ -45,6 +45,8 @@ if (empty($gedcoms)) {
 // Which gedcom have we requested to export
 $export = safe_GET('export', $gedcoms);
 
+// YooperGEDView: the page's title is one of the administrators' texts, and is used before anything else loads them
+loadLangFile("pgv_admin");
 print_simple_header($pgv_lang['ged_export']);
 
 if ($export) {

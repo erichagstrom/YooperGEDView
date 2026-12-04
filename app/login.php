@@ -121,7 +121,14 @@ if ($action=='login' || $action=='code') {
 		header("Location: ".encode_url($url, false));
 		exit;
 	} elseif (twoFactorPendingUser()) {
-		$message = $action=='code' ? $pgv_lang["two_factor_wrong_code"] : '';
+		if ($action=='login') {
+			// The password was right and the session is a new one: the form for the code is a request of its own,
+			// as the page after a finished sign-in is.
+			session_write_close();
+			header('Location: login.php?type='.rawurlencode((string)$type).'&url='.rawurlencode((string)$url));
+			exit;
+		}
+		$message = $pgv_lang["two_factor_wrong_code"];
 	} else {
 		if ($action=='code') {
 			$username = $two_factor_name;
@@ -225,10 +232,10 @@ if (twoFactorPendingUser()) {
 	?>
 	<form name="loginform" method="post" action="<?php print $LOGIN_URL; ?>" onsubmit="t = new Date(); document.loginform.usertime.value=t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate()+' '+t.getHours()+':'+t.getMinutes()+':'+t.getSeconds(); return true;">
 		<input type="hidden" name="action" value="login" />
-		<input type="hidden" name="url" value="<?php print htmlentities($url,ENT_COMPAT,'UTF-8'); ?>" />
-		<input type="hidden" name="ged" value="<?php if (isset($ged)) print htmlentities($ged,ENT_COMPAT,'UTF-8'); else print htmlentities($GEDCOM,ENT_COMPAT,'UTF-8'); ?>" />
+		<input type="hidden" name="url" value="<?php print htmlentities((string)$url,ENT_COMPAT,'UTF-8'); ?>" />
+		<input type="hidden" name="ged" value="<?php if (isset($ged)) print htmlentities($ged,ENT_COMPAT,'UTF-8'); else print htmlentities((string)$GEDCOM,ENT_COMPAT,'UTF-8'); ?>" />
 		<input type="hidden" name="pid" value="<?php if (isset($pid)) print htmlentities($pid,ENT_COMPAT,'UTF-8'); ?>" />
-		<input type="hidden" name="type" value="<?php print htmlentities($type,ENT_COMPAT,'UTF-8'); ?>" />
+		<input type="hidden" name="type" value="<?php print htmlentities((string)$type,ENT_COMPAT,'UTF-8'); ?>" />
 		<input type="hidden" name="usertime" value="" />
 		<?php
 		if (!empty($message)) print "<span class='error'><br /><b>$message</b><br /><br /></span>\r\n";

@@ -390,7 +390,9 @@ if ($action=="newentry") {
 		$media_id = get_new_xref("OBJE");
 		$newged = "0 @".$media_id."@ OBJE\n";
 		//-- set the FILE text to the correct file location in the standard media directory
-		if (PGV_USER_GEDCOM_ADMIN) $text[0] = $folderName.$mediaFile;
+		// YooperGEDView: the form's own FILE field carries the name only when the form's fields were sent. A file
+		// sent without them still gets a record that names it; PHP 8 stopped the page here, after saving the file.
+		if (PGV_USER_GEDCOM_ADMIN && is_array($glevels)) $text[0] = $folderName.$mediaFile;
 		else $newged .= "1 FILE ".$folderName.$mediaFile."\n";
 
 		$newged = handle_updates($newged);

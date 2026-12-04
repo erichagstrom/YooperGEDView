@@ -456,14 +456,14 @@ class GrampsExport {
 
 		/*Source*/
 		$src = $this->dom->createAttribute("src");
-		$srcData = $this->dom->createTextNode($file_);
+		$srcData = $this->dom->createTextNode((string)$file_);
 		$srcData = $src->appendChild($srcData);
 		$src = $fileNode->appendChild($src);
 		/*MIME*/
 		$mime_ = get_gedcom_value("FORM", 1, $mediaRec);
 		$mime = $this->dom->createAttribute("mime");
 		if (empty ($mime_)) {
-			$path = pathinfo($file_);
+			$path = pathinfo((string)$file_);
 			if(!isset($path["extension"]))
 				$mime_ = "unknown_file_extension";
 			else
@@ -475,7 +475,7 @@ class GrampsExport {
 		/*DESCRIPTION*/
 		$description_ = get_gedcom_value("TITL", 1, $mediaRec);
 		$description = $this->dom->createAttribute("description");
-		$descriptionData = $this->dom->createTextNode($description_);
+		$descriptionData = $this->dom->createTextNode((string)$description_);
 		$descriptionData = $description->appendChild($descriptionData);
 		$description = $fileNode->appendChild($description);
 		/*fileNode elements*/

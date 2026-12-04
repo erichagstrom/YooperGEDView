@@ -33,6 +33,8 @@ require_once PGV_ROOT.'includes/functions/functions.php';
 require_once PGV_ROOT.'includes/functions/functions_edit.php';
 require_once PGV_ROOT.'includes/functions/functions_import.php';
 
+// YooperGEDView: the page's title is one of the administrators' texts, and is used before anything else loads them
+loadLangFile("pgv_admin");
 print_header($pgv_lang["title_manage_servers"]);
 //-- only allow gedcom admins here
 if (!PGV_USER_GEDCOM_ADMIN) {
