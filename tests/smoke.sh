@@ -355,6 +355,16 @@ others=$(token "$work/csrf-b")
 if [ "$(post_status "$work/csrf-a" "")" = 403 ]; then result ok "a POST without the token is refused"; else result other "a POST without the token is refused"; fi
 if [ "$(post_status "$work/csrf-a" "$others")" = 403 ]; then result ok "a POST with another session's token is refused"; else result other "a POST with another session's token is refused"; fi
 if [ ${#own} = 64 ] && [ "$(post_status "$work/csrf-a" "$own")" = 200 ]; then result ok "a POST with the session's own token is accepted"; else result other "a POST with the session's own token is accepted"; fi
+# The token is kept from the first page after signing in, whichever page that is. A person's page closes the
+# session before it prints anything; the token in its forms was made after that and never kept, so the forms of
+# the first pages after signing in were refused (found by sending one from a browser).
+page_token() { curl -s -A "$agent" -b "$work/fresh" -c "$work/fresh" "$base/$1" | grep -a -o 'name="csrf" value="[0-9a-f]*"' | head -n 1 | cut -d'"' -f4; }
+sign_in "$work/fresh" admin "test-admin-password"
+first=$(page_token "individual.php?pid=I1")
+if [ ${#first} = 64 ] && [ "$(page_token "individual.php?pid=I1")" = "$first" ] && [ "$(page_token "index.php")" = "$first" ] \
+  && [ "$(curl -s -o /dev/null -w '%{http_code}' -A "$agent" -b "$work/fresh" -c "$work/fresh" --data "csrf=$first" "$base/index.php?ctype=user")" = 200 ]; then
+  result ok "the token in the first page after signing in is the session's, and a form sent with it is accepted"
+else result other "the token in the first page after signing in is the session's, and a form sent with it is accepted"; fi
 before=$(token "$work/csrf-a")
 sign_in "$work/csrf-a" admin "test-admin-password"
 if signed_in "$work/csrf-a" && [ "$(post_status "$work/csrf-a" "$before")" = 403 ]; then result ok "the token from before sign-in is refused afterwards"

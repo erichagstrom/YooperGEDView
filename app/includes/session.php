@@ -447,6 +447,16 @@ if (!empty($_FILES)) {
 // The token is added to every form sent by POST as the page goes out, so that no page can leave it out.
 // File downloads are not pages and are not held in memory for this.
 if (!in_array(PGV_SCRIPT_NAME, array('downloadbackup.php', 'mediafirewall.php', 'imageflush.php')) && !(PGV_SCRIPT_NAME=='downloadgedcom.php' && was_sent_REQUEST('action') && sent_REQUEST('action')=='download')) {
+	// YooperGEDView: the session is given its token here, not as the page goes out.  Several pages (the home
+	// pages, a person's, a source's) close the session before they print anything: a token first made after
+	// that was in the page's forms but never kept, and those forms were refused until another page had kept one.
+	if (empty($_SESSION['csrf'])) {
+		try {
+			$_SESSION['csrf']=csrfProtection()->newToken();
+		} catch (Exception $ex) {
+			// As in csrf_protect_page(): the forms go out without the token and will be refused when sent
+		}
+	}
 	ob_start('csrf_protect_page');
 }
 

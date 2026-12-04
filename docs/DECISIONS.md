@@ -1128,6 +1128,15 @@ why, and what the alternative was.
        it; the seven `window.open` calls use it. The footer of the small windows holds that form too.
      - Not in the list, because one address both shows their form and takes it: `addmedia_links` and
        `mod_edit_fact`.
+143. **A session has its token before any page can close it.** The token was first made as a page went
+     out, when its forms were given it. The home pages and the pages of a person, a source, a note and a
+     repository close the session before they print anything, so a token first made on one of them was in
+     its forms and never kept: after signing in, every form sent from those pages was refused until some
+     other page had kept a token. Found by sending the footer's form (139) from a real browser; the checks
+     with curl had always fetched their token from the sign-in page, which keeps it.
+     - `session.php` gives the session its token where it starts holding pages back for it.
+     - Known and left: a signed-in user who sends the sign-in form with a wrong password is signed out, and
+       the page that follows raises a warning in the log about a session setting that is gone.
 
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
