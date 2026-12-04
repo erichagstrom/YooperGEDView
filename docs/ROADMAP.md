@@ -73,7 +73,7 @@ Each phase ends with the test suite passing, and with a site that still works.
 ### Phase 0. Safety net
 - [x] Project name: YooperGEDView (versions start at 5.0.0-dev); keep upstream copyright notices
 - [x] Composer project, syntax check and PHPStan at its lowest level (`composer.json`, `phpstan.neon`)
-- [ ] PHPStan baseline file, then make that check blocking
+- [x] PHPStan baseline file (`phpstan-baseline.neon`), and the check is blocking (decision 135)
 - [x] CI on every push: syntax check, static analysis, dependency audit (`.github/workflows/checks.yml`); tests join when they exist
 - [x] Sample tree, local server and smoke test (`tests/`)
 - [x] Reference site and page comparison (see "Test infrastructure")
@@ -92,9 +92,9 @@ Done as far as the tests reach. Details and reasons are in `DECISIONS.md`.
 - [x] English only: the other language files are removed
 
 Left over from Phase 1:
-- [ ] Pages and actions the tests do not reach yet: saving edits, accepting changes, uploading media, creating users, sending mail other than the password link, PDF for reports other than the individual report
+- [ ] Pages and actions the tests do not reach yet: adding a person or a family on the forms for it, sending mail other than the password link and the approval, PDF for reports other than the individual report
 - [ ] Comparisons that changed meaning in PHP 8 (see "Known risk" in `DECISIONS.md`); needs the reference site
-- [ ] PHPStan baseline for `app/`, then make that check blocking
+- [x] PHPStan baseline for `app/`, and that check is blocking
 - [x] `bin/yooper install` creates the first administrator, so the container image can set up a new site without the web installer
 - [x] Behind a reverse proxy, the container image takes the visitor's address and HTTPS from the proxy, and from nobody else
 - [x] The base images are pinned by digest, and Dependabot offers newer ones (decision 130)

@@ -1042,6 +1042,18 @@ why, and what the alternative was.
      *Not done:* marking a finding as right as it is, so that it stops being listed; names that are alike
      but not spelled the same; a count on the home page.
 
+135. **Static analysis of the inherited code is blocking, against a baseline.** It ran on every push and was
+     allowed to fail, so a new undefined variable in `app/` was one more line among 612. (One of them PHPStan will not let be recorded, a `[] .=` in `calendar.php`; it is fixed.)
+     - `phpstan-baseline.neon` records the other 611 as found. 511 are `self::` in the schema files, which are
+       included inside a method and are right as they are. The check now fails on anything that is not in
+       the file, and on an entry that is no longer needed.
+     - The baseline is for `app/` only and only shrinks. New code (`src/`, `tests/`, `bin/`) keeps its own
+       strict check with no baseline.
+     - About fifty of the rest are real: calls to functions that no longer exist (the map and research
+       add-ons that were removed), variables read before they are set, `find_person_record()` called with
+       one argument where it takes two. They sit in code no test reaches. Each is to be fixed, and its
+       entry deleted, when a test reaches it; the level is raised after that.
+
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
   the media firewall is switched on for the tree. The container image does not run PHP in that folder; another

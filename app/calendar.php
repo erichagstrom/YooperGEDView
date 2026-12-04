@@ -534,7 +534,7 @@ if ($view=="preview") {
 	if ($filterev=='bdm') {
 		$filters[]=$pgv_lang['bdm'];
 	} elseif ($filterev!='all') {
-			$filters[].=$factarray[$filterev];
+			$filters[]=$factarray[$filterev]; // YooperGEDView: was "[].=", which reads an element that is not there
 	}
 	$filtertext=implode(' - ', $filters);
 	if (!empty($filters)) {

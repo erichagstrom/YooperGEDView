@@ -1,5 +1,10 @@
-# Static analysis of the inherited code in app/, at level 0. Next step: record today's findings with
-# `composer stan -- --generate-baseline` so that only new ones fail the check, then raise the level. New code is checked separately and strictly (phpstan-src.neon).
+# Static analysis of the inherited code in app/, at level 0. What it found on the day the check became blocking
+# is recorded in phpstan-baseline.neon: 611 findings, 511 of them the schema files' `self::`, which are run
+# inside a method. Anything new fails the check. An entry goes when its cause is fixed (PHPStan says which is
+# no longer needed); none is added. New code is checked separately and strictly, with no baseline
+# (phpstan-src.neon).
+includes:
+    - phpstan-baseline.neon
 parameters:
     level: 0
     phpVersion: 80300
