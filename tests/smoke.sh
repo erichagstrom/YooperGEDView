@@ -707,6 +707,21 @@ while read -r verdict what; do
 done < <(php "$here/two-factor.php" "$base" member "test-member-password" password-alone)
 sign_in "$work/approved" member "test-member-password"
 
+# A record is found whatever the case of the letters in the ID asked for, and is then known by the ID it has.
+# The editing window found I8 for "i8" and refused it, and an account that held "i8" for its own record was not
+# shown that record as its own. The forms for an account took either, so sites have such accounts.
+expect admin "edit_interface.php?action=add&pid=i8&fact=ADDR" lacks "Access Denied"
+expect admin "edit_interface.php?action=add&pid=i8&fact=ADDR" has 'name="pid" value="I8"'
+# shellcheck disable=SC2016  # PHP's variables, not the shell's
+own_record() { php -r '$d = new PDO("sqlite:" . $argv[1], null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+  $d->prepare("UPDATE pgv_user_gedcom_setting SET setting_value = ? WHERE setting_value = ? AND setting_name IN (?, ?)")->execute([$argv[3], $argv[2], "gedcomid", "rootid"]);' "$db" "$1" "$2"; }
+own_record I8 i8
+sign_in "$work/relative" relative "test-member-password"
+expect relative "individual.php?pid=I8" has "1 February 1975"
+expect relative "index.php?ctype=user" has "pedigree.php?rootid=I8"
+expect relative "index.php?ctype=user" lacks "rootid=i8"
+own_record i8 I8
+
 # User administration: an administrator adds a user, who signs in, and deletes them again.
 while read -r verdict what; do
   if [ "$verdict" = ok ] && no_errors; then result ok "user administration: $what"; else result other "user administration: $what"; fi

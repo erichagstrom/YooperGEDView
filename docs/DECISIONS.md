@@ -1174,6 +1174,18 @@ why, and what the alternative was.
        same hole.
      - Not done: a reply to a subject that holds `<`, `"` or `%` opens an address the check for break-in
        attempts refuses, as before.
+147. **A record is known by the ID it has, whatever case it was asked for in.** Reported by the first site:
+     a user could not add a fact to their own record. `find_gedcom_record()` finds I123 for "i123", on purpose,
+     but the code after it compares IDs letter for letter, and the forms for an account store the linked record
+     as it was typed. So the editing window found the record and refused it ("Privacy settings prevent you
+     from editing this record"), and an account that held the lowercase ID was not treated as that person by
+     the privacy rules: a user limited to close relatives was not shown their own record.
+     - `record_id_as_stored()` turns an ID into the one the record has. The editing window does that to the
+       person and the family it is asked for; `session.php` does it to the signed-in user's own record and
+       the record their charts start from, at the cost of one query a page for a user who has them.
+     - Accounts that hold lowercase IDs need no change and are not rewritten.
+     - Not done: the other pages still take an ID as asked. The pages of a record show it either way; any that
+       compares letters will show less than it should, not more.
 150. **A message without a readable date is not dated today.** Reported by the first site: messages from
      2008 and 2009 on a home page showed the minute the page was opened as the time they were sent. The list
      put the present time where a message had no date stored, and gave a date it could not read to the
