@@ -982,6 +982,22 @@ function find_gedcom_record($xref, $ged_id) {
 	return $gedcom;
 }
 
+/**
+ * YooperGEDView: the ID of a record as the record itself has it.  find_gedcom_record() finds I123 when asked
+ * for i123, but much of the program compares IDs letter for letter: what was asked for is turned into what is
+ * there.  An ID that names no record, or one waiting to be accepted, comes back as it was given.
+ */
+function record_id_as_stored($xref, $ged_id) {
+	if (!is_string($xref) || $xref==='') {
+		return $xref;
+	}
+	$gedcom=find_gedcom_record($xref, $ged_id);
+	if ($gedcom && preg_match('/^0 @('.PGV_REGEX_XREF.')@/', $gedcom, $match) && strcasecmp($match[1], $xref)==0) {
+		return $match[1];
+	}
+	return $xref;
+}
+
 // Find the type of a gedcom record. Check the cache before querying the database.
 // Returns 'INDI', 'FAM', etc., or null if the record does not exist.
 function gedcom_record_type($xref, $ged_id) {
