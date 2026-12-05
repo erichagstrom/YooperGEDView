@@ -24,7 +24,8 @@ the large rebuilding of Phase 3. Each line is one pull request or a short run of
    changes, uploading media, and adding and deleting users are each done by the smoke test the way a person
    does them. Adding a person or a family on the forms for it is not, and gets its test with the Phase 3 step
    that moves that form.
-7. [ ] A first tagged release, so that a site names a version, not a commit. The base images are pinned by
+7. [x] A first tagged release, `v5.0.0-alpha.1`, under the program's own name (decision 156), so that a site
+   names a version, not a commit. The base images are pinned by
    digest (decision 130).
 8. [ ] Phase 3. Begun: every page is reached through one front controller with a list of the pages there are
    (decision 136). Next: the checks every page needs (sign-in, tree, privacy) move in front of the pages, and

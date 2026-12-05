@@ -1,0 +1,37 @@
+# Changelog
+
+Every release of YooperGEDView, newest first. Versions follow [Semantic Versioning](https://semver.org/);
+a release is a tag `v<version>` on `main`. The reasons behind each change are in `docs/DECISIONS.md`.
+
+## 5.0.0-alpha.1 "Personal Home Peninsula" (2026-12-05)
+
+The first release, and the one in which the program goes by its own name. PHP once stood for "Personal Home
+Page"; this is PhpGedView's code moved to a home of its own in the Upper Peninsula.
+
+An alpha: it runs a real site, and Phase 3 of `docs/ROADMAP.md` (the rebuilding of the inside) is still ahead.
+Addresses, the database and the settings may change between alphas; `docs/DECISIONS.md` says how.
+
+### Its own name
+- The program calls itself YooperGEDView 5.0.0 alpha.1: in page titles, on the administration page, in the
+  GEDCOM files, calendars and reports it writes. PhpGedView's copyright notices stay, as its licence asks.
+- Still PhpGedView's: the words in the language files, the logo in the footer and the links to its wiki.
+
+### Since PhpGedView 4.3.0
+- **Runs on PHP 8.3**, with MariaDB or SQLite, from a container image. The SOAP service, PEAR, the CMS bridges
+  and linking to other sites are gone; TCPDF and PHPMailer come from Composer. English only.
+- **Accounts**: passwords hashed with Argon2id; reset by a one-time link; a limit on failed sign-ins; two-step
+  sign-in with one-time codes and paper codes, which a site can require of its administrators.
+- **Sessions and requests**: safe cookie flags and a new session at sign-in; a token on every form; everything
+  that changes something is sent by a form, not started from an address.
+- **Nothing stored is run**: settings, privacy rules and pending edits are data in the database; every `eval`
+  and `unserialize` is gone; the site's own settings come from the environment.
+- **Media and uploads**: every media file is sent only after the tree's privacy rules are applied; every
+  upload is checked by name and by content.
+- **Privacy**: on a new tree the names of the living are hidden from visitors; the rules are held against
+  PhpGedView's own answers by a test.
+- **For the people who use it**: a button for reporting a problem, which also shows the answer; a clear
+  button for removing a favourite; messages shown as text.
+- **Moving over**: `bin/yooper upgrade-from-pgv` moves a PhpGedView 4.3.0 site, and every account sets a new
+  password.
+- **Tests**: a black-box test of the whole site, unit tests for the new code, and a comparison of every page
+  against PhpGedView 4.3.0 running beside it.

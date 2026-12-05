@@ -101,4 +101,17 @@ return [
         'why' => 'The same: this program shows the diagram, with its menus and the people in it.'],
     ['side' => 'new', 'page' => '~^admin\.php~', 'line' => '~^Your config\.php file is still writable\.~',
         'why' => 'The moved site runs from a throw-away copy that the test may write to; the reference site\'s files belong to root.'],
+    // From its first release the program goes by its own name, number and address (decision 156).
+    ['side' => 'old', 'page' => '~^admin\.php~', 'line' => '~^(PhpGedView 4\.3\.0|Version 4\.3\.0 changes)$~',
+        'why' => 'The name and the number the administration page gives the program.'],
+    ['side' => 'new', 'page' => '~^admin\.php~', 'line' => '~^(YooperGEDView 5\.0\.0 alpha\.1|Version 5\.0\.0 changes)$~',
+        'why' => 'The other half of the same: this program\'s name and number.'],
+    ['side' => 'old', 'page' => '~^rss\.php~', 'line' => '~^FeedCreator 1\.8\.0-dev \(http://www\.phpgedview\.net\)$~',
+        'why' => 'The news feed names the address of the program that made it.'],
+    ['side' => 'new', 'page' => '~^rss\.php~', 'line' => '~^FeedCreator 1\.8\.0-dev \(https://github\.com/erichagstrom/YooperGEDView\)$~',
+        'why' => 'The other half of the same: this program\'s address.'],
+    ['side' => 'old', 'page' => '~^ical\.php~', 'line' => '~^(PRODID:-//PhpGedView//4\.3\.0//EN|X-WR-CALNAME:PhpGedView|CATEGORIES:PhpGedView Events)$~',
+        'why' => 'A calendar entry names the program that made it, three times.'],
+    ['side' => 'new', 'page' => '~^ical\.php~', 'line' => '~^(PRODID:-//YooperGEDView//5\.0\.0//EN|X-WR-CALNAME:YooperGEDView|CATEGORIES:YooperGEDView Events)$~',
+        'why' => 'The other half of the same: this program\'s name and number.'],
 ];
