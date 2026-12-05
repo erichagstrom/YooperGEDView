@@ -116,7 +116,8 @@ Left over from Phase 1:
   - [x] The home pages: adding and removing a favourite, deleting a message or a news item (decision 141)
   - [x] The editing window: deleting a fact or a record, and pasting a fact (decision 142)
   - [x] The media manager's links, and deleting a message in the message window (decision 144)
-  - [ ] Signing out; "add to favourites" in a record's menu; then the confirmation step of decision 38 can go
+  - [x] Signing out, and "add to favourites" in a record's menu and in the list at the top of the page (decision 155)
+  - [ ] Go through every page for an action an address can still start; then the confirmation step of decision 38 can go
 - [x] One request object for all input; remove the direct superglobal reads file by file. Done (decisions 119 to 122): `YooperGEDView\Http\Request` is made once for each request, one line of the inherited code hands PHP's three arrays to it, and a check fails when anything else in `app/` or `bin/` names them (1084 mentions at the start). `import_req_variables()` makes variables only of the fields `editconfig_gedcom.php` and `uploadgedcom.php` name (decision 123). Left for later: most reads are still unchecked text (`sent_*`), to be given a pattern or a type as each page is worked on.
 - [x] Remove every `eval`: blocks are called by a name checked against a fixed list, report conditions are worked out by a small interpreter, texts can name only listed values
 - [x] Pending edits are no longer a PHP file that is run: they are kept as data (`pgv_changes.json`)

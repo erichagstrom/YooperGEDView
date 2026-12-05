@@ -1104,7 +1104,7 @@ class MenuBar
 					default:
 						break 2;
 					}
-					$submenu=new Menu('<em>'.$pgv_lang['add_to_my_favorites'].'</em>', PGV_SCRIPT_NAME.normalize_query_string(PGV_QUERY_STRING.'&amp;action=addfav&amp;gid='.$gid));
+					$submenu=new Menu('<em>'.$pgv_lang['add_to_my_favorites'].'</em>', '#'); $submenu->addOnclick(post_action_onclick(PGV_SCRIPT_NAME.normalize_query_string(preg_replace('/(^|&(amp;)?)action=[^&]*/', '', PGV_QUERY_STRING).'&amp;gid='.$gid), 'addfav')); // YooperGEDView: sent by POST
 					$submenu->addClass('favsubmenuitem', 'favsubmenuitem_hover');
 					$menu->addSubMenu($submenu);
 					break;

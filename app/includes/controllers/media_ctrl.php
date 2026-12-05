@@ -339,7 +339,7 @@ class MediaControllerRoot extends IndividualController{
 			$menu->addSubmenu($submenu);
 		}
 		if ($this->mediaobject->canDisplayDetails() && PGV_USER_ID) {
-			$submenu = new Menu($pgv_lang["add_to_my_favorites"], encode_url("mediaviewer.php?action=addfav&mid={$this->pid}&gid={$this->pid}"));
+			$submenu = new Menu($pgv_lang["add_to_my_favorites"], '#'); $submenu->addOnclick(post_action_onclick("mediaviewer.php?mid={$this->pid}&gid={$this->pid}", 'addfav')); // YooperGEDView: sent by POST
 			if (!empty($PGV_IMAGES["gedcom"]["small"]))
 				$submenu->addIcon($PGV_IMAGE_DIR."/".$PGV_IMAGES["gedcom"]["small"]);
 			$submenu->addClass("submenuitem$ff", "submenuitem_hover$ff");

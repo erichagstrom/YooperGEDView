@@ -505,7 +505,7 @@ class FamilyRoot extends BaseController {
 		}
 		if ($this->display && PGV_USER_ID) {
 			// other / add_to_my_favorites
-			$submenu = new Menu($pgv_lang['add_to_my_favorites'], encode_url('family.php?action=addfav&famid='.$this->getFamilyID().'&gid='.$this->getFamilyID()));
+			$submenu = new Menu($pgv_lang['add_to_my_favorites'], '#'); $submenu->addOnclick(post_action_onclick('family.php?famid='.$this->getFamilyID().'&gid='.$this->getFamilyID(), 'addfav')); // YooperGEDView: sent by POST
 			$submenu->addIcon("{$PGV_IMAGE_DIR}/{$PGV_IMAGES['gedcom']['small']}");
 			$submenu->addClass("submenuitem{$ff}", "submenuitem_hover{$ff}");
 			$menu->addSubmenu($submenu);

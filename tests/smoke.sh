@@ -503,7 +503,15 @@ if signed_in "$work/fresh" && [ -n "$before" ] && [ "$before" != "$after" ]; the
 else result other "signing in gives a new session id (before '$before', after '$after')"; fi
 if [ -e "$work/site/sessions/sess_$before" ]; then result other "the session from before sign-in is gone"; else result ok "the session from before sign-in is gone"; fi
 
+# Signing out is sent by a form, with the session's token. PhpGedView signed a reader out from the address
+# alone, so a page on any other site could do it by naming that address as a picture.
 curl -s -o /dev/null -A "$agent" -b "$work/fresh" -c "$work/fresh" "$base/index.php?logout=1"
+if signed_in "$work/fresh" && no_errors; then result ok "the sign-out address alone signs nobody out"; else result other "the sign-out address alone signs nobody out"; fi
+if grep -a -q "<a href=\"index.php?logout=1\" class=\"link\" onclick=\"return post_action('index.php?logout=1', 'logout');\">" "$work/body"; then result ok "the sign-out link sends the form in the page's footer"
+else result other "the sign-out link sends the form in the page's footer"; fi
+code=$(curl -s -o /dev/null -w '%{http_code}' -A "$agent" -b "$work/fresh" -c "$work/fresh" --data "action=logout" "$base/index.php?logout=1")
+if [ "$code" = 403 ] && signed_in "$work/fresh"; then result ok "nor does a form without the session's token"; else result other "nor does a form without the session's token: $code"; fi
+curl -s -o /dev/null -A "$agent" -b "$work/fresh" -c "$work/fresh" --data-urlencode "csrf=$(token "$work/fresh")" --data "action=logout" "$base/index.php?logout=1"
 if signed_in "$work/fresh"; then result other "signing out ends the session"; else result ok "signing out ends the session"; fi
 
 # Forged requests: a POST is refused unless it carries the token of the session it is sent in.
@@ -697,6 +705,29 @@ fav --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=deletefav" "$
 fav "$favourites"
 if [ -n "$fv_id" ] && ! grep -a -q "'deletefav')" "$work/body" && no_errors; then result ok "the form with the token removes it"
 else result other "the form with the token removes it"; fi
+# "Add to my favourites" in a record's menu is sent by that form as well: the record's address with the action
+# in it adds nothing.
+fav "$base/individual.php?pid=I4&ged=sample.ged"
+if grep -a -q "post_action('individual.php?pid=I4&amp;ged=sample.ged&amp;gid=I4', 'addfav')" "$work/body" && grep -a -q "if (chosen=='add') { return post_action('individual.php?pid=I4&amp;ged=sample.ged&amp;gid=I4', 'addfav'); }" "$work/body" \
+  && ! grep -a -q "action=addfav" "$work/body" && no_errors; then
+  result ok "a person's menu and the list of favourites at the top add a favourite through the form in the footer"
+else result other "a person's menu and the list of favourites at the top add a favourite through the form in the footer: $(grep -a -o "post_action([^)]*'addfav')" "$work/body" | head -n 3)"; fi
+fav "$base/individual.php?pid=I4&ged=sample.ged&action=addfav&gid=I4"
+if ! grep -a -q "post_action('[^']*action=addfav" "$work/body" && no_errors; then result ok "and the address they send to does not carry the action over from the one that was asked for"
+else result other "and the address they send to does not carry the action over from the one that was asked for"; fi
+fav "$base/family.php?famid=F1&action=addfav&gid=F1"
+fav "$favourites"
+if ! grep -a -q "'deletefav')" "$work/body"; then result ok "a record's address that asks for a favourite adds none"
+else result other "a record's address that asks for a favourite adds none"; fi
+fav --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=addfav" "$base/individual.php?pid=I4&ged=sample.ged&gid=I4"
+fav --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=addfav" "$base/family.php?famid=F1&gid=F1"
+fav "$favourites"
+if [ "$(grep -a -o "fv_id=[0-9]*', 'deletefav')" "$work/body" | sort -u | wc -l)" = 2 ] && no_errors; then result ok "the form with the token adds a person and a family"
+else result other "the form with the token adds a person and a family: $(grep -a -c "'deletefav')" "$work/body")"; fi
+grep -a -o "fv_id=[0-9]*', 'deletefav')" "$work/body" | grep -o '[0-9]*' | sort -u > "$work/favourites-made"
+while read -r fv_id; do
+  fav --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=deletefav" "$base/index.php?ctype=user&fv_id=$fv_id"
+done < "$work/favourites-made"
 
 # The media manager deletes a file only when sent by POST. PhpGedView deleted, moved and made files from links.
 media_files() { find "$work/site/app/media" "$stored" -type f | wc -l; }

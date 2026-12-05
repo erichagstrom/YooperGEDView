@@ -666,7 +666,9 @@ if (PGV_DB::isConnected()) {
 }
 
 // If we are logged in, and logout=1 has been added to the URL, log out
-if (PGV_USER_ID && safe_GET_bool('logout')) {
+// YooperGEDView: only when a form sent it by POST, which carries the session's token.  From an address, any
+// page on another site could sign a reader out by naming it as a picture.
+if (PGV_USER_ID && safe_GET_bool('logout') && isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD']==='POST') {
 	userLogout(PGV_USER_ID);
 	header("Location: ".PGV_SERVER_NAME.PGV_SCRIPT_PATH);
 	exit;

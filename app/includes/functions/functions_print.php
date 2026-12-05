@@ -832,7 +832,8 @@ function print_user_links() {
 		if (PGV_USER_GEDCOM_ADMIN) {
 			echo "<a href=\"admin.php\" class=\"link\">", $pgv_lang["admin"], "</a> | ";
 		}
-		echo "<a href=\"index.php?logout=1\" class=\"link\">", $pgv_lang["logout"], "</a>";
+		// YooperGEDView: signing out is sent by POST, with the form the footer holds (post_action_form)
+		echo "<a href=\"index.php?logout=1\" class=\"link\" onclick=\"", post_action_onclick('index.php?logout=1', 'logout'), "\">", $pgv_lang["logout"], "</a>";
 	} else {
 		$QUERY_STRING = normalize_query_string($QUERY_STRING.'&amp;logout=');
 		if (empty($SEARCH_SPIDER)) {
@@ -1047,7 +1048,7 @@ function print_favorite_selector($option=0) {
 			$menu->addSubMenu($submenu);
 
 			if ($gid!='') {
-				$submenu = new Menu('<em>'.$pgv_lang['add_to_my_favorites'].'</em>', encode_url(PGV_SCRIPT_NAME.normalize_query_string($QUERY_STRING.'&amp;action=addfav&amp;gid='.$gid)), "right");
+				$submenu = new Menu('<em>'.$pgv_lang['add_to_my_favorites'].'</em>', '#', 'right'); $submenu->addOnclick(post_action_onclick(PGV_SCRIPT_NAME.normalize_query_string(preg_replace('/(^|&(amp;)?)action=[^&]*/', '', (string)$QUERY_STRING).'&amp;gid='.$gid), 'addfav')); // YooperGEDView: sent by POST
 				$submenu->addClass("favsubmenuitem", "favsubmenuitem_hover");
 				$menu->addSubMenu($submenu);
 			}
@@ -1118,7 +1119,7 @@ function print_favorite_selector($option=0) {
 	default:
 		echo '<form class="favorites_form" name="favoriteform" action="', PGV_SCRIPT_NAME, '"';
 		echo " method=\"post\" onsubmit=\"return false;\">";
-		echo "<select name=\"fav_id\" class=\"header_select\" onchange=\"if (document.favoriteform.fav_id.options[document.favoriteform.fav_id.selectedIndex].value!='') window.location=document.favoriteform.fav_id.options[document.favoriteform.fav_id.selectedIndex].value; if (document.favoriteform.fav_id.options[document.favoriteform.fav_id.selectedIndex].value=='add') window.location='", PGV_SCRIPT_NAME, normalize_query_string("{$QUERY_STRING}&amp;action=addfav&amp;gid={$gid}"), "';\">";
+		echo "<select name=\"fav_id\" class=\"header_select\" onchange=\"var chosen=document.favoriteform.fav_id.options[document.favoriteform.fav_id.selectedIndex].value; if (chosen=='add') { ", post_action_onclick(PGV_SCRIPT_NAME.normalize_query_string(preg_replace('/(^|&(amp;)?)action=[^&]*/', '', (string)$QUERY_STRING)."&amp;gid={$gid}"), 'addfav'), " } if (chosen!='') window.location=chosen;\">"; // YooperGEDView: adding is sent by POST
 		echo "<option value=\"\">", $pgv_lang["favorites"], "</option>";
 		if (PGV_USER_NAME) {
 			if (count($userfavs)>0 || $gid!='') {

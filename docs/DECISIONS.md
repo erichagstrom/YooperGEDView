@@ -1243,6 +1243,19 @@ why, and what the alternative was.
      - It is sent only if it is a gif, jpeg, png or webp picture of no more than two megabytes, under the
        type it has. A file that is missing or is no picture is left out of the button.
 
+155. **Signing out and "add to favourites" are sent by a form.** The last two of the links that changed
+     something (decision 38). `?logout=1` in any address signed the reader out, so a page on another site
+     could do it by naming that address as a picture; a record's address with `action=addfav` added it to the
+     reader's favourites.
+     - A reader is signed out only when `logout=1` comes by POST, which carries the session's token. The
+       link at the top of each page sends the footer's form (139); the sign-out block was a form already.
+     - `record_action_asked()` (139) takes `addfav` by POST only. The entry in a record's menu, the one in
+       the favourites menu and the list of favourites at the top of the page send the footer's form, to an
+       address that no longer carries an action over from the one the page was asked for.
+     - Without JavaScript the sign-out link does nothing; the sign-out block on the home page still works.
+     - Not done: the confirmation step of decision 38 stays until every page has been gone through for
+       actions an address can still start.
+
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
   the media firewall is switched on for the tree. The container image does not run PHP in that folder; another
