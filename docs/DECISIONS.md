@@ -1154,7 +1154,8 @@ why, and what the alternative was.
      - A report is a message of the program from the user to the tree's contact for technical help
        (`problem.php`, `YooperGEDView\Feedback\ProblemReport`): kept, mailed or both as that contact has chosen
        for their messages, by the mail the site already sends. Nothing goes to anyone else or to another site.
-       It carries the words, the page they were typed on and the browser's name. The page and the browser are
+       It carries the words, the page they were typed on and the browser's name, all in the message's text:
+       the program's own place for a message's page is left out when an administrator is the sender. The page and the browser are
        what the browser said: an address that is not a plain page of this site is left out.
      - Only a signed-in user, only by POST with the session's token. No limit on how many: the same user can
        already write any number of messages to the contact on the message page.

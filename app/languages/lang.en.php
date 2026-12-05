@@ -906,6 +906,7 @@ $pgv_lang["problem_report_empty"]			= "Please type a few words first.";
 $pgv_lang["problem_report_too_long"]		= "That is too long to send.  Please make it shorter.";
 $pgv_lang["problem_report_close"]			= "Close";
 $pgv_lang["problem_report_subject"]			= "Problem report";
+$pgv_lang["problem_report_page"]			= "Page:";
 $pgv_lang["problem_report_browser"]			= "Browser:";
 $pgv_lang["two_factor_now_off"]			= "Two-step sign-in is now off.";
 $pgv_lang["two_factor_wrong_off"]		= "The password or the code is not right.  Nothing was changed.";

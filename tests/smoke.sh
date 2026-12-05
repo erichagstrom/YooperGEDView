@@ -271,8 +271,14 @@ I tried <b>twice</b>.")
 if [ "$code" = 200 ] && [ "$(cat "$work/body")" = sent ] && [ "$(reports "The save button does nothing." member)" = 1 ]; then result ok "a member's report of a problem is kept as a message from them to the contact"
 else result other "a member's report of a problem is kept as a message from them to the contact: $code $(head -c 200 "$work/body")"; fi
 if grep -a -q "^To: admin@example.com" "$work/site/mail" && grep -a -q "^Subject: .*Problem report: The save button does nothing." "$work/site/mail" && grep -a -q "^I tried <b>twice</b>." "$work/site/mail" \
-  && grep -a -q "^$base/individual.php?pid=I8&ged=sample.ged" "$work/site/mail" && grep -a -q "^Browser: Mozilla/5.0" "$work/site/mail"; then result ok "and is mailed to them with the page it was written on and the browser"
+  && grep -a -q "^Page: $base/individual.php?pid=I8&ged=sample.ged" "$work/site/mail" && grep -a -q "^Browser: Mozilla/5.0" "$work/site/mail"; then result ok "and is mailed to them with the page it was written on and the browser"
 else result other "and is mailed to them with the page it was written on and the browser: $(head -c 600 "$work/site/mail")"; fi
+# An administrator's report says where it was written too: the program leaves the page out of their messages.
+: > "$work/site/mail"
+code=$(report_problem "$work/admin" "$(token "$work/admin")" "From an administrator")
+if [ "$code" = 200 ] && [ "$(php "$here/messages.php" "$work/site/app/index/test.sqlite" "Problem report: From an administrator" admin)" = 1 ] \
+  && grep -a -q "^Page: $base/individual.php?pid=I8&ged=sample.ged" "$work/site/mail"; then result ok "an administrator's report carries its page as well"
+else result other "an administrator's report carries its page as well: $code $(head -c 400 "$work/site/mail")"; fi
 # The contact reads it on their home page as text, whatever was typed: the first line is the message's subject,
 # which that page prints as it is, so it is made of words only.
 report_problem "$work/approved" "$(token "$work/approved")" "It doesn't <i>save</i>" > /dev/null

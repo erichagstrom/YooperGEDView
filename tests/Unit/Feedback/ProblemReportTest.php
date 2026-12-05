@@ -31,7 +31,10 @@ final class ProblemReportTest extends TestCase
         self::assertSame('individual.php?pid=I8&ged=sample.ged', $report->page);
         self::assertSame(self::BROWSER, $report->browser);
         self::assertSame('Problem report: The save button does nothing.', $report->subject('Problem report'));
-        self::assertSame("The save button does nothing.\r\nI tried twice.\r\n\r\nBrowser: " . self::BROWSER, $report->body('Browser:'));
+        self::assertSame(
+            "The save button does nothing.\r\nI tried twice.\r\n\r\nPage: " . self::SITE . "individual.php?pid=I8&ged=sample.ged\r\nBrowser: " . self::BROWSER,
+            $report->body('Page:', self::SITE, 'Browser:'),
+        );
     }
 
     public function testALongFirstLineIsCutForTheSubjectOnly(): void
@@ -40,7 +43,7 @@ final class ProblemReportTest extends TestCase
         $report = ProblemReport::fromSent($words, '', self::SITE, '');
 
         self::assertSame('Report: Mäkinen ' . str_repeat('ö', 51) . '…', $report->subject('Report'));
-        self::assertSame($words, $report->body('Browser:'));
+        self::assertSame($words, $report->body('Page:', self::SITE, 'Browser:'));
     }
 
     public function testTheSubjectHasNothingThatMeansSomethingToAPageOrAScript(): void
@@ -49,7 +52,7 @@ final class ProblemReportTest extends TestCase
         $report = ProblemReport::fromSent($words, '', self::SITE, '');
 
         self::assertSame('Report: It doesn’t b save /b Anna Erik x ’);alert(1);//', $report->subject('Report'));
-        self::assertSame($words, $report->body('Browser:'));
+        self::assertSame($words, $report->body('Page:', self::SITE, 'Browser:'));
     }
 
     public function testAFirstLineOfMarkupOnlyLeavesTheLabel(): void
@@ -134,6 +137,7 @@ final class ProblemReportTest extends TestCase
 
         self::assertSame(200, strlen($report->browser));
         self::assertStringStartsWith('Example bx a', $report->browser);
-        self::assertSame('Words', ProblemReport::fromSent('Words', '', self::SITE, '')->body('Browser:'));
+        self::assertSame('Words', ProblemReport::fromSent('Words', '', self::SITE, '')->body('Page:', self::SITE, 'Browser:'));
+        self::assertSame("Words\r\n\r\nPage: " . self::SITE . 'index.php', ProblemReport::fromSent('Words', self::SITE . 'index.php', self::SITE, '')->body('Page:', self::SITE, 'Browser:'));
     }
 }

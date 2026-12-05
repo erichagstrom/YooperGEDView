@@ -73,17 +73,23 @@ final readonly class ProblemReport
     }
 
     /**
-     * The message itself: what was typed, then the browser under its label. The page is not in it: the
-     * program's messages carry the page they were written on in a place of their own.
+     * The message itself: what was typed, then the page it was typed on and the browser, each under its
+     * label. The page is in the message itself because the program's own place for it is left out of a
+     * message that an administrator sends.
+     *
+     * @param string $siteAddress the address of the site, ending in "/", which the page is given under
      */
-    public function body(string $browserLabel): string
+    public function body(string $pageLabel, string $siteAddress, string $browserLabel): string
     {
-        $body = str_replace("\n", "\r\n", $this->text);
+        $body = str_replace("\n", "\r\n", $this->text) . "\r\n";
+        if ($this->page !== '') {
+            $body .= "\r\n" . $pageLabel . ' ' . $siteAddress . $this->page;
+        }
         if ($this->browser !== '') {
-            $body .= "\r\n\r\n" . $browserLabel . ' ' . $this->browser;
+            $body .= "\r\n" . $browserLabel . ' ' . $this->browser;
         }
 
-        return $body;
+        return rtrim($body, "\r\n");
     }
 
     private static function pageWithin(string $pageAddress, string $siteAddress): string
