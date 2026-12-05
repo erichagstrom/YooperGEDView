@@ -1154,7 +1154,8 @@ why, and what the alternative was.
      - A report is a message of the program from the user to the tree's contact for technical help
        (`problem.php`, `YooperGEDView\Feedback\ProblemReport`): kept, mailed or both as that contact has chosen
        for their messages, by the mail the site already sends. Nothing goes to anyone else or to another site.
-       It carries the words, the page they were typed on and the browser's name. The page and the browser are
+       It carries the words, the page they were typed on and the browser's name, all in the message's text:
+       the program's own place for a message's page is left out when an administrator is the sender. The page and the browser are
        what the browser said: an address that is not a plain page of this site is left out.
      - Only a signed-in user, only by POST with the session's token. No limit on how many: the same user can
        already write any number of messages to the contact on the message page.
@@ -1186,6 +1187,13 @@ why, and what the alternative was.
      - Accounts that hold lowercase IDs need no change and are not rewritten.
      - Not done: the other pages still take an ID as asked. The pages of a record show it either way; any that
        compares letters will show less than it should, not more.
+149. **A favourite is removed by a button one can see.** Reported by the first site in a user's words:
+     "there is no delete from my favorites". There was: the word "Remove" in the smallest type the themes
+     have, above the corner of each box, 34 by 10 pixels on the reporter's screen.
+     - In both favourites blocks it is a bordered button in ordinary type that says "Remove from Favorites".
+       It asks before it removes, as before, and sends the footer's form (141).
+     - The look is set on the link itself, so it is the same in the five themes; it moves to the style sheets
+       with the templates of Phase 5.
 148. **The place fields ask for no suggestions.** Reported by the first site: an error in its log each time
      somebody typed in the parts of a place while adding or editing a fact. Those fields asked
      `places/getdata.php` for a list as one typed. That script was a page of its own outside the program: it
