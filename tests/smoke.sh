@@ -805,6 +805,7 @@ expect admin "$made_block" lacks "<i>marked"
 expect admin "$made_block" lacks "<u>sender"
 expect admin "$made_block" has '<td class="list_value_wrap">le 5 &lt;mai&gt; 2008</td>'
 expect admin "$made_block" has 'onclick="reply(&quot;member&quot;, &quot;RE:'
+# shellcheck disable=SC2016  # PHP's variables, not the shell's
 php -r '$d = new PDO("sqlite:" . $argv[1], null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
   $d->prepare("DELETE FROM pgv_blocks WHERE b_username = ? AND b_name = ? AND b_order = 9")->execute(["admin", "print_htmlplus_block"]);' "$db"
 
