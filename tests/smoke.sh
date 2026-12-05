@@ -278,8 +278,8 @@ answer=$(button_picture "$work/approved")
 if [ "$answer" = "200 image/png the picture" ] && no_errors; then result ok "a member is given the button's picture, under the type it has and not the one its name says"
 else result other "a member is given the button's picture, under the type it has and not the one its name says: $answer"; fi
 answer=$(button_picture "$work/visitor")
-case $answer in 200*|*"the picture") [ "$answer" = "${answer% not the picture}" ] && result other "a visitor who has not signed in is not given the button's picture: $answer" || result ok "a visitor who has not signed in is not given the button's picture" ;;
-  *) result ok "a visitor who has not signed in is not given the button's picture" ;; esac
+if [ "${answer%% *}" != 200 ] && [ "$answer" != "${answer% not the picture}" ]; then result ok "a visitor who has not signed in is not given the button's picture"
+else result other "a visitor who has not signed in is not given the button's picture: $answer"; fi
 code=$(curl -s -o "$work/button-picture" -w '%{http_code}' -A "$agent" -b "$work/approved" -c "$work/approved" "$base/media/helper.jpg")
 if [ "$code" != 200 ] && ! cmp -s "$work/button-picture" "$work/site/app/media/helper.jpg"; then result ok "and its address in the media folder is as closed as before"
 else result other "and its address in the media folder is as closed as before: $code"; fi
