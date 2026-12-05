@@ -687,6 +687,13 @@ expect admin "$messages_block" lacks "<i>marked"
 expect admin "$messages_block" has ", &quot;RE:It\\\\u0027s \\\\u003Ci\\\\u003Emarked\\\\u003Ci\\\\u003E \\\\u0022up\\\\u0022&quot;); return false;"
 expect admin "$messages_block" has "From a marked-up address"
 expect admin "$messages_block" lacks "<u>sender"
+# A message with no date, or with one that cannot be read, is not dated today: it shows what is stored for it.
+# shellcheck disable=SC2016  # PHP's variables, not the shell's
+php -r '$d = new PDO("sqlite:" . $argv[1], null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+  $d->prepare("INSERT INTO pgv_messages (m_id, m_from, m_to, m_subject, m_body, m_created) SELECT MAX(m_id) + 1, ?, ?, ?, ?, ? FROM pgv_messages")
+    ->execute(["member", "admin", "With a date nobody can read", "Text", "le 5 <mai> 2008"]);' "$db"
+expect admin "$messages_block" has '<td class="list_value_wrap">le 5 &lt;mai&gt; 2008</td>'
+expect admin "$messages_block" has '<b>From a marked-up address</b></a></td><td class="list_value_wrap"></td>'
 
 # Two-step sign-in: a user turns on one-time codes for their own account, and from then on the password alone
 # signs nobody in. A code works once. Someone who has lost the phone is helped on the server's command line.
