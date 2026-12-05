@@ -55,3 +55,29 @@ function problem_report_answers() {
 		(int)get_user_setting(PGV_USER_ID, 'problem_report_seen')
 	);
 }
+
+/**
+ * The picture the site has chosen for the button, if it is there and is a picture: its file and its type.
+ * The choice is a path of plain names within the site (SiteChoices), so it leads nowhere else.
+ *
+ * @return array{file: string, type: string, changed: int}|null
+ */
+function problem_report_picture() {
+	global $PROBLEM_REPORT_PICTURE;
+
+	$types=array(IMAGETYPE_GIF=>'image/gif', IMAGETYPE_JPEG=>'image/jpeg', IMAGETYPE_PNG=>'image/png', IMAGETYPE_WEBP=>'image/webp');
+	$path=(string)$PROBLEM_REPORT_PICTURE;
+	if ($path==='' || strpos($path, '..')!==false) {
+		return null;
+	}
+	$file=PGV_ROOT.$path;
+	// Two megabytes is far more than a small round picture needs, and every page asks for it.
+	if (!is_file($file) || !is_readable($file) || filesize($file)>2097152) {
+		return null;
+	}
+	$size=@getimagesize($file);
+	if (!is_array($size) || !isset($types[$size[2]])) {
+		return null;
+	}
+	return array('file'=>$file, 'type'=>$types[$size[2]], 'changed'=>(int)filemtime($file));
+}
