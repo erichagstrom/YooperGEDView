@@ -94,12 +94,10 @@ function print_user_messages($block, $config, $side, $index) {
 			$showmsg=preg_replace("/(\w)\/(\w)/","\$1/<span style=\"font-size:1px;\"> </span>\$2",PrintReady(htmlspecialchars($message["subject"],ENT_COMPAT,'UTF-8')));		// YooperGEDView: the subject and the sender are what somebody typed, and are shown as text
 			$showmsg=str_replace("@","@<span style=\"font-size:1px;\"> </span>",$showmsg);
 			$content .= "<td class=\"list_value_wrap\"><a href=\"javascript:;\" onclick=\"expand_layer('message$key'); return false;\"><img id=\"message{$key}_img\" src=\"".$PGV_IMAGE_DIR."/".$PGV_IMAGES["plus"]["other"]."\" border=\"0\" alt=\"".$pgv_lang["show_details"]."\" title=\"".$pgv_lang["show_details"]."\" /> <b>".$showmsg."</b></a></td>";
-			if (!empty($message["created"])) {
-				$time = strtotime($message["created"]);
-			} else {
-				$time = time();
-			}
-			$content .= "<td class=\"list_value_wrap\">".format_timestamp($time)."</td>";
+			// YooperGEDView: a message with no date, or one that cannot be read as a date, was shown as sent this minute.
+			// It is shown with what is stored for it, which may be nothing.
+			$time = empty($message["created"]) ? false : strtotime($message["created"]);
+			$content .= "<td class=\"list_value_wrap\">".($time===false ? htmlspecialchars((string)$message["created"],ENT_COMPAT,'UTF-8') : format_timestamp($time))."</td>";
 			$content .= "<td class=\"list_value_wrap\">";
 			$user_id=get_user_id($message["from"]);
 			if ($user_id) {

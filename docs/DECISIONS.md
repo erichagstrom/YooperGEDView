@@ -1204,6 +1204,11 @@ why, and what the alternative was.
        Nothing is lost that worked: no list was ever served.
      - Not done: suggestions for places from the tree's own places, which the search box next to the field
        already offers.
+150. **A message without a readable date is not dated today.** Reported by the first site: messages from
+     2008 and 2009 on a home page showed the minute the page was opened as the time they were sent. The list
+     put the present time where a message had no date stored, and gave a date it could not read to the
+     formatting as "false".
+     - `blocks/user_messages.php` shows such a message with what is stored for it, as text; for none, nothing.
 
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
