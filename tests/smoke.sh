@@ -723,6 +723,13 @@ expect relative "individual.php?pid=I8" has "1 February 1975"
 expect relative "index.php?ctype=user" has "pedigree.php?rootid=I8"
 expect relative "index.php?ctype=user" lacks "rootid=i8"
 own_record i8 I8
+# The fields for the parts of a place ask nothing of the server as one types. They asked a script for
+# suggestions from lists of places that this program does not have; the script could not run, and is gone.
+expect admin "edit_interface.php?action=add&pid=I8&fact=BIRT" has 'PLAC_CTRY'
+expect admin "edit_interface.php?action=add&pid=I8&fact=BIRT" lacks 'getdata.php'
+expect admin "edit_interface.php?action=add&pid=I8&fact=BIRT" lacks 'acdropdown'
+code=$(curl -s -o /dev/null -w '%{http_code}' -A "$agent" -b "$work/admin" "$base/places/getdata.php?ctry=USA&field=PLAC_STAE")
+if [ "$code" = 404 ]; then result ok "there is no script that hands out lists of places"; else result other "there is no script that hands out lists of places: $code"; fi
 
 # User administration: an administrator adds a user, who signs in, and deletes them again.
 while read -r verdict what; do

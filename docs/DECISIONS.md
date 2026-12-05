@@ -1194,6 +1194,16 @@ why, and what the alternative was.
        It asks before it removes, as before, and sends the footer's form (141).
      - The look is set on the link itself, so it is the same in the five themes; it moves to the style sheets
        with the templates of Phase 5.
+148. **The place fields ask for no suggestions.** Reported by the first site: an error in its log each time
+     somebody typed in the parts of a place while adding or editing a fact. Those fields asked
+     `places/getdata.php` for a list as one typed. That script was a page of its own outside the program: it
+     called a function it never loaded, read files whose names it built from the request, and looked for
+     lists of places (`places/USA/` and the like) that are not in this program. Since the front controller
+     (136) its address is not found.
+     - `places/getdata.php` and `places/acdropdown.js` are removed, and the fields no longer name them.
+       Nothing is lost that worked: no list was ever served.
+     - Not done: suggestions for places from the tree's own places, which the search box next to the field
+       already offers.
 
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless

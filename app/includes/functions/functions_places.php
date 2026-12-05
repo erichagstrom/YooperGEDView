@@ -67,7 +67,6 @@ function setup_place_subfields($element_id) {
 	<script type="text/javascript" src="places/getobject.js"></script>
 	<script type="text/javascript" src="places/modomt.js"></script>
 	<script type="text/javascript" src="places/xmlextras.js"></script>
-	<script type="text/javascript" src="places/acdropdown.js"></script>
 	<script type="text/javascript" src="js/strings.js"></script>
 	<script type="text/javascript">
 	<!--
@@ -324,7 +323,7 @@ function print_place_subfields($element_id) {
 		print " onblur=\"updatewholeplace('".$element_id."'); splitplace('".$element_id."');\" ";
 		print " onchange=\"updatewholeplace('".$element_id."'); splitplace('".$element_id."');\" ";
 		print " onmouseout=\"updatewholeplace('".$element_id."'); splitplace('".$element_id."');\" ";
-		if ($icountry<$i and $i<=$icity) print " acdropdown=\"true\" autocomplete_list=\"url:".encode_url("places/getdata.php?localized={$lang_short_cut[$LANGUAGE]}&field={$subtagname}&s=")."\" autocomplete=\"off\" autocomplete_matchbegin=\"false\"";
+		// YooperGEDView: the fields asked places/getdata.php for suggestions as one typed.  That script and its lists are gone (decision 148).
 		print " />\n";
 		// country selector
 		if ($i==$icountry) {
