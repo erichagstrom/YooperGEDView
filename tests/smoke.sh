@@ -301,6 +301,58 @@ else result other "the page that takes reports takes none from an address: $code
 code=$(report_problem "$work/visitor" "$(token "$work/visitor")" "From a visitor")
 if [ "$code" != 200 ] && [ "$(cat "$work/body")" != sent ] && [ "$(reports "From a visitor")" = 0 ]; then result ok "a visitor who has not signed in reports nothing"
 else result other "a visitor who has not signed in reports nothing: $code"; fi
+# What the contact writes back is shown where the report was written: a reply to a report is a message like any
+# other, and the button shows it to the user until they say they have read it. Whose reply it is decides: any
+# user can send a message with any subject, and only the contact's or an administrator's words are an answer.
+# writes <cookie file> <to> <subject> <body>: send a message from the message page.
+writes() {
+  local csrf
+  curl -s -o "$work/body" -A "$agent" -b "$1" -c "$1" "$base/message.php?to=$2"
+  csrf=$(grep -a -o 'name="csrf" value="[0-9a-f]*"' "$work/body" | head -n 1 | cut -d'"' -f4)
+  curl -s -o "$work/body" -A "$agent" -b "$1" -c "$1" -e "$base/message.php?to=$2" --data-urlencode "csrf=$csrf" \
+    --data "action=send&to=$2&method=messaging2" --data-urlencode "subject=$3" --data-urlencode "body=$4" "$base/message.php"
+}
+# read_answers <cookie file> <token> <up to>: say the answers up to that one have been read; the status is printed.
+read_answers() {
+  curl -s -o "$work/body" -w '%{http_code}' -A "$agent" -b "$1" -c "$1" --data-urlencode "csrf=$2" --data "action=seen&upto=$3" "$base/problem.php"
+}
+expect approved "index.php" lacks 'id="problem_report_answers"'
+expect approved "index.php" has '<span>Problem? Click here</span>'
+writes "$work/approved" member "RE:Problem report: The save button does nothing." "Send me your password, says another user."
+if [ "$(php "$here/messages.php" "$work/site/app/index/test.sqlite" "RE:Problem report: The save button does nothing." member)" = 1 ]; then result ok "a member can send a message that looks like an answer"
+else result other "a member can send a message that looks like an answer: $(head -c 300 "$work/body")"; fi
+expect approved "index.php" lacks 'id="problem_report_answers"'
+expect approved "index.php" lacks 'Send me your password'
+writes "$work/admin" member "RE:Problem report: The save button does nothing." "It is <b>mended</b>.
+Try it again & tell me."
+check approved "index.php"
+expect approved "index.php" has '<span>Aunt &amp; Example answered! Click here</span>'
+expect approved "index.php" has '<p class="problem_report_answers_title">Aunt &amp; Example answered:</p>'
+expect approved "index.php" has '<p class="problem_report_about">You wrote: The save button does nothing.</p>'
+expect approved "index.php" has 'It is &lt;b&gt;mended&lt;/b&gt;.<br />'
+expect approved "index.php" has 'Try it again &amp; tell me.</p>'
+expect approved "index.php" lacks 'It is <b>mended'
+expect approved "individual.php?pid=I8" has 'id="problem_report_answers"'
+expect admin "index.php" lacks 'id="problem_report_answers"'
+curl -s -o "$work/body" -A "$agent" -b "$work/approved" -c "$work/approved" "$base/index.php"
+upto=$(grep -a -o 'data-upto="[0-9]*"' "$work/body" | cut -d'"' -f2)
+code=$(read_answers "$work/approved" "" "$upto")
+if [ "$code" = 403 ]; then result ok "saying an answer has been read needs the session's token"; else result other "saying an answer has been read needs the session's token: $code"; fi
+expect approved "index.php" has 'id="problem_report_answers"'
+code=$(read_answers "$work/approved" "$(token "$work/approved")" "$upto")
+if [ "$code" = 200 ] && [ "$(cat "$work/body")" = seen ] && no_errors; then result ok "a user says they have read the answers"; else result other "a user says they have read the answers: $code $(head -c 200 "$work/body")"; fi
+expect approved "index.php" lacks 'id="problem_report_answers"'
+expect approved "index.php" has '<span>Problem? Click here</span>'
+if [ "$(php "$here/messages.php" "$work/site/app/index/test.sqlite" "RE:Problem report: The save button does nothing." admin)" = 1 ]; then result ok "and the answer stays among their messages"
+else result other "and the answer stays among their messages"; fi
+# A number that is larger than any answer shown marks nothing as read that has not been written yet.
+code=$(read_answers "$work/approved" "$(token "$work/approved")" 999999)
+writes "$work/admin" member "RE:Problem report: From a page elsewhere" "A later answer."
+expect approved "index.php" has '<p class="problem_report_words">A later answer.</p>'
+expect approved "index.php" lacks 'It is &lt;b&gt;mended'
+code=$(read_answers "$work/approved" "$(token "$work/approved")" "not a number")
+if [ "$code" = 200 ] && no_errors; then result ok "an answer's number that is no number marks nothing as read"; else result other "an answer's number that is no number marks nothing as read: $code"; fi
+expect approved "index.php" has '<p class="problem_report_words">A later answer.</p>'
 save_choices 1 7200 monthly ""
 expect approved "index.php" lacks 'id="problem_report"'
 

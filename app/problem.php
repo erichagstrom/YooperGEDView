@@ -4,6 +4,9 @@
  * and passes it to the tree's contact for technical help as a message of the program: kept, mailed or both,
  * as that user has chosen for their messages.  Answers in plain text, for the script that sent the report.
  *
+ * It also notes that the user has read the contact's answers the button showed them (action=seen), so that
+ * they are shown once.  The answers themselves stay among the user's messages.
+ *
  * YooperGEDView: a fork of phpGedView
  * Copyright (C) 2026  YooperGEDView contributors.
  *
@@ -42,6 +45,23 @@ if (!isset($_SERVER['REQUEST_METHOD']) || $_SERVER['REQUEST_METHOD']!=='POST') {
 	header('HTTP/1.0 405 Method Not Allowed');
 	header('Allow: POST');
 	echo $pgv_lang["problem_report_failed"];
+	exit;
+}
+
+if (sent_POST('action')==='seen') {
+	// Only answers that were there to be read are marked as read, however large a number is sent.
+	require_once PGV_ROOT.'includes/functions/functions_problem_report.php';
+	$problem_report_upto=is_string(sent_POST('upto')) && ctype_digit(sent_POST('upto')) && strlen(sent_POST('upto'))<10 ? (int)sent_POST('upto') : 0;
+	$problem_report_seen=0;
+	foreach (problem_report_answers() as $problem_report_answer) {
+		if ($problem_report_answer->id<=$problem_report_upto) {
+			$problem_report_seen=$problem_report_answer->id;
+		}
+	}
+	if ($problem_report_seen) {
+		set_user_setting(PGV_USER_ID, 'problem_report_seen', (string)$problem_report_seen);
+	}
+	echo 'seen';
 	exit;
 }
 

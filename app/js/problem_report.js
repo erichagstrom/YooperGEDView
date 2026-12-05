@@ -3,6 +3,7 @@
  *
  * Opens and closes the box, keeps what was typed until it has been sent (closing the box, or going to
  * another page in the same window, loses nothing), and sends the report with the address of the page.
+ * When the contact has answered, the answers are in the box, and "got it" puts them away for good.
  */
 (function () {
 	'use strict';
@@ -20,6 +21,8 @@
 	var send = document.getElementById('problem_report_send');
 	var sendLabel = send.textContent;
 	var draftKey = 'problem_report_draft';
+	var answers = document.getElementById('problem_report_answers');
+	var seen = document.getElementById('problem_report_seen');
 
 	// What was typed and not yet sent.  A browser that keeps nothing for a page still sends reports.
 	function draft() {
@@ -48,7 +51,12 @@
 		box.style.display = '';
 		opener.style.display = 'none';
 		opener.setAttribute('aria-expanded', 'true');
-		text.focus();
+		// With an answer to read, the reader starts at the answer and not at the foot of the box.
+		if (answers && answers.style.display !== 'none') {
+			seen.focus();
+		} else {
+			text.focus();
+		}
 	}
 	function close() {
 		box.style.display = 'none';
@@ -107,6 +115,25 @@
 			send.textContent = sendLabel;
 		});
 	});
+
+	if (answers && seen) {
+		seen.addEventListener('click', function () {
+			var read = new window.FormData();
+			read.append('action', 'seen');
+			read.append('upto', answers.getAttribute('data-upto'));
+			if (form.elements.csrf) {
+				read.append('csrf', form.elements.csrf.value);
+			}
+			// Put away at once: if the note does not arrive, the answers are simply shown again on the next page.
+			answers.style.display = 'none';
+			opener.className = 'problem_report_open';
+			opener.getElementsByTagName('span')[0].textContent = opener.getAttribute('data-label');
+			text.focus();
+			window.fetch(form.action, {method: 'POST', body: read, credentials: 'same-origin'}).catch(function () {
+				// Nothing to tell the reader.
+			});
+		});
+	}
 
 	root.style.display = '';
 }());

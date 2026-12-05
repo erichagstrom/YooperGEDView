@@ -1210,6 +1210,22 @@ why, and what the alternative was.
      formatting as "false".
      - `blocks/user_messages.php` shows such a message with what is stored for it, as text; for none, nothing.
 
+151. **The answer to a report is shown where the report was written.** Asked for by the first site: a member
+     who was told to click the button for a problem is not at home on the page of messages either, so the
+     contact's reply waited there unread.
+     - A reply to a report is still a message of the program, written from the list of messages with its
+       Reply link, and it stays in that list. Nothing new is stored but one number per user: the last answer
+       they said they had read (`problem_report_seen`).
+     - `YooperGEDView\Feedback\ProblemAnswer` picks the answers out of a user's messages: the subject of a
+       report with "RE:" before it, from the tree's contact or an administrator. Who sent it is what makes it
+       an answer: any user can send a message with any subject, and only those words appear as the contact's.
+     - The button then says there is an answer, and the box shows it above the place to write, as text, with
+       one button to put it away. `problem.php` takes `action=seen` for that and marks nothing as read that
+       was not shown.
+     - Limits: an answer is shown only if it is kept on the site, so a user who has chosen mail only for
+       their messages gets it by mail and not in the box; a reply the contact sends from their own mail
+       program is not a message of the site at all.
+
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
   the media firewall is switched on for the tree. The container image does not run PHP in that folder; another

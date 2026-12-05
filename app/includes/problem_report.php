@@ -4,6 +4,9 @@
  * with one button.  Printed by print_footer() when the site has turned it on (SiteChoices); sent by
  * js/problem_report.js to problem.php.  It is shown by that script, so without scripts there is no button.
  *
+ * What the contact writes back is shown here too: a reply to a report is a message like any other, and stays
+ * among the user's messages, but the user who was told to click here is not sent elsewhere to read it.
+ *
  * YooperGEDView: a fork of phpGedView
  * Copyright (C) 2026  YooperGEDView contributors.
  *
@@ -29,6 +32,9 @@ if (!defined('PGV_PHPGEDVIEW')) {
 
 global $pgv_lang, $PROBLEM_REPORT_NAME, $PROBLEM_REPORT_PICTURE;
 
+require_once PGV_ROOT.'includes/functions/functions_problem_report.php';
+$problem_report_answers=problem_report_answers();
+
 // Everything here is text until it is escaped: the name and the picture are the administrator's words.
 $problem_report_text=function ($text) use ($PROBLEM_REPORT_NAME) {
 	return htmlspecialchars(str_replace('#NAME#', (string)$PROBLEM_REPORT_NAME, (string)$text), ENT_QUOTES, 'UTF-8');
@@ -42,12 +48,31 @@ echo ' data-sending="', $problem_report_text($pgv_lang["problem_report_sending"]
 echo ' data-thanks="', $problem_report_text($pgv_lang["problem_report_thanks"]), '"';
 echo ' data-failed="', $problem_report_text($pgv_lang["problem_report_failed"]), '"';
 echo ' data-empty="', $problem_report_text($pgv_lang["problem_report_empty"]), '">';
-echo '<button type="button" id="problem_report_open" class="problem_report_open" aria-expanded="false" aria-controls="problem_report_box">';
-echo $problem_report_picture, '<span>', $problem_report_text($pgv_lang["problem_report_open"]), '</span></button>';
+echo '<button type="button" id="problem_report_open" aria-expanded="false" aria-controls="problem_report_box"';
+echo ' data-label="', $problem_report_text($pgv_lang["problem_report_open"]), '"';
+if ($problem_report_answers) {
+	echo ' class="problem_report_open problem_report_answered">', $problem_report_picture, '<span>', $problem_report_text($pgv_lang["problem_report_answered".$problem_report_named]), '</span></button>';
+} else {
+	echo ' class="problem_report_open">', $problem_report_picture, '<span>', $problem_report_text($pgv_lang["problem_report_open"]), '</span></button>';
+}
 echo '<div id="problem_report_box" class="problem_report_box" role="dialog" aria-labelledby="problem_report_title" style="display:none;">';
 echo '<div class="problem_report_head">', $problem_report_picture;
 echo '<span id="problem_report_title">', $problem_report_text($pgv_lang["problem_report_title".$problem_report_named]), '</span>';
 echo '<button type="button" id="problem_report_close" class="problem_report_close" title="', $problem_report_text($pgv_lang["problem_report_close"]), '" aria-label="', $problem_report_text($pgv_lang["problem_report_close"]), '">&times;</button></div>';
+if ($problem_report_answers) {
+	// The contact's words are text as well: shown as written, line by line, and never as HTML.
+	echo '<div id="problem_report_answers" class="problem_report_answers" data-upto="', (int)end($problem_report_answers)->id, '">';
+	echo '<p class="problem_report_answers_title">', $problem_report_text($pgv_lang["problem_report_answers".$problem_report_named]), '</p>';
+	echo '<div class="problem_report_answers_list">';
+	foreach ($problem_report_answers as $problem_report_answer) {
+		echo '<div class="problem_report_answer">';
+		if ($problem_report_answer->about!=='') {
+			echo '<p class="problem_report_about">', $problem_report_text($pgv_lang["problem_report_about"]), ' ', htmlspecialchars($problem_report_answer->about, ENT_QUOTES, 'UTF-8'), '</p>';
+		}
+		echo '<p class="problem_report_words">', nl2br(htmlspecialchars($problem_report_answer->text, ENT_QUOTES, 'UTF-8')), '</p></div>';
+	}
+	echo '</div><button type="button" id="problem_report_seen" class="problem_report_seen">', $problem_report_text($pgv_lang["problem_report_seen"]), '</button></div>';
+}
 echo '<form id="problem_report_form" method="post" action="problem.php">';
 echo '<label for="problem_report_text">', $problem_report_text($pgv_lang["problem_report_prompt"]), '</label>';
 echo '<textarea id="problem_report_text" name="text" rows="5" cols="30" maxlength="', \YooperGEDView\Feedback\ProblemReport::LONGEST_TEXT, '"></textarea>';
