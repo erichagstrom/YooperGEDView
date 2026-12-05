@@ -70,10 +70,11 @@ $problem_report_message=array(
 	'to'=>$WEBMASTER_EMAIL,
 	'from'=>PGV_USER_NAME,
 	'subject'=>$problem_report->subject($pgv_lang["problem_report_subject"]),
-	'body'=>$problem_report->body($pgv_lang["problem_report_browser"]),
+	'body'=>$problem_report->body($pgv_lang["problem_report_page"], (string)$SERVER_URL, $pgv_lang["problem_report_browser"]),
 	'created'=>'',
 	'method'=>get_user_setting($problem_report_to, 'contactmethod'),
-	'url'=>$problem_report->page,
+	// The page is in the body: what addMessage() makes of 'url' is left out when an administrator is the sender
+	'url'=>'',
 );
 // What the mail code prints when it fails is for a page; here the answer is one word or one sentence.
 ob_start();
