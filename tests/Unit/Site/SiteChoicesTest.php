@@ -25,6 +25,9 @@ final class SiteChoicesTest extends TestCase
                 'PGV_SIMPLE_MAIL' => true,
                 'PGV_SMTP_FROM_NAME' => '',
                 'REQUIRE_ADMIN_TWO_STEP' => false,
+                'PROBLEM_REPORTS' => false,
+                'PROBLEM_REPORT_NAME' => '',
+                'PROBLEM_REPORT_PICTURE' => '',
             ],
             SiteChoices::defaults()->variables(),
         );
@@ -69,6 +72,9 @@ final class SiteChoicesTest extends TestCase
             'PGV_SIMPLE_MAIL' => '0',
             'PGV_SMTP_FROM_NAME' => "O'Brien & Sons",
             'REQUIRE_ADMIN_TWO_STEP' => '1',
+            'PROBLEM_REPORTS' => '1',
+            'PROBLEM_REPORT_NAME' => 'Aunt Example',
+            'PROBLEM_REPORT_PICTURE' => 'images/helper.jpg',
         ];
 
         self::assertSame($stored, SiteChoices::fromStored($stored)->toStored());
@@ -97,6 +103,18 @@ final class SiteChoicesTest extends TestCase
         yield 'a sender name with a space before it' => ['PGV_SMTP_FROM_NAME', ' Tree'];
         yield 'a sender name that is too long' => ['PGV_SMTP_FROM_NAME', str_repeat('n', 101)];
         yield 'a sender name that is not UTF-8' => ['PGV_SMTP_FROM_NAME', "Tr\xE4d"];
+        yield 'maybe for the button that reports a problem' => ['PROBLEM_REPORTS', 'maybe'];
+        yield 'a name for the reports with markup' => ['PROBLEM_REPORT_NAME', 'Aunt <b>Example</b>'];
+        yield 'a name for the reports with a line break' => ['PROBLEM_REPORT_NAME', "Aunt\nExample"];
+        yield 'a name for the reports that is too long' => ['PROBLEM_REPORT_NAME', str_repeat('n', 41)];
+        yield 'a picture on another site' => ['PROBLEM_REPORT_PICTURE', 'https://elsewhere.example.com/helper.jpg'];
+        yield 'a picture from the start of the site' => ['PROBLEM_REPORT_PICTURE', '/images/helper.jpg'];
+        yield 'a picture up and out of the site' => ['PROBLEM_REPORT_PICTURE', '../helper.jpg'];
+        yield 'a picture in a hidden folder' => ['PROBLEM_REPORT_PICTURE', 'images/.hidden/helper.jpg'];
+        yield 'a picture with something asked of it' => ['PROBLEM_REPORT_PICTURE', 'images/helper.jpg?x=1'];
+        yield 'a picture with a quote in its name' => ['PROBLEM_REPORT_PICTURE', 'images/help"er.jpg'];
+        yield 'a picture that is a page' => ['PROBLEM_REPORT_PICTURE', 'index.php'];
+        yield 'a picture with a path too long' => ['PROBLEM_REPORT_PICTURE', str_repeat('a/', 100) . 'a.png'];
     }
 
     #[DataProvider('refused')]
@@ -115,5 +133,18 @@ final class SiteChoicesTest extends TestCase
         self::assertSame(300, SiteChoices::fromStored(['PGV_SESSION_TIME' => '300'])->sessionSeconds);
         self::assertSame(86400, SiteChoices::fromStored(['PGV_SESSION_TIME' => '86400'])->sessionSeconds);
         self::assertSame(str_repeat('ä', 100), SiteChoices::fromStored(['PGV_SMTP_FROM_NAME' => str_repeat('ä', 100)])->senderName);
+        self::assertSame(str_repeat('ä', 40), SiteChoices::fromStored(['PROBLEM_REPORT_NAME' => str_repeat('ä', 40)])->problemReportName);
+    }
+
+    public function testASiteCanOfferAButtonForReportingAProblemWithANameAndAPicture(): void
+    {
+        self::assertFalse(SiteChoices::defaults()->problemsAreReported);
+
+        $choices = SiteChoices::fromStored(['PROBLEM_REPORTS' => '1', 'PROBLEM_REPORT_NAME' => 'Aunt Example', 'PROBLEM_REPORT_PICTURE' => 'media/people/helper-2.JPEG.webp']);
+
+        self::assertTrue($choices->problemsAreReported);
+        self::assertSame('Aunt Example', $choices->problemReportName);
+        self::assertSame('media/people/helper-2.JPEG.webp', $choices->problemReportPicture);
+        self::assertSame('Aunt Example', $choices->variables()['PROBLEM_REPORT_NAME']);
     }
 }

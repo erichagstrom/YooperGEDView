@@ -652,6 +652,10 @@ function print_footer() {
 	if (PGV_USER_ID) {
 		echo '<form id="post_action_form" method="post" action="" style="display:none;"><input type="hidden" name="action" value="" /></form>';
 	}
+	// YooperGEDView: the button for reporting a problem, when the site has turned it on (SiteChoices)
+	if (PGV_USER_ID && $view!="preview" && !empty($GLOBALS['PROBLEM_REPORTS'])) {
+		require PGV_ROOT.'includes/problem_report.php';
+	}
 	if ($view!="preview") {
 		require $footerfile;
 	} else {

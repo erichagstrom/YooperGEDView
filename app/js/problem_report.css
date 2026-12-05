@@ -1,0 +1,135 @@
+/*
+ * YooperGEDView: the button for reporting a problem (includes/problem_report.php).  The same in every theme:
+ * large text, one box, one button, in the lower corner of the window.
+ */
+.problem_report {
+	position: fixed;
+	right: 16px;
+	bottom: 16px;
+	z-index: 10000;
+	font-family: Arial, Helvetica, sans-serif;
+	font-size: 18px;
+	line-height: 1.4;
+	color: #1a1a1a;
+	text-align: left;
+}
+.problem_report button {
+	font-family: inherit;
+	cursor: pointer;
+}
+.problem_report_picture {
+	width: 44px;
+	height: 44px;
+	border-radius: 50%;
+	object-fit: cover;
+	vertical-align: middle;
+	margin-right: 10px;
+	border: 2px solid #ffffff;
+}
+.problem_report_open {
+	min-height: 56px;
+	padding: 6px 20px 6px 8px;
+	font-size: 18px;
+	font-weight: bold;
+	color: #ffffff;
+	background: #1f5f8b;
+	border: 2px solid #ffffff;
+	border-radius: 30px;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+.problem_report_open span {
+	padding-left: 10px;
+	vertical-align: middle;
+}
+.problem_report_open:hover,
+.problem_report_open:focus,
+.problem_report_send:hover,
+.problem_report_send:focus {
+	background: #174a6d;
+}
+.problem_report_box {
+	width: 360px;
+	max-width: calc(100vw - 32px);
+	box-sizing: border-box;
+	background: #ffffff;
+	border: 2px solid #1f5f8b;
+	border-radius: 10px;
+	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+	overflow: hidden;
+}
+.problem_report_head {
+	display: flex;
+	align-items: center;
+	padding: 8px 8px 8px 12px;
+	font-size: 22px;
+	font-weight: bold;
+	color: #ffffff;
+	background: #1f5f8b;
+}
+.problem_report_head span {
+	flex: 1;
+}
+.problem_report_close {
+	width: 48px;
+	height: 48px;
+	font-size: 32px;
+	line-height: 1;
+	color: #ffffff;
+	background: transparent;
+	border: 2px solid #ffffff;
+	border-radius: 8px;
+}
+.problem_report_box form {
+	margin: 0;
+	padding: 12px;
+}
+.problem_report_box label {
+	display: block;
+	margin-bottom: 8px;
+	font-size: 18px;
+}
+.problem_report_box textarea {
+	display: block;
+	width: 100%;
+	box-sizing: border-box;
+	padding: 8px;
+	font-family: inherit;
+	font-size: 18px;
+	color: #1a1a1a;
+	background: #ffffff;
+	border: 2px solid #555555;
+	border-radius: 6px;
+}
+.problem_report_status {
+	min-height: 1.4em;
+	margin: 8px 0;
+	font-size: 18px;
+	font-weight: bold;
+}
+.problem_report_status.problem_report_good {
+	color: #1b6e2d;
+}
+.problem_report_status.problem_report_bad {
+	color: #a31515;
+}
+.problem_report_send {
+	display: block;
+	width: 100%;
+	min-height: 56px;
+	font-size: 20px;
+	font-weight: bold;
+	text-transform: uppercase;
+	color: #ffffff;
+	background: #1f5f8b;
+	border: 0;
+	border-radius: 8px;
+}
+.problem_report_send[disabled] {
+	background: #777777;
+	cursor: default;
+}
+@media print {
+	.problem_report {
+		display: none !important;
+	}
+}

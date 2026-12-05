@@ -81,6 +81,7 @@ final readonly class Routes
         'pedigree.php',
         'placelist.php',
         'printlog.php',
+        'problem.php',
         'relationship.php',
         'repo.php',
         'repolist.php',

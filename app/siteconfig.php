@@ -95,6 +95,9 @@ echo '<tr><td class="descriptionbox wrap">', $pgv_lang["site_choice_store_messag
 echo '<tr><td class="descriptionbox wrap">', $pgv_lang["site_choice_simple_mail"], '</td><td class="optionbox">', $site_choice_yes_no('PGV_SIMPLE_MAIL'), '</td></tr>';
 echo '<tr><td class="descriptionbox wrap">', $pgv_lang["site_choice_sender"], '</td><td class="optionbox"><input type="text" name="PGV_SMTP_FROM_NAME" size="40" maxlength="100" value="', $site_choice_text($site_choice_values['PGV_SMTP_FROM_NAME']), '" /></td></tr>';
 echo '<tr><td class="descriptionbox wrap">', $pgv_lang["site_choice_admin_two_step"], '</td><td class="optionbox">', $site_choice_yes_no('REQUIRE_ADMIN_TWO_STEP'), '</td></tr>';
+echo '<tr><td class="descriptionbox wrap">', $pgv_lang["site_choice_problem_reports"], '</td><td class="optionbox">', $site_choice_yes_no('PROBLEM_REPORTS'), '</td></tr>';
+echo '<tr><td class="descriptionbox wrap">', $pgv_lang["site_choice_problem_report_name"], '</td><td class="optionbox"><input type="text" name="PROBLEM_REPORT_NAME" size="40" maxlength="40" value="', $site_choice_text($site_choice_values['PROBLEM_REPORT_NAME']), '" /></td></tr>';
+echo '<tr><td class="descriptionbox wrap">', $pgv_lang["site_choice_problem_report_picture"], '</td><td class="optionbox"><input type="text" name="PROBLEM_REPORT_PICTURE" size="40" maxlength="200" value="', $site_choice_text($site_choice_values['PROBLEM_REPORT_PICTURE']), '" /></td></tr>';
 echo '<tr><td class="topbottombar" colspan="2"><input type="submit" value="', $pgv_lang["save"], '" /></td></tr>';
 echo '</table></form></div>';
 
