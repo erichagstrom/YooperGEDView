@@ -588,6 +588,9 @@ remove=$(grep -a -o "post_action('index.php?ctype=user&amp;fv_id=[0-9]*', 'delet
 fv_id=$(echo "$remove" | grep -o 'fv_id=[0-9]*' | cut -d= -f2)
 if [ -n "$fv_id" ] && no_errors; then result ok "a favourite added on the home page is there, with a form to remove it"
 else result other "a favourite added on the home page is there, with a form to remove it"; fi
+if grep -a -q 'class="favourite_remove" style="[^"]*font-size:13px; font-weight:bold;[^"]*" href="javascript:;" onclick="if (confirm(' "$work/body" && grep -a -q '>&times; Remove from Favorites</a>' "$work/body"; then
+  result ok "and what removes it is a button that says so and asks first"
+else result other "and what removes it is a button that says so and asks first"; fi
 fav "$base/index.php?ctype=user&action=deletefav&fv_id=$fv_id"
 fav --data "action=deletefav" "$base/index.php?ctype=user&fv_id=$fv_id"
 fav "$base/index.php?ctype=user&action=addfav&gid=I4"
