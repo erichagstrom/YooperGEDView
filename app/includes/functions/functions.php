@@ -121,14 +121,15 @@ function was_sent_POST($var) {
 	return sent_POST($var)!==null;
 }
 /**
- * YooperGEDView: the action a record's page was asked for.  Accepting or taking back the edits to the record
- * counts only when a form sent it by POST, which carries the session's token; in an address it is dropped.
+ * YooperGEDView: the action a record's page was asked for.  Accepting or taking back the edits to the record,
+ * and adding the record to the reader's favourites, count only when a form sent them by POST, which carries
+ * the session's token; in an address they are dropped.
  */
 function record_action_asked($action) {
-	if (in_array(sent_POST('action'), array('accept', 'undo'), true)) {
+	if (in_array(sent_POST('action'), array('accept', 'undo', 'addfav'), true)) {
 		return sent_POST('action');
 	}
-	if ($action==='accept' || $action==='undo') {
+	if ($action==='accept' || $action==='undo' || $action==='addfav') {
 		return null;
 	}
 	return $action;

@@ -322,7 +322,7 @@ class NoteControllerRoot extends BaseController {
 		if ($this->note->canDisplayDetails() && !empty($this->uname))
 		{
 				// other / add_to_my_favorites
-				$submenu = new Menu($pgv_lang['add_to_my_favorites'], encode_url("note.php?action=addfav&nid={$this->nid}&gid={$this->nid}"));
+				$submenu = new Menu($pgv_lang['add_to_my_favorites'], '#'); $submenu->addOnclick(post_action_onclick("note.php?nid={$this->nid}&gid={$this->nid}", 'addfav')); // YooperGEDView: sent by POST
 				$submenu->addIcon("{$PGV_IMAGE_DIR}/{$PGV_IMAGES['gedcom']['small']}");
 				$submenu->addClass("submenuitem{$ff}", "submenuitem_hover{$ff}");
 				$menu->addSubmenu($submenu);

@@ -321,7 +321,7 @@ class RepositoryControllerRoot extends BaseController {
 		if ($this->repository->canDisplayDetails() && !empty($this->uname))
 		{
 				// other / add_to_my_favorites
-				$submenu = new Menu($pgv_lang['add_to_my_favorites'], encode_url("repo.php?action=addfav&rid={$this->rid}&gid={$this->rid}"));
+				$submenu = new Menu($pgv_lang['add_to_my_favorites'], '#'); $submenu->addOnclick(post_action_onclick("repo.php?rid={$this->rid}&gid={$this->rid}", 'addfav')); // YooperGEDView: sent by POST
 				$submenu->addIcon("{$PGV_IMAGE_DIR}/{$PGV_IMAGES['gedcom']['small']}");
 				$submenu->addClass("submenuitem{$ff}", "submenuitem_hover{$ff}");
 				$menu->addSubmenu($submenu);
