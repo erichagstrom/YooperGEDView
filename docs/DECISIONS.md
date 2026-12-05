@@ -1164,6 +1164,16 @@ why, and what the alternative was.
        because the footer is still printed there; it moves with the footer in Phase 5.
      - Not done: the small windows (editing, messages) have no button; a picture outside `media/` is handed
        to anyone who asks for its address.
+146. **The list of messages shows a subject and a sender as text.** The block of a user's messages on their
+     home page printed the subject and, for a sender who is not a user, the address as they were stored, and
+     put the subject into the "Reply" link's line of script. The message page takes a subject unchecked, and
+     a visitor can write to a tree's contact: so anybody could write part of an administrator's home page.
+     Found while building the button of 145, whose subject is the first line somebody typed.
+     - `blocks/user_messages.php` escapes the subject and the address for the page, and gives the subject to
+       the script as a string of JavaScript, escaped for the attribute it is in. PhpGedView 4.3.0 has the
+       same hole.
+     - Not done: a reply to a subject that holds `<`, `"` or `%` opens an address the check for break-in
+       attempts refuses, as before.
 
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless

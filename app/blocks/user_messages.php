@@ -91,7 +91,7 @@ function print_user_messages($block, $config, $side, $index) {
 			if (isset($message["id"])) $key = $message["id"];
 			$content .= "<tr>";
 			$content .= "<td class=\"list_value_wrap\"><input type=\"checkbox\" id=\"cb_message$key\" name=\"message_id[]\" value=\"$key\" /></td>";
-			$showmsg=preg_replace("/(\w)\/(\w)/","\$1/<span style=\"font-size:1px;\"> </span>\$2",PrintReady($message["subject"]));
+			$showmsg=preg_replace("/(\w)\/(\w)/","\$1/<span style=\"font-size:1px;\"> </span>\$2",PrintReady(htmlspecialchars($message["subject"],ENT_COMPAT,'UTF-8')));		// YooperGEDView: the subject and the sender are what somebody typed, and are shown as text
 			$showmsg=str_replace("@","@<span style=\"font-size:1px;\"> </span>",$showmsg);
 			$content .= "<td class=\"list_value_wrap\"><a href=\"javascript:;\" onclick=\"expand_layer('message$key'); return false;\"><img id=\"message{$key}_img\" src=\"".$PGV_IMAGE_DIR."/".$PGV_IMAGES["plus"]["other"]."\" border=\"0\" alt=\"".$pgv_lang["show_details"]."\" title=\"".$pgv_lang["show_details"]."\" /> <b>".$showmsg."</b></a></td>";
 			if (!empty($message["created"])) {
@@ -110,7 +110,7 @@ function print_user_messages($block, $config, $side, $index) {
 					$content .= " " . getRLM() . " - ".htmlspecialchars($user_id,ENT_COMPAT,'UTF-8') . getRLM();
 				}
 			} else {
-				$content .= "<a href=\"mailto:".$message["from"]."\">".str_replace("@","@<span style=\"font-size:1px;\"> </span>",$message["from"])."</a>";
+				$content .= "<a href=\"mailto:".htmlspecialchars($message["from"],ENT_QUOTES,'UTF-8')."\">".str_replace("@","@<span style=\"font-size:1px;\"> </span>",htmlspecialchars($message["from"],ENT_QUOTES,'UTF-8'))."</a>";
 			}
 			$content .= "</td>";
 			$content .= "</tr>";
@@ -123,7 +123,7 @@ function print_user_messages($block, $config, $side, $index) {
 				$message["subject"]="RE:".$message["subject"];
 			}
 			if ($user_id) {
-				$content .= "<a href=\"javascript:;\" onclick=\"reply('".$user_id."', '".$message["subject"]."'); return false;\">".$pgv_lang["reply"]."</a> | ";
+				$content .= "<a href=\"javascript:;\" onclick=\"reply('".$user_id."', ".htmlspecialchars(json_encode((string)$message["subject"], JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP|JSON_INVALID_UTF8_SUBSTITUTE),ENT_QUOTES,'UTF-8')."); return false;\">".$pgv_lang["reply"]."</a> | ";
 			}
 			$content .= "<a href=\"javascript:;\" onclick=\"if (confirm('".$pgv_lang["confirm_message_delete"]."')) ".post_action_onclick("index.php?message_id={$key}", 'deletemessage')." return false;\">".$pgv_lang["delete"]."</a></div></td></tr>";
 		}
