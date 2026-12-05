@@ -1266,6 +1266,24 @@ why, and what the alternative was.
      - Not done: the confirmation step of decision 38 stays until every page has been gone through for
        actions an address can still start.
 
+156. **The first release, under the program's own name.** Decided by the owner: with the first tagged
+     release the program stops calling itself PhpGedView.
+     - Version `5.0.0-alpha.1`, tag `v5.0.0-alpha.1`, named "Personal Home Peninsula". An alpha, because the
+       rebuilding of Phase 3 is ahead and addresses and storage may still change. `CHANGELOG.md` lists what a
+       release holds.
+     - `includes/session.php` gives the name (`YooperGEDView`), the number and the program's address. The
+       constants keep PhpGedView's names (`PGV_PHPGEDVIEW`, `PGV_VERSION`): the inherited code asks for them
+       all over, and they go with that code in Phase 3. So the name is what the program writes into page
+       titles, the administration page, GEDCOM files (`1 SOUR`), calendars and reports.
+     - A tree notes the version that imported it (`pgv_ver`); nothing reads that note, so trees imported
+       before keep "4.3.0" there and need nothing done.
+     - Left as PhpGedView's: the copyright notices (the licence asks for them), the texts in the language
+       files, the logo in the footer and the links to PhpGedView's wiki. They change with the pages
+       (Phase 5).
+     - The test of the two-step page said "no https:// anywhere on the page" to mean "nothing is fetched from
+       elsewhere". With the program's address now an https link in the footer, it says what it means: no
+       element or style loads from another site, by either scheme.
+
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
   the media firewall is switched on for the tree. The container image does not run PHP in that folder; another

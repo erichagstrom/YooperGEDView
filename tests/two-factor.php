@@ -85,7 +85,12 @@ if (preg_match('/Key: <b[^>]*>([A-Z2-7 ]+)<\/b>/', $page, $match) !== 1) {
     fail('the page for setting it up shows no key');
 }
 $key = str_replace(' ', '', $match[1]);
-check($totp->isKey($key) && str_contains($page, '<svg') && !str_contains($page, 'http://chart') && !str_contains($page, 'https://'), 'setting up shows a key and a picture of it drawn by the site');
+// Drawn by the site: nothing on the page is fetched from anywhere else, by either scheme. A link a reader may
+// follow (the program's own address in the footer) fetches nothing, and the site's own address is not elsewhere.
+$elsewhere = str_replace(rtrim($base, '/') . '/', '/', $page);
+$fetched = preg_match('~<(?:img|script|iframe|embed|object|source|image|use|link)\b[^>]*\b(?:src|href|data|xlink:href)\s*=\s*["\']?\s*(?:https?:)?//~i', $elsewhere) === 1
+    || preg_match('~url\(\s*["\']?\s*(?:https?:)?//~i', $elsewhere) === 1;
+check($totp->isKey($key) && str_contains($page, '<svg') && !$fetched, 'setting up shows a key and a picture of it drawn by the site');
 $page = send($base, $jars[0], 'twofactor.php', 'twofactorconfirm', ['code' => $wrong($key)]);
 check(str_contains($page, 'That code is not right') && str_contains($page, 'name="twofactorconfirm"'), 'a wrong code does not turn it on');
 $page = send($base, $jars[0], 'twofactor.php', 'twofactorconfirm', ['code' => $totp->codeAt($key, ($step - 1) * 30)]);

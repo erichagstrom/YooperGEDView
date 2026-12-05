@@ -31,11 +31,13 @@ if (!defined('PGV_SCRIPT_NAME')) {
 }
 
 // Identify ourself
-define('PGV_PHPGEDVIEW',      'PhpGedView');
-define('PGV_VERSION',         '4.3.0');
-define('PGV_VERSION_RELEASE', ''); // 'svn', 'beta', 'rc1', '', etc.
+// YooperGEDView: from its first release the program goes by its own name and number (docs/DECISIONS.md, 156).
+// The constants keep their names: the inherited code asks for them in some two hundred places.
+define('PGV_PHPGEDVIEW',      'YooperGEDView');
+define('PGV_VERSION',         '5.0.0');
+define('PGV_VERSION_RELEASE', 'alpha.1'); // 'alpha.1', 'beta.1', 'rc.1', '', etc.
 define('PGV_VERSION_TEXT',    trim(PGV_VERSION.' '.PGV_VERSION_RELEASE));
-define('PGV_PHPGEDVIEW_URL',  'http://www.phpgedview.net');
+define('PGV_PHPGEDVIEW_URL',  'https://github.com/erichagstrom/YooperGEDView');
 define('PGV_PHPGEDVIEW_WIKI', 'http://wiki.phpgedview.net');
 define('PGV_TRANSLATORS_URL', 'https://sourceforge.net/projects/phpgedview/forums/forum/294245');
 
