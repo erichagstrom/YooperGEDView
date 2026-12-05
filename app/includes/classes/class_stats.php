@@ -214,7 +214,9 @@ class stats {
 			if (method_exists($this, $tags[$i]))
 			{
 				$new_tags[] = "#{$full_tag}#";
-				$new_values[] = $this->$tags[$i]($params);
+				// YooperGEDView: PHP 5 read this as the method named by $tags[$i]; PHP 7 and later read it as element $i of
+				// the property named by $tags, so no keyword was replaced and the block printed warnings.
+				$new_values[] = $this->{$tags[$i]}($params);
 			}
 			elseif ($tags[$i] == 'help')
 			{
