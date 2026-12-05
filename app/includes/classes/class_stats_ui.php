@@ -273,7 +273,8 @@ class stats_ui extends stats
 					$message['subject'] = "RE:{$message['subject']}";
 				}
 				if($user_id) {
-					$content .= "<a href=\"javascript:;\" onclick=\"reply('{$user_id}', '{$message['subject']}'); return false;\">{$pgv_lang['reply']}</a> | ";
+					// YooperGEDView: addressed by user name, not number, and both put into the script as text (see blocks/user_messages.php)
+					$content .= "<a href=\"javascript:;\" onclick=\"reply(".htmlspecialchars(json_encode((string)$message['from'], JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP|JSON_INVALID_UTF8_SUBSTITUTE),ENT_QUOTES,'UTF-8').", ".htmlspecialchars(json_encode((string)$message['subject'], JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP|JSON_INVALID_UTF8_SUBSTITUTE),ENT_QUOTES,'UTF-8')."); return false;\">{$pgv_lang['reply']}</a> | ";
 				}
 				$content .= "<a href=\"javascript:;\" onclick=\"if (confirm('{$pgv_lang['confirm_message_delete']}')) ".post_action_onclick("index.php?message_id={$k}", 'deletemessage')." return false;\">{$pgv_lang['delete']}</a></div></td>\n</tr>\n";
 			}
