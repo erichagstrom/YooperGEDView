@@ -245,11 +245,13 @@ class stats_ui extends stats
 			foreach($usermessages as $k=>$message) {
 				if(isset($message['id'])){$k = $message['id'];}
 				$content .= "<tr>\n<td class=\"list_value_wrap\"><input type=\"checkbox\" id=\"cb_message{$k}\" name=\"message_id[]\" value=\"{$k}\" /></td>\n";
-				$showmsg = preg_replace('/(\w)\/(\w)/',"\$1/<span style=\"font-size:1px;\"> </span>\$2", PrintReady($message['subject']));
+				// YooperGEDView: the subject, the sender's address and the date are what someone sent: shown as text, as
+				// blocks/user_messages.php shows them.  The subject went into the page as it was.
+				$showmsg = preg_replace('/(\w)\/(\w)/',"\$1/<span style=\"font-size:1px;\"> </span>\$2", PrintReady(htmlspecialchars((string)$message['subject'],ENT_COMPAT,'UTF-8')));
 				$showmsg = str_replace("@","@<span style=\"font-size:1px;\"> </span>", $showmsg);
 				$content .= "<td class=\"list_value_wrap\"><a href=\"javascript:;\" onclick=\"expand_layer('message{$k}'); return false;\"><b>{$showmsg}</b> <img id=\"message{$k}_img\" src=\"{$PGV_IMAGE_DIR}/{$PGV_IMAGES['plus']['other']}\" border=\"0\" alt=\"\" title=\"\" /></a></td>\n";
-				if(!empty($message['created'])){$t = strtotime($message['created']);}else{$t = time();}
-				$content .= '<td class="list_value_wrap">'.format_timestamp($t)."</td>\n".'<td class="list_value_wrap">';
+				$t = empty($message['created']) ? false : strtotime($message['created']);
+				$content .= '<td class="list_value_wrap">'.($t===false ? htmlspecialchars((string)$message['created'],ENT_COMPAT,'UTF-8') : format_timestamp($t))."</td>\n".'<td class="list_value_wrap">';
 				$user_id = get_user_id($message['from']);
 				if($user_id) {
 					$content .= PrintReady(getUserFullName($user_id));
@@ -261,7 +263,7 @@ class stats_ui extends stats
 					}
 				}
 				else {
-					$content .= "<a href=\"mailto:{$user_id}\">".str_replace("@","@<span style=\"font-size:1px;\"> </span>", $user_id).'</a>';
+					$content .= "<a href=\"mailto:".htmlspecialchars((string)$message['from'],ENT_QUOTES,'UTF-8')."\">".str_replace("@","@<span style=\"font-size:1px;\"> </span>", htmlspecialchars((string)$message['from'],ENT_QUOTES,'UTF-8')).'</a>';
 				}
 				$content .= "</td>\n"
 					."</tr>\n"

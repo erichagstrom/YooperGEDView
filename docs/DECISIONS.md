@@ -1243,6 +1243,16 @@ why, and what the alternative was.
      - It is sent only if it is a gif, jpeg, png or webp picture of no more than two megabytes, under the
        type it has. A file that is missing or is no picture is left out of the button.
 
+154. **Keywords in a home-page block of HTML are replaced again, and its list of messages is text.** Found
+     while closing a gap left by decision 146. The advanced HTML block replaces keywords (`#totalIndividuals#`,
+     `#userMessages#` and the like) by calling the method of that name; the call was written in a way PHP 5
+     and PHP 7 read differently, so since Phase 1 no keyword was replaced and the block printed warnings.
+     - `class_stats.php` calls the method named by the keyword (`$this->{$tags[$i]}()`). The same spelling in
+       `getAllTags()` and `getAllTagsTable()` is left: nothing calls them.
+     - With keywords working, `#userMessages#` reaches a second copy of the list of messages, which put a
+       message's subject into the page as it was. `class_stats_ui.php` now shows the subject, the sender's
+       address and the date as `blocks/user_messages.php` does (decisions 146 and 150). The two had to come
+       together: mending the keywords alone would have opened what their being broken had closed.
 155. **Signing out and "add to favourites" are sent by a form.** The last two of the links that changed
      something (decision 38). `?logout=1` in any address signed the reader out, so a page on another site
      could do it by naming that address as a picture; a record's address with `action=addfav` added it to the

@@ -823,6 +823,22 @@ php -r '$d = new PDO("sqlite:" . $argv[1], null, null, [PDO::ATTR_ERRMODE => PDO
     ->execute(["member", "admin", "With a date nobody can read", "Text", "le 5 <mai> 2008"]);' "$db"
 expect admin "$messages_block" has '<td class="list_value_wrap">le 5 &lt;mai&gt; 2008</td>'
 expect admin "$messages_block" has '<b>From a marked-up address</b></a></td><td class="list_value_wrap"></td>'
+# The same list can be put into a home-page block of the user's own making (the keyword "userMessages"). It
+# shows the same messages the same way: as text.
+# shellcheck disable=SC2016  # PHP's variables, not the shell's
+php -r '$d = new PDO("sqlite:" . $argv[1], null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+  $d->prepare("INSERT INTO pgv_blocks (b_id, b_username, b_location, b_order, b_name, b_config) SELECT COALESCE(MAX(b_id), 0) + 1, ?, ?, ?, ?, ? FROM pgv_blocks")
+    ->execute(["admin", "right", 9, "print_htmlplus_block", json_encode(["cache" => 0, "title" => "Messages", "html" => "#userMessages#", "gedcom" => "__current__", "compat" => 0, "ui" => 1])]);' "$db"
+made_block="index.php?action=ajax&block=print_htmlplus_block&side=right&bindex=9&ctype=user"
+check admin "$made_block"
+expect admin "$made_block" has "<b>It's &lt;i&gt;marked&lt;i&gt; &quot;up&quot;</b>"
+expect admin "$made_block" lacks "<i>marked"
+expect admin "$made_block" lacks "<u>sender"
+expect admin "$made_block" has '<td class="list_value_wrap">le 5 &lt;mai&gt; 2008</td>'
+expect admin "$made_block" has 'onclick="reply(&quot;member&quot;, &quot;RE:'
+# shellcheck disable=SC2016  # PHP's variables, not the shell's
+php -r '$d = new PDO("sqlite:" . $argv[1], null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+  $d->prepare("DELETE FROM pgv_blocks WHERE b_username = ? AND b_name = ? AND b_order = 9")->execute(["admin", "print_htmlplus_block"]);' "$db"
 
 # Two-step sign-in: a user turns on one-time codes for their own account, and from then on the password alone
 # signs nobody in. A code works once. Someone who has lost the phone is helped on the server's command line.
