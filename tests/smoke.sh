@@ -177,12 +177,14 @@ expect admin "auditlog.php" has "o&#039;brien &amp; sons"
 expect admin "auditlog.php" lacks "o'brien & sons"
 
 # The choices for the whole site are kept in the database and changed on a page of their own, by administrators.
-# save_choices <themes 1|0> <seconds> <log rhythm> <sender name> [administrators need two-step sign-in 1|0]: send the form; the answer is in $work/body.
+# save_choices <themes 1|0> <seconds> <log rhythm> <sender name> [administrators need two-step sign-in 1|0]
+#   [button for reporting a problem 1|0] [whom the reports are told to] [picture for the button]: send the form; the answer is in $work/body.
 save_choices() {
   local csrf
   csrf=$(token "$work/admin")
   curl -s -L -o "$work/body" -A "$agent" -b "$work/admin" -c "$work/admin" --data-urlencode "csrf=$csrf" --data-urlencode "PGV_SMTP_FROM_NAME=$4" \
-    --data "action=save&ALLOW_USER_THEMES=$1&ALLOW_CHANGE_GEDCOM=1&PGV_SESSION_TIME=$2&LOGFILE_CREATE=$3&PGV_STORE_MESSAGES=1&PGV_SIMPLE_MAIL=1&REQUIRE_ADMIN_TWO_STEP=${5:-0}" "$base/siteconfig.php"
+    --data-urlencode "PROBLEM_REPORT_NAME=${7:-}" --data-urlencode "PROBLEM_REPORT_PICTURE=${8:-}" \
+    --data "action=save&ALLOW_USER_THEMES=$1&ALLOW_CHANGE_GEDCOM=1&PGV_SESSION_TIME=$2&LOGFILE_CREATE=$3&PGV_STORE_MESSAGES=1&PGV_SIMPLE_MAIL=1&REQUIRE_ADMIN_TWO_STEP=${5:-0}&PROBLEM_REPORTS=${6:-0}" "$base/siteconfig.php"
 }
 expect admin "admin.php" has "siteconfig.php"
 expect admin "siteconfig.php" has 'name="PGV_SESSION_TIME" size="6" maxlength="6" value="7200"'
@@ -231,6 +233,70 @@ php "$here/site-choice.php" "$work/site/app/index/test.sqlite" REQUIRE_ADMIN_TWO
 went=$(followed admin "individual.php?pid=I1")
 if [ "$went" = "200 $base/individual.php?pid=I1" ]; then result ok "without the choice, the administrator goes where they asked"
 else result other "without the choice, the administrator goes where they asked: $went"; fi
+
+# A site can offer its signed-in users a button for reporting a problem: one box and one button in the corner
+# of every page. What is typed goes to the tree's contact for technical help as a message from that user, with
+# the page they were on. Until a site turns it on there is no button and no page that takes reports.
+# report_problem <cookie file> <token> <text> [<page address>]: send the button's form; the answer is in $work/body, its status is printed.
+report_problem() {
+  curl -s -o "$work/body" -w '%{http_code}' -A "$agent" -b "$1" -c "$1" --data-urlencode "csrf=$2" --data-urlencode "text=$3" \
+    --data-urlencode "page=${4:-$base/individual.php?pid=I8&ged=sample.ged#facts}" "$base/problem.php"
+}
+reports() { php "$here/messages.php" "$work/site/app/index/test.sqlite" "Problem report: $1" ${2:+"$2"}; }
+expect approved "index.php" lacks 'id="problem_report"'
+code=$(report_problem "$work/approved" "$(token "$work/approved")" "Sent before the button was there")
+if [ "$code" = 404 ] && [ "$(reports "Sent before the button was there")" = 0 ] && no_errors; then result ok "a site that has not turned the button on takes no reports of problems"
+else result other "a site that has not turned the button on takes no reports of problems: $code"; fi
+save_choices 1 7200 monthly "" 0 1 "Aunt <b>Example</b>" "images/helper.jpg"
+if grep -a -q "Nothing was saved: PROBLEM_REPORT_NAME must be" "$work/body" && ! grep -a -q "Aunt <b>" "$work/body" && no_errors; then
+  result ok "a name for the reports that holds markup is refused"
+else result other "a name for the reports that holds markup is refused"; fi
+save_choices 1 7200 monthly "" 0 1 "Aunt & Example" "https://elsewhere.example.com/helper.jpg"
+if grep -a -q "Nothing was saved: PROBLEM_REPORT_PICTURE must be" "$work/body" && no_errors; then result ok "a picture for the button that is on another site is refused"
+else result other "a picture for the button that is on another site is refused"; fi
+expect approved "index.php" lacks 'id="problem_report"'
+save_choices 1 7200 monthly "" 0 1 "Aunt & Example" "images/helper.jpg"
+check approved "index.php"
+check approved "individual.php?pid=I8"
+expect approved "index.php" has '<form id="problem_report_form" method="post" action="problem.php"><input type="hidden" name="csrf"'
+expect approved "index.php" has '>Send to Aunt &amp; Example</button>'
+expect approved "index.php" has '<img class="problem_report_picture" src="images/helper.jpg" alt="" />'
+expect approved "individual.php?pid=I8&view=preview" lacks 'id="problem_report"'
+expect visitor "login.php" lacks 'id="problem_report"'
+code=$(curl -s -o /dev/null -w '%{http_code}' -A "$agent" "$base/js/problem_report.js")$(curl -s -o /dev/null -w '%{http_code}' -A "$agent" "$base/js/problem_report.css")
+if [ "$code" = 200200 ]; then result ok "the button's script and styles are served"; else result other "the button's script and styles are served: $code"; fi
+: > "$work/site/mail"
+code=$(report_problem "$work/approved" "$(token "$work/approved")" "The save button does nothing.
+I tried <b>twice</b>.")
+if [ "$code" = 200 ] && [ "$(cat "$work/body")" = sent ] && [ "$(reports "The save button does nothing." member)" = 1 ]; then result ok "a member's report of a problem is kept as a message from them to the contact"
+else result other "a member's report of a problem is kept as a message from them to the contact: $code $(head -c 200 "$work/body")"; fi
+if grep -a -q "^To: admin@example.com" "$work/site/mail" && grep -a -q "^Subject: .*Problem report: The save button does nothing." "$work/site/mail" && grep -a -q "^I tried <b>twice</b>." "$work/site/mail" \
+  && grep -a -q "^$base/individual.php?pid=I8&ged=sample.ged" "$work/site/mail" && grep -a -q "^Browser: Mozilla/5.0" "$work/site/mail"; then result ok "and is mailed to them with the page it was written on and the browser"
+else result other "and is mailed to them with the page it was written on and the browser: $(head -c 600 "$work/site/mail")"; fi
+# The contact reads it on their home page as text, whatever was typed: the first line is the message's subject,
+# which that page prints as it is, so it is made of words only.
+report_problem "$work/approved" "$(token "$work/approved")" "It doesn't <i>save</i>" > /dev/null
+expect admin "index.php?action=ajax&block=print_user_messages&side=main&bindex=1&ctype=user" has "I tried &lt;b&gt;twice&lt;/b&gt;."
+expect admin "index.php?action=ajax&block=print_user_messages&side=main&bindex=1&ctype=user" has "<b>Problem report: It doesn’t i save /i</b>"
+expect admin "index.php?action=ajax&block=print_user_messages&side=main&bindex=1&ctype=user" lacks "<i>save"
+: > "$work/site/mail"
+code=$(report_problem "$work/approved" "$(token "$work/approved")" "From a page elsewhere" "https://elsewhere.example.com/individual.php?pid=I8")
+if [ "$code" = 200 ] && [ "$(reports "From a page elsewhere" member)" = 1 ] && ! grep -a -q "elsewhere.example.com" "$work/site/mail"; then result ok "an address that is not a page of this site is left out of the report"
+else result other "an address that is not a page of this site is left out of the report: $code"; fi
+code=$(report_problem "$work/approved" "$(token "$work/approved")" "   ")
+if [ "$code" = 400 ] && grep -a -q "Please type a few words first." "$work/body"; then result ok "a report that says nothing is not taken, and the answer says why"
+else result other "a report that says nothing is not taken, and the answer says why: $code"; fi
+code=$(report_problem "$work/approved" "" "Sent without the token")
+if [ "$code" = 403 ] && [ "$(reports "Sent without the token")" = 0 ]; then result ok "a report sent without the session's token is refused"
+else result other "a report sent without the session's token is refused: $code"; fi
+code=$(curl -s -o "$work/body" -w '%{http_code}' -A "$agent" -b "$work/approved" -c "$work/approved" "$base/problem.php?text=Asked+for+by+address")
+if [ "$code" = 405 ] && [ "$(reports "Asked for by address")" = 0 ] && no_errors; then result ok "the page that takes reports takes none from an address"
+else result other "the page that takes reports takes none from an address: $code"; fi
+code=$(report_problem "$work/visitor" "$(token "$work/visitor")" "From a visitor")
+if [ "$code" != 200 ] && [ "$(cat "$work/body")" != sent ] && [ "$(reports "From a visitor")" = 0 ]; then result ok "a visitor who has not signed in reports nothing"
+else result other "a visitor who has not signed in reports nothing: $code"; fi
+save_choices 1 7200 monthly ""
+expect approved "index.php" lacks 'id="problem_report"'
 
 # A media file is as private as the record it belongs to. Nothing under media/ is handed out as a file: every
 # such address goes to the program, which checks who is asking. PhpGedView served the folder as it was, so a

@@ -7,7 +7,9 @@ namespace YooperGEDView\Site;
 /**
  * What an administrator may choose for the whole site, on a page: whether members pick their own theme and
  * switch between trees, how long an idle session lasts, how often a new log file is started, how
- * messages are kept and addressed, and whether administrators must use two-step sign-in. PhpGedView kept these in `config.php`, which its settings page rewrote.
+ * messages are kept and addressed, whether administrators must use two-step sign-in, and whether signed-in
+ * users are offered a button for reporting a problem. PhpGedView kept these in `config.php`, which its settings
+ * page rewrote.
  *
  * Where the site runs (database, address, mail server) is not here: that comes from the environment
  * (SiteSettings).
@@ -19,6 +21,10 @@ final readonly class SiteChoices
     public const int LONGEST_SESSION = 86400;
 
     public const int LONGEST_SENDER_NAME = 100;
+
+    public const int LONGEST_REPORT_NAME = 40;
+
+    public const int LONGEST_REPORT_PICTURE = 200;
 
     /** How often a new log file is started; "none" keeps no log files. */
     public const array LOG_RHYTHMS = ['none', 'daily', 'weekly', 'monthly', 'yearly'];
@@ -33,7 +39,13 @@ final readonly class SiteChoices
         'PGV_SIMPLE_MAIL' => '1',
         'PGV_SMTP_FROM_NAME' => '',
         'REQUIRE_ADMIN_TWO_STEP' => '0',
+        'PROBLEM_REPORTS' => '0',
+        'PROBLEM_REPORT_NAME' => '',
+        'PROBLEM_REPORT_PICTURE' => '',
     ];
+
+    /** A picture among the site's own files: a path of plain names, with no way up or out of the site. */
+    private const string PICTURE_PATTERN = '/^[A-Za-z0-9_-][A-Za-z0-9_.-]*(?:\/[A-Za-z0-9_-][A-Za-z0-9_.-]*)*\.(?:gif|jpe?g|png|webp)$/';
 
     private function __construct(
         public bool $membersChooseTheme,
@@ -44,6 +56,9 @@ final readonly class SiteChoices
         public bool $mailShowsAddressOnly,
         public string $senderName,
         public bool $administratorsNeedTwoStep,
+        public bool $problemsAreReported,
+        public string $problemReportName,
+        public string $problemReportPicture,
     ) {}
 
     public static function defaults(): self
@@ -86,6 +101,18 @@ final readonly class SiteChoices
                 'PGV_SMTP_FROM_NAME must be a name of at most ' . self::LONGEST_SENDER_NAME . ' characters on one line, without <, > or ", and without spaces around it.',
             );
         }
+        $reportName = $values['PROBLEM_REPORT_NAME'];
+        if (preg_match('/^[^\p{C}<>"]*$/u', $reportName) !== 1 || mb_strlen($reportName, 'UTF-8') > self::LONGEST_REPORT_NAME || trim($reportName) !== $reportName) {
+            throw new InvalidSiteChoices(
+                'PROBLEM_REPORT_NAME must be a name of at most ' . self::LONGEST_REPORT_NAME . ' characters on one line, without <, > or ", and without spaces around it.',
+            );
+        }
+        $reportPicture = $values['PROBLEM_REPORT_PICTURE'];
+        if ($reportPicture !== '' && (strlen($reportPicture) > self::LONGEST_REPORT_PICTURE || preg_match(self::PICTURE_PATTERN, $reportPicture) !== 1)) {
+            throw new InvalidSiteChoices(
+                'PROBLEM_REPORT_PICTURE must be empty, or the path of a picture (gif, jpg, png or webp) among the site\'s files, such as images/helper.jpg.',
+            );
+        }
 
         return new self(
             self::yesOrNo('ALLOW_USER_THEMES', $values['ALLOW_USER_THEMES']),
@@ -96,6 +123,9 @@ final readonly class SiteChoices
             self::yesOrNo('PGV_SIMPLE_MAIL', $values['PGV_SIMPLE_MAIL']),
             $sender,
             self::yesOrNo('REQUIRE_ADMIN_TWO_STEP', $values['REQUIRE_ADMIN_TWO_STEP']),
+            self::yesOrNo('PROBLEM_REPORTS', $values['PROBLEM_REPORTS']),
+            $reportName,
+            $reportPicture,
         );
     }
 
@@ -115,6 +145,9 @@ final readonly class SiteChoices
             'PGV_SIMPLE_MAIL' => $this->mailShowsAddressOnly ? '1' : '0',
             'PGV_SMTP_FROM_NAME' => $this->senderName,
             'REQUIRE_ADMIN_TWO_STEP' => $this->administratorsNeedTwoStep ? '1' : '0',
+            'PROBLEM_REPORTS' => $this->problemsAreReported ? '1' : '0',
+            'PROBLEM_REPORT_NAME' => $this->problemReportName,
+            'PROBLEM_REPORT_PICTURE' => $this->problemReportPicture,
         ];
     }
 
@@ -134,6 +167,9 @@ final readonly class SiteChoices
             'PGV_SIMPLE_MAIL' => $this->mailShowsAddressOnly,
             'PGV_SMTP_FROM_NAME' => $this->senderName,
             'REQUIRE_ADMIN_TWO_STEP' => $this->administratorsNeedTwoStep,
+            'PROBLEM_REPORTS' => $this->problemsAreReported,
+            'PROBLEM_REPORT_NAME' => $this->problemReportName,
+            'PROBLEM_REPORT_PICTURE' => $this->problemReportPicture,
         ];
     }
 

@@ -1144,6 +1144,26 @@ why, and what the alternative was.
        in an address they are dropped and the list is shown. Its six links send the footer's form (139).
      - `message.php` deletes only when sent by POST. Nothing in the program opens that address any more (the
        home page deletes messages itself, 141); the JavaScript that did is changed all the same.
+145. **A button for reporting a problem.** Asked for by the first site: its members are not at home with
+     computers, and a problem reached the administrator only when somebody phoned. A site can now offer
+     every signed-in user a button in the lower corner of each page: one box, one large button, large text.
+     - Off until a site turns it on (`PROBLEM_REPORTS` among the site's choices). The site may name whom the
+       reports are told to (`PROBLEM_REPORT_NAME`: the button then says "Send to" and the name) and give a
+       picture for the button (`PROBLEM_REPORT_PICTURE`, a path among the site's own files). The name and
+       the picture are the site's, in its database; none is in this repository.
+     - A report is a message of the program from the user to the tree's contact for technical help
+       (`problem.php`, `YooperGEDView\Feedback\ProblemReport`): kept, mailed or both as that contact has chosen
+       for their messages, by the mail the site already sends. Nothing goes to anyone else or to another site.
+       It carries the words, the page they were typed on and the browser's name. The page and the browser are
+       what the browser said: an address that is not a plain page of this site is left out.
+     - Only a signed-in user, only by POST with the session's token. No limit on how many: the same user can
+       already write any number of messages to the contact on the message page.
+     - What was typed is kept in the browser's window until it is sent, so closing the box or going to another
+       page loses nothing; an answer that is not the page's own word "sent" counts as not sent, and the words stay.
+     - The button is new code in `app/` (`includes/problem_report.php`, `js/problem_report.js` and `.css`),
+       because the footer is still printed there; it moves with the footer in Phase 5.
+     - Not done: the small windows (editing, messages) have no button; a picture outside `media/` is handed
+       to anyone who asks for its address.
 
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
