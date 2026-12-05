@@ -672,6 +672,21 @@ curl -s -o "$work/body" -A "$agent" -b "$work/approved" -c "$work/approved" -e "
   --data "action=send&to=admin&method=messaging2&body=Text" --data-urlencode "subject=From a member, after the limit" "$base/message.php"
 if [ "$(php "$here/messages.php" "$db" "From a member, after the limit" member)" = 1 ] && no_errors; then result ok "and a signed-in user's message is still taken"
 else result other "and a signed-in user's message is still taken"; fi
+# The list of messages on a user's home page shows a subject and a sender as text. It printed both as they were
+# stored, and put the subject into a line of script: whoever wrote to the contact wrote part of that page.
+curl -s -o "$work/body" -A "$agent" -b "$work/approved" -c "$work/approved" "$base/message.php?to=admin"
+curl -s -o "$work/body" -A "$agent" -b "$work/approved" -c "$work/approved" -e "$base/message.php?to=admin" --data-urlencode "csrf=$csrf" \
+  --data "action=send&to=admin&method=messaging2&body=Text" --data-urlencode "subject=It's <i>marked<i> \"up\"" "$base/message.php"
+# shellcheck disable=SC2016  # PHP's variables, not the shell's
+php -r '$d = new PDO("sqlite:" . $argv[1], null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+  $d->prepare("INSERT INTO pgv_messages (m_id, m_from, m_to, m_subject, m_body, m_created) SELECT MAX(m_id) + 1, ?, ?, ?, ?, ? FROM pgv_messages")
+    ->execute(["\"><u>sender</u>\"@example.org", "admin", "From a marked-up address", "Text", ""]);' "$db"
+messages_block="index.php?action=ajax&block=print_user_messages&side=main&bindex=1&ctype=user"
+expect admin "$messages_block" has "<b>It's &lt;i&gt;marked&lt;i&gt; &quot;up&quot;</b>"
+expect admin "$messages_block" lacks "<i>marked"
+expect admin "$messages_block" has ", &quot;RE:It\\\\u0027s \\\\u003Ci\\\\u003Emarked\\\\u003Ci\\\\u003E \\\\u0022up\\\\u0022&quot;); return false;"
+expect admin "$messages_block" has "From a marked-up address"
+expect admin "$messages_block" lacks "<u>sender"
 
 # Two-step sign-in: a user turns on one-time codes for their own account, and from then on the password alone
 # signs nobody in. A code works once. Someone who has lost the phone is helped on the server's command line.
