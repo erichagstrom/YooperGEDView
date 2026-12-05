@@ -48,6 +48,10 @@ if (in_array($action, array(
 $linenum=safe_REQUEST('linenum', PGV_REGEX_UNSAFE);
 $pid    =safe_REQUEST('pid',     PGV_REGEX_XREF);
 $famid  =safe_REQUEST('famid',   PGV_REGEX_XREF);
+// YooperGEDView: a link with i123 for I123 found the record and was then refused, because what follows compares
+// the ID with the record's own letter for letter.
+$pid    =record_id_as_stored($pid,   PGV_GED_ID);
+$famid  =record_id_as_stored($famid, PGV_GED_ID);
 $text   =safe_REQUEST('text',    PGV_REGEX_UNSAFE);
 $tag    =safe_REQUEST('tag',     PGV_REGEX_UNSAFE);
 $famtag =safe_REQUEST('famtag',  PGV_REGEX_UNSAFE);
