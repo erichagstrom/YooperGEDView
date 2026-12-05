@@ -1186,6 +1186,13 @@ why, and what the alternative was.
      - Accounts that hold lowercase IDs need no change and are not rewritten.
      - Not done: the other pages still take an ID as asked. The pages of a record show it either way; any that
        compares letters will show less than it should, not more.
+149. **A favourite is removed by a button one can see.** Reported by the first site in a user's words:
+     "there is no delete from my favorites". There was: the word "Remove" in the smallest type the themes
+     have, above the corner of each box, 34 by 10 pixels on the reporter's screen.
+     - In both favourites blocks it is a bordered button in ordinary type that says "Remove from Favorites".
+       It asks before it removes, as before, and sends the footer's form (141).
+     - The look is set on the link itself, so it is the same in the five themes; it moves to the style sheets
+       with the templates of Phase 5.
 
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless

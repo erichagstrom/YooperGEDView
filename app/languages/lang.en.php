@@ -1429,6 +1429,7 @@ $pgv_lang["add_to_my_favorites"]	= "Add to My Favorites";
 $pgv_lang["gedcom_favorites"]		= "This GEDCOM's Favorites";
 $pgv_lang["no_gedcom_favorites"]	= "At this moment there are no selected Favorites.	The admin can add Favorites to display at startup.";
 $pgv_lang["confirm_fav_remove"] 	= "Are you sure you want to remove this item from your list of Favorites?";
+$pgv_lang["remove_favorite"] 		= "Remove from Favorites";
 $pgv_lang["invalid_email"]			= "Please enter a valid email address.";
 $pgv_lang["enter_subject"]			= "Please enter a message subject.";
 $pgv_lang["enter_body"] 			= "Please enter some message text before sending.";
