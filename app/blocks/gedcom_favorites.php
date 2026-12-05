@@ -97,7 +97,8 @@ function print_gedcom_favorites($block, $config, $side, $index) {
 		$content .= "<table width=\"{$tableWidth}\" style=\"border:none\" cellspacing=\"{$cellSpacing}\" class=\"center $TEXT_DIRECTION\">";
 		foreach($userfavs as $key=>$favorite) {
 			if (isset($favorite["id"])) $key=$favorite["id"];
-			$removeFavourite = "<a class=\"font9\" href=\"javascript:;\" onclick=\"if (confirm('".$pgv_lang["confirm_fav_remove"]."')) ".post_action_onclick("index.php?ctype=$ctype&fv_id={$key}", 'deletefav')." return false;\">".$pgv_lang["remove"]."</a><br />\n";
+			// YooperGEDView: a button one can see.  It was a word in the smallest type above the box, and users found no way to remove a favourite.
+			$removeFavourite = "<a class=\"favourite_remove\" style=\"display:inline-block; margin:2px 0 4px 0; padding:4px 10px; border:1px solid; border-radius:4px; font-size:13px; font-weight:bold; text-decoration:none;\" href=\"javascript:;\" onclick=\"if (confirm('".$pgv_lang["confirm_fav_remove"]."')) ".post_action_onclick("index.php?ctype=$ctype&fv_id={$key}", 'deletefav')." return false;\">&times; ".$pgv_lang["remove_favorite"]."</a><br />\n";
 			$content .= "<tr><td>";
 			if ($favorite["type"]=="URL") {
 				$content .= "<div id=\"boxurl".$key.".0\" class=\"person_box\">\n";
