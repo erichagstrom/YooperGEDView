@@ -79,6 +79,59 @@
 	border: 2px solid #ffffff;
 	border-radius: 8px;
 }
+.problem_report_open.problem_report_answered,
+.problem_report_seen {
+	background: #1b6e2d;
+}
+.problem_report_open.problem_report_answered:hover,
+.problem_report_open.problem_report_answered:focus,
+.problem_report_seen:hover,
+.problem_report_seen:focus {
+	background: #14531f;
+}
+.problem_report_answers {
+	padding: 12px;
+	background: #eef6ee;
+	border-bottom: 2px solid #1b6e2d;
+}
+.problem_report_answers_title {
+	margin: 0 0 8px 0;
+	font-size: 20px;
+	font-weight: bold;
+	color: #14531f;
+}
+.problem_report_answers_list {
+	max-height: 40vh;
+	overflow-y: auto;
+}
+.problem_report_answer {
+	margin: 0 0 10px 0;
+	padding: 8px;
+	background: #ffffff;
+	border: 1px solid #9fc5a6;
+	border-radius: 6px;
+}
+.problem_report_about {
+	margin: 0 0 6px 0;
+	font-size: 15px;
+	font-style: italic;
+	color: #444444;
+}
+.problem_report_words {
+	margin: 0;
+	font-size: 18px;
+	overflow-wrap: break-word;
+}
+.problem_report_seen {
+	display: block;
+	width: 100%;
+	min-height: 48px;
+	font-size: 18px;
+	font-weight: bold;
+	color: #ffffff;
+	border: 0;
+	border-radius: 8px;
+}
 .problem_report_box form {
 	margin: 0;
 	padding: 12px;
