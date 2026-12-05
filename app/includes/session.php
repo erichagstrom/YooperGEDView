@@ -656,8 +656,10 @@ if (PGV_DB::isConnected()) {
 	define('PGV_USER_CAN_EDIT',     PGV_USER_CAN_ACCEPT   || userCanEdit    (PGV_USER_ID, PGV_GED_ID));
 	define('PGV_USER_CAN_ACCESS',   PGV_USER_CAN_EDIT     || userCanAccess  (PGV_USER_ID, PGV_GED_ID));
 	define('PGV_USER_ACCESS_LEVEL', getUserAccessLevel(PGV_USER_ID, PGV_GED_ID));
-	define('PGV_USER_GEDCOM_ID',    getUserGedcomId   (PGV_USER_ID, PGV_GED_ID));
-	define('PGV_USER_ROOT_ID',      getUserRootId     (PGV_USER_ID, PGV_GED_ID));
+	// YooperGEDView: an account may hold i123 for the record I123 (the forms for it took either): the user's own
+	// record and the one their charts start from are known by the IDs the records have
+	define('PGV_USER_GEDCOM_ID',    record_id_as_stored(getUserGedcomId(PGV_USER_ID, PGV_GED_ID), PGV_GED_ID));
+	define('PGV_USER_ROOT_ID',      record_id_as_stored(getUserRootId  (PGV_USER_ID, PGV_GED_ID), PGV_GED_ID));
 } else {
 	// No DB?  Just set the basics
 	define('PGV_ADMIN_USER_EXISTS', false);
