@@ -350,8 +350,18 @@ if [ "$(php "$here/messages.php" "$work/site/app/index/test.sqlite" "RE:Problem 
 else result other "a member can send a message that looks like an answer: $(head -c 300 "$work/body")"; fi
 expect approved "index.php" lacks 'id="problem_report_answers"'
 expect approved "index.php" lacks 'Send me your password'
-writes "$work/admin" member "RE:Problem report: The save button does nothing." "It is <b>mended</b>.
+# The contact answers with the Reply link under the report in their list of messages. The link names the user
+# the reply goes to, by the name the message page knows them by: PhpGedView gave the user's number, and the
+# reply went to nobody.
+curl -s -o "$work/body" -A "$agent" -b "$work/admin" -c "$work/admin" "$base/index.php?action=ajax&block=print_user_messages&side=main&bindex=1&ctype=user"
+reply=$(grep -a -o 'onclick="reply(&quot;[^&]*&quot;, &quot;RE:Problem report: The save button does nothing.&quot;)' "$work/body" | head -n 1)
+reply_to=$(printf '%s' "$reply" | sed 's/^onclick="reply(&quot;\([^&]*\)&quot;.*$/\1/')
+if [ "$reply_to" = member ]; then result ok "the Reply link under a message names its sender by user name"
+else result other "the Reply link under a message names its sender by user name: '$reply' $(grep -a -o 'onclick="reply([^)]*)' "$work/body" | head -n 3)"; fi
+writes "$work/admin" "$reply_to" "RE:Problem report: The save button does nothing." "It is <b>mended</b>.
 Try it again & tell me."
+if grep -a -q "Message sent to <b>" "$work/body" && no_errors; then result ok "and a reply written from it is sent"
+else result other "and a reply written from it is sent: $(head -c 300 "$work/body")"; fi
 check approved "index.php"
 expect approved "index.php" has '<span>Aunt &amp; Example answered! Click here</span>'
 expect approved "index.php" has '<p class="problem_report_answers_title">Aunt &amp; Example answered:</p>'

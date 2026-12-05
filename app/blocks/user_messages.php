@@ -121,7 +121,9 @@ function print_user_messages($block, $config, $side, $index) {
 				$message["subject"]="RE:".$message["subject"];
 			}
 			if ($user_id) {
-				$content .= "<a href=\"javascript:;\" onclick=\"reply('".$user_id."', ".htmlspecialchars(json_encode((string)$message["subject"], JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP|JSON_INVALID_UTF8_SUBSTITUTE),ENT_QUOTES,'UTF-8')."); return false;\">".$pgv_lang["reply"]."</a> | ";
+				// YooperGEDView: the page for writing a message knows a user by name.  The link gave it the user's number,
+				// so a reply was addressed to nobody and was not sent.
+				$content .= "<a href=\"javascript:;\" onclick=\"reply(".htmlspecialchars(json_encode((string)$message["from"], JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP|JSON_INVALID_UTF8_SUBSTITUTE),ENT_QUOTES,'UTF-8').", ".htmlspecialchars(json_encode((string)$message["subject"], JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP|JSON_INVALID_UTF8_SUBSTITUTE),ENT_QUOTES,'UTF-8')."); return false;\">".$pgv_lang["reply"]."</a> | ";
 			}
 			$content .= "<a href=\"javascript:;\" onclick=\"if (confirm('".$pgv_lang["confirm_message_delete"]."')) ".post_action_onclick("index.php?message_id={$key}", 'deletemessage')." return false;\">".$pgv_lang["delete"]."</a></div></td></tr>";
 		}

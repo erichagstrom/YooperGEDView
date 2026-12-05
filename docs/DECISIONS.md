@@ -1226,6 +1226,13 @@ why, and what the alternative was.
        their messages gets it by mail and not in the box; a reply the contact sends from their own mail
        program is not a message of the site at all.
 
+152. **The Reply link under a message is addressed to its sender.** Found on the first site's trial: a reply
+     written from the list of messages was sent to nobody. The link gave the page for writing a message the
+     sender's number, and that page knows a user by name. PhpGedView 4.3.0 has the same two lines.
+     - `blocks/user_messages.php` and the same list in `class_stats_ui.php` give the link the sender's user
+       name, put into the script as text, as the subject is.
+     - `reply()` in `js/phpgedview.js` encodes the name and the subject for the address: a "#", "&" or "+"
+       in either cut the subject short or changed it.
 153. **The picture on the reporting button is handed out by the page behind it.** Found on the first site's
      trial: the picture was kept in the media folder, the one place that outlasts a new image of the program,
      and there a file is only for those who may see a record it belongs to. It belonged to none, so

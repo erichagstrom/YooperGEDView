@@ -431,7 +431,8 @@ function chat(username) {
 }
 
 function reply(username, subject) {
-	window.open('message.php?to='+username+'&subject='+subject+"&"+sessionname+"="+sessionid, '_blank', 'top=50,left=50,width=600,height=500,resizable=1,scrollbars=1');
+	// YooperGEDView: a name or a subject with "&", "#" or "+" in it reached the page cut short or changed
+	window.open('message.php?to='+encodeURIComponent(username)+'&subject='+encodeURIComponent(subject)+"&"+sessionname+"="+sessionid, '_blank', 'top=50,left=50,width=600,height=500,resizable=1,scrollbars=1');
 	return false;
 }
 
