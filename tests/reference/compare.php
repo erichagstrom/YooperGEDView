@@ -29,7 +29,7 @@ const NOT_COMPARED = [
     // other, and now and then a second apart.
     '/\bDTSTAMP:\d{8}T\d{6}Z?\b/' => 'DTSTAMP',
     // The made-up identifier each calendar entry gets when it is asked for.
-    '/\bUID:PhpGedView-[0-9a-f-]{36}\b/' => 'UID',
+    '/\bUID:(?:PhpGedView|YooperGEDView)-[0-9a-f-]{36}\b/' => 'UID',
     // Where on the server the site's index folder is.
     '~(?<=\s|^)/\S*/index/~' => 'INDEX/',
 ];
