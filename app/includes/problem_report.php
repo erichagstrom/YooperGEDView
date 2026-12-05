@@ -40,7 +40,10 @@ $problem_report_text=function ($text) use ($PROBLEM_REPORT_NAME) {
 	return htmlspecialchars(str_replace('#NAME#', (string)$PROBLEM_REPORT_NAME, (string)$text), ENT_QUOTES, 'UTF-8');
 };
 $problem_report_named=$PROBLEM_REPORT_NAME!=='' ? '_named' : '';
-$problem_report_picture=$PROBLEM_REPORT_PICTURE!=='' ? '<img class="problem_report_picture" src="'.$problem_report_text($PROBLEM_REPORT_PICTURE).'" alt="" />' : '';
+// The picture comes from problem.php, wherever among the site's files it is kept: every signed-in user gets it
+// there.  A picture that is not there is left out, and the button is whole without it.
+$problem_report_file=problem_report_picture();
+$problem_report_picture=$problem_report_file!==null ? '<img class="problem_report_picture" src="problem.php?action=picture&amp;v='.$problem_report_file['changed'].'" alt="" />' : '';
 
 echo '<link rel="stylesheet" type="text/css" href="js/problem_report.css" />';
 echo '<div id="problem_report" class="problem_report" style="display:none;"';

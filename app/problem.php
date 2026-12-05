@@ -5,7 +5,8 @@
  * as that user has chosen for their messages.  Answers in plain text, for the script that sent the report.
  *
  * It also notes that the user has read the contact's answers the button showed them (action=seen), so that
- * they are shown once.  The answers themselves stay among the user's messages.
+ * they are shown once.  The answers themselves stay among the user's messages.  And it hands out the picture
+ * on the button (action=picture), the one address here that is asked for and not sent to.
  *
  * YooperGEDView: a fork of phpGedView
  * Copyright (C) 2026  YooperGEDView contributors.
@@ -39,6 +40,24 @@ if (!$PROBLEM_REPORTS) {
 if (!PGV_USER_ID) {
 	header('HTTP/1.0 403 Forbidden');
 	echo $pgv_lang["problem_report_failed"];
+	exit;
+}
+// The picture on the button.  The site's choice names a file among the site's own; it is handed out here, to
+// every signed-in user, because a file in the media folder is otherwise only for those who may see a record
+// it belongs to, and this one belongs to none.
+if (sent_GET('action')==='picture') {
+	require_once PGV_ROOT.'includes/functions/functions_problem_report.php';
+	$problem_report_picture=problem_report_picture();
+	if ($problem_report_picture===null) {
+		header('HTTP/1.0 404 Not Found');
+		echo 'There is no such picture.';
+		exit;
+	}
+	header('Content-Type: '.$problem_report_picture['type']);
+	header('Content-Length: '.filesize($problem_report_picture['file']));
+	header('Cache-Control: private, max-age=86400');
+	header('X-Content-Type-Options: nosniff');
+	readfile($problem_report_picture['file']);
 	exit;
 }
 if (!isset($_SERVER['REQUEST_METHOD']) || $_SERVER['REQUEST_METHOD']!=='POST') {

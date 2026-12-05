@@ -255,12 +255,39 @@ save_choices 1 7200 monthly "" 0 1 "Aunt & Example" "https://elsewhere.example.c
 if grep -a -q "Nothing was saved: PROBLEM_REPORT_PICTURE must be" "$work/body" && no_errors; then result ok "a picture for the button that is on another site is refused"
 else result other "a picture for the button that is on another site is refused"; fi
 expect approved "index.php" lacks 'id="problem_report"'
-save_choices 1 7200 monthly "" 0 1 "Aunt & Example" "images/helper.jpg"
+save_choices 1 7200 monthly "" 0 1 "Aunt & Example" "media/helper.jpg"
+# A picture that is not there is left out, and the button is whole without it.
+expect approved "index.php" has 'id="problem_report_open"'
+expect approved "index.php" lacks 'class="problem_report_picture"'
+# The picture is kept with the site's own files, in the media folder as well, where it belongs to no record:
+# the program hands it to every signed-in user from the page behind the button, and to nobody else.
+mkdir -p "$work/site/app/media"
+cp "$here/../app/images/download.png" "$work/site/app/media/helper.jpg"
 check approved "index.php"
 check approved "individual.php?pid=I8"
 expect approved "index.php" has '<form id="problem_report_form" method="post" action="problem.php"><input type="hidden" name="csrf"'
 expect approved "index.php" has '>Send to Aunt &amp; Example</button>'
-expect approved "index.php" has '<img class="problem_report_picture" src="images/helper.jpg" alt="" />'
+expect approved "index.php" has '<img class="problem_report_picture" src="problem.php?action=picture&amp;v='
+# button_picture <cookie file>: the status and the type of what the button's picture address gives, and whether it is the file.
+button_picture() {
+  local answer
+  answer=$(curl -s -o "$work/button-picture" -w '%{http_code} %{content_type}' -A "$agent" -b "$1" -c "$1" "$base/problem.php?action=picture")
+  if cmp -s "$work/button-picture" "$work/site/app/media/helper.jpg"; then echo "$answer the picture"; else echo "$answer not the picture"; fi
+}
+answer=$(button_picture "$work/approved")
+if [ "$answer" = "200 image/png the picture" ] && no_errors; then result ok "a member is given the button's picture, under the type it has and not the one its name says"
+else result other "a member is given the button's picture, under the type it has and not the one its name says: $answer"; fi
+answer=$(button_picture "$work/visitor")
+case $answer in 200*|*"the picture") [ "$answer" = "${answer% not the picture}" ] && result other "a visitor who has not signed in is not given the button's picture: $answer" || result ok "a visitor who has not signed in is not given the button's picture" ;;
+  *) result ok "a visitor who has not signed in is not given the button's picture" ;; esac
+code=$(curl -s -o "$work/button-picture" -w '%{http_code}' -A "$agent" -b "$work/approved" -c "$work/approved" "$base/media/helper.jpg")
+if [ "$code" != 200 ] && ! cmp -s "$work/button-picture" "$work/site/app/media/helper.jpg"; then result ok "and its address in the media folder is as closed as before"
+else result other "and its address in the media folder is as closed as before: $code"; fi
+printf 'not a picture' > "$work/site/app/media/helper.jpg"
+answer=$(button_picture "$work/approved")
+if [ "${answer%% *}" = 404 ] && no_errors; then result ok "a file that is no picture is not handed out as one"; else result other "a file that is no picture is not handed out as one: $answer"; fi
+expect approved "index.php" lacks 'class="problem_report_picture"'
+cp "$here/../app/images/download.png" "$work/site/app/media/helper.jpg"
 expect approved "individual.php?pid=I8&view=preview" lacks 'id="problem_report"'
 expect visitor "login.php" lacks 'id="problem_report"'
 code=$(curl -s -o /dev/null -w '%{http_code}' -A "$agent" "$base/js/problem_report.js")$(curl -s -o /dev/null -w '%{http_code}' -A "$agent" "$base/js/problem_report.css")

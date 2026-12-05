@@ -1226,6 +1226,16 @@ why, and what the alternative was.
        their messages gets it by mail and not in the box; a reply the contact sends from their own mail
        program is not a message of the site at all.
 
+153. **The picture on the reporting button is handed out by the page behind it.** Found on the first site's
+     trial: the picture was kept in the media folder, the one place that outlasts a new image of the program,
+     and there a file is only for those who may see a record it belongs to. It belonged to none, so
+     administrators saw it and members got the picture of an error instead.
+     - `problem.php?action=picture` sends the file the site's choice names to every signed-in user, and to
+       nobody else; the button's `<img>` points there, wherever the file is kept. Its address in the media
+       folder stays as closed as any other.
+     - It is sent only if it is a gif, jpeg, png or webp picture of no more than two megabytes, under the
+       type it has. A file that is missing or is no picture is left out of the button.
+
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
   the media firewall is switched on for the tree. The container image does not run PHP in that folder; another
