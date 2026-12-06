@@ -37,7 +37,7 @@ $action =safe_REQUEST('action',  PGV_REGEX_UNSAFE);
 // YooperGEDView: what this window does without asking anything more is done only when sent by POST, which
 // carries the session's token.  The forms of this window always were; deleting and pasting were addresses.
 if (in_array($action, array(
-	'delete', 'deleteperson', 'deletefamily', 'deletenote', 'deletesource', 'deleterepo', 'paste',
+	'delete', 'deleteperson', 'deletefamily', 'deletenote', 'deletesource', 'deleterepo', 'paste', 'copy',
 	'linkfamaction', 'addsourceaction', 'addnoteaction', 'addnoteaction_assisted', 'addrepoaction',
 	'updateraw', 'update', 'addchildaction', 'addspouseaction', 'linkspouseaction', 'addnewparentaction',
 	'addopfchildaction', 'reset_media_update', 'reorder_media_update', 'al_reset_media_update',
@@ -2797,6 +2797,8 @@ case 'reorder_fams_update':
 //-- for reuse of editing functions from forms
 case 'mod_edit_fact':
 	if (was_sent_REQUEST('mod')) $mod = sent_REQUEST('mod');
+	// YooperGEDView: a module's own name and nothing else.  "../media" made this window run another page.
+	if (!isset($mod) || !is_string($mod) || preg_match('/^[A-Za-z0-9_]+$/D', $mod)!==1 || !file_exists(PGV_ROOT.'modules/'.$mod.'/'.$mod.'.php')) break;
 	require_once PGV_ROOT.'modules/'.$mod.'/'.$mod.'.php';
 	$module = new $mod();
 	if (method_exists($module, "edit_fact")) {

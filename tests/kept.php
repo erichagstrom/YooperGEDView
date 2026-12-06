@@ -13,6 +13,7 @@ declare(strict_types=1);
 //   theme <user>        the theme that user has chosen, or nothing
 //   reset-links         how many password links wait to be used
 //   people              how many people the trees hold
+//   media               how many media objects the trees hold
 //   trees               how many trees there are
 //   tree-title          the title of the first tree
 //   addresses           how many addresses are banned or listed as search engines
@@ -31,6 +32,7 @@ $queries = [
     'messages' => 'SELECT COUNT(*) FROM pgv_messages WHERE m_to = ?',
     'blocks' => 'SELECT COUNT(*) FROM pgv_blocks WHERE b_username = ?',
     'reset-links' => 'SELECT COUNT(*) FROM pgv_password_reset',
+    'media' => 'SELECT COUNT(*) FROM pgv_media',
     'people' => 'SELECT COUNT(*) FROM pgv_individuals',
     'trees' => 'SELECT COUNT(*) FROM pgv_gedcom',
     'tree-title' => "SELECT setting_value FROM pgv_gedcom_setting WHERE setting_name = 'title' ORDER BY gedcom_id",

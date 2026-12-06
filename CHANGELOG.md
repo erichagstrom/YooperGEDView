@@ -31,6 +31,8 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 - **Security**: the tree administrator's pages (importing a tree, its settings, writing its file, banning
   addresses) did their work from a plain address as readily as from a form, so another site could send a
   signed-in administrator's browser to delete or re-import a tree. They act on their forms only now.
+- **Security**: the quick update form, the media form and the message window acted on a plain address;
+  search and replace could be started by someone not allowed to accept changes. All four are closed.
 
 ## 5.0.0-alpha.1 "Personal Home Peninsula" (2026-12-06)
 

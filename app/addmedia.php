@@ -40,6 +40,11 @@ $mid        =safe_REQUEST('mid',         PGV_REGEX_XREF);
 $gid        =safe_REQUEST('gid',         PGV_REGEX_XREF);
 $linktoid   =safe_REQUEST('linktoid',    PGV_REGEX_XREF);
 $action     =safe_REQUEST('action',      PGV_REGEX_NOSCRIPT, 'showmediaform');
+// YooperGEDView: a media object is made, changed or deleted, and its file renamed, only when the form was sent
+// by POST, which carries the session's token.  In an address these actions show the form.
+if (in_array($action, array('newentry', 'update', 'delete'), true) && sent_POST('action')!==$action) {
+	$action='showmediaform';
+}
 $folder     =safe_REQUEST('folder',      PGV_REGEX_UNSAFE);
 $oldFolder  =safe_REQUEST('oldFolder',   PGV_REGEX_UNSAFE);
 $filename   =safe_REQUEST('filename',    PGV_REGEX_UNSAFE);

@@ -1147,6 +1147,29 @@ if [ "$banned_by_address" = "$addresses_before" ] && [ "$banned_by_form" = "$((a
   result ok "an address is banned, and a ban lifted, by a form and not by an address"
 else result other "an address is banned, and a ban lifted, by a form and not by an address"; fi
 
+# The editing pages save only what a form sent. The quick update form and the media form took their action
+# from an address; a message was sent on one; search and replace asked only a form's field who was asking.
+pending_all() { php "$here/pending-changes.php" "$db"; }
+pending_before=$(pending_all)
+media_before=$(kept media)
+as csrf-a "$base/edit_quickupdate.php?action=update&pid=I7&TAGS[]=&GIVN=Planted&SURN=Planted"
+as csrf-a "$base/addmedia.php?action=delete&pid=M1"
+as csrf-a "$base/addmedia.php?action=newentry&tag[]=FILE&text[]=planted.jpg&glevels[]=1&islink[]=0&linktoid=I7"
+if [ "$(pending_all)" = "$pending_before" ] && [ "$(kept media)" = "$media_before" ]; then result ok "an address saves nothing on the quick update form and makes or deletes no media object"
+else result other "an address saves nothing on the quick update form and makes or deletes no media object"; fi
+expect csrf-a "individual.php?pid=I7" lacks "Planted"
+as approved "$base/message.php?to=admin"
+as approved -e "$base/message.php?to=admin" "$base/message.php?action=send&to=admin&method=messaging2&subject=Planted+by+address&body=Text"
+if [ "$(php "$here/messages.php" "$db" "Planted by address")" = 0 ]; then result ok "an address sends no message"
+else result other "an address sends no message"; fi
+as approved --data-urlencode "csrf=$(token "$work/approved")" --data "isPostBack=true&query=Peterson&replace=Planted&replaceNames=checked&replaceAll=checked" "$base/search.php?action=replace"
+if [ "$(pending_all)" = "$pending_before" ] && no_errors; then result ok "search and replace does nothing for a member who may not accept changes, wherever its name is put"
+else result other "search and replace does nothing for a member who may not accept changes, wherever its name is put"; fi
+expect csrf-a "individual.php?pid=I7" has "Peterson"
+as csrf-a "$base/edit_interface.php?action=mod_edit_fact&mod=../media"
+if ! grep -a -q "Media Manager\|Fatal error" "$work/body" && no_errors; then result ok "the editing window runs no other page for a module's name"
+else result other "the editing window runs no other page for a module's name"; fi
+
 # Links from other sites: a signed-in visitor sent to an address with parameters must confirm first.
 # from_elsewhere <cookie file> <header> <page>: fetch a page as a browser coming from another site would.
 from_elsewhere() { curl -s -g -A "$agent" -b "$1" -c "$1" -H "$2" -o "$work/body" "$base/$3"; }

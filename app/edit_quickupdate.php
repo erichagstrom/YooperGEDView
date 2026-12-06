@@ -66,6 +66,11 @@ if (!isset($closewin)) {
 // TODO Decide whether to use GET/POST and appropriate validation
 $pid     =safe_REQUEST('pid', PGV_REGEX_XREF, PGV_USER_GEDCOM_ID);
 $action  =safe_REQUEST('action');
+// YooperGEDView: the form is saved only when it was sent by POST, which carries the session's token.  An
+// address could change a person's name, add facts to them and give them new relatives.
+if ($action=='update' && sent_POST('action')!=='update') {
+	$action='';
+}
 $closewin=safe_REQUEST('closewin', '1', '0');
 
 //-- only allow editors or users who are editing their own individual or their immediate relatives

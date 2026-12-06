@@ -406,7 +406,8 @@ function addnewparentfamily(pid, famtag, famid) {
 }
 
 function copy_record(pid, linenum) {
-	window.open('edit_interface.php?action=copy&pid='+pid+'&linenum='+linenum+"&"+sessionname+"="+sessionid+"&accesstime="+accesstime, '_blank', 'top=50,left=50,width=600,height=500,resizable=1,scrollbars=1');
+	// YooperGEDView: sent by POST, with the form the footer of every page holds
+	post_action_window('edit_interface.php?pid='+pid+'&linenum='+linenum+"&"+sessionname+"="+sessionid+"&accesstime="+accesstime, 'copy', 'top=50,left=50,width=600,height=500,resizable=1,scrollbars=1');
 	return false;
 }
 
