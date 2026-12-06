@@ -28,6 +28,9 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
   `checklang.php`, which rewrote the language files for any visitor, is removed. Update soon.
 - **Security**: an address could sign a reader out, count failed sign-ins against them, or have a
   password link mailed to any user. The sign-in pages now act only on their forms.
+- **Security**: the tree administrator's pages (importing a tree, its settings, writing its file, banning
+  addresses) did their work from a plain address as readily as from a form, so another site could send a
+  signed-in administrator's browser to delete or re-import a tree. They act on their forms only now.
 
 ## 5.0.0-alpha.1 "Personal Home Peninsula" (2026-12-06)
 

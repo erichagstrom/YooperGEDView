@@ -44,6 +44,11 @@ if (empty($gedcoms)) {
 
 // Which gedcom have we requested to export
 $export = safe_GET('export', $gedcoms);
+// YooperGEDView: the tree's file is written over only when a form sent it by POST, which carries the session's
+// token.  The links that open this window send the form the footer holds (post_action_window).
+if (sent_POST('action')!=='export') {
+	$export = null;
+}
 
 // YooperGEDView: the page's title is one of the administrators' texts, and is used before anything else loads them
 loadLangFile("pgv_admin");

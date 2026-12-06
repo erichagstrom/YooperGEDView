@@ -51,12 +51,11 @@ if (!PGV_USER_GEDCOM_ADMIN) {
 $banned = array();
 $search_engines = array();
 
-$action = safe_GET('action');
-if (empty($action)) $action = safe_POST('action');
-$address = safe_GET('address');
-if (empty($address)) $address = safe_POST('address');
-$comment = safe_GET('comment');
-if (empty($comment)) $comment = safe_POST('comment');
+// YooperGEDView: from the page's own forms only, which are sent by POST.  An address could ban an
+// administrator's own address, or take a ban off.
+$action = safe_POST('action');
+$address = safe_POST('address');
+$comment = safe_POST('comment');
 $comment = str_replace(array("\\", "\$", "\""), array("\\\\", "\\\$", "\\\""), (string)$comment);
 
 $deleteBanned = safe_POST('deleteBanned');

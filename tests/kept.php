@@ -12,6 +12,10 @@ declare(strict_types=1);
 //   blocks <owner>      how many blocks the home page kept under that name has
 //   theme <user>        the theme that user has chosen, or nothing
 //   reset-links         how many password links wait to be used
+//   people              how many people the trees hold
+//   trees               how many trees there are
+//   tree-title          the title of the first tree
+//   addresses           how many addresses are banned or listed as search engines
 
 if ($argc < 3 || $argc > 4) {
     fwrite(STDERR, "usage: php kept.php <sqlite-file> <what> [<value>]\n");
@@ -27,6 +31,10 @@ $queries = [
     'messages' => 'SELECT COUNT(*) FROM pgv_messages WHERE m_to = ?',
     'blocks' => 'SELECT COUNT(*) FROM pgv_blocks WHERE b_username = ?',
     'reset-links' => 'SELECT COUNT(*) FROM pgv_password_reset',
+    'people' => 'SELECT COUNT(*) FROM pgv_individuals',
+    'trees' => 'SELECT COUNT(*) FROM pgv_gedcom',
+    'tree-title' => "SELECT setting_value FROM pgv_gedcom_setting WHERE setting_name = 'title' ORDER BY gedcom_id",
+    'addresses' => 'SELECT COUNT(*) FROM pgv_ip_address',
     'theme' => "SELECT setting_value FROM pgv_user_setting JOIN pgv_user USING (user_id) WHERE setting_name = 'theme' AND user_name = ?",
 ];
 if (!isset($queries[$argv[2]])) {
