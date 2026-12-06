@@ -20,6 +20,8 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
   site's index folder until it is dealt with. `bin/yooper reports` lists them and `bin/yooper report-done`
   ticks them off; `--technical` leaves out who wrote and what, for passing on. Each report carries the
   lines of the site's log from the 15 minutes before it, so the error a user saw is beside their words.
+- The words of pages removed earlier (the web installer, the language editor and others) are no longer
+  carried in the language files.
 
 ## 5.0.0-alpha.1 "Personal Home Peninsula" (2026-12-06)
 
