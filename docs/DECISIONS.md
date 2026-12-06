@@ -1646,6 +1646,16 @@ why, and what the alternative was.
        checks its own choices, decision 117), the audit log's text (`audit_log.action`, 500, written by the
        program) and the blocks' names. They are the last of brief 3.
 
+180. **The last of brief 3: a ban's comment is refused when too long; the rest was safe.** The list of banned
+     addresses and search robots kept its comment in `ip_address.comment` (255); a longer one ended in a PHP
+     error on MariaDB and was kept whole on SQLite. It is now refused with the sentence of decision 179, and the
+     address is not banned.
+     - Looked at and left, as they already fit: the audit log cuts its own text to the column before it writes
+       it; the blocks' names are chosen from a fixed list, never typed; the site's settings page checks each of
+       its choices (decision 117).
+     - With this, every form a person can send was tried with values one longer than their columns, on both
+       databases, and none ends in an error halfway through a save. Step 3 is done.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.

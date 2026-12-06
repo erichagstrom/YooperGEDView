@@ -97,7 +97,12 @@ function validIP($address) {
 }
 
 if ($action=='addBanned' || $action=='addTimedBan' || $action=='addSearch' || $action=='deleteBanned' || $action=='deleteTimedBan' || $action=='deleteSearch') {
-	if (validIP($address)) {
+	// YooperGEDView: a comment too long for its column is refused, with a message.
+	$too_long=\YooperGEDView\Form\FieldLimits::refusal(array('The comment'=>array($comment, \YooperGEDView\Form\FieldLimits::TEXT)));
+	if ($too_long!==null && ($action=='addBanned' || $action=='addTimedBan' || $action=='addSearch')) {
+		if ($action=='addSearch') $errorSearch=htmlspecialchars($too_long, ENT_QUOTES, 'UTF-8');
+		else $errorBanned=htmlspecialchars($too_long, ENT_QUOTES, 'UTF-8');
+	} else if (validIP($address)) {
 		// Even if we are adding a new record, we must delete the existing one first.
 		PGV_DB::prepare(
 			"DELETE FROM {$TBLPREFIX}ip_address WHERE ip_address=?"
