@@ -317,6 +317,8 @@ if ($action=="update") {
 	$configtext = preg_replace('/\$ADVANCED_NAME_FACTS\s*=\s*.*;/', "\$ADVANCED_NAME_FACTS = \"".$sent_form["NEW_ADVANCED_NAME_FACTS"]."\";", $configtext);
 	$configtext = preg_replace('/\$ADVANCED_PLAC_FACTS\s*=\s*.*;/', "\$ADVANCED_PLAC_FACTS = \"".$sent_form["NEW_ADVANCED_PLAC_FACTS"]."\";", $configtext);
 	$configtext = preg_replace('/\$USE_GEONAMES\s*=\s*.*;/', "\$USE_GEONAMES = ".$boolarray[$sent_form["NEW_USE_GEONAMES"]].";", $configtext);
+	// YooperGEDView: only what an account name may hold is kept (decision 164)
+	$configtext = preg_replace('/\$GEONAMES_USERNAME\s*=\s*.*;/', "\$GEONAMES_USERNAME = '".\YooperGEDView\Place\GeoNamesLookup::usernameFrom(isset($sent_form["NEW_GEONAMES_USERNAME"]) ? (string)$sent_form["NEW_GEONAMES_USERNAME"] : '')."';", $configtext);
 	$configtext = preg_replace('/\$GEOCODE_KEY\s*=\s*.*;/', "\$GEOCODE_KEY = \"".$sent_form["NEW_GEOCODE_KEY"]."\";", $configtext);
 	$configtext = preg_replace('/\$ALLOW_EDIT_GEDCOM\s*=\s*.*;/', "\$ALLOW_EDIT_GEDCOM = ".$boolarray[$sent_form["NEW_ALLOW_EDIT_GEDCOM"]].";", $configtext);
 	$configtext = preg_replace('/\$ALLOW_THEME_DROPDOWN\s*=\s*.*;/', "\$ALLOW_THEME_DROPDOWN = ".$boolarray[$sent_form["NEW_ALLOW_THEME_DROPDOWN"]].";", $configtext);
@@ -1939,6 +1941,12 @@ print "&nbsp;<a href=\"javascript: ".$pgv_lang["editopt_conf"]."\" onclick=\"exp
 				<option value="yes" <?php if ($USE_GEONAMES) print "selected=\"selected\""; ?>><?php print $pgv_lang["yes"]; ?></option>
 				<option value="no" <?php if (!$USE_GEONAMES) print "selected=\"selected\""; ?>><?php print $pgv_lang["no"]; ?></option>
 			</select>
+		</td>
+	</tr>
+	<tr>
+		<td class="descriptionbox wrap width20"><?php print_help_link("GEONAMES_USERNAME_help", "qm", "GEONAMES_USERNAME"); print $pgv_lang["GEONAMES_USERNAME"]; ?></td>
+		<td class="optionbox">
+			<input type="text" name="NEW_GEONAMES_USERNAME" value="<?php print htmlspecialchars((string)$GEONAMES_USERNAME, ENT_QUOTES, 'UTF-8'); ?>" size="40" maxlength="40" dir="ltr" autocomplete="off" tabindex="<?php $i++; print $i; ?>" onfocus="getHelp('GEONAMES_USERNAME_help');" />
 		</td>
 	</tr>
 	<tr>
