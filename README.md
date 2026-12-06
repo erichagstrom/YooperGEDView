@@ -4,9 +4,10 @@ A web-based genealogy program for GEDCOM family trees, written in PHP. YooperGED
 [PhpGedView](https://sourceforge.net/projects/phpgedview/) 4.3.0, being brought up to current PHP and current
 security practice.
 
-**Status: early work. Do not put this on the internet yet.** The program now runs on PHP 8.3, the unmaintained
-bundled libraries are gone, and the security work is under way (passwords, sessions, sign-in limits, forged-request
-protection and security headers are done; the old admin pages are deleted; settings stored as PHP files, `eval` and uploads are not done). See [`docs/ROADMAP.md`](docs/ROADMAP.md) for the plan and [`docs/DECISIONS.md`](docs/DECISIONS.md)
+**Status: alpha.** The program runs on PHP 8.3 and its security core is done (Phase 2 of the roadmap). One
+family site runs it, behind a proxy with HTTPS and with every tree behind a sign-in; it is not yet meant for
+a tree open to everyone. Making every save safe comes next, then the rebuilding of the inside. See
+[`docs/ROADMAP.md`](docs/ROADMAP.md) for the plan and [`docs/DECISIONS.md`](docs/DECISIONS.md)
 for what was changed and why.
 
 ## Try it
@@ -86,7 +87,7 @@ cannot be sent, the reason is in the site's log (`index/pgv-<year><month>.log`),
 ## Layout
 - `app/`: the program. The first commit that adds it is the untouched upstream release, so
   `git diff <that commit> -- app` shows every change made since.
-- `docs/ROADMAP.md`: code review of the starting point, the phases, and the upgrade path from PhpGedView.
+- `docs/ROADMAP.md`: where things stand, what comes next, the phases, and the upgrade path from PhpGedView.
 - `docs/DECISIONS.md`: each choice made so far, with the reason and the alternative.
 - `docs/CODING-STANDARDS.md`: the rules for new and inherited code.
 - `src/`: new code, written to the coding standards and unit-tested. `bin/yooper`: the command-line tool.
