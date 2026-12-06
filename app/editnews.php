@@ -38,7 +38,7 @@ if (!PGV_USER_ID) {
 	exit;
 }
 
-$action  =safe_GET('action', array('compose', 'save', 'delete'), 'compose');
+$action  =safe_REQUEST('action', array('compose', 'save', 'delete'), 'compose');
 $news_id =safe_GET('news_id');
 $username=safe_REQUEST('username');
 $date    =safe_POST('date', PGV_REGEX_UNSAFE);
@@ -48,6 +48,22 @@ $text    =safe_POST('text', PGV_REGEX_UNSAFE);
 print_simple_header($pgv_lang["edit_news"]);
 
 if (empty($username)) $username=$GEDCOM;
+
+// YooperGEDView: news is saved and deleted only by a form sent by POST, and only by whose it is: a user's own
+// journal, a tree's news for its administrators.  Any signed-in user could change any item by its number.
+if ($action!="compose" && sent_POST('action')!==$action) {
+	$action="compose";
+}
+if ($news_id) {
+	$news_allowed=user_may_change_item('news', $news_id);
+} else {
+	$news_allowed=user_may_change_what_belongs_to($username);
+}
+if (!$news_allowed) {
+	print $pgv_lang["access_denied"];
+	print_simple_footer();
+	exit;
+}
 
 if ($action=="compose") {
 	print '<span class="subheaders">'.$pgv_lang["edit_news"].'</span>';
@@ -71,7 +87,7 @@ if ($action=="compose") {
 		}
 	</script>
 	<?php
-	print "<br /><form name=\"messageform\" method=\"post\" action=\"editnews.php?action=save&news_id=".$news_id."\" onsubmit=\"return checkForm(this);";
+	print "<br /><form name=\"messageform\" method=\"post\" action=\"editnews.php?news_id=".$news_id."\" onsubmit=\"return checkForm(this);";
 	print "\">\n";
 	if ($news_id) {
 		$news = getNewsItem($news_id);
@@ -82,6 +98,7 @@ if ($action=="compose") {
 		$news["title"] = "";
 		$news["text"] = "";
 	}
+	print "<input type=\"hidden\" name=\"action\" value=\"save\" />\n";
 	print "<input type=\"hidden\" name=\"username\" value=\"".$news["username"]."\" />\n";
 	print "<input type=\"hidden\" name=\"date\" value=\"".$news["date"]."\" />\n";
 	print "<table>\n";

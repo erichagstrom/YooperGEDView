@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+// Usage: php kept.php <sqlite-file> <what> [<value>]
+// Prints one fact about what the test site's database keeps, for the checks of who may change what:
+//   news [<owner>]      how many news items there are, or how many are kept under that user's or tree's name
+//   news-id <title>     the number of the news item with that title, or nothing
+//   faq                 how many rows the questions and answers take
+//   message-id <user>   the number of the newest message written to that user, or nothing
+//   messages <user>     how many messages are kept for that user
+//   blocks <owner>      how many blocks the home page kept under that name has
+//   theme <user>        the theme that user has chosen, or nothing
+
+if ($argc < 3 || $argc > 4) {
+    fwrite(STDERR, "usage: php kept.php <sqlite-file> <what> [<value>]\n");
+    exit(1);
+}
+$database = new PDO('sqlite:' . $argv[1], null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+$value = $argv[3] ?? null;
+$queries = [
+    'news' => $value === null ? 'SELECT COUNT(*) FROM pgv_news' : 'SELECT COUNT(*) FROM pgv_news WHERE n_username = ?',
+    'news-id' => 'SELECT n_id FROM pgv_news WHERE n_title = ? ORDER BY n_id DESC',
+    'faq' => "SELECT COUNT(*) FROM pgv_blocks WHERE b_name = 'faq'",
+    'message-id' => 'SELECT m_id FROM pgv_messages WHERE m_to = ? ORDER BY m_id DESC',
+    'messages' => 'SELECT COUNT(*) FROM pgv_messages WHERE m_to = ?',
+    'blocks' => 'SELECT COUNT(*) FROM pgv_blocks WHERE b_username = ?',
+    'theme' => "SELECT setting_value FROM pgv_user_setting JOIN pgv_user USING (user_id) WHERE setting_name = 'theme' AND user_name = ?",
+];
+if (!isset($queries[$argv[2]])) {
+    fwrite(STDERR, "unknown: {$argv[2]}\n");
+    exit(1);
+}
+$query = $database->prepare($queries[$argv[2]]);
+$query->execute(str_contains($queries[$argv[2]], '?') ? [$value] : []);
+$found = $query->fetchColumn();
+echo $found === false ? '' : $found, "\n";

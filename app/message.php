@@ -249,7 +249,8 @@ if ($action=="compose") {
 	if ($toMethod=="messaging2") print $pgv_lang["messaging2_help"];
 }
 else if ($action=="delete") {
-	if (deleteMessage($id)) print $pgv_lang["message_deleted"];
+	$id=safe_POST('id', PGV_REGEX_INTEGER); // YooperGEDView: it was never read, so nothing was ever deleted here
+	if ($id!==null && user_may_change_item('message', $id) && deleteMessage($id)) print $pgv_lang["message_deleted"]; // YooperGEDView: only a message written to the reader
 }
 print "<center><br /><br /><a href=\"javascript:;\" onclick=\"if (window.opener.refreshpage) window.opener.refreshpage(); window.close();\">".$pgv_lang["close_window"]."</a><br /></center>";
 

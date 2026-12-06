@@ -147,7 +147,7 @@ if (PGV_USER_ID) {
 			$favorite["url"] = "";
 			$favorite["note"] = $favnote;
 			$favorite["title"] = "";
-			addFavorite($favorite);
+			if (user_may_change_what_belongs_to($favtype)) addFavorite($favorite); // YooperGEDView: a tree's list is its administrators'
 		}
 	}
 	if (($action=="addfav")&&(!empty($url))) {
@@ -169,25 +169,26 @@ if (PGV_USER_ID) {
 		$favorite["url"] = $url;
 		$favorite["note"] = $favnote;
 		$favorite["title"] = $favtitle;
-		addFavorite($favorite);
+		if (user_may_change_what_belongs_to($favtype)) addFavorite($favorite); // YooperGEDView: a tree's list is its administrators'
 	}
 	if (($action=="deletefav")&&(!empty($fv_id))) {
-		deleteFavorite($fv_id);
+		if (user_may_change_item('favorite', $fv_id)) deleteFavorite($fv_id); // YooperGEDView: one's own, or a tree's for its administrators
 		if ($ctype=="gedcom") $_SESSION['clearcache'] = true;
 	}
 	else if ($action=="deletemessage") {
 		if (isset($message_id)) {
-			if (!is_array($message_id)) deleteMessage($message_id);
+			// YooperGEDView: only messages written to the reader
+			if (!is_array($message_id)) { if (user_may_change_item('message', $message_id)) deleteMessage($message_id); }
 			else {
 				foreach($message_id as $indexval => $mid) {
-					if (isset($mid)) deleteMessage($mid);
+					if (isset($mid) && user_may_change_item('message', $mid)) deleteMessage($mid);
 				}
 			}
 			if ($ctype=="gedcom") $_SESSION['clearcache'] = true;
 		}
 	}
 	else if (($action=="deletenews")&&(isset($news_id))) {
-		deleteNews($news_id);
+		if (user_may_change_item('news', $news_id)) deleteNews($news_id); // YooperGEDView: one's own, or a tree's for its administrators
 		if ($ctype=="gedcom") $_SESSION['clearcache'] = true;
 	}
 }

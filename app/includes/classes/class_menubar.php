@@ -996,6 +996,8 @@ class MenuBar
 			$menu->addClass('thememenuitem', 'thememenuitem_hover', 'themesubmenu', "icon_small_theme");
 			foreach ($all_themes as $themename=>$themedir) {
 				$submenu=new Menu($themename, encode_url("themechange.php?frompage={$frompage}&mytheme={$themedir}"));
+				// YooperGEDView: a signed-in reader's choice is sent by POST, with the form the footer holds
+				if (PGV_USER_ID) $submenu->addOnclick(post_action_onclick("themechange.php?frompage={$frompage}&mytheme={$themedir}", 'theme'));
 				if ($themedir==$current) {
 					$submenu->addClass('favsubmenuitem_selected', 'favsubmenuitem_hover');
 				} else {

@@ -70,6 +70,17 @@ if (!PGV_USER_ID) {
 	exit;
 }
 if (!PGV_USER_IS_ADMIN) $setdefault=false;
+// YooperGEDView: a layout is changed only by a form sent by POST, and only by whose it is: a user's own home
+// page, a tree's for its administrators.  The name was taken from the request and never compared.
+if (isset($action) && in_array($action, array('update', 'updateconfig'), true) && sent_POST('action')!==$action) {
+	$action='';
+}
+if (isset($name) && !user_may_change_what_belongs_to($name)) {
+	print_simple_header("");
+	print $pgv_lang["access_denied"];
+	print_simple_footer();
+	exit;
+}
 
 if (!isset($action)) $action="";
 if (!isset($ctype)) $ctype="user";
@@ -289,7 +300,7 @@ if ($action=="update") {
 		//add and update blocks
 		foreach($columnarr as $indexval => $b) {
 			if (is_numeric($b)) { //existing block
-				PGV_DB::prepare("UPDATE {$TBLPREFIX}blocks SET b_order=? WHERE b_id=?")->execute(array($indexval, $b));
+				PGV_DB::prepare("UPDATE {$TBLPREFIX}blocks SET b_order=? WHERE b_id=? AND b_username=?")->execute(array($indexval, $b, $name)); // YooperGEDView: this layout's blocks only
 			} else { //new block
 				PGV_DB::prepare("INSERT INTO {$TBLPREFIX}blocks (b_id, b_username, b_location, b_order, b_name, b_config) VALUES (?, ?, ?, ?, ?, ?)")->execute(array(get_next_id("blocks", "b_id"), $name, $column, $indexval, $b, \YooperGEDView\Storage\StoredValue::encode($ublocks[$column][$b][1])));
 			}

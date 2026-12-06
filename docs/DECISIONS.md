@@ -1412,6 +1412,37 @@ why, and what the alternative was.
      - The note that uploaded files stay in a folder the web server serves is struck from the list below:
        decisions 112 and 113 dealt with it.
 
+167. **Pages that never asked who was asking.** Found while going through every page for actions an address
+     can still start (the last open line of Phase 2): several pages had no check of their own at all, which
+     no token mends. A site that puts everything behind a sign-in was open in these ways to its members
+     only; one that shows a tree to visitors, to anybody.
+     - `checklang.php` is deleted. It rewrote the language files for any visitor who named a language in
+       the address, and it was a translator's tool for a program that is English only now.
+     - `faq.php`: the questions were added, blanked, deleted and moved by anybody, signed in or not. Only
+       the tree's administrators change them now, and only by a form sent by POST.
+     - News, favourites, messages and home-page layouts each belong to a user or to a tree, and the pages
+       took the number or the name from the request and changed whatever had it. `Ownership` is the one
+       rule now: a user's things are that user's, a tree's are its administrators'. It is asked before a
+       news item is saved or deleted (`editnews.php`, `index.php`), a favourite added to a tree's list or
+       removed, a message deleted (`index.php`, `message.php`) and a layout saved (`index_edit.php`).
+       `editnews.php` and `index_edit.php` save only what a form sent by POST.
+     - `inverselink.php` linked a media object to any record the reader could see; being an editor is
+       needed again, and the form is sent by POST.
+     - **An export was made with whatever rights the request named.** The clippings cart and the GEDCOM
+       download offer the tree "as a visitor sees it", "as a member", "as an administrator"; the forms greyed
+       out what was above the reader's own and the pages took whichever was sent, so a member could have
+       living people exported as an administrator sees them. `ExportRights` gives nobody more than their own.
+     - `themechange.php` sent the reader on to any address named in the request, another site's too, and
+       kept the theme for a signed-in reader on a plain address. It goes back to this site's pages only, and
+       a signed-in reader's choice is sent by the menu as a form. A visitor's choice lasts for the visit and
+       still comes by address.
+     - `imageflush.php` took any name and forgot what the session kept under it, the form token among it;
+       it takes the names the fan chart makes. `find.php` no longer writes a thumbnail for a file named in
+       the address: nothing in the program asked for it, and any visitor could.
+     - `message.php` never read which message it was to delete, so that action did nothing; it reads it now.
+     - Not done here, and next: the actions that are checked properly but still start from an address
+       (the sign-in page, the tree administrator's pages, the editing pages).
+
 ### Left for later in Phase 2
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it.
 - An add-on's language file that refers to other `GLOBALS` names in its texts will find them not replaced.

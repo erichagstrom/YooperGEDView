@@ -22,6 +22,10 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
   lines of the site's log from the 15 minutes before it, so the error a user saw is beside their words.
 - The words of pages removed earlier (the web installer, the language editor and others) are no longer
   carried in the language files.
+- **Security**: several pages never checked who was asking. The questions page (FAQ) could be changed by
+  anybody; any signed-in user could delete or change another's news, messages, favourites and home-page
+  layout; a member could have a GEDCOM export made with an administrator's view of living people; and
+  `checklang.php`, which rewrote the language files for any visitor, is removed. Update soon.
 
 ## 5.0.0-alpha.1 "Personal Home Peninsula" (2026-12-06)
 

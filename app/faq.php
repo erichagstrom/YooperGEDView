@@ -50,6 +50,12 @@ $pidh       = safe_REQUEST('pidh',        PGV_REGEX_UNSAFE);
 $pidb       = safe_REQUEST('pidb',        PGV_REGEX_UNSAFE);
 $id         = safe_REQUEST('id',          PGV_REGEX_UNSAFE);
 
+// YooperGEDView: the questions are changed by the tree's administrators only, and only by a form sent by
+// POST, which carries the session's token.  The forms to add and edit are shown to nobody else.
+if (($action=="commit" && sent_POST('action')!=='commit') || (in_array($action, array('commit', 'add', 'edit')) && !PGV_USER_GEDCOM_ADMIN)) {
+	$action = "show";
+}
+
 // NOTE: Commit the faq data to the DB
 if ($action=="commit") {
 	if (empty($whichGEDCOM)) $whichGEDCOM = $GEDCOM;
@@ -296,16 +302,16 @@ if ($action == "show") {
 				if (PGV_USER_GEDCOM_ADMIN && $adminedit) {
 					echo '<td class="optionbox center">';
 					print_help_link("moveup_faq_item_help","qm","moveup_faq_item");
-					echo '<a href="', encode_url('faq.php?action=commit&type=moveup&id='.$id.'&pidh='.$data["header"]["pid"].'&pidb='.$data["body"]["pid"]), '"><img src="', $PGV_IMAGE_DIR, '/', $PGV_IMAGES["uarrow"]["other"], '" border="0" alt="" /></a></td>';
+					echo '<a href="javascript:;" onclick="', post_action_onclick('faq.php?type=moveup&id='.$id.'&pidh='.$data["header"]["pid"].'&pidb='.$data["body"]["pid"], 'commit'), '"><img src="', $PGV_IMAGE_DIR, '/', $PGV_IMAGES["uarrow"]["other"], '" border="0" alt="" /></a></td>';
 					echo '<td class="optionbox center">';
 					print_help_link("movedown_faq_item_help","qm","movedown_faq_item");
-					echo '<a href="', encode_url('faq.php?action=commit&type=movedown&id='.$id.'&pidh='.$data["header"]["pid"].'&pidb='.$data["body"]["pid"]), '"><img src="', $PGV_IMAGE_DIR, '/', $PGV_IMAGES["darrow"]["other"], '" border="0" alt="" /></a>';
+					echo '<a href="javascript:;" onclick="', post_action_onclick('faq.php?type=movedown&id='.$id.'&pidh='.$data["header"]["pid"].'&pidb='.$data["body"]["pid"], 'commit'), '"><img src="', $PGV_IMAGE_DIR, '/', $PGV_IMAGES["darrow"]["other"], '" border="0" alt="" /></a>';
 					echo '</td><td class="optionbox center">';
 					print_help_link("edit_faq_item_help","qm","edit_faq_item");
 					echo '<a href="', encode_url('faq.php?action=edit&id='.$id), '">', $pgv_lang["edit"], '</a>';
 					echo '</td><td class="optionbox center">';
 					print_help_link("delete_faq_item_help","qm","delete_faq_item");
-					echo '<a href="', encode_url('faq.php?action=commit&type=delete&id='.$id.'&pidh='.$data["header"]["pid"].'&amp;pidb='.$data["body"]["pid"].'&oldGEDCOM='.$data["header"]["gedcom"]), '" onclick="return confirm(\'', $pgv_lang["confirm_faq_delete"], '\');">', $pgv_lang["delete"], '</a>';
+					echo '<a href="javascript:;" onclick="if (confirm(\'', $pgv_lang["confirm_faq_delete"], '\')) ', post_action_onclick('faq.php?type=delete&id='.$id.'&pidh='.$data["header"]["pid"].'&pidb='.$data["body"]["pid"].'&oldGEDCOM='.$data["header"]["gedcom"], 'commit'), ' return false;">', $pgv_lang["delete"], '</a>';
 					echo '</td>';
 				}
 				// NOTE: Print the body text of the current item
