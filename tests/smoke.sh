@@ -771,11 +771,23 @@ php "$here/save-tree-settings.php" "$base" "test-admin-password" sample.ged NEW_
 
 # The window an edit is made in closes on "Close Window" even when the page it was opened from has been
 # closed or shows something else: what it tells that page to do is tried, and the window closes either way.
-# (Tried in a browser for decision 161; here, that the page still carries the guard.)
-expect admin "edit_interface.php?action=add&pid=I1&fact=DEAT" has "window.opener.showchanges();
-		} catch (e) {
-		}
-		window.close();"
+# (Tried in a browser for decision 161; here, that the page still carries the guard, in that order.)
+curl -s -g -m 120 -A "$agent" -b "$work/admin" -c "$work/admin" -o "$work/body" "$base/edit_interface.php?action=add&pid=I1&fact=DEAT"
+if grep -Pzoq 'window\.opener\.showchanges\(\);\s*\} catch \(e\) \{\s*\}\s*window\.close\(\);' "$work/body"; then
+  result ok "the edit window's close link closes it whatever the page behind it does"
+else result other "the edit window's close link closes it whatever the page behind it does"; fi
+
+# The session's id is the key to the signed-in session. No page carries it, so no address a page builds
+# does either: PhpGedView wrote it into every page and into the address of every window it opened, from
+# where it reached the web server's log and the Referer of what the window loaded next.
+session_id_now=$(awk '$6 == "PHPSESSID" { print $7 }' "$work/admin")
+leaks=0
+for page in "individual.php?pid=I1" "index.php?ctype=user" "edit_interface.php?action=add&pid=I1&fact=DEAT" "media.php"; do
+  curl -s -g -m 120 -A "$agent" -b "$work/admin" -c "$work/admin" -o "$work/body" "$base/$page"
+  if grep -a -q -F -- "$session_id_now" "$work/body"; then leaks=$((leaks + 1)); fi
+done
+if [ ${#session_id_now} -ge 20 ] && [ "$leaks" = 0 ]; then result ok "no page carries the id of the session it is shown in"
+else result other "no page carries the id of the session it is shown in: $leaks of 4 pages do"; fi
 
 # The message page is open to visitors who have not signed in. A visitor may write to the tree's contact and
 # nobody else: not to many users at once, not to a user whose name they guess, and not under a user's name.

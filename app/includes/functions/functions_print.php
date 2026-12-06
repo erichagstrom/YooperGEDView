@@ -537,8 +537,9 @@ function print_header($title, $head="", $use_alternate_styles=true) {
 		var browserType = "'.$BROWSERTYPE.'";
 		var themeName = "'.strtolower($theme_name).'";
 		var SCRIPT_NAME = "'.PGV_SCRIPT_NAME.'";
-		/* keep the session id when opening new windows */
-		var sessionid = "'.session_id().'";
+		/* YooperGEDView: the session is kept by its cookie alone. Its id is not written into the page, so
+		   the addresses built with these two no longer carry it into logs and referers (decision 162) */
+		var sessionid = "";
 		var sessionname = "'.session_name().'";
 		var accesstime = "'.time().'";
 		var plusminus = new Array();
