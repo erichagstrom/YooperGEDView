@@ -44,13 +44,15 @@ $privatize_export	= safe_GET('privatize_export',	array('none', 'visitor', 'user'
 $filetype			= safe_GET('filetype',			array('gedcom', 'gramps'));
 
 $conv_path = stripLRMRLM($conv_path);
-$_SESSION['exportConvPath'] = $conv_path;		// remember this for the next Download
-$_SESSION['exportConvSlashes'] = $conv_slashes;
+$privatize_export = export_rights_allowed($privatize_export); // YooperGEDView: never more than the reader's own
 
 if (!PGV_USER_GEDCOM_ADMIN || !$ged) {
 	header("Location: editgedcoms.php");
 	exit;
 }
+// YooperGEDView: remembered for administrators only; it was done before the check above
+$_SESSION['exportConvPath'] = $conv_path;		// remember this for the next Download
+$_SESSION['exportConvSlashes'] = $conv_slashes;
 
 if ($action == 'download') {
 	$conv_path = rtrim(str_replace('\\', '/', trim($conv_path)), '/').'/';	// make sure we have a trailing slash here

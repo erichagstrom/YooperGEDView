@@ -34,10 +34,14 @@ require PGV_ROOT.'includes/functions/functions_edit.php';
 loadLangFile("pgv_editor");
 	
 //-- page parameters and checking
-$linktoid	= safe_GET_xref('linktoid');
-$mediaid	= safe_GET_xref('mediaid');
-$linkto		= safe_GET     ('linkto', array('person', 'source', 'family', 'manage', 'repository', 'note'));
-$action		= safe_GET     ('action', PGV_REGEX_ALPHA, 'choose');
+// YooperGEDView: the link is made only when the form was sent by POST, which carries the session's token
+$linktoid	= safe_REQUEST('linktoid', PGV_REGEX_XREF);
+$mediaid	= safe_REQUEST('mediaid', PGV_REGEX_XREF);
+$linkto		= safe_REQUEST('linkto', array('person', 'source', 'family', 'manage', 'repository', 'note'));
+$action		= safe_REQUEST('action', PGV_REGEX_ALPHA, 'choose');
+if ($action=='update' && sent_POST('action')!=='update') {
+	$action='choose';
+}
 
 // If GedFAct_assistant/_MEDIA/ installed ======================
 if (PGV_USER_IS_ADMIN && $linkto=='manage' && file_exists(PGV_ROOT.'modules/GEDFact_assistant/_MEDIA/media_1_ctrl.php')) {
@@ -73,7 +77,8 @@ if (PGV_USER_IS_ADMIN && $linkto=='manage' && file_exists(PGV_ROOT.'modules/GEDF
 
 	//-- check for admin
 	$paramok =  PGV_USER_CAN_EDIT;
-	if (!empty($linktoid)) $paramok = displayDetailsById($linktoid);
+	// YooperGEDView: an editor who may also see the record.  Being allowed to see it was enough.
+	if (!empty($linktoid)) $paramok = PGV_USER_CAN_EDIT && displayDetailsById($linktoid);
 
 	if ($action == "choose" && $paramok) {
 		?>
@@ -103,7 +108,7 @@ if (PGV_USER_IS_ADMIN && $linkto=='manage' && file_exists(PGV_ROOT.'modules/GEDF
 	<script src="js/phpgedview.js" language="JavaScript" type="text/javascript"></script>
 
 		<?php
-		echo '<form name="link" method="get" action="inverselink.php">';
+		echo '<form name="link" method="post" action="inverselink.php">';
 		echo '<input type="hidden" name="action" value="update" />';
 		if (!empty($mediaid)) {
 			echo '<input type="hidden" name="mediaid" value="', $mediaid, '" />';

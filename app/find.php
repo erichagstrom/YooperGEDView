@@ -513,10 +513,8 @@ if ($action=="filter") {
 		 *
 		 * @name $create->thumbnail
 		 */
-		if ($create=="thumbnail") {
-			$filename = sent_REQUEST("file");
-			generate_thumbnail($directory.$filename, $thumbdir.$filename);
-		}
+		// YooperGEDView: taken out.  Any visitor could have a thumbnail written for a file named in the
+		// address, and no page of the program asks for it this way: the media manager makes them (media.php).
 
 		echo "<br />";
 

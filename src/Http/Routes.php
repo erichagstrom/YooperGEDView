@@ -28,7 +28,6 @@ final readonly class Routes
         'branches.php',
         'calendar.php',
         'changelog.php',
-        'checklang.php',
         'checks.php',
         'clippings.php',
         'compact.php',

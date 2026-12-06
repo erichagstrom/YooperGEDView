@@ -800,6 +800,31 @@ function deleteMessage($message_id) {
 	return (bool)PGV_DB::prepare("DELETE FROM {$TBLPREFIX}messages WHERE m_id=?")->execute(array($message_id));
 }
 
+/**
+ * YooperGEDView: whether the signed-in user may change what is kept under a name: their own things, or a
+ * tree's when they administer it (YooperGEDView\Security\Ownership).
+ */
+function user_may_change_what_belongs_to($owner) {
+	$ownership=new \YooperGEDView\Security\Ownership((string)PGV_USER_NAME, static function ($tree) {
+		$ged_id=get_id_from_gedcom($tree);
+		return $ged_id ? (bool)userGedcomAdmin(PGV_USER_ID, $ged_id) : null;
+	});
+	return $ownership->mayChange((string)$owner);
+}
+
+/**
+ * YooperGEDView: whether the signed-in user may change the news item, favourite or message of this number.
+ * The pages took the number from the request and deleted whatever had it.
+ */
+function user_may_change_item($kind, $id) {
+	global $TBLPREFIX;
+
+	$kept=array('news'=>array('news', 'n_username', 'n_id'), 'favorite'=>array('favorites', 'fv_username', 'fv_id'), 'message'=>array('messages', 'm_to', 'm_id'));
+	list($table, $owner, $key)=$kept[$kind];
+	$name=PGV_DB::prepare("SELECT {$owner} FROM {$TBLPREFIX}{$table} WHERE {$key}=?")->execute(array($id))->fetchOne();
+	return is_string($name) && user_may_change_what_belongs_to($name);
+}
+
 //----------------------------------- getUserMessages
 //-- Return an array of a users messages
 function getUserMessages($username) {

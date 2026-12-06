@@ -35,6 +35,7 @@ require_once PGV_ROOT.'includes/classes/class_grampsexport.php';
 require_once PGV_ROOT.'includes/classes/class_person.php';
 require_once PGV_ROOT.'includes/functions/functions.php';
 require_once PGV_ROOT.'includes/controllers/basecontrol.php';
+require_once PGV_ROOT.'includes/functions/functions_export.php'; // YooperGEDView: export_rights_allowed(), createTempUser()
 
 function same_group($a, $b) {
 	if ($a['type'] == $b['type'])
@@ -108,7 +109,7 @@ class ClippingsControllerRoot extends BaseController {
 		$this->IncludeMedia = safe_GET('IncludeMedia');
 		$this->conv_path = safe_GET('conv_path', PGV_REGEX_NOSCRIPT, $_SESSION['exportConvPath']);
 		$this->conv_slashes = safe_GET('conv_slashes', array('forward', 'backward'), $_SESSION['exportConvSlashes']);
-		$this->privatize_export = safe_GET('privatize_export', array('none', 'visitor', 'user', 'gedadmin', 'admin'));
+		$this->privatize_export = export_rights_allowed(safe_GET('privatize_export', array('none', 'visitor', 'user', 'gedadmin', 'admin')));
 		$this->filetype = safe_GET('filetype');
 		$this->level1 = safe_GET('level1');
 		$this->level2 = safe_GET('level2');

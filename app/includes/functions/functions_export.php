@@ -153,6 +153,19 @@ function gedcom_header($gedfile) {
 /**
  * Create a temporary user, and assign rights as specified
  */
+/**
+ * YooperGEDView: the rights an export may be made with: never more than the reader's own
+ * (YooperGEDView\Privacy\ExportRights).  The forms only greyed out the higher choices, and the pages took
+ * whichever was sent.
+ */
+function export_rights_allowed($asked) {
+	global $USE_RELATIONSHIP_PRIVACY;
+
+	$any_member=PGV_USER_ID && PGV_USER_CAN_ACCESS && !$USE_RELATIONSHIP_PRIVACY && get_user_setting(PGV_USER_ID, 'relationship_privacy')!='Y';
+	$rights=new \YooperGEDView\Privacy\ExportRights((bool)$any_member, (bool)PGV_USER_GEDCOM_ADMIN, (bool)PGV_USER_IS_ADMIN);
+	return $rights->allowed((string)$asked);
+}
+
 function createTempUser($userID, $rights, $gedcom) {
 	if ($tempUserID=get_user_id($userID)) {
 		delete_user($tempUserID);

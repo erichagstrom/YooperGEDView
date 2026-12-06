@@ -33,6 +33,16 @@ $mytheme =safe_GET('mytheme');
 $frompage=safe_GET('frompage', PGV_REGEX_URL, 'index.php');
 // decode frompage address to recover the address with variables
 $frompage = base64_decode($frompage);
+// YooperGEDView: back to a page of this site only.  Any address was taken, another site's too.
+if (preg_match('~^[A-Za-z0-9_]+\.php(\?[^\r\n]*)?$~D', (string)$frompage)!==1) {
+	$frompage = 'index.php';
+}
+// YooperGEDView: a signed-in reader's theme is changed only by a form sent by POST, which carries the
+// session's token.  A visitor has nothing kept but the choice for this visit.
+if (PGV_USER_ID && sent_POST('action')!=='theme') {
+	header('Location: '.encode_url(decode_url($frompage), false));
+	exit;
+}
 
 // Only change to a valid theme
 foreach (get_theme_names() as $themename=>$themedir) {

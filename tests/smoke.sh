@@ -1009,6 +1009,89 @@ curl -s -o "$work/fan.png" -A "$agent" -b "$work/admin" -c "$work/admin" "$base/
 if [ "$(php "$here/picture.php" width "$work/fan.png")" -gt 0 ]; then result ok "the fan chart's picture is sent as a picture"
 else result other "the fan chart's picture is sent as a picture"; fi
 
+# Pages that never asked who was asking. PhpGedView took the number of a news item, a message or a favourite,
+# or the name of a home page, from the request and changed whatever had it, for anyone signed in; the
+# questions page asked nobody at all; and an export was made with whatever rights the request named.
+kept() { php "$here/kept.php" "$db" "$@"; }
+# as <cookie file> <curl arguments>: a request as that user, with the answer in $work/body.
+as() { local jar="$work/$1"; shift; curl -s -g -o "$work/body" -A "$agent" -b "$jar" -c "$jar" "$@"; }
+if [ "$(status checklang.php)" = 404 ]; then result ok "the page that rewrote the language files for any visitor is gone"
+else result other "the page that rewrote the language files for any visitor is gone"; fi
+faq_before=$(kept faq)
+as approved --data-urlencode "csrf=$(token "$work/approved")" --data "action=commit&type=add&header=Planted&body=Planted" "$base/faq.php"
+as admin "$base/faq.php?action=commit&type=add&order=9"
+if [ "$(kept faq)" = "$faq_before" ] && no_errors; then result ok "a member's form adds no question, and an address adds none for an administrator"
+else result other "a member's form adds no question, and an address adds none for an administrator"; fi
+as approved "$base/faq.php?action=add"
+if ! grep -a -q 'name="addfaq"' "$work/body" && no_errors; then result ok "nor is a member shown the form to add one"
+else result other "nor is a member shown the form to add one"; fi
+as admin --data-urlencode "csrf=$(token "$work/admin")" --data "action=commit&type=add&header=Asked+once&body=Answered+once" "$base/faq.php"
+if [ "$(kept faq)" = "$((faq_before + 2))" ] && grep -a -q "post_action('faq.php?type=delete" "$work/body" && ! grep -a -q "faq.php?action=commit" "$work/body" && no_errors; then
+  result ok "an administrator's form does, and the page deletes and moves questions by a form"
+else result other "an administrator's form does, and the page deletes and moves questions by a form"; fi
+
+as admin --data-urlencode "csrf=$(token "$work/admin")" --data "action=save&username=sample.ged&title=Tree+news&text=For+everybody" "$base/editnews.php"
+news_id=$(kept news-id "Tree news")
+news_before=$(kept news)
+if [ -n "$news_id" ] && no_errors; then result ok "an administrator writes news for the tree"
+else result other "an administrator writes news for the tree"; fi
+as approved --data-urlencode "csrf=$(token "$work/approved")" --data "action=save&title=Changed&text=Changed" "$base/editnews.php?news_id=$news_id"
+as approved --data-urlencode "csrf=$(token "$work/approved")" --data "action=delete" "$base/editnews.php?news_id=$news_id"
+as approved --data-urlencode "csrf=$(token "$work/approved")" --data "action=deletenews" "$base/index.php?ctype=gedcom&news_id=$news_id"
+as approved --data-urlencode "csrf=$(token "$work/approved")" --data "action=save&username=sample.ged&title=Planted&text=Planted" "$base/editnews.php"
+as admin "$base/editnews.php?action=delete&news_id=$news_id"
+as admin "$base/editnews.php?action=save&news_id=$news_id"
+if [ "$(kept news)" = "$news_before" ] && [ "$(kept news-id "Tree news")" = "$news_id" ] && [ -z "$(kept news-id Planted)" ]; then
+  result ok "a member cannot change, delete or add the tree's news, and an address does neither for an administrator"
+else result other "a member cannot change, delete or add the tree's news, and an address does neither for an administrator"; fi
+as approved --data-urlencode "csrf=$(token "$work/approved")" --data "action=save&username=member&title=My+journal&text=Mine" "$base/editnews.php"
+if [ "$(kept news member)" = 1 ] && no_errors; then result ok "a member writes in their own journal"
+else result other "a member writes in their own journal"; fi
+
+message_id=$(kept message-id admin)
+messages_before=$(kept messages admin)
+as approved --data-urlencode "csrf=$(token "$work/approved")" --data "action=deletemessage&message_id=$message_id" "$base/index.php?ctype=user"
+as approved --data-urlencode "csrf=$(token "$work/approved")" --data "action=delete&to=admin&id=$message_id" "$base/message.php"
+if [ -n "$message_id" ] && [ "$(kept messages admin)" = "$messages_before" ]; then result ok "a member cannot delete a message written to somebody else"
+else result other "a member cannot delete a message written to somebody else"; fi
+
+as admin "$base/index_edit.php?name=admin&ctype=user"
+blocks_before=$(kept blocks sample.ged)
+as approved --data-urlencode "csrf=$(token "$work/approved")" --data "action=update&name=sample.ged&ctype=gedcom&main[]=print_todays_events" "$base/index_edit.php"
+denied=$(grep -a -c "Access Denied" "$work/body")
+as admin "$base/index_edit.php?action=update&name=sample.ged&ctype=gedcom&main[]=print_todays_events"
+if [ "$denied" -gt 0 ] && [ "$blocks_before" -gt 1 ] && [ "$(kept blocks sample.ged)" = "$blocks_before" ]; then result ok "a member cannot rearrange the tree's home page, and an address does not for an administrator"
+else result other "a member cannot rearrange the tree's home page, and an address does not for an administrator"; fi
+
+as admin "$base/themechange.php?mytheme=themes/cloudy/"
+theme_by_address=$(kept theme admin)
+as admin --data-urlencode "csrf=$(token "$work/admin")" --data "action=theme" "$base/themechange.php?mytheme=themes/cloudy/"
+theme_by_form=$(kept theme admin)
+as admin --data-urlencode "csrf=$(token "$work/admin")" --data "action=theme" "$base/themechange.php?mytheme=themes/standard/"
+if [ "$theme_by_address" != "themes/cloudy/" ] && [ "$theme_by_form" = "themes/cloudy/" ]; then result ok "an address does not change a signed-in reader's theme; the menu's form does"
+else result other "an address does not change a signed-in reader's theme; the menu's form does"; fi
+elsewhere=$(printf 'https://elsewhere.example/' | base64)
+sent_to=$(curl -s -o /dev/null -w '%{redirect_url}' -A "$agent" -b "$work/visitor" -c "$work/visitor" "$base/themechange.php?mytheme=themes/standard/&frompage=$elsewhere")
+if [ "$sent_to" = "$base/index.php" ]; then result ok "and the page sends nobody on to another site"
+else result other "and the page sends nobody on to another site"; fi
+
+token_before=$(token "$work/admin")
+as admin "$base/imageflush.php?image_name=csrf"
+if [ "$(token "$work/admin")" = "$token_before" ]; then result ok "the page that sends a chart's picture forgets nothing else the session keeps"
+else result other "the page that sends a chart's picture forgets nothing else the session keeps"; fi
+
+pending_i2() { php "$here/pending-changes.php" "$db" I2 "@M1@"; }
+as approved --data-urlencode "csrf=$(token "$work/approved")" --data "action=update&linkto=person&linktoid=I2&mediaid=M1" "$base/inverselink.php"
+as csrf-a "$base/inverselink.php?action=update&linkto=person&linktoid=I2&mediaid=M1"
+if [ "$(pending_i2)" = 0 ]; then result ok "a member who is no editor links no media to a person, and an address links none for an editor"
+else result other "a member who is no editor links no media to a person, and an address links none for an editor"; fi
+
+as approved "$base/clippings.php?action=add1&id=I1&type=indi&others=none"
+as approved "$base/clippings.php?action=download&privatize_export=admin&filetype=gedcom"
+if grep -a -q "^0 @I1@ INDI" "$work/body" && grep -a -q "created dummy user -> #ExPoRt# <- with level visitor" "$work"/site/app/index/pgv-*.log && ! grep -a -q "with level admin" "$work"/site/app/index/pgv-*.log && no_errors; then
+  result ok "a member who asks for an export with the administrator's rights is given a visitor's"
+else result other "a member who asks for an export with the administrator's rights is given a visitor's"; fi
+
 # Links from other sites: a signed-in visitor sent to an address with parameters must confirm first.
 # from_elsewhere <cookie file> <header> <page>: fetch a page as a browser coming from another site would.
 from_elsewhere() { curl -s -g -A "$agent" -b "$1" -c "$1" -H "$2" -o "$work/body" "$base/$3"; }
