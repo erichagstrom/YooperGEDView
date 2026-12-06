@@ -104,7 +104,7 @@ return [
     // From its first release the program goes by its own name, number and address (decision 156).
     ['side' => 'old', 'page' => '~^admin\.php~', 'line' => '~^(PhpGedView 4\.3\.0|Version 4\.3\.0 changes)$~',
         'why' => 'The name and the number the administration page gives the program.'],
-    ['side' => 'new', 'page' => '~^admin\.php~', 'line' => '~^(YooperGEDView 5\.0\.0 alpha\.1|Changes up to PhpGedView 4\.3\.0)$~',
+    ['side' => 'new', 'page' => '~^admin\.php~', 'line' => '~^(YooperGEDView 5\.0\.0 alpha\.\d+|Changes up to PhpGedView 4\.3\.0)$~',
         'why' => 'The other half of the same: this program\'s name and number, and a link to PhpGedView\'s list of changes that says whose list it is.'],
     ['side' => 'old', 'page' => '~^rss\.php~', 'line' => '~^FeedCreator 1\.8\.0-dev \(http://www\.phpgedview\.net\)$~',
         'why' => 'The news feed names the address of the program that made it.'],

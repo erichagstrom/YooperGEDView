@@ -35,7 +35,7 @@ if (!defined('PGV_SCRIPT_NAME')) {
 // The constants keep their names: the inherited code asks for them in some two hundred places.
 define('PGV_PHPGEDVIEW',      'YooperGEDView');
 define('PGV_VERSION',         '5.0.0');
-define('PGV_VERSION_RELEASE', 'alpha.1'); // 'alpha.1', 'beta.1', 'rc.1', '', etc.
+define('PGV_VERSION_RELEASE', 'alpha.2'); // 'alpha.1', 'beta.1', 'rc.1', '', etc.
 define('PGV_VERSION_TEXT',    trim(PGV_VERSION.' '.PGV_VERSION_RELEASE));
 define('PGV_PHPGEDVIEW_URL',  'https://github.com/erichagstrom/YooperGEDView');
 define('PGV_PHPGEDVIEW_WIKI', 'http://wiki.phpgedview.net');
