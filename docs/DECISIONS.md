@@ -1336,6 +1336,19 @@ why, and what the alternative was.
      - Not changed: the other windows that paste a value into the page behind them (`openerpasteid`),
        where there is nothing to do without that page.
 
+162. **No page carries the id of its session.** Found on a running site while a report was traced: every
+     page wrote the session's id into its script, and the windows the page opened (edit, message, media
+     link) had it in their address, so it stood in the web server's log and in the Referer of whatever such
+     a window loaded next. The id is what a signed-in session is known by.
+     - The page's `sessionid` variable is now empty. The session has been kept by its cookie alone since
+       `session.use_only_cookies` was set, so nothing read the value from an address: no window loses its
+       session by this.
+     - The addresses keep an empty `PHPSESSID=`; taking the 29 mentions out of the inherited scripts is not
+       worth the change.
+     - A test asks four pages as a signed-in administrator and looks for the id of that session in them.
+     - For a site that ran before this: the ids in its old logs die when their sessions end, at sign-out or
+       when the session runs out. Signing out once after the update ends the current one.
+
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
   the media firewall is switched on for the tree. The container image does not run PHP in that folder; another
