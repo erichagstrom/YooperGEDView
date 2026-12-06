@@ -1531,6 +1531,25 @@ why, and what the alternative was.
      `v5.0.0-alpha.2` goes on the commit that carries this entry. No database or settings change that a
      site has to make by hand.
 
+173. **A save is all or nothing, and a date the index cannot hold is left out of it.** Reported by the
+     owner on the live site, the day alpha.2 went on it: adding a residence to their own record ended in
+     "Access Denied" and then "Unable to find record". The web server's log held one error: a year out of
+     range for the column `d_year`.
+     - Saving a record deletes its rows (the record, its names, dates, places and links) and writes them
+       again from its text. The dates were written before the record's own row, with no transaction, so the
+       error left the person with no row and no names; families still named them.
+     - The index of dates holds a year from -32768 to 32767 and day numbers up to 16777215 (`SMALLINT`,
+       `MEDIUMINT UNSIGNED` on MariaDB). A date typed as one number is read as that year. Such a date is
+       kept in the record as typed and left out of the index (`DateIndexRow`), as a date the program cannot
+       read already is: it is not on the calendar or in a search by date.
+     - `update_record()` runs in a transaction: on any error the rows are as they were and the error is
+       shown as before. An edit that fails this way is not saved.
+     - The smoke test runs on SQLite, which keeps any number in any column, so one check saves such a date
+       and looks for the person and for oversized rows, and another makes the failure with a trigger that
+       refuses one date, on the copy of the site the address sweep uses. Both fail without the fix.
+     - Not done: the editing forms still take such a date without a word. The live record is repaired from
+       the backup by the site's keeper, with the owner.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.

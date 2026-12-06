@@ -1170,6 +1170,29 @@ as csrf-a "$base/edit_interface.php?action=mod_edit_fact&mod=../media"
 if ! grep -a -q "Media Manager\|Fatal error" "$work/body" && no_errors; then result ok "the editing window runs no other page for a module's name"
 else result other "the editing window runs no other page for a module's name"; fi
 
+# A date the index of dates cannot hold, typed as one number, is saved in the record and left out of the index.
+# It stopped the save halfway: the person's own row was already deleted and was not written again, so their
+# page said the record could not be found. A save is all or nothing now, and this one goes through.
+people_before=$(kept people)
+as csrf-a --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=updateraw&pid=I4" --data-urlencode "newgedrec=0 @I4@ INDI
+1 NAME Toivo /Maki/
+1 SEX M
+1 BIRT
+2 DATE 2 DEC 1918
+2 PLAC Calumet, Houghton, Michigan, USA
+1 DEAT
+2 DATE 14 JUN 1944
+2 PLAC France
+1 RESI
+2 DATE 19180612
+1 FAMC @F1@" "$base/edit_interface.php"
+as csrf-a --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=accept&cid=I4_sample.ged" "$base/edit_changes.php"
+as csrf-a "$base/individual.php?pid=I4&ged=sample.ged"
+if grep -a -q "Toivo" "$work/body" && grep -a -q "19180612" "$work/body" && [ "$(kept people)" = "$people_before" ] && [ "$(kept dates-too-large)" = 0 ] \
+  && [ "$(php "$here/pending-changes.php" "$work/site/app/index/test.sqlite" I4)" = 0 ] && no_errors; then
+  result ok "a date too large for the index of dates is saved, and the person is still there"
+else result other "a date too large for the index of dates is saved, and the person is still there"; fi
+
 # Links from other sites. An address asked for changes nothing that is kept, so a signed-in visitor another site
 # sends here is shown the page, with no question first (decision 171; the question was decision 38).
 # from_elsewhere <cookie file> <header> <page>: fetch a page as a browser coming from another site would.
@@ -1197,6 +1220,24 @@ for _ in $(seq 50); do curl -s -o /dev/null "http://127.0.0.1:$sweep_port/GPL.tx
 if swept=$(php "$here/address-changes-nothing.php" "http://127.0.0.1:$sweep_port" "test-admin-password" "$work/sweep/site/app" "$work/sweep/site/app/index/test.sqlite" "$work/sweep/site/app/index" 2>&1); then
   result ok "no page changes anything when asked for by address ($(echo "$swept" | head -n 1))"
 else result other "no page changes anything when asked for by address"; report "$swept"; fi
+# All or nothing: a save that fails halfway leaves the record as it was. SQLite holds any number in any column,
+# so the failure MariaDB gave on live is made here by a trigger that refuses one date. The error it causes is
+# in this site's log, not the main one's.
+saved_base=$base
+base="http://127.0.0.1:$sweep_port"
+sweep_db="$work/sweep/site/app/index/test.sqlite"
+sign_in "$work/sweep-admin" admin "test-admin-password"
+php -r '$d = new PDO("sqlite:" . $argv[1]); $d->exec("CREATE TRIGGER refuse_one_date BEFORE INSERT ON pgv_dates WHEN NEW.d_year = 1777 BEGIN SELECT RAISE(ABORT, \"refused by the test\"); END");' "$sweep_db"
+curl -s -o "$work/body" -A "$agent" -b "$work/sweep-admin" -c "$work/sweep-admin" --data-urlencode "csrf=$(token "$work/sweep-admin")" --data "action=updateraw&pid=I3" \
+  --data-urlencode "newgedrec=$(php -r '$d = new PDO("sqlite:" . $argv[1]); echo $d->query("SELECT i_gedcom FROM pgv_individuals WHERE i_id = \"I3\"")->fetchColumn();' "$sweep_db")
+1 RESI
+2 DATE 1777" "$base/edit_interface.php"
+curl -s -o "$work/body" -A "$agent" -b "$work/sweep-admin" -c "$work/sweep-admin" --data-urlencode "csrf=$(token "$work/sweep-admin")" --data "action=accept&cid=I3_sample.ged" "$base/edit_changes.php"
+php -r '$d = new PDO("sqlite:" . $argv[1]); $d->exec("DROP TRIGGER refuse_one_date");' "$sweep_db"
+names=$(php -r '$d = new PDO("sqlite:" . $argv[1]); echo $d->query("SELECT COUNT(*) FROM pgv_name WHERE n_id = \"I3\"")->fetchColumn();' "$sweep_db")
+if [ "$(php "$here/kept.php" "$sweep_db" person I3)" = 1 ] && [ "$names" -gt 0 ]; then result ok "a save that fails halfway leaves the person and their names where they were"
+else result other "a save that fails halfway leaves the person and their names where they were (person rows: $(php "$here/kept.php" "$sweep_db" person I3), names: $names)"; fi
+base=$saved_base
 kill $sweep_server 2>/dev/null
 
 # Limit on failed attempts: after ten wrong passwords the right one is refused too, and the page says why.
