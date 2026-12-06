@@ -1156,6 +1156,11 @@ as admin --data-urlencode "csrf=$(token "$work/admin")" --data "action=deleteBan
 if [ "$banned_by_address" = "$addresses_before" ] && [ "$banned_by_form" = "$((addresses_before + 1))" ] && [ "$(kept addresses)" = "$addresses_before" ]; then
   result ok "an address is banned, and a ban lifted, by a form and not by an address"
 else result other "an address is banned, and a ban lifted, by a form and not by an address"; fi
+# A comment too long for its column is refused with a message, and the address is not banned (decision 180).
+as admin --data-urlencode "csrf=$(token "$work/admin")" --data "action=addBanned&address=10.9.8.7" --data-urlencode "comment=$(printf '%0.sc' $(seq 256))" "$base/manageservers.php"
+if grep -a -q "Nothing was saved. The comment is 256 characters long; it may be at most 255." "$work/body" && [ "$(kept addresses)" = "$addresses_before" ] && no_errors; then
+  result ok "a ban's comment longer than 255 is refused with a message"
+else result other "a ban's comment longer than 255 is refused with a message"; fi
 
 # The editing pages save only what a form sent. The quick update form and the media form took their action
 # from an address; a message was sent on one; search and replace asked only a form's field who was asking.
