@@ -2,18 +2,20 @@
 
 declare(strict_types=1);
 
-// Usage: php stored-block.php <sqlite-file> show         prints what is stored for each FAQ entry, a line each
-//        php stored-block.php <sqlite-file> old-format   rewrites those values as PhpGedView kept them
-//        php stored-block.php <sqlite-file> object       stores, as every entry's text, the old format's
+// Usage: php stored-block.php <database> show         prints what is stored for each FAQ entry, a line each
+//        php stored-block.php <database> old-format   rewrites those values as PhpGedView kept them
+//        php stored-block.php <database> object       stores, as every entry's text, the old format's
 //                                                        description of an object
 // For the smoke test: the FAQ entries are the values a site keeps in the "blocks" table that an administrator
 // can write from a page. The old format is written out here by hand; nothing in this file reads it.
 
+require __DIR__ . '/database.php';
+
 if ($argc !== 3 || !in_array($argv[2], ['show', 'old-format', 'object'], true)) {
-    fwrite(STDERR, "usage: php stored-block.php <sqlite-file> show|old-format|object\n");
+    fwrite(STDERR, "usage: php stored-block.php <database> show|old-format|object\n");
     exit(1);
 }
-$database = new PDO('sqlite:' . $argv[1], null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+$database = testDatabase($argv[1]);
 $rows = $database->query("SELECT b_id, b_config FROM pgv_blocks WHERE b_name = 'faq' ORDER BY b_id")->fetchAll(PDO::FETCH_ASSOC);
 if ($argv[2] === 'show') {
     foreach ($rows as $row) {

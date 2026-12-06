@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Usage: php address-changes-nothing.php <address of the site> <administrator password> <app folder> <sqlite-file> <index folder>
+// Usage: php address-changes-nothing.php <address of the site> <administrator password> <app folder> <database> <index folder>
 //
 // Asks for every page of the program by address (GET), as the administrator, with each action the page's
 // own code names and a handful of the names the pages take (a person, a family, a tree, a file ...), and then
@@ -15,6 +15,8 @@ declare(strict_types=1);
 // Left out of the comparison, because a page view writes them and the address does not steer them: the
 // count of page views, the time a signed-in user was last seen, the day the reminder of waiting changes was
 // last sent, the site's log and the caches of the home page's blocks and of thumbnails.
+
+require __DIR__ . '/database.php';
 
 const USER_AGENT = 'Mozilla/5.0 (X11; Linux x86_64) Gecko/20100101 Firefox/100.0';
 
@@ -63,11 +65,10 @@ function ask(string $url, string $cookieJar, ?array $post = null): string
  */
 function databaseRows(string $file): array
 {
-    $database = new PDO('sqlite:' . $file, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-    $tables = $database->query("SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'pgv\\_%' ESCAPE '\\' ORDER BY name");
+    $database = testDatabase($file);
     $rows = [];
-    foreach ($tables === false ? [] : $tables->fetchAll(PDO::FETCH_COLUMN) as $table) {
-        if (!is_string($table) || $table === 'pgv_hit_counter') {
+    foreach (testDatabaseTables($database) as $table) {
+        if ($table === 'pgv_hit_counter') {
             continue;
         }
         $found = $database->query('SELECT * FROM ' . $table);
@@ -99,7 +100,7 @@ function databaseRows(string $file): array
  */
 function newestIds(string $file): array
 {
-    $database = new PDO('sqlite:' . $file, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+    $database = testDatabase($file);
     $ids = [];
     foreach (['news_id' => 'SELECT MAX(n_id) FROM pgv_news', 'message_id' => 'SELECT MAX(m_id) FROM pgv_messages', 'fv_id' => 'SELECT MAX(fv_id) FROM pgv_favorites'] as $name => $query) {
         $answer = $database->query($query);
@@ -169,7 +170,7 @@ function wordsFor(string $source, string $field): array
 }
 
 if ($argc !== 6) {
-    fail('usage: php address-changes-nothing.php <address of the site> <administrator password> <app folder> <sqlite-file> <index folder>');
+    fail('usage: php address-changes-nothing.php <address of the site> <administrator password> <app folder> <database> <index folder>');
 }
 $base = rtrim($argv[1], '/') . '/';
 $app = rtrim($argv[3], '/');

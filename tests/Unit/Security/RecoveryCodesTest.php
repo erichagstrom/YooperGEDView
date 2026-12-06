@@ -71,4 +71,34 @@ final class RecoveryCodesTest extends TestCase
             self::assertNull($recovery->spend($kept, '12345 67890'));
         }
     }
+
+    public function testWhatIsKeptFitsTheColumnOfAUsersSetting(): void
+    {
+        $recovery = new RecoveryCodes();
+
+        self::assertLessThanOrEqual(255, strlen($recovery->toKeep($recovery->newCodes())));
+    }
+
+    public function testCodesKeptWithTheWholeHashAreStillGood(): void
+    {
+        $recovery = new RecoveryCodes();
+        $kept = json_encode([hash('sha256', '1234567890'), hash('sha256', '1111122222')], JSON_THROW_ON_ERROR);
+
+        self::assertSame(2, $recovery->left($kept));
+        $after = $recovery->spend($kept, '12345 67890');
+        self::assertNotNull($after);
+        self::assertSame(1, $recovery->left($after));
+        self::assertNull($recovery->spend($after, '12345 67890'));
+        self::assertNull($recovery->spend($kept, '12345 67891'));
+    }
+
+    public function testAHashCutToAnyOtherLengthIsNotACode(): void
+    {
+        $recovery = new RecoveryCodes();
+        $hash = hash('sha256', '1234567890');
+
+        foreach ([substr($hash, 0, 19), substr($hash, 0, 21), substr($hash, 0, 63)] as $cut) {
+            self::assertSame(0, $recovery->left(json_encode([$cut], JSON_THROW_ON_ERROR)));
+        }
+    }
 }

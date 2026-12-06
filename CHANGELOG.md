@@ -11,6 +11,11 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
   the index. A save of a record is also one transaction, which protects it on SQLite; on MariaDB the tables
   do not keep transactions yet (decision 174), so there it is the first change alone that helps.
 - `docs/NEXT.md`: a work brief for each next step of the roadmap.
+- **Two-step sign-in could not be turned on on MariaDB**: the recovery codes were too long for the column, and
+  the page ended in an error. They are kept shorter now; codes kept before are still good.
+- New database tables on MariaDB are InnoDB, so a save that fails halfway is undone in them. Tables a site
+  already has are converted in a later step.
+- The smoke test runs on MariaDB as well as SQLite (`SMOKE_DB=mariadb`), in CI (decision 175).
 
 ## 5.0.0-alpha.2 (2026-12-06)
 
