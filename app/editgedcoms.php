@@ -202,7 +202,7 @@ foreach ($all_gedcoms as $ged_id=>$ged_name) {
 		print "</td>";
 
 		echo '<td valign="top">';		// Column 4  (Export action)
-		echo '<a href="javascript:" onclick="window.open(\'', encode_url("export_gedcom.php?export={$ged_name}"), '\', \'_blank\',\'left=50,top=50,width=500,height=500,resizable=1,scrollbars=1\');">', $pgv_lang['ged_export'], '</a>';
+		echo '<a href="javascript:" onclick="return post_action_window(\'', encode_url("export_gedcom.php?export={$ged_name}"), '\', \'export\', \'left=50,top=50,width=500,height=500,resizable=1,scrollbars=1\');">', $pgv_lang['ged_export'], '</a>'; // YooperGEDView: sent by POST
 		echo '</td>';
 
 		print "<td valign=\"top\">";		// Column 5  (Delete action)

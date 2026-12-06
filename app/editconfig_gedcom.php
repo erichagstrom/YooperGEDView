@@ -40,6 +40,12 @@ if (was_sent_REQUEST('action')) $action = sent_REQUEST('action');
 if (empty($action)) $action = "";
 if (was_sent_REQUEST('source')) $source = sent_REQUEST('source');
 if (empty($source)) $source="";		// Set when loaded from uploadgedcom.php
+// YooperGEDView: the settings are saved, and a file uploaded or unpacked, only when the form was sent by POST,
+// which carries the session's token.  An address could make a tree, change one's title or unpack a file.
+if (!isset($_SERVER['REQUEST_METHOD']) || $_SERVER['REQUEST_METHOD']!=='POST') {
+	if ($action=="update") $action = "";
+	unset($GEDCOMPATH);
+}
 if (!PGV_USER_GEDCOM_ADMIN) {
 	header("Location: editgedcoms.php");
 	exit;
@@ -101,7 +107,7 @@ loadLangFile("pgv_confighelp, pgv_help");
 if (was_sent_REQUEST('path')) $path = decrypt(sent_REQUEST('path'));
 if (was_sent_REQUEST('oldged')) $oldged = sent_REQUEST('oldged');
 if (was_sent_REQUEST('GEDFILENAME')) $GEDFILENAME = sent_REQUEST('GEDFILENAME');
-if (was_sent_REQUEST('GEDCOMPATH')) $GEDCOMPATH = sent_REQUEST('GEDCOMPATH');
+if (was_sent_POST('GEDCOMPATH')) $GEDCOMPATH = sent_POST('GEDCOMPATH'); // YooperGEDView: from the form only
 if (was_sent_REQUEST('ged')) $ged = sent_REQUEST('ged');
 if (was_sent_REQUEST('gedcom_title')) $gedcom_title = sent_REQUEST('gedcom_title');
 if (was_sent_REQUEST('THEME_DIR')) $THEME_DIR = sent_REQUEST('THEME_DIR');
@@ -630,6 +636,9 @@ if ($action=="update") {
 			$bakfile = "";
 		}
 		if ($source !== "") {
+			// YooperGEDView: what the next page is to do is left for it in the session, to be used once.  It was
+			// read from the address, which anyone can write.
+			$_SESSION['gedcom_upload_step'] = array('check'=>$check, 'GEDFILENAME'=>$GEDFILENAME, 'path'=>$path, 'bakfile'=>$bakfile);
 			header("Location: ".encode_url("uploadgedcom.php?action=$source&check=$check&step=2&GEDFILENAME={$GEDFILENAME}&path=".encrypt($path)."&verify=verify_gedcom&bakfile=".encrypt($bakfile), false));
 		} else {
 			header("Location: editgedcoms.php");
@@ -638,6 +647,7 @@ if ($action=="update") {
 	}
 }
 else if ($action=="replace") {
+	$_SESSION['gedcom_upload_step'] = array('check'=>'', 'GEDFILENAME'=>$GEDFILENAME, 'path'=>$path, 'bakfile'=>''); // YooperGEDView: as above
 	header("Location: ".encode_url("uploadgedcom.php?action=upload_form&GEDFILENAME={$GEDFILENAME}&path=".encrypt($path)."&verify=validate_form", false));
 }
 

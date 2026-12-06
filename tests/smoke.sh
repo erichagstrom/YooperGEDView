@@ -501,8 +501,16 @@ expect admin "$export&privatize_export=visitor" has "12 MAR 1890"
 expect admin "downloadgedcom.php?action=download&ged=sample.ged&filetype=gramps&privatize_export=none" has "<database"
 expect visitor "$export&privatize_export=none" lacks "0 @I1@ INDI"
 
-# A zipped export is a real zip file holding the tree.
+# A zipped export is a real zip file holding the tree. It is left in the index folder to be fetched, so it
+# is made for the page's form, sent by POST, and not for an address.
 curl -s -g -L -m 120 -A "$agent" -b "$work/admin" -c "$work/admin" -o "$work/export.zip" "$base/$export&privatize_export=none&zip=yes"
+if unzip -Z1 "$work/export.zip" >/dev/null 2>&1 || ls "$work"/site/app/index/dl*.zip >/dev/null 2>&1; then
+  fail=$((fail + 1)); report "FAIL  admin  an address makes no zipped export"
+else
+  pass=$((pass + 1)); report "PASS  admin  an address makes no zipped export"
+fi
+curl -s -g -L -m 120 -A "$agent" -b "$work/admin" -c "$work/admin" -o "$work/export.zip" --data-urlencode "csrf=$(token "$work/admin")" \
+  --data "action=download&ged=sample.ged&filetype=gedcom&privatize_export=none&zip=yes" "$base/downloadgedcom.php"
 if unzip -Z1 "$work/export.zip" 2>/dev/null | grep -qx "sample.ged"; then
   pass=$((pass + 1)); report "PASS  admin  zipped export"
 else
@@ -1102,6 +1110,42 @@ links_before=$(kept reset-links)
 as visitor "$base/login_register.php?action=requestpw&user_name=member"
 if [ "$(kept reset-links)" = "$links_before" ]; then result ok "an address that asks for a password link has none made"
 else result other "an address that asks for a password link has none made"; fi
+
+# A tree's administrator imports, empties and deletes a tree, saves its settings, writes its file and bans
+# addresses with forms. PhpGedView took every one of those from an address as readily.
+people_before=$(kept people)
+tree_file="$work/site/app/index/sample.ged"
+file_before=$(cksum < "$tree_file")
+as admin "$base/uploadgedcom.php?check=cancel_upload&exists=1&GEDFILENAME=sample.ged&action=add_new_form"
+as admin "$base/uploadgedcom.php?startimport=true&ged=sample.ged&GEDFILENAME=sample.ged"
+as admin "$base/uploadgedcom.php?check=add_new&GEDFILENAME=sample.ged&override=yes"
+as admin "$base/uploadgedcom.php?cleanup_needed=cleanup_needed&continue=Continue&GEDFILENAME=sample.ged"
+if [ "$(kept trees)" = 1 ] && [ "$people_before" -gt 0 ] && [ "$(kept people)" = "$people_before" ] && [ "$(cksum < "$tree_file")" = "$file_before" ] && no_errors; then
+  result ok "an address neither deletes a tree, nor imports it again, nor writes over its file"
+else result other "an address neither deletes a tree, nor imports it again, nor writes over its file"; fi
+expect admin "individual.php?pid=I1" has "March 1890"
+title_before=$(kept tree-title)
+as admin "$base/editconfig_gedcom.php?action=update&ged=sample.ged&gedcom_title=Planted"
+as admin "$base/editconfig_gedcom.php?action=update&source=add_new_form&ged=planted.ged&GEDFILENAME=planted.ged"
+if [ "$(kept tree-title)" = "$title_before" ] && [ "$(kept trees)" = 1 ] && [ ! -e "$work/site/app/index/planted.ged" ]; then result ok "nor does one change a tree's title or make a tree"
+else result other "nor does one change a tree's title or make a tree"; fi
+as admin "$base/export_gedcom.php?export=sample.ged"
+written_by_address=$(grep -a -c "bytes, " "$work/body")
+as admin --data-urlencode "csrf=$(token "$work/admin")" --data "action=export" "$base/export_gedcom.php?export=sample.ged"
+if [ "$written_by_address" = 0 ] && grep -a -q "bytes, " "$work/body" && grep -q "^0 @I1@ INDI" "$tree_file" && no_errors; then result ok "a tree's file is written from the database by a form, not by an address"
+else result other "a tree's file is written from the database by a form, not by an address"; fi
+as admin "$base/editgedcoms.php"
+if grep -a -q "post_action_window('export_gedcom.php?export=sample.ged', 'export'" "$work/body"; then result ok "and the list of trees sends that form"
+else result other "and the list of trees sends that form"; fi
+addresses_before=$(kept addresses)
+as admin "$base/manageservers.php?action=addBanned&address=10.9.8.7&comment=Planted"
+banned_by_address=$(kept addresses)
+as admin --data-urlencode "csrf=$(token "$work/admin")" --data "action=addBanned&address=10.9.8.7&comment=Tried" "$base/manageservers.php"
+banned_by_form=$(kept addresses)
+as admin --data-urlencode "csrf=$(token "$work/admin")" --data "action=deleteBanned&address=10.9.8.7" "$base/manageservers.php"
+if [ "$banned_by_address" = "$addresses_before" ] && [ "$banned_by_form" = "$((addresses_before + 1))" ] && [ "$(kept addresses)" = "$addresses_before" ]; then
+  result ok "an address is banned, and a ban lifted, by a form and not by an address"
+else result other "an address is banned, and a ban lifted, by a form and not by an address"; fi
 
 # Links from other sites: a signed-in visitor sent to an address with parameters must confirm first.
 # from_elsewhere <cookie file> <header> <page>: fetch a page as a browser coming from another site would.

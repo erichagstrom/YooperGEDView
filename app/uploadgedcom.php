@@ -66,6 +66,25 @@ if (!PGV_USER_GEDCOM_ADMIN) {
  *	we shouldn't look at the cookies. */
 import_req_variables('gp', '', array('FILE', 'GEDFILENAME', 'UPFILE', 'action', 'autoContinue', 'bakfile', 'cancel', 'check', 'cleanup_needed', 'cleanup_places', 'continue', 'datetype', 'error', 'exists', 'ged', 'import', 'import_existing', 'importtime', 'keepmedia', 'l_isansi', 'no_upload', 'ok', 'override', 'path', 'stage', 'startimport', 'step', 'timelimit', 'utf8convert', 'verify', 'xreftype'));
 
+// YooperGEDView: a tree is imported, emptied, deleted or its file rewritten only when the form was sent by
+// POST, which carries the session's token: every step of this page is a form but the first.  An address is
+// left what shows a form.  The first step comes by address from the tree's settings page after that page's
+// own form was saved; it says what it asked for in the session, and that, used once, is what is done.
+$upload_step = isset($_SESSION['gedcom_upload_step']) && is_array($_SESSION['gedcom_upload_step']) ? $_SESSION['gedcom_upload_step'] : null;
+unset($_SESSION['gedcom_upload_step']);
+if (!isset($_SERVER['REQUEST_METHOD']) || $_SERVER['REQUEST_METHOD']!=='POST') {
+	foreach (array('FILE', 'UPFILE', 'autoContinue', 'bakfile', 'cancel', 'check', 'cleanup_needed', 'cleanup_places', 'continue', 'datetype', 'exists', 'ged', 'import', 'importtime', 'keepmedia', 'l_isansi', 'no_upload', 'ok', 'override', 'path', 'stage', 'startimport', 'timelimit', 'utf8convert', 'xreftype') as $upload_field) {
+		unset($$upload_field);
+	}
+	unset($upload_field);
+	if ($upload_step!==null && isset($GEDFILENAME) && $GEDFILENAME===$upload_step['GEDFILENAME']) {
+		$check = $upload_step['check'];
+		$path = $upload_step['path'];
+		$bakfile = $upload_step['bakfile'];
+	}
+}
+unset($upload_step);
+
 @ini_set('zlib.output_compression','0');
 
 if (empty ($action)) $action = "upload_form";
@@ -88,7 +107,7 @@ if (!isset ($config_gedcom)) $config_gedcom = "";
 if (!isset ($continue)) $continue = false;
 if (!isset ($import_existing)) $import_existing = false;
 if (!isset($utf8convert)) $utf8convert = "no";
-if (was_sent_REQUEST('keepmedia') && sent_REQUEST('keepmedia')=='yes') $keepmedia=true;
+if (was_sent_POST('keepmedia') && sent_POST('keepmedia')=='yes') $keepmedia=true; // YooperGEDView: from the form only
 else $keepmedia = false;
 
 $path = decrypt($path);				// path needed to be encrypted to get past hack detection

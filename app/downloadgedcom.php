@@ -33,15 +33,15 @@ require_once PGV_ROOT.'includes/functions/functions_export.php';
 if (!isset($_SESSION['exportConvPath'])) $_SESSION['exportConvPath'] = $MEDIA_DIRECTORY;
 if (!isset($_SESSION['exportConvSlashes'])) $_SESSION['exportConvSlashes'] = 'forward';
 
-$ged				= safe_GET('ged',				get_all_gedcoms());
-$action				= safe_GET('action',			'download');
-$remove				= safe_GET('remove',			'yes', 'no');
-$convert			= safe_GET('convert',			'yes', 'no');
-$zip				= safe_GET('zip',				'yes', 'no');
-$conv_path			= safe_GET('conv_path',			PGV_REGEX_NOSCRIPT,				$_SESSION['exportConvPath']);
-$conv_slashes		= safe_GET('conv_slashes',		array('forward', 'backward'),	$_SESSION['exportConvSlashes']);
-$privatize_export	= safe_GET('privatize_export',	array('none', 'visitor', 'user', 'gedadmin', 'admin'));
-$filetype			= safe_GET('filetype',			array('gedcom', 'gramps'));
+$ged				= safe_REQUEST('ged',				get_all_gedcoms());
+$action				= safe_REQUEST('action',			'download');
+$remove				= safe_REQUEST('remove',			'yes', 'no');
+$convert			= safe_REQUEST('convert',			'yes', 'no');
+$zip				= safe_POST('zip',				'yes', 'no'); // YooperGEDView: the zipped copy is left in the index folder, so it is made for the form only
+$conv_path			= safe_REQUEST('conv_path',			PGV_REGEX_NOSCRIPT,				$_SESSION['exportConvPath']);
+$conv_slashes		= safe_REQUEST('conv_slashes',		array('forward', 'backward'),	$_SESSION['exportConvSlashes']);
+$privatize_export	= safe_REQUEST('privatize_export',	array('none', 'visitor', 'user', 'gedadmin', 'admin'));
+$filetype			= safe_REQUEST('filetype',			array('gedcom', 'gramps'));
 
 $conv_path = stripLRMRLM($conv_path);
 $privatize_export = export_rights_allowed($privatize_export); // YooperGEDView: never more than the reader's own
@@ -134,7 +134,7 @@ print_header($pgv_lang["download_gedcom"]);
 ?>
 <div class="center"><h2><?php print $pgv_lang["download_gedcom"]; ?></h2></div>
 <br />
-<form name="convertform" method="get">
+<form name="convertform" method="post" action="downloadgedcom.php">
 	<input type="hidden" name="action" value="download" />
 	<input type="hidden" name="ged" value="<?php print $ged; ?>" />
 	<table class="list_table width50" border="0" valign="top">

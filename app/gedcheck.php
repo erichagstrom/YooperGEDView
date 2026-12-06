@@ -129,7 +129,7 @@ if (!was_sent_POST('action')) {
 
 // If we're checking a gedcom that is imported into the database, check that the file is synchronised
 if ($ged==PGV_GEDCOM && !$SYNC_GEDCOM_FILE) {
-	$ged_link='href="javascript:" onclick="window.open(\''.encode_url("export_gedcom.php?export={$ged}").'\', \'_blank\',\'left=50,top=50,width=500,height=500,resizable=1,scrollbars=1\');"';
+	$ged_link='href="javascript:" onclick="return post_action_window(\''.encode_url("export_gedcom.php?export={$ged}").'\', \'export\', \'left=50,top=50,width=500,height=500,resizable=1,scrollbars=1\');"'; // YooperGEDView: sent by POST
 	echo '<div class="error">', print_text('gedcheck_sync',0,1), '</div><hr/>';
 }
 

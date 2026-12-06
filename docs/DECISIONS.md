@@ -1456,6 +1456,30 @@ why, and what the alternative was.
        confirming one are now done only when a form sent by POST names them. The addresses that show a
        form (`pwlost`, `register`, `resetpw`, `userverify`) work as before.
 
+169. **A tree's administrator acts by forms.** The pages for importing a tree, its settings, writing its file
+     and banning addresses each did their work from an address as readily as from a form.
+     - `uploadgedcom.php` read every step of the import from the address or the form alike: an address
+       could empty a tree and import it again, delete a tree and a file named beside it, write a new GEDCOM
+       file over one, or rewrite a tree's file. All its steps are forms but the first, so what is not sent
+       by POST is now left only what shows a form (`action`, `GEDFILENAME`, `verify`, `import_existing`,
+       `step`, `error`).
+     - That first step comes by address from the tree's settings page, which sends the administrator on
+       after its own form was saved. What it asks for (use the uploaded file, add the file, make a new
+       tree) is left in the session, to be used once, and is no longer read from the address.
+     - `editconfig_gedcom.php` saves, uploads and unpacks only when sent by POST. An address could make a
+       tree, change a tree's title, or unpack a zip file already on the server.
+     - `export_gedcom.php` writes a tree's file from the database only for a form; the two links that open
+       it send the footer's form into the new window (`post_action_window`).
+     - `manageservers.php` reads its action from its own forms only. An address could ban the
+       administrator's own address or lift a ban.
+     - `downloadgedcom.php`: the form is sent by POST, and the zipped copy, which is left in the index
+       folder to be fetched, is made for the form only. A plain download is still had by address: it is a
+       read. The stand-in user the inherited code makes for it and deletes again goes with the privacy
+       service of Phase 3.
+     - Left as it is: the list of users gives an account whose language is not one the program has the
+       site's language as the list is shown (`useradmin.php`). The address does not steer it: there is one
+       language.
+
 ### Left for later in Phase 2
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it.
 - An add-on's language file that refers to other `GLOBALS` names in its texts will find them not replaced.
