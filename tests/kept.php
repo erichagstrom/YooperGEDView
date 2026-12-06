@@ -11,6 +11,7 @@ declare(strict_types=1);
 //   messages <user>     how many messages are kept for that user
 //   blocks <owner>      how many blocks the home page kept under that name has
 //   theme <user>        the theme that user has chosen, or nothing
+//   reset-links         how many password links wait to be used
 
 if ($argc < 3 || $argc > 4) {
     fwrite(STDERR, "usage: php kept.php <sqlite-file> <what> [<value>]\n");
@@ -25,6 +26,7 @@ $queries = [
     'message-id' => 'SELECT m_id FROM pgv_messages WHERE m_to = ? ORDER BY m_id DESC',
     'messages' => 'SELECT COUNT(*) FROM pgv_messages WHERE m_to = ?',
     'blocks' => 'SELECT COUNT(*) FROM pgv_blocks WHERE b_username = ?',
+    'reset-links' => 'SELECT COUNT(*) FROM pgv_password_reset',
     'theme' => "SELECT setting_value FROM pgv_user_setting JOIN pgv_user USING (user_id) WHERE setting_name = 'theme' AND user_name = ?",
 ];
 if (!isset($queries[$argv[2]])) {

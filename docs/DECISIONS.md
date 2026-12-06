@@ -1443,6 +1443,19 @@ why, and what the alternative was.
      - Not done here, and next: the actions that are checked properly but still start from an address
        (the sign-in page, the tree administrator's pages, the editing pages).
 
+168. **The sign-in pages act only on a form.** `login.php` and `login_register.php` took their action from
+     the address when no form named one.
+     - `login.php?action=login` had no name and no password to try, but trying began by signing out whoever
+       was signed in, and ended as a failed attempt counted against the reader's address: another site
+       could sign a reader out with a picture's address (what decision 155 closed for `?logout=1`), and with
+       fifty of them have sign-in refused from that address for a while. `action=code` did the same to a
+       user half-way through a two-step sign-in.
+     - `login_register.php?action=requestpw&user_name=...` mailed a password link to that user and ended
+       the link they already had.
+     - Signing in, the one-time code, asking for a link, setting a password, making an account and
+       confirming one are now done only when a form sent by POST names them. The addresses that show a
+       form (`pwlost`, `register`, `resetpw`, `userverify`) work as before.
+
 ### Left for later in Phase 2
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it.
 - An add-on's language file that refers to other `GLOBALS` names in its texts will find them not replaced.
