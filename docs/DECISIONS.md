@@ -1532,7 +1532,7 @@ why, and what the alternative was.
      site has to make by hand.
 
 173. **A save is all or nothing, and a date the index cannot hold is left out of it.** Reported by the
-     owner on the live site, the day alpha.2 went on it: adding a residence to their own record ended in
+     owner on the live site, the day alpha.2 went on it: adding a fact to a person's record ended in
      "Access Denied" and then "Unable to find record". The web server's log held one error: a year out of
      range for the column `d_year`.
      - Saving a record deletes its rows (the record, its names, dates, places and links) and writes them
