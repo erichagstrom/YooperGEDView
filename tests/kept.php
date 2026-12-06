@@ -14,6 +14,8 @@ declare(strict_types=1);
 //   reset-links         how many password links wait to be used
 //   people              how many people the trees hold
 //   person <id>         how many rows of people have that ID: 1, or 0 when the person is missing
+//   names <id>          how many names are kept for the person with that ID
+//   record <id>         the text of the person's record with that ID
 //   dates-too-large     how many indexed dates hold a year or a day number their columns cannot on MariaDB
 //   media               how many media objects the trees hold
 //   trees               how many trees there are
@@ -37,6 +39,8 @@ $queries = [
     'media' => 'SELECT COUNT(*) FROM pgv_media',
     'people' => 'SELECT COUNT(*) FROM pgv_individuals',
     'person' => 'SELECT COUNT(*) FROM pgv_individuals WHERE i_id = ?',
+    'names' => 'SELECT COUNT(*) FROM pgv_name WHERE n_id = ?',
+    'record' => 'SELECT i_gedcom FROM pgv_individuals WHERE i_id = ?',
     'dates-too-large' => 'SELECT COUNT(*) FROM pgv_dates WHERE d_year > 32767 OR d_year < -32768 OR d_julianday1 > 16777215 OR d_julianday2 > 16777215',
     'trees' => 'SELECT COUNT(*) FROM pgv_gedcom',
     'tree-title' => "SELECT setting_value FROM pgv_gedcom_setting WHERE setting_name = 'title' ORDER BY gedcom_id",

@@ -1227,14 +1227,14 @@ saved_base=$base
 base="http://127.0.0.1:$sweep_port"
 sweep_db="$work/sweep/site/app/index/test.sqlite"
 sign_in "$work/sweep-admin" admin "test-admin-password"
-php -r '$d = new PDO("sqlite:" . $argv[1]); $d->exec("CREATE TRIGGER refuse_one_date BEFORE INSERT ON pgv_dates WHEN NEW.d_year = 1777 BEGIN SELECT RAISE(ABORT, \"refused by the test\"); END");' "$sweep_db"
+php "$here/refuse-date.php" "$sweep_db" on 1777
 curl -s -o "$work/body" -A "$agent" -b "$work/sweep-admin" -c "$work/sweep-admin" --data-urlencode "csrf=$(token "$work/sweep-admin")" --data "action=updateraw&pid=I3" \
-  --data-urlencode "newgedrec=$(php -r '$d = new PDO("sqlite:" . $argv[1]); echo $d->query("SELECT i_gedcom FROM pgv_individuals WHERE i_id = \"I3\"")->fetchColumn();' "$sweep_db")
+  --data-urlencode "newgedrec=$(php "$here/kept.php" "$sweep_db" record I3)
 1 RESI
 2 DATE 1777" "$base/edit_interface.php"
 curl -s -o "$work/body" -A "$agent" -b "$work/sweep-admin" -c "$work/sweep-admin" --data-urlencode "csrf=$(token "$work/sweep-admin")" --data "action=accept&cid=I3_sample.ged" "$base/edit_changes.php"
-php -r '$d = new PDO("sqlite:" . $argv[1]); $d->exec("DROP TRIGGER refuse_one_date");' "$sweep_db"
-names=$(php -r '$d = new PDO("sqlite:" . $argv[1]); echo $d->query("SELECT COUNT(*) FROM pgv_name WHERE n_id = \"I3\"")->fetchColumn();' "$sweep_db")
+php "$here/refuse-date.php" "$sweep_db" off
+names=$(php "$here/kept.php" "$sweep_db" names I3)
 if [ "$(php "$here/kept.php" "$sweep_db" person I3)" = 1 ] && [ "$names" -gt 0 ]; then result ok "a save that fails halfway leaves the person and their names where they were"
 else result other "a save that fails halfway leaves the person and their names where they were (person rows: $(php "$here/kept.php" "$sweep_db" person I3), names: $names)"; fi
 base=$saved_base
