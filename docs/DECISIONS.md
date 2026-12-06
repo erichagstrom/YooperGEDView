@@ -1284,6 +1284,18 @@ why, and what the alternative was.
        elsewhere". With the program's address now an https link in the footer, it says what it means: no
        element or style loads from another site, by either scheme.
 
+157. **A plain wordmark until the program has a look of its own.** Decided by the owner after the first
+     release: the pictures still said PhpGedView at the top and the foot of every page.
+     - The two header pictures (`themes/standard`, `themes/ocean`) and the four "powered by" marks
+       (`images/` and three themes) are redrawn as the name in plain bold letters, in each theme's colours and
+       at the sizes the pages reserve. Nothing else about the pages changes. This replaces what decision 156
+       left as PhpGedView's logo.
+     - The pictures were drawn with PHP's GD and the DejaVu Sans typeface; the short script that drew them is
+       not kept, since the look they stand in for is to be replaced.
+     - A theme of the program's own, a bold one, is on the roadmap (Phase 5); these pictures go with it.
+     - The link "Version … changes" on the administration page opens PhpGedView's own list of changes, which
+       ends with its 4.3.0; with the program's number now 5.0.0 the link says whose list it is.
+
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
   the media firewall is switched on for the tree. The container image does not run PHP in that folder; another

@@ -163,7 +163,11 @@ Left over from Phase 1:
 
 ### Phase 5. Later
 - Statistics charts drawn on the site itself (they were Google chart images, removed in Phase 2).
-- Visual redesign, replacement of Prototype / script.aculo.us, JSON API, GEDCOM 7 import and export.
+- [ ] **A theme of the program's own: a bold one.** Asked for by the owner. Its own logo, colours and type,
+  in place of the five inherited themes' look and of the plain wordmark that stands in for a logo now
+  (decision 157). It comes with the templates of Phase 4, so that it is made once and not five times.
+- Visual redesign of the pages themselves, replacement of Prototype / script.aculo.us, JSON API, GEDCOM 7
+  import and export.
 
 ### Phase 6. Checking and enriching the data
 Finding mistakes in a tree, and help from outside sources. In this order, each step useful without the next.
