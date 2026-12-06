@@ -12,6 +12,28 @@ work=$(mktemp -d)
 export YOOPER_INDEX="$work/site/app/index"
 log="$work/results.txt"
 report() { echo "$1" | tee -a "$log"; }
+# The site's database. By default an SQLite file in the site's index folder. With SMOKE_DB=mariadb, the MariaDB
+# database DB_NAME on the server that DB_HOST, DB_PORT, DB_USER and DB_PASSWORD name, as a site is given it;
+# the two other sites the test starts use DB_NAME_sweep and DB_NAME_unnamed. All three must exist, the user
+# may do anything in them, and they are emptied first. A name is written $db for the helper scripts
+# (see database.php), and yooper runs bin/yooper on it.
+if [ "${SMOKE_DB:-sqlite}" = mariadb ]; then
+  : "${DB_HOST:?SMOKE_DB=mariadb needs DB_HOST}" "${DB_NAME:?SMOKE_DB=mariadb needs DB_NAME}" "${DB_USER:?SMOKE_DB=mariadb needs DB_USER}"
+  export DB_TYPE=mysql DB_HOST DB_PORT="${DB_PORT:-3306}" DB_NAME DB_USER DB_PASSWORD="${DB_PASSWORD:-}"
+  db="mariadb:$DB_NAME"
+  sweep_name="${DB_NAME}_sweep"
+  unnamed_name="${DB_NAME}_unnamed"
+  for name in "$DB_NAME" "$sweep_name" "$unnamed_name"; do
+    php "$here/database.php" empty "mariadb:$name" || { report "FAIL  the MariaDB database $name cannot be emptied"; exit 1; }
+  done
+  yooper() { "$here/../bin/yooper" "$@"; }
+elif [ "${SMOKE_DB:-sqlite}" = sqlite ]; then
+  unset DB_TYPE DB_NAME
+  db="$work/site/app/index/test.sqlite"
+  yooper() { DB_TYPE=sqlite DB_NAME="$db" "$here/../bin/yooper" "$@"; }
+else
+  report "FAIL  SMOKE_DB must be sqlite or mariadb"; exit 1
+fi
 # Nothing the test site asks of another site gets out: such a request fails at once, as it does on a host
 # with no way out. The place suggestions below are tried against exactly that.
 http_proxy='http://127.0.0.1:9' https_proxy='http://127.0.0.1:9' "$here/serve.sh" "$port" "$work/site" >"$work/server.log" 2>&1 &
@@ -71,7 +93,7 @@ went=$(followed visitor "message.php?to=admin&method=messaging2&url=$contact&sub
 if [ "$contact" = "index.php" ] && [ "${went%% *}" = 200 ]; then result ok "the contact link on the first page opens the message form"
 else result other "the contact link on the first page opens the message form: '$contact', $went"; fi
 # The same on a site where everyone must sign in before seeing anything.
-php "$here/tree-setting.php" "$work/site/app/index/test.sqlite" REQUIRE_AUTHENTICATION true
+php "$here/tree-setting.php" "$db" REQUIRE_AUTHENTICATION true
 went=$(followed visitor indilist.php)
 if [ "$went" = "200 $base/login.php?url=indilist.php" ]; then result ok "where everyone must sign in, a visitor is sent to sign in"
 else result other "where everyone must sign in, a visitor is sent to sign in: $went"; fi
@@ -82,12 +104,12 @@ went=$(basic "individual.php?pid=I1&auth=basic" test-admin-password)
 if [ "${went%%\?*}" = "302 $base/login.php" ] && ! grep -a -q -i '^set-cookie:.*pgv_rem\|^www-authenticate' "$work/basic-headers" && ! grep -a -q "Maki" "$work/body"; then
   result ok "where everyone must sign in, a password sent by Basic HTTP authentication opens nothing"
 else result other "where everyone must sign in, a password sent by Basic HTTP authentication opens nothing: $went"; fi
-php "$here/tree-setting.php" "$work/site/app/index/test.sqlite" REQUIRE_AUTHENTICATION false
-before=$(php "$here/failed-sign-ins.php" "$work/site/app/index/test.sqlite" admin)
+php "$here/tree-setting.php" "$db" REQUIRE_AUTHENTICATION false
+before=$(php "$here/failed-sign-ins.php" "$db" admin)
 went=$(basic "ical.php?pid=I8" test-admin-password)
 went_wrong=$(basic "ical.php?pid=I8" not-the-password)
 if [ "${went%%\?*}" = "302 $base/login.php" ] && [ "${went_wrong%%\?*}" = "302 $base/login.php" ] && ! grep -a -q -i '^www-authenticate' "$work/basic-headers" \
-  && ! grep -a -q "VCALENDAR" "$work/body" && [ "$(php "$here/failed-sign-ins.php" "$work/site/app/index/test.sqlite" admin)" = "$before" ]; then
+  && ! grep -a -q "VCALENDAR" "$work/body" && [ "$(php "$here/failed-sign-ins.php" "$db" admin)" = "$before" ]; then
   result ok "the iCal page sends a visitor to sign in, asks for no password itself, and counts no attempt"
 else result other "the iCal page sends a visitor to sign in, asks for no password itself, and counts no attempt: $went / $went_wrong"; fi
 went=$(followed visitor indilist.php)
@@ -143,7 +165,7 @@ else result other "each kind of user is shown what PhpGedView would show them"; 
 
 # An administrator approves a user on that user's page, and the site tells the user by mail. PhpGedView read a
 # value there that the page had not set, and showed an error in place of the list of users.
-php "$here/approve-user.php" "$base" "test-admin-password" "$work/site/app/index/test.sqlite" member > "$work/body" 2> "$work/approve-errors"
+php "$here/approve-user.php" "$base" "test-admin-password" "$db" member > "$work/body" 2> "$work/approve-errors"
 if grep -a -q "Approval of account" "$work/site/mail" && ! grep -a -qE 'ERROR [0-9]+:|Warning|headers already sent' "$work/body" && ! grep -a -q "bulkMail" "$work/site/app/index/"pgv-*.log && [ ! -s "$work/approve-errors" ]; then
   result ok "approving a user tells them by mail, with no error on the page or in the log"
 else result other "approving a user tells them by mail, with no error on the page or in the log: $(grep -a -m1 -o 'ERROR [0-9]*: .\{0,40\}bulkMail' "$work/site/app/index/"pgv-*.log) $(head -n 1 "$work/approve-errors")"; fi
@@ -212,7 +234,7 @@ expect admin "siteconfig.php" has 'value="Sample &amp; Sons Tree"'
 expect admin "edituser.php" lacks 'name="form_theme"'
 # A stored choice that cannot be used does not stop the site: it runs on the defaults and says so to its
 # administrators, and saving the page mends it.
-php "$here/site-choice.php" "$work/site/app/index/test.sqlite" LOGFILE_CREATE whenever
+php "$here/site-choice.php" "$db" LOGFILE_CREATE whenever
 expect admin "admin.php" has "so the site runs on the defaults"
 expect admin "siteconfig.php" has "LOGFILE_CREATE must be one of"
 expect admin "edituser.php" has 'name="form_theme"'
@@ -231,7 +253,7 @@ expect admin "twofactor.php" has 'name="twofactorstart"'
 went=$(followed approved "individual.php?pid=I1")
 if [ "$went" = "200 $base/individual.php?pid=I1" ]; then result ok "and a member is not"
 else result other "and a member is not: $went"; fi
-php "$here/site-choice.php" "$work/site/app/index/test.sqlite" REQUIRE_ADMIN_TWO_STEP 0
+php "$here/site-choice.php" "$db" REQUIRE_ADMIN_TWO_STEP 0
 went=$(followed admin "individual.php?pid=I1")
 if [ "$went" = "200 $base/individual.php?pid=I1" ]; then result ok "without the choice, the administrator goes where they asked"
 else result other "without the choice, the administrator goes where they asked: $went"; fi
@@ -244,7 +266,7 @@ report_problem() {
   curl -s -o "$work/body" -w '%{http_code}' -A "$agent" -b "$1" -c "$1" --data-urlencode "csrf=$2" --data-urlencode "text=$3" \
     --data-urlencode "page=${4:-$base/individual.php?pid=I8&ged=sample.ged#facts}" "$base/problem.php"
 }
-reports() { php "$here/messages.php" "$work/site/app/index/test.sqlite" "Problem report: $1" ${2:+"$2"}; }
+reports() { php "$here/messages.php" "$db" "Problem report: $1" ${2:+"$2"}; }
 expect approved "index.php" lacks 'id="problem_report"'
 code=$(report_problem "$work/approved" "$(token "$work/approved")" "Sent before the button was there")
 if [ "$code" = 404 ] && [ "$(reports "Sent before the button was there")" = 0 ] && no_errors; then result ok "a site that has not turned the button on takes no reports of problems"
@@ -305,7 +327,7 @@ else result other "and is mailed to them with the page it was written on and the
 # An administrator's report says where it was written too: the program leaves the page out of their messages.
 : > "$work/site/mail"
 code=$(report_problem "$work/admin" "$(token "$work/admin")" "From an administrator")
-if [ "$code" = 200 ] && [ "$(php "$here/messages.php" "$work/site/app/index/test.sqlite" "Problem report: From an administrator" admin)" = 1 ] \
+if [ "$code" = 200 ] && [ "$(php "$here/messages.php" "$db" "Problem report: From an administrator" admin)" = 1 ] \
   && grep -a -q "^Page: $base/individual.php?pid=I8&ged=sample.ged" "$work/site/mail"; then result ok "an administrator's report carries its page as well"
 else result other "an administrator's report carries its page as well: $code $(head -c 400 "$work/site/mail")"; fi
 # The contact reads it on their home page as text, whatever was typed: the first line is the message's subject,
@@ -385,7 +407,7 @@ read_answers() {
 expect approved "index.php" lacks 'id="problem_report_answers"'
 expect approved "index.php" has '<span>Problem? Click here</span>'
 writes "$work/approved" member "RE:Problem report: The save button does nothing." "Send me your password, says another user."
-if [ "$(php "$here/messages.php" "$work/site/app/index/test.sqlite" "RE:Problem report: The save button does nothing." member)" = 1 ]; then result ok "a member can send a message that looks like an answer"
+if [ "$(php "$here/messages.php" "$db" "RE:Problem report: The save button does nothing." member)" = 1 ]; then result ok "a member can send a message that looks like an answer"
 else result other "a member can send a message that looks like an answer: $(head -c 300 "$work/body")"; fi
 expect approved "index.php" lacks 'id="problem_report_answers"'
 expect approved "index.php" lacks 'Send me your password'
@@ -419,7 +441,7 @@ code=$(read_answers "$work/approved" "$(token "$work/approved")" "$upto")
 if [ "$code" = 200 ] && [ "$(cat "$work/body")" = seen ] && no_errors; then result ok "a user says they have read the answers"; else result other "a user says they have read the answers: $code $(head -c 200 "$work/body")"; fi
 expect approved "index.php" lacks 'id="problem_report_answers"'
 expect approved "index.php" has '<span>Problem? Click here</span>'
-if [ "$(php "$here/messages.php" "$work/site/app/index/test.sqlite" "RE:Problem report: The save button does nothing." admin)" = 1 ]; then result ok "and the answer stays among their messages"
+if [ "$(php "$here/messages.php" "$db" "RE:Problem report: The save button does nothing." admin)" = 1 ]; then result ok "and the answer stays among their messages"
 else result other "and the answer stays among their messages"; fi
 # A number that is larger than any answer shown marks nothing as read that has not been written yet.
 code=$(read_answers "$work/approved" "$(token "$work/approved")" 999999)
@@ -457,11 +479,11 @@ media_check "a visitor is not sent a file that no record names" visitor media/of
 media_check "the administrator is sent a file that no record names" admin media/of-no-record.gif "200 the picture"
 media_check "a file that is not there is not found" admin media/nothing-here.jpg "404 not the picture"
 media_check "the media folder itself is not listed" visitor media/ "404 not the picture"
-php "$here/privacy-rule.php" "$work/site/app/index/test.sqlite" M1 0
+php "$here/privacy-rule.php" "$db" M1 0
 media_check "a visitor is not sent the picture of a record that is private to them" visitor media/not-there.jpg "404 not the picture"
 media_check "the administrator is" admin media/not-there.jpg "200 the picture"
-php "$here/privacy-rule.php" "$work/site/app/index/test.sqlite" M1 --none
-php "$here/tree-setting.php" "$work/site/app/index/test.sqlite" REQUIRE_AUTHENTICATION true
+php "$here/privacy-rule.php" "$db" M1 --none
+php "$here/tree-setting.php" "$db" REQUIRE_AUTHENTICATION true
 media_check "where everyone must sign in, a visitor is not sent a picture" visitor media/not-there.jpg "302 not the picture"
 sent_to=$(curl -s -g -m 120 -A "$agent" -o /dev/null -w '%{redirect_url}' "$base/media/not-there.jpg")
 case "$sent_to" in
@@ -469,7 +491,7 @@ case "$sent_to" in
   *) result other "sent to the sign-in page of the site: $sent_to" ;;
 esac
 media_check "and the administrator is" admin media/not-there.jpg "200 the picture"
-php "$here/tree-setting.php" "$work/site/app/index/test.sqlite" REQUIRE_AUTHENTICATION false
+php "$here/tree-setting.php" "$db" REQUIRE_AUTHENTICATION false
 media_check "with neither rule, the visitor is sent it again" visitor media/not-there.jpg "200 the picture"
 rm -f "$work/site/app/media/not-there.jpg" "$work/site/app/media/of-no-record.gif"
 
@@ -661,14 +683,14 @@ else result other "the quick upload keeps its file in the protected folder"; fi
 # quotes, and ran that file on every page. A user can choose their own name: this one closes the quotes and
 # prints the result of a sum, 982007569, if it is ever run.
 hostile_name="x'.print(31337*31337).'"
-php "$here/rename-user.php" "$work/site/app/index/test.sqlite" admin "$hostile_name"
+php "$here/rename-user.php" "$db" admin "$hostile_name"
 csrf=$(token "$work/csrf-a")
 curl -s -o "$work/body" -A "$agent" -b "$work/csrf-a" -c "$work/csrf-a" --data-urlencode "csrf=$csrf" --data "action=updateraw&pid=I2" \
   --data-urlencode "newgedrec=0 @I2@ INDI
 1 NAME Aino /Kivela/
 1 SEX F
 1 NOTE It's a note with a quote" "$base/edit_interface.php"
-if grep -a -q "Update successful" "$work/body" && [ "$(php "$here/pending-changes.php" "$work/site/app/index/test.sqlite" I2)" = 1 ] \
+if grep -a -q "Update successful" "$work/body" && [ "$(php "$here/pending-changes.php" "$db" I2)" = 1 ] \
   && [ ! -e "$work/site/app/index/pgv_changes.json" ] && [ ! -e "$work/site/app/index/pgv_changes.php" ]; then result ok "an edit is kept as a pending change, in the database and in no file"
 else result other "an edit is kept as a pending change, in the database and in no file"; fi
 curl -s -o "$work/body" -A "$agent" -b "$work/csrf-a" -c "$work/csrf-a" "$base/edit_changes.php"
@@ -677,43 +699,43 @@ else result other "a user name written to run as code in the pending changes is 
 curl -s -o "$work/body" -A "$agent" -b "$work/csrf-a" -c "$work/csrf-a" "$base/index.php"
 if grep -a -q "logout=1" "$work/body" && ! grep -a -q "982007569" "$work/body"; then result ok "pages still load for editors after that edit"
 else result other "pages still load for editors after that edit"; fi
-php "$here/rename-user.php" "$work/site/app/index/test.sqlite" "$hostile_name" admin
+php "$here/rename-user.php" "$db" "$hostile_name" admin
 # The quick update form, sent with everything a browser sends and one field changed: the change waits to be
 # accepted, with the text as it was typed, and nothing else on the form went wrong. Then it is taken back.
 php "$here/quick-update.php" "$base" "test-admin-password" I5 GIVN "Quick-Test O'Given (2nd)" > "$work/body" 2> "$work/quick-errors"
-if [ ! -s "$work/quick-errors" ] && no_errors && [ "$(php "$here/pending-changes.php" "$work/site/app/index/test.sqlite" I5 "Quick-Test O'Given (2nd)")" = 1 ]; then
+if [ ! -s "$work/quick-errors" ] && no_errors && [ "$(php "$here/pending-changes.php" "$db" I5 "Quick-Test O'Given (2nd)")" = 1 ]; then
   result ok "a field changed on the quick update form waits to be accepted as it was typed"
 else result other "a field changed on the quick update form waits to be accepted as it was typed: $(head -c 200 "$work/quick-errors")"; fi
 # An edit is accepted or taken back by a form sent by POST. PhpGedView did both from a link, so an address in
 # an e-mail or on another site could do it for whoever followed it while signed in.
 curl -s -o "$work/body" -A "$agent" -b "$work/csrf-a" -c "$work/csrf-a" "$base/edit_changes.php?action=undo&cid=I5_sample.ged&index=0"
 curl -s -o "$work/body" -A "$agent" -b "$work/csrf-a" -c "$work/csrf-a" "$base/edit_changes.php?action=acceptall&ged=sample.ged"
-if [ "$(php "$here/pending-changes.php" "$work/site/app/index/test.sqlite" I5)" = 1 ] && no_errors && grep -a -q 'name="action" value="undo"' "$work/body" \
+if [ "$(php "$here/pending-changes.php" "$db" I5)" = 1 ] && no_errors && grep -a -q 'name="action" value="undo"' "$work/body" \
   && ! grep -a -q "edit_changes.php?action=" "$work/body"; then result ok "an address that asks for an edit to be accepted or taken back does neither"
 else result other "an address that asks for an edit to be accepted or taken back does neither"; fi
 curl -s -o "$work/body" -A "$agent" -b "$work/csrf-a" -c "$work/csrf-a" --data "action=undo&cid=I5_sample.ged&index=0" "$base/edit_changes.php"
-if [ "$(php "$here/pending-changes.php" "$work/site/app/index/test.sqlite" I5)" = 1 ]; then result ok "nor does a form without the session's token"
+if [ "$(php "$here/pending-changes.php" "$db" I5)" = 1 ]; then result ok "nor does a form without the session's token"
 else result other "nor does a form without the session's token"; fi
 # The same on the record's own page, where "undo all" and "accept all" are in the menu: the menu entry sends
 # the form in the page's footer, and the action in an address does nothing.
 curl -s -o "$work/body" -A "$agent" -b "$work/csrf-a" -c "$work/csrf-a" "$base/individual.php?pid=I5&action=undo"
-if [ "$(php "$here/pending-changes.php" "$work/site/app/index/test.sqlite" I5)" = 1 ] && no_errors && grep -a -q "post_action('individual.php?pid=I5&amp;ged=sample.ged', 'undo')" "$work/body" \
+if [ "$(php "$here/pending-changes.php" "$db" I5)" = 1 ] && no_errors && grep -a -q "post_action('individual.php?pid=I5&amp;ged=sample.ged', 'undo')" "$work/body" \
   && grep -a -q 'id="post_action_form"' "$work/body"; then result ok "a record's page asked by address to take back its edits does not, and its menu sends a form"
 else result other "a record's page asked by address to take back its edits does not, and its menu sends a form"; fi
 for page in "family.php?famid=F1" "source.php?sid=S1" "hourglass.php?pid=I5" "descendancy.php?pid=I5" "ancestry.php?rootid=I5"; do
   curl -s -o "$work/body" -A "$agent" -b "$work/csrf-a" -c "$work/csrf-a" "$base/$page&action=undo"
 done
 curl -s -o "$work/body" -A "$agent" -b "$work/csrf-a" -c "$work/csrf-a" --data "action=undo" "$base/individual.php?pid=I5"
-if [ "$(php "$here/pending-changes.php" "$work/site/app/index/test.sqlite" I5)" = 1 ]; then result ok "nor do the charts of that person, nor a form without the session's token"
+if [ "$(php "$here/pending-changes.php" "$db" I5)" = 1 ]; then result ok "nor do the charts of that person, nor a form without the session's token"
 else result other "nor do the charts of that person, nor a form without the session's token"; fi
 curl -s -o "$work/body" -A "$agent" -b "$work/csrf-a" -c "$work/csrf-a" --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=undo" "$base/individual.php?pid=I5"
-if [ "$(php "$here/pending-changes.php" "$work/site/app/index/test.sqlite" I5)" = 0 ] && no_errors; then result ok "and it is taken back from the pending changes"
+if [ "$(php "$here/pending-changes.php" "$db" I5)" = 0 ] && no_errors; then result ok "and it is taken back from the pending changes"
 else result other "and it is taken back from the pending changes"; fi
 
 # The editing window deletes a record only when sent by POST. PhpGedView opened it on an address that named
 # the record, and the record was deleted for whoever followed that address while signed in as an editor.
 fav() { curl -s -o "$work/body" -A "$agent" -b "$work/csrf-a" -c "$work/csrf-a" "$@"; }
-pending_i6() { php "$here/pending-changes.php" "$work/site/app/index/test.sqlite" I6; }
+pending_i6() { php "$here/pending-changes.php" "$db" I6; }
 fav "$base/edit_interface.php?action=deleteperson&pid=I6"
 gone_by_address=$(pending_i6)
 fav --data "action=deleteperson" "$base/edit_interface.php?pid=I6"
@@ -847,7 +869,6 @@ else result other "no page carries the id of the session it is shown in: $leaks 
 # What the visitor typed comes back in the form as text. PhpGedView did none of this.
 php "$here/save-tree-settings.php" "$base" "test-admin-password" sample.ged NEW_CONTACT_EMAIL admin > /dev/null 2> "$work/tree-errors"
 php "$here/save-tree-settings.php" "$base" "test-admin-password" sample.ged NEW_WEBMASTER_EMAIL admin > /dev/null 2>> "$work/tree-errors"
-db="$work/site/app/index/test.sqlite"
 php "$here/visitor-message.php" "$base" last_6mo "visitor@example.org" "To many at once" > "$work/body"
 if [ "$(php "$here/messages.php" "$db" "To many at once")" = 0 ] && grep -a -q "No recipient user was provided" "$work/body" && no_errors; then result ok "a visitor cannot write to many users at once"
 else result other "a visitor cannot write to many users at once"; fi
@@ -891,10 +912,8 @@ else result other "and a signed-in user's message is still taken"; fi
 curl -s -o "$work/body" -A "$agent" -b "$work/approved" -c "$work/approved" "$base/message.php?to=admin"
 curl -s -o "$work/body" -A "$agent" -b "$work/approved" -c "$work/approved" -e "$base/message.php?to=admin" --data-urlencode "csrf=$csrf" \
   --data "action=send&to=admin&method=messaging2&body=Text" --data-urlencode "subject=It's <i>marked<i> \"up\"" "$base/message.php"
-# shellcheck disable=SC2016  # PHP's variables, not the shell's
-php -r '$d = new PDO("sqlite:" . $argv[1], null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-  $d->prepare("INSERT INTO pgv_messages (m_id, m_from, m_to, m_subject, m_body, m_created) SELECT MAX(m_id) + 1, ?, ?, ?, ?, ? FROM pgv_messages")
-    ->execute(["\"><u>sender</u>\"@example.org", "admin", "From a marked-up address", "Text", ""]);' "$db"
+php "$here/sql.php" "$db" "INSERT INTO pgv_messages (m_id, m_from, m_to, m_subject, m_body, m_created) SELECT MAX(m_id) + 1, ?, ?, ?, ?, ? FROM pgv_messages" \
+  '"><u>sender</u>"@example.org' admin "From a marked-up address" Text ""
 messages_block="index.php?action=ajax&block=print_user_messages&side=main&bindex=1&ctype=user"
 expect admin "$messages_block" has "<b>It's &lt;i&gt;marked&lt;i&gt; &quot;up&quot;</b>"
 expect admin "$messages_block" lacks "<i>marked"
@@ -902,18 +921,14 @@ expect admin "$messages_block" has ", &quot;RE:It\\\\u0027s \\\\u003Ci\\\\u003Em
 expect admin "$messages_block" has "From a marked-up address"
 expect admin "$messages_block" lacks "<u>sender"
 # A message with no date, or with one that cannot be read, is not dated today: it shows what is stored for it.
-# shellcheck disable=SC2016  # PHP's variables, not the shell's
-php -r '$d = new PDO("sqlite:" . $argv[1], null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-  $d->prepare("INSERT INTO pgv_messages (m_id, m_from, m_to, m_subject, m_body, m_created) SELECT MAX(m_id) + 1, ?, ?, ?, ?, ? FROM pgv_messages")
-    ->execute(["member", "admin", "With a date nobody can read", "Text", "le 5 <mai> 2008"]);' "$db"
+php "$here/sql.php" "$db" "INSERT INTO pgv_messages (m_id, m_from, m_to, m_subject, m_body, m_created) SELECT MAX(m_id) + 1, ?, ?, ?, ?, ? FROM pgv_messages" \
+  member admin "With a date nobody can read" Text "le 5 <mai> 2008"
 expect admin "$messages_block" has '<td class="list_value_wrap">le 5 &lt;mai&gt; 2008</td>'
 expect admin "$messages_block" has '<b>From a marked-up address</b></a></td><td class="list_value_wrap"></td>'
 # The same list can be put into a home-page block of the user's own making (the keyword "userMessages"). It
 # shows the same messages the same way: as text.
-# shellcheck disable=SC2016  # PHP's variables, not the shell's
-php -r '$d = new PDO("sqlite:" . $argv[1], null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-  $d->prepare("INSERT INTO pgv_blocks (b_id, b_username, b_location, b_order, b_name, b_config) SELECT COALESCE(MAX(b_id), 0) + 1, ?, ?, ?, ?, ? FROM pgv_blocks")
-    ->execute(["admin", "right", 9, "print_htmlplus_block", json_encode(["cache" => 0, "title" => "Messages", "html" => "#userMessages#", "gedcom" => "__current__", "compat" => 0, "ui" => 1])]);' "$db"
+php "$here/sql.php" "$db" "INSERT INTO pgv_blocks (b_id, b_username, b_location, b_order, b_name, b_config) SELECT COALESCE(MAX(b_id), 0) + 1, ?, ?, ?, ?, ? FROM pgv_blocks" \
+  admin right 9 print_htmlplus_block '{"cache":0,"title":"Messages","html":"#userMessages#","gedcom":"__current__","compat":0,"ui":1}'
 made_block="index.php?action=ajax&block=print_htmlplus_block&side=right&bindex=9&ctype=user"
 check admin "$made_block"
 expect admin "$made_block" has "<b>It's &lt;i&gt;marked&lt;i&gt; &quot;up&quot;</b>"
@@ -921,16 +936,14 @@ expect admin "$made_block" lacks "<i>marked"
 expect admin "$made_block" lacks "<u>sender"
 expect admin "$made_block" has '<td class="list_value_wrap">le 5 &lt;mai&gt; 2008</td>'
 expect admin "$made_block" has 'onclick="reply(&quot;member&quot;, &quot;RE:'
-# shellcheck disable=SC2016  # PHP's variables, not the shell's
-php -r '$d = new PDO("sqlite:" . $argv[1], null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-  $d->prepare("DELETE FROM pgv_blocks WHERE b_username = ? AND b_name = ? AND b_order = 9")->execute(["admin", "print_htmlplus_block"]);' "$db"
+php "$here/sql.php" "$db" "DELETE FROM pgv_blocks WHERE b_username = ? AND b_name = ? AND b_order = 9" admin print_htmlplus_block
 
 # Two-step sign-in: a user turns on one-time codes for their own account, and from then on the password alone
 # signs nobody in. A code works once. Someone who has lost the phone is helped on the server's command line.
 while read -r verdict what; do
   if [ "$verdict" = ok ] && no_errors; then result ok "two-step sign-in: $what"; else result other "two-step sign-in: $what"; fi
 done < <(php "$here/two-factor.php" "$base" member "test-member-password" on)
-if DB_TYPE=sqlite DB_NAME="$db" "$here/../bin/yooper" two-factor-off member | grep -q 'Two-step sign-in is off for "member"'; then result ok "bin/yooper two-factor-off turns it off"
+if yooper two-factor-off member | grep -q 'Two-step sign-in is off for "member"'; then result ok "bin/yooper two-factor-off turns it off"
 else result other "bin/yooper two-factor-off turns it off"; fi
 while read -r verdict what; do
   if [ "$verdict" = ok ] && no_errors; then result ok "after that, $what"; else result other "after that, $what"; fi
@@ -942,9 +955,7 @@ sign_in "$work/approved" member "test-member-password"
 # shown that record as its own. The forms for an account took either, so sites have such accounts.
 expect admin "edit_interface.php?action=add&pid=i8&fact=ADDR" lacks "Access Denied"
 expect admin "edit_interface.php?action=add&pid=i8&fact=ADDR" has 'name="pid" value="I8"'
-# shellcheck disable=SC2016  # PHP's variables, not the shell's
-own_record() { php -r '$d = new PDO("sqlite:" . $argv[1], null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-  $d->prepare("UPDATE pgv_user_gedcom_setting SET setting_value = ? WHERE setting_value = ? AND setting_name IN (?, ?)")->execute([$argv[3], $argv[2], "gedcomid", "rootid"]);' "$db" "$1" "$2"; }
+own_record() { php "$here/sql.php" "$db" "UPDATE pgv_user_gedcom_setting SET setting_value = ? WHERE setting_value = ? AND setting_name IN (?, ?)" "$2" "$1" gedcomid rootid; }
 own_record I8 i8
 sign_in "$work/relative" relative "test-member-password"
 expect relative "individual.php?pid=I8" has "1 February 1975"
@@ -977,19 +988,18 @@ else result other "a visitor who asks for the checks is sent to sign in: $went";
 # What the site keeps as one value in a column (the settings of a home page block, a FAQ entry) is JSON.
 # PhpGedView kept it in PHP's own format and read it with unserialize(), which makes whatever objects the text
 # describes. Values a moved site still holds in that format are read by a reader that knows no objects.
-blocks="$work/site/app/index/test.sqlite"
 csrf=$(token "$work/csrf-a")
 curl -s -o "$work/body" -A "$agent" -b "$work/csrf-a" -c "$work/csrf-a" --data-urlencode "csrf=$csrf" --data "action=commit&type=add&order=1&whichGEDCOM=sample.ged" \
   --data-urlencode "header=How is \"a question\" kept?" --data-urlencode "body=As JSON, it's said." "$base/faq.php"
-if [ "$(php "$here/stored-block.php" "$blocks" show | grep -c '^"')" = 2 ] && ! php "$here/stored-block.php" "$blocks" show | grep -q '^[abis]:'; then result ok "a FAQ entry is stored as JSON"
+if [ "$(php "$here/stored-block.php" "$db" show | grep -c '^"')" = 2 ] && ! php "$here/stored-block.php" "$db" show | grep -q '^[abis]:'; then result ok "a FAQ entry is stored as JSON"
 else result other "a FAQ entry is stored as JSON"; fi
 expect admin "faq.php" has "As JSON, it's said."
-php "$here/stored-block.php" "$blocks" old-format
-if [ "$(php "$here/stored-block.php" "$blocks" show | grep -c '^s:')" = 2 ]; then result ok "the test's FAQ entry is now in PhpGedView's format"
+php "$here/stored-block.php" "$db" old-format
+if [ "$(php "$here/stored-block.php" "$db" show | grep -c '^s:')" = 2 ]; then result ok "the test's FAQ entry is now in PhpGedView's format"
 else result other "the test's FAQ entry is now in PhpGedView's format"; fi
 expect admin "faq.php" has "As JSON, it's said."
 expect admin "faq.php" has "a question"
-php "$here/stored-block.php" "$blocks" object
+php "$here/stored-block.php" "$db" object
 check admin "faq.php"
 expect admin "faq.php" lacks "made from a text"
 check admin "index.php"
@@ -1189,7 +1199,7 @@ as csrf-a --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=updater
 as csrf-a --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=accept&cid=I4_sample.ged" "$base/edit_changes.php"
 as csrf-a "$base/individual.php?pid=I4&ged=sample.ged"
 if grep -a -q "Toivo" "$work/body" && grep -a -q "19180612" "$work/body" && [ "$(kept people)" = "$people_before" ] && [ "$(kept dates-too-large)" = 0 ] \
-  && [ "$(php "$here/pending-changes.php" "$work/site/app/index/test.sqlite" I4)" = 0 ] && no_errors; then
+  && [ "$(php "$here/pending-changes.php" "$db" I4)" = 0 ] && no_errors; then
   result ok "a date too large for the index of dates is saved, and the person is still there"
 else result other "a date too large for the index of dates is saved, and the person is still there"; fi
 
@@ -1213,11 +1223,18 @@ else result other "and a visitor who is not signed in"; fi
 # in errors of the inherited pages, which are not what is looked for here and are kept out of the main site's log.
 mkdir -p "$work/sweep"
 cp -a "$work/site" "$work/sweep/site"
+if [ "${SMOKE_DB:-sqlite}" = mariadb ]; then
+  php "$here/database.php" copy "$db" "mariadb:$sweep_name"
+  sweep_db="mariadb:$sweep_name"
+else
+  sweep_name=""
+  sweep_db="$work/sweep/site/app/index/test.sqlite"
+fi
 sweep_port=$((port + 1))
-http_proxy='http://127.0.0.1:9' https_proxy='http://127.0.0.1:9' "$here/serve.sh" "$sweep_port" "$work/sweep/site" >"$work/sweep/server.log" 2>&1 &
+DB_NAME="${sweep_name:-${DB_NAME:-}}" http_proxy='http://127.0.0.1:9' https_proxy='http://127.0.0.1:9' "$here/serve.sh" "$sweep_port" "$work/sweep/site" >"$work/sweep/server.log" 2>&1 &
 sweep_server=$!
 for _ in $(seq 50); do curl -s -o /dev/null "http://127.0.0.1:$sweep_port/GPL.txt" && break; sleep 0.2; done
-if swept=$(php "$here/address-changes-nothing.php" "http://127.0.0.1:$sweep_port" "test-admin-password" "$work/sweep/site/app" "$work/sweep/site/app/index/test.sqlite" "$work/sweep/site/app/index" 2>&1); then
+if swept=$(php "$here/address-changes-nothing.php" "http://127.0.0.1:$sweep_port" "test-admin-password" "$work/sweep/site/app" "$sweep_db" "$work/sweep/site/app/index" 2>&1); then
   result ok "no page changes anything when asked for by address ($(echo "$swept" | head -n 1))"
 else result other "no page changes anything when asked for by address"; report "$swept"; fi
 # All or nothing: a save that fails halfway leaves the record as it was. SQLite holds any number in any column,
@@ -1225,7 +1242,6 @@ else result other "no page changes anything when asked for by address"; report "
 # in this site's log, not the main one's.
 saved_base=$base
 base="http://127.0.0.1:$sweep_port"
-sweep_db="$work/sweep/site/app/index/test.sqlite"
 sign_in "$work/sweep-admin" admin "test-admin-password"
 php "$here/refuse-date.php" "$sweep_db" on 1777
 curl -s -o "$work/body" -A "$agent" -b "$work/sweep-admin" -c "$work/sweep-admin" --data-urlencode "csrf=$(token "$work/sweep-admin")" --data "action=updateraw&pid=I3" \
@@ -1248,7 +1264,7 @@ else result other "ten failed sign-ins lock the user name"; fi
 sign_in "$work/other" legacy "x-wrong"
 if grep -a -q "Unable to authenticate" "$work/body"; then result ok "another user name is not locked with it"
 else result other "another user name is not locked with it"; fi
-attempts=$(php "$here/failed-sign-ins.php" "$work/site/app/index/test.sqlite" admin)
+attempts=$(php "$here/failed-sign-ins.php" "$db" admin)
 if [ "$attempts" = 11 ]; then result ok "failed sign-ins are recorded, refused ones are not counted"
 else result other "failed sign-ins are recorded, refused ones are not counted (found $attempts, expected 11)"; fi
 
@@ -1275,7 +1291,7 @@ choose_password() {
     --data "action=setpw&token=$1&csrf=$csrf" "$base/login_register.php"
 }
 # The limit on failed attempts for this name was reached earlier in this run; clear the record to sign in again.
-php "$here/failed-sign-ins.php" "$work/site/app/index/test.sqlite" admin --forget > /dev/null
+php "$here/failed-sign-ins.php" "$db" admin --forget > /dev/null
 sign_in "$work/elsewhere" admin "test-admin-password"
 : > "$work/site/mail"
 ask_for_link nobody-by-that-name
@@ -1314,7 +1330,7 @@ if signed_in "$work/new"; then result ok "the new password works"; else result o
 
 # An administrator who cannot get the link by mail sets the password on the server instead.
 sign_in "$work/before-command" admin "a-new-password-1"
-if echo "set-on-the-command-line" | DB_TYPE=sqlite DB_NAME="$work/site/app/index/test.sqlite" "$here/../bin/yooper" set-password admin > /dev/null; then result ok "bin/yooper set-password runs"
+if echo "set-on-the-command-line" | yooper set-password admin > /dev/null; then result ok "bin/yooper set-password runs"
 else result other "bin/yooper set-password runs"; fi
 sign_in "$work/after-command" admin "set-on-the-command-line"
 if signed_in "$work/after-command" && ! signed_in "$work/before-command"; then result ok "the password set on the command line works, and sessions from before it are ended"
@@ -1322,7 +1338,7 @@ else result other "the password set on the command line works, and sessions from
 
 # A user the site cannot send mail to is handed a link instead: the administrator makes it on the server and
 # passes it on. The user chooses the password, and the administrator never knows it.
-handed=$(SITE_URL="$base/" DB_TYPE=sqlite DB_NAME="$work/site/app/index/test.sqlite" "$here/../bin/yooper" password-link member --hours=48 | grep -o "$base/login_register.php?action=resetpw&token=[0-9a-f]\{64\}")
+handed=$(SITE_URL="$base/" yooper password-link member --hours=48 | grep -o "$base/login_register.php?action=resetpw&token=[0-9a-f]\{64\}")
 rm -f "$work/lost"
 curl -s -o "$work/body" -A "$agent" -b "$work/lost" -c "$work/lost" "$handed"
 if [ -n "$handed" ] && grep -a -q 'name="user_password01"' "$work/body"; then result ok "bin/yooper password-link prints a link on the site's own address that offers a new password"
@@ -1337,8 +1353,8 @@ if grep -a -q "This link does not work any more" "$work/body"; then result ok "t
 # An account that no administrator has approved cannot sign in whatever its password, and signing in says only
 # that it failed. Accounts carried over from an older site are often like that. The command says so, the pages
 # behind the link say so, and with --approve the command approves the account as well.
-link_for() { SITE_URL="$base/" DB_TYPE=sqlite DB_NAME="$work/site/app/index/test.sqlite" "$here/../bin/yooper" password-link "$@"; }
-php "$here/unapprove-user.php" "$work/site/app/index/test.sqlite" relative
+link_for() { SITE_URL="$base/" yooper password-link "$@"; }
+php "$here/unapprove-user.php" "$db" relative
 link_for relative > "$work/link-text"
 handed=$(grep -o "$base/login_register.php?action=resetpw&token=[0-9a-f]\{64\}" "$work/link-text")
 if [ -n "$handed" ] && grep -q '! The account of "relative" is not approved yet' "$work/link-text"; then result ok "a link for an account that is not approved comes with a warning"
@@ -1350,7 +1366,7 @@ choose_password "${handed##*=}" "chosen-by-the-relative-1" "chosen-by-the-relati
 if grep -a -q "Your password has been changed" "$work/body" && grep -a -q "has not been approved by an administrator yet" "$work/body"; then result ok "and again once it is chosen"; else result other "and again once it is chosen"; fi
 sign_in "$work/not-approved" relative "chosen-by-the-relative-1"
 if signed_in "$work/not-approved"; then result other "an account that is not approved does not sign in"; else result ok "an account that is not approved does not sign in"; fi
-php "$here/failed-sign-ins.php" "$work/site/app/index/test.sqlite" relative --forget > /dev/null
+php "$here/failed-sign-ins.php" "$db" relative --forget > /dev/null
 link_for relative --approve > "$work/link-text"
 if grep -q "It is now" "$work/link-text" && ! grep -q '^!' "$work/link-text"; then result ok "with --approve the command approves the account"; else result other "with --approve the command approves the account"; fi
 if grep -a -q "cli - bin/yooper - User relative was approved on the command line" "$work/site/app/index/"pgv-*.log && grep -a -q "cli - bin/yooper - A link for choosing a new password was made for user relative" "$work/site/app/index/"pgv-*.log; then result ok "the site's log says who was approved and that a link was made, on the command line"
@@ -1366,8 +1382,7 @@ link_for member > "$work/link-text"
 if grep -q "approved" "$work/link-text"; then result other "a link for an approved account says nothing of approval"; else result ok "a link for an approved account says nothing of approval"; fi
 
 # Moving a PhpGedView site over. The test site is made to look as 4.3.0 would have left it, then upgraded.
-php "$here/make-site-old.php" "$work/site/app/index/test.sqlite" "$work/site/app/index"
-yooper() { DB_TYPE=sqlite DB_NAME="$work/site/app/index/test.sqlite" "$here/../bin/yooper" "$@"; }
+php "$here/make-site-old.php" "$db" "$work/site/app/index"
 yooper upgrade-from-pgv --index="$work/site/app/index" > "$work/upgrade-look" 2>&1
 if grep -q "Nothing has been changed" "$work/upgrade-look" && grep -q "would be carried over" "$work/upgrade-look" && [ -e "$work/site/app/index/pgv_changes.php" ]; then result ok "upgrade-from-pgv first reports, and changes nothing"
 else result other "upgrade-from-pgv first reports, and changes nothing"; fi
@@ -1377,7 +1392,7 @@ else result other "upgrade-from-pgv --apply makes the changes"; fi
 sign_in "$work/moved-old" admin "the-old-password"
 if signed_in "$work/moved-old"; then result other "after the move, the old password does not sign in"; else result ok "after the move, the old password does not sign in"; fi
 echo "set-after-the-move-1" | yooper set-password admin > /dev/null
-php "$here/failed-sign-ins.php" "$work/site/app/index/test.sqlite" admin --forget > /dev/null
+php "$here/failed-sign-ins.php" "$db" admin --forget > /dev/null
 sign_in "$work/moved" admin "set-after-the-move-1"
 if signed_in "$work/moved"; then result ok "after the move, the administrator signs in with a password set on the server"
 else result other "after the move, the administrator signs in with a password set on the server"; fi
@@ -1387,7 +1402,7 @@ else result other "after the move, the pending edit from the old site is there t
 # The upgrade leaves the old site's pending edits in a data file; the site takes them into its database the first
 # time an editor loads a page, and does so once.
 curl -s -o "$work/body" -A "$agent" -b "$work/moved" -c "$work/moved" "$base/edit_changes.php"
-if [ "$(php "$here/pending-changes.php" "$work/site/app/index/test.sqlite" I3)" = 1 ] && [ ! -e "$work/site/app/index/pgv_changes.json" ] \
+if [ "$(php "$here/pending-changes.php" "$db" I3)" = 1 ] && [ ! -e "$work/site/app/index/pgv_changes.json" ] \
   && [ -s "$work/site/app/index/pgv_changes.json.carried-over" ]; then result ok "and it is in the database once, with the file it came in put aside"
 else result other "and it is in the database once, with the file it came in put aside"; fi
 check moved "individual.php?pid=I1"
@@ -1400,7 +1415,7 @@ rm "$work/site/app/index/sample.ged_conf.php"
 expect visitor "index.php" has "carried over from the old site"
 # A settings file with anything in it but settings is not run and not used. Until an administrator saves the
 # tree's settings, it has the program's defaults with everything behind a sign-in.
-old_settings() { php "$here/old-settings-file.php" "$work/site/app/index/test.sqlite" "$work/site/app/index" "$1"; }
+old_settings() { php "$here/old-settings-file.php" "$db" "$work/site/app/index" "$1"; }
 { grep -v '^?>' "$here/../app/config_gedcom.php"; echo "file_put_contents(__DIR__ . '/settings-ran', 'x');"; } > "$work/hostile_conf.php"
 old_settings "$work/hostile_conf.php"
 yooper upgrade-from-pgv --index="$work/site/app/index" > "$work/upgrade-look" 2>&1
@@ -1421,7 +1436,7 @@ if [ "$went" = "200 $base/indilist.php" ]; then result ok "without that file the
 # here was written by the old settings page: names of the living for members only, one living person shown to
 # all, one dead person to administrators only.
 index="$work/site/app/index"
-old_privacy() { php "$here/old-privacy-file.php" "$index/test.sqlite" "$index" "$1"; }
+old_privacy() { php "$here/old-privacy-file.php" "$db" "$index" "$1"; }
 old_privacy "$here/fixtures/customised_priv.php.txt"
 yooper upgrade-from-pgv --index="$index" > "$work/upgrade-look" 2>&1
 if grep -q "sample.ged_priv.php: privacy settings only" "$work/upgrade-look"; then result ok "upgrade-from-pgv takes the old privacy file for what it is"
@@ -1466,10 +1481,10 @@ else result other "the form with the token deletes it"; fi
 # A site that has not been told its own address mails no password link: the only address it could put in one is
 # the one the request names. A second site, started without SITE_URL, shows that.
 kill $server 2>/dev/null
-SITE_URL='' "$here/serve.sh" "$port" "$work/unnamed" >"$work/unnamed.log" 2>&1 &
+DB_NAME="${unnamed_name:-${DB_NAME:-}}" SITE_URL='' "$here/serve.sh" "$port" "$work/unnamed" >"$work/unnamed.log" 2>&1 &
 server=$!
 for _ in $(seq 50); do curl -s -o /dev/null "$base/GPL.txt" && break; sleep 0.2; done
-if php "$here/provision.php" "$base" "$work/unnamed/app" > /dev/null 2>&1; then
+if DB_NAME="${unnamed_name:-${DB_NAME:-}}" php "$here/provision.php" "$base" "$work/unnamed/app" > /dev/null 2>&1; then
   rm -f "$work/lost"
   csrf=$(token "$work/lost")
   curl -s -o "$work/body" -A "$agent" -b "$work/lost" -c "$work/lost" --data "user_name=admin&action=requestpw&csrf=$csrf" "$base/login_register.php"

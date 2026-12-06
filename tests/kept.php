@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Usage: php kept.php <sqlite-file> <what> [<value>]
+// Usage: php kept.php <database> <what> [<value>]
 // Prints one fact about what the test site's database keeps, for the checks of who may change what:
 //   news [<owner>]      how many news items there are, or how many are kept under that user's or tree's name
 //   news-id <title>     the number of the news item with that title, or nothing
@@ -22,11 +22,13 @@ declare(strict_types=1);
 //   tree-title          the title of the first tree
 //   addresses           how many addresses are banned or listed as search engines
 
+require __DIR__ . '/database.php';
+
 if ($argc < 3 || $argc > 4) {
-    fwrite(STDERR, "usage: php kept.php <sqlite-file> <what> [<value>]\n");
+    fwrite(STDERR, "usage: php kept.php <database> <what> [<value>]\n");
     exit(1);
 }
-$database = new PDO('sqlite:' . $argv[1], null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+$database = testDatabase($argv[1]);
 $value = $argv[3] ?? null;
 $queries = [
     'news' => $value === null ? 'SELECT COUNT(*) FROM pgv_news' : 'SELECT COUNT(*) FROM pgv_news WHERE n_username = ?',

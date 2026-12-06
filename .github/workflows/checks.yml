@@ -69,6 +69,50 @@ jobs:
       - run: composer install --no-dev --no-interaction --no-progress
       - run: tests/smoke.sh
 
+  # The same smoke test with the sites on MariaDB in its default, strict sql_mode, as the real sites run. The
+  # second and third test sites each need a database of their own beside the first. A throw-away server with
+  # made-up data only, so its passwords are no secret.
+  smoke-mariadb:
+    runs-on: ubuntu-24.04
+    services:
+      mariadb:
+        image: mariadb:11.4@sha256:221c31c85c2243416cd7067326bc803694243bcf1d1edd3e655bee3e3124a476
+        env:
+          MARIADB_DATABASE: smoke
+          MARIADB_USER: smoke
+          MARIADB_PASSWORD: for-this-job-only
+          MARIADB_ROOT_PASSWORD: root-for-this-job-only
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      SMOKE_DB: mariadb
+      DB_HOST: 127.0.0.1
+      DB_PORT: '3306'
+      DB_NAME: smoke
+      DB_USER: smoke
+      DB_PASSWORD: for-this-job-only
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_sqlite, pdo_mysql, gd, mbstring, zip, dom, curl
+          tools: composer:v2
+          coverage: none
+      - run: composer install --no-dev --no-interaction --no-progress
+      - name: Databases for the second and third test sites
+        run: |
+          for name in smoke_sweep smoke_unnamed; do
+            MYSQL_PWD=root-for-this-job-only mysql -h 127.0.0.1 -P 3306 -u root \
+              -e "CREATE DATABASE $name; GRANT ALL ON $name.* TO 'smoke'@'%';"
+          done
+      - run: tests/smoke.sh
+
   # PhpGedView 4.3.0 as released, on PHP 5.6, loaded with the sample tree; then that site moved to this program.
   reference:
     runs-on: ubuntu-24.04

@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
-// Usage: php approve-user.php <address of the site> <administrator password> <sqlite-file> <user-name>
+// Usage: php approve-user.php <address of the site> <administrator password> <database> <user-name>
 // Marks the user of the test site as not yet approved, then approves them the way an administrator does: on the
 // user's page in user administration. Prints the page the site answers with, which is where PhpGedView showed an
 // error; the site also sends the user a message to say so.
+
+require __DIR__ . '/database.php';
 
 require __DIR__ . '/browser.php';
 
@@ -16,10 +18,10 @@ function fail(string $message): never
 }
 
 if ($argc !== 5) {
-    fail('usage: php approve-user.php <address of the site> <administrator password> <sqlite-file> <user-name>');
+    fail('usage: php approve-user.php <address of the site> <administrator password> <database> <user-name>');
 }
 $base = rtrim($argv[1], '/') . '/';
-$database = new PDO('sqlite:' . $argv[3], null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+$database = testDatabase($argv[3]);
 $unapprove = $database->prepare(
     "UPDATE pgv_user_setting SET setting_value = 'no' WHERE setting_name = 'verified_by_admin'"
     . ' AND user_id = (SELECT user_id FROM pgv_user WHERE user_name = ?)',

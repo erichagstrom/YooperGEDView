@@ -2,17 +2,19 @@
 
 declare(strict_types=1);
 
-// Usage: php make-site-old.php <sqlite-file> <index-folder>
+// Usage: php make-site-old.php <database> <index-folder>
 // Makes the test site look as PhpGedView 4.3.0 would have left it, for trying "bin/yooper upgrade-from-pgv":
 // every password stored as MD5-crypt (of "the-old-password"), every user set to German, the pending edits
 // written as the PHP file PhpGedView kept them in, and the tree's settings in the PHP file it kept those in:
 // the settings the program ships, with a word added to the title of every page to tell them by.
 
+require __DIR__ . '/database.php';
+
 if ($argc !== 3 || !is_dir($argv[2])) {
-    fwrite(STDERR, "usage: php make-site-old.php <sqlite-file> <index-folder>\n");
+    fwrite(STDERR, "usage: php make-site-old.php <database> <index-folder>\n");
     exit(1);
 }
-$database = new PDO('sqlite:' . $argv[1], null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+$database = testDatabase($argv[1]);
 $database->prepare('UPDATE pgv_user SET password = ?')->execute([crypt('the-old-password', '$1$padpadpa$')]);
 $database->exec("UPDATE pgv_user_setting SET setting_value = 'german' WHERE setting_name = 'language'");
 $database->exec("UPDATE pgv_site_setting SET site_setting_value = '14' WHERE site_setting_name = 'PGV_SCHEMA_VERSION'");

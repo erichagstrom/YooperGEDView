@@ -10,13 +10,17 @@ use JsonException;
  * Codes to keep on paper, for the second step of signing in when the phone with the authenticator app is lost
  * or broken. A user is given ten when turning two-step sign-in on; each is ten digits and is good once.
  *
- * The site keeps only a SHA-256 hash of each. The codes are random, so the hash cannot be guessed back the way
- * a password's can, and a wrong one counts as a failed sign-in like any other.
+ * The site keeps only the first 20 hex digits of a SHA-256 hash of each. The codes are random, so the hash
+ * cannot be guessed back the way a password's can, and a wrong one counts as a failed sign-in like any other.
+ * A code holds about 33 bits of chance, so 80 bits of its hash give away nothing the whole hash would not, and
+ * ten of them fit the 255 characters of a user's setting. Codes kept with the whole hash, as they were at first,
+ * are still good.
  */
 final readonly class RecoveryCodes
 {
     private const int COUNT = 10;
     private const int DIGITS = 10;
+    private const int KEPT_HEX = 20;
 
     /**
      * New codes, as the user is shown them: two groups of five digits.
@@ -47,7 +51,7 @@ final readonly class RecoveryCodes
      */
     public function toKeep(array $codes): string
     {
-        return json_encode(array_map($this->hash(...), $codes), JSON_THROW_ON_ERROR);
+        return json_encode(array_map(fn(string $code): string => substr($this->hash($code), 0, self::KEPT_HEX), $codes), JSON_THROW_ON_ERROR);
     }
 
     /**
@@ -73,7 +77,7 @@ final readonly class RecoveryCodes
         $rest = [];
         // Every kept code is compared, so that the time taken does not say which one matched.
         foreach ($this->hashes($kept) as $hash) {
-            if (hash_equals($hash, $typedHash) && !$found) {
+            if (hash_equals($hash, substr($typedHash, 0, strlen($hash))) && !$found) {
                 $found = true;
             } else {
                 $rest[] = $hash;
@@ -102,6 +106,6 @@ final readonly class RecoveryCodes
             return [];
         }
 
-        return array_values(array_filter($hashes, static fn(mixed $hash): bool => is_string($hash) && preg_match('/^[0-9a-f]{64}$/', $hash) === 1));
+        return array_values(array_filter($hashes, static fn(mixed $hash): bool => is_string($hash) && preg_match('/^[0-9a-f]{' . self::KEPT_HEX . '}(?:[0-9a-f]{44})?$/', $hash) === 1));
     }
 }

@@ -2,15 +2,17 @@
 
 declare(strict_types=1);
 
-// Usage: php tree-setting.php <sqlite-file> <NAME> <value>
+// Usage: php tree-setting.php <database> <NAME> <value>
 // Changes one setting of the test site's tree where the program keeps them, in the database. "true" and "false"
 // are on and off; anything else is a text. For checks that need a tree set up another way than the test site is.
 
+require __DIR__ . '/database.php';
+
 if ($argc !== 4) {
-    fwrite(STDERR, "usage: php tree-setting.php <sqlite-file> <NAME> <value>\n");
+    fwrite(STDERR, "usage: php tree-setting.php <database> <NAME> <value>\n");
     exit(1);
 }
-$database = new PDO('sqlite:' . $argv[1], null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+$database = testDatabase($argv[1]);
 $tree = $database->query('SELECT gedcom_id FROM pgv_gedcom ORDER BY gedcom_id')->fetchColumn();
 $find = $database->prepare('SELECT settings FROM pgv_tree_settings WHERE gedcom_id = ?');
 $find->execute([$tree]);

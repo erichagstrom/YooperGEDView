@@ -2,15 +2,17 @@
 
 declare(strict_types=1);
 
-// Usage: php privacy-rule.php <sqlite-file> <record id> <level: -1 to 2, or --none>
+// Usage: php privacy-rule.php <database> <record id> <level: -1 to 2, or --none>
 // Sets, or takes away, the privacy rule for one record of the test site's tree, where the program keeps the
 // tree's privacy settings: in the database. Level 0 is "administrators only", 2 is "everyone".
 
+require __DIR__ . '/database.php';
+
 if ($argc !== 4 || ($argv[3] !== '--none' && preg_match('/^(-1|[012])$/', $argv[3]) !== 1)) {
-    fwrite(STDERR, "usage: php privacy-rule.php <sqlite-file> <record id> <level: -1 to 2, or --none>\n");
+    fwrite(STDERR, "usage: php privacy-rule.php <database> <record id> <level: -1 to 2, or --none>\n");
     exit(1);
 }
-$database = new PDO('sqlite:' . $argv[1], null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+$database = testDatabase($argv[1]);
 $tree = $database->query('SELECT gedcom_id FROM pgv_gedcom ORDER BY gedcom_id')->fetchColumn();
 $find = $database->prepare('SELECT settings FROM pgv_privacy_settings WHERE gedcom_id = ?');
 $find->execute([$tree]);

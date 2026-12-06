@@ -1564,12 +1564,35 @@ why, and what the alternative was.
      - What this cost: a claim in the changelog and to the owner that was true only of the test database.
        The briefs now say to show a check failing and passing on the database the sites run on.
 
+175. **The smoke test runs on MariaDB too, and what it found.** `SMOKE_DB=mariadb tests/smoke.sh` runs every
+     check with the three test sites on MariaDB; the CI job `smoke-mariadb` does it on MariaDB 11.4 in its default,
+     strict `sql_mode`, beside the SQLite job. The helpers open "the test site's database" through
+     `tests/database.php`, and `tests/sql.php` runs the statements `smoke.sh` used to run inline. No check means
+     something on one database only.
+     - *Found and fixed: two-step sign-in could not be turned on on MariaDB.* The ten recovery codes were kept as
+       whole SHA-256 hashes, about 670 characters, in a user setting of 255; strict mode refused it and the page
+       ended in a PHP error, after the key had been saved. They are kept now as the first 20 hex digits of each
+       hash (231 characters). A code has about 33 bits of chance, so 80 bits of its hash give away nothing the
+       whole hash would not. Codes kept whole, as on an SQLite site, are still good.
+     - *Found and fixed: a save that fails halfway was not undone on MariaDB* (decision 174). The check failed
+       there before the change ("person rows: 0, names: 0") and passes after. New tables are made InnoDB
+       (`$DB_ENGINE` in `class_pgv_db.php`, one line, the first half of the second step of "Next"). Tables a site
+       already has stay MyISAM until that step converts them, so on the live sites a save is still not all or
+       nothing.
+     - The test databases are given utf8mb4 as their default, which every site has once `upgrade-from-pgv` has
+       run. Left at a server's latin1 default, a list page failed on a letter outside latin1 (see "Found on the
+       way").
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.
 - An add-on's language file that refers to other `GLOBALS` names in its texts will find them not replaced.
 
 ### Found on the way, not changed
+- A site made new on a MariaDB server whose default character set is latin1 gets latin1 tables, and the list of
+  people for a letter ends in a PHP error ("Illegal mix of collations") when the letter has forms outside latin1
+  (N and Ń). `upgrade-from-pgv` converts the tables and the error goes. Moved sites are converted that way;
+  nothing is changed for a new one yet (decision 175).
 - Asked for with parameters no link of the program writes, some inherited pages end in a PHP error instead of a
   message: `edit_interface.php` (an action without its record, a module that is not installed),
   `clippings.php` (a record that is not there), `find.php`, `reportengine.php` (no report named) and

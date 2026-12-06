@@ -131,7 +131,7 @@ class PGV_DB {
 			self::$RANDOM       ='RAND()';
 			self::$TEXT_TYPE    ='TEXT';
 			self::$LONGTEXT_TYPE='LONGTEXT';
-			self::$DB_ENGINE    ='ENGINE=MyISAM'; /* this should be made configurable, similar to the UTF-8 option */
+			self::$DB_ENGINE    ='ENGINE=InnoDB'; // New tables keep transactions; tables made before stay as they are.
 			// Text always goes to and from the database as UTF-8, whatever the server's own default is.
 			self::$pdo->exec("SET NAMES 'utf8mb4'");
 			if ($DB_UTF8_COLLATION) {

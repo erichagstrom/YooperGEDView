@@ -24,11 +24,12 @@ Phase 5.
 Each line is one pull request or a short run of them. **`docs/NEXT.md` holds a work brief for each**: why,
 what is there already, what to do, when it is done, and the traps. Do them in order.
 
-1. [ ] **The smoke test runs on MariaDB as well as SQLite**, in CI, so that what MariaDB refuses fails a test
+1. [x] **The smoke test runs on MariaDB as well as SQLite**, in CI, so that what MariaDB refuses fails a test
    before it fails a save on a site.
 2. [ ] **The tables keep transactions.** On MariaDB the program makes its tables as MyISAM, which ignores
    transactions, so the "all or nothing" of decision 173 does not hold on a site yet (decision 174). New
-   tables are InnoDB and existing ones are converted.
+   tables are InnoDB and existing ones are converted. *New tables are InnoDB since decision 175; the
+   conversion is left.*
 3. [ ] **Every value a form can send fits its column**: kept in the record and cut or left out of the index,
    or refused on the form with a message; never an error halfway through a save.
 4. [ ] **Every save is all or nothing**, not only a single record's: accepting edits, deleting a record with
@@ -176,7 +177,7 @@ All of it uses made-up data (`tests/fixtures/`), so it can live in this public r
 | Unit tests (`composer test`) | PHPUnit tests of the new code in `src/` | In CI, blocking |
 | Local server (`tests/serve.sh`) | The program on PHP 8.3 with SQLite; no Docker or database server needed | Works |
 | Container image | Builds, starts with MariaDB, creates its tables, sets up an administrator, limits sign-ins, mails a password link | In CI, blocking |
-| Smoke test (`tests/smoke.sh`) | About 610 checks on a freshly set-up site: every listed page and report as visitor and administrator with no PHP error, every form carrying its token, the sign-in, session and forged-request rules, who may change what, uploads, exports, saves that fail halfway | In CI, blocking. **SQLite only** until item 1 of "Next" |
+| Smoke test (`tests/smoke.sh`) | About 610 checks on a freshly set-up site: every listed page and report as visitor and administrator with no PHP error, every form carrying its token, the sign-in, session and forged-request rules, who may change what, uploads, exports, saves that fail halfway | In CI, blocking, on SQLite and on MariaDB (`SMOKE_DB=mariadb`, job `smoke-mariadb`) |
 | Address sweep (`tests/address-changes-nothing.php`) | Every page asked by address with every action its code names, as administrator; the database and the files must be as they were | In CI, blocking, inside the smoke test |
 | Reference site and page comparison | The untouched 4.3.0 on PHP 5.6 and MariaDB, loaded with the sample tree; the same pages asked of both, every difference explained | In CI, blocking. Still to add: more pages and more shapes of data |
 | Privacy tests | What every person and family shows to a visitor, a member, a member limited to close relatives and the administrator, under six sets of privacy settings, written down in `tests/fixtures/privacy.txt` and held against 4.3.0 | In CI, blocking. Still to add: `RESN`, rules for one fact, people on the border of being taken for dead |
