@@ -62,4 +62,36 @@ final class CrossSiteRequestPolicyTest extends TestCase
     {
         self::assertFalse((new CrossSiteRequestPolicy())->isCrossSite($secFetchSite, $referer, $host));
     }
+
+    public function testAHeldUpRequestIsDescribedInTheBrowsersWordsWithoutAnAddress(): void
+    {
+        $policy = new CrossSiteRequestPolicy();
+
+        self::assertSame(
+            "Sec-Fetch-Site=cross-site, Sec-Fetch-Mode=navigate, Sec-Fetch-Dest=document, Sec-Fetch-User=?1, Referer=another site's",
+            $policy->describe(
+                ['Site' => 'Cross-Site', 'Mode' => 'navigate', 'Dest' => 'document', 'User' => '?1'],
+                'https://mail.example.com/inbox?message=17',
+                self::HOST,
+            ),
+        );
+        self::assertSame(
+            "Sec-Fetch-Site=same-site, Sec-Fetch-Mode=not sent, Sec-Fetch-Dest=not sent, Sec-Fetch-User=not sent, Referer=this site's",
+            $policy->describe(['Site' => 'same-site'], 'https://tree.example.org/individual.php?pid=I1', self::HOST),
+        );
+    }
+
+    public function testWhatIsNotABrowsersWordIsNotWrittenDown(): void
+    {
+        $said = (new CrossSiteRequestPolicy())->describe(
+            ['Site' => "cross-site\n01.01.2000 - forged line", 'Mode' => str_repeat('a', 21), 'Dest' => '<script>'],
+            '',
+            self::HOST,
+        );
+
+        self::assertSame(
+            'Sec-Fetch-Site=unusual, Sec-Fetch-Mode=unusual, Sec-Fetch-Dest=unusual, Sec-Fetch-User=not sent, Referer=not sent',
+            $said,
+        );
+    }
 }

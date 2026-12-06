@@ -1349,6 +1349,15 @@ why, and what the alternative was.
      - For a site that ran before this: the ids in its old logs die when their sessions end, at sign-out or
        when the session runs out. Signing out once after the update ends the current one.
 
+163. **The "another site" notice says why in the site's log.** The owner met the notice of decision 38 on
+     their own site after saving an edit, with nothing from another site involved, and the web server's log
+     could not say what the browser had sent. The notice now writes one line to the site's own log: the
+     page's name and the browser's Sec-Fetch-Site, -Mode, -Dest and -User headers, and whether the Referer
+     was this site's, another's or not sent. No address is written, neither the one asked for nor the one
+     come from, and a header that is not a browser's short word is written as "unusual".
+     - Nothing about when the notice is shown is changed: the cause is not yet known, and a guess would
+       open what the notice guards. The next time it appears, the log line decides.
+
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
   the media firewall is switched on for the tree. The container image does not run PHP in that folder; another

@@ -11,6 +11,8 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
   closed or shows something else.
 - **Security**: the id of the signed-in session is no longer written into every page and into the address
   of the windows a page opens, from where it reached the web server's log. Sign out once after updating.
+- When the "another site has sent you to this address" notice is shown, the site's log says what the
+  browser sent, so that a notice nobody expected can be explained.
 
 ## 5.0.0-alpha.1 "Personal Home Peninsula" (2026-12-06)
 

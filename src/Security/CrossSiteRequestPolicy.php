@@ -33,6 +33,36 @@ final class CrossSiteRequestPolicy
     }
 
     /**
+     * What the browser said about a request that was held up, for the site's log: enough to tell why, and
+     * nothing of the address asked for or the one come from.
+     *
+     * @param array<string, string> $fetch the Sec-Fetch-Site, -Mode, -Dest and -User headers by those names, '' when not sent
+     */
+    public function describe(array $fetch, string $referer, string $ownHost): string
+    {
+        $said = [];
+        foreach (['Site', 'Mode', 'Dest', 'User'] as $name) {
+            $value = $fetch[$name] ?? '';
+            $said[] = 'Sec-Fetch-' . $name . '=' . ($value === '' ? 'not sent' : $this->word($value));
+        }
+        if ($referer === '') {
+            $said[] = 'Referer=not sent';
+        } else {
+            $said[] = 'Referer=' . ($this->hostOf($referer) === strtolower($ownHost) ? "this site's" : "another site's");
+        }
+
+        return implode(', ', $said);
+    }
+
+    /**
+     * A header's value as it may be written to a log: what a browser sends there, cut short, or "unusual".
+     */
+    private function word(string $value): string
+    {
+        return preg_match('/^[A-Za-z0-9?-]{1,20}$/', $value) === 1 ? strtolower($value) : 'unusual';
+    }
+
+    /**
      * The host, and port if given, of an address; '' when it has none.
      */
     private function hostOf(string $url): string

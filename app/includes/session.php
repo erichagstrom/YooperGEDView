@@ -405,6 +405,17 @@ if (!empty($_SESSION['pgv_user']) && !empty($_SERVER['QUERY_STRING']) && isset($
 	)) {
 		// Only an address on this site may be offered: one "/" at the start, never two
 		$continue_url = preg_match('~^/(?![/\\\\])~', $_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : PGV_SCRIPT_PATH;
+		// Why, for whoever looks into a notice nobody expected (decision 163): the browser's words, no address
+		AddToLog('The "another site" notice was shown for '.PGV_SCRIPT_NAME.': '.$cross_site_policy->describe(
+			array(
+				'Site'=>isset($_SERVER['HTTP_SEC_FETCH_SITE']) ? (string)$_SERVER['HTTP_SEC_FETCH_SITE'] : '',
+				'Mode'=>isset($_SERVER['HTTP_SEC_FETCH_MODE']) ? (string)$_SERVER['HTTP_SEC_FETCH_MODE'] : '',
+				'Dest'=>isset($_SERVER['HTTP_SEC_FETCH_DEST']) ? (string)$_SERVER['HTTP_SEC_FETCH_DEST'] : '',
+				'User'=>isset($_SERVER['HTTP_SEC_FETCH_USER']) ? (string)$_SERVER['HTTP_SEC_FETCH_USER'] : '',
+			),
+			isset($_SERVER['HTTP_REFERER']) ? (string)$_SERVER['HTTP_REFERER'] : '',
+			(string)$_SERVER['HTTP_HOST']
+		));
 		session_write_close();
 		header('Content-Type: text/html; charset=UTF-8');
 		header('Cache-Control: no-store');

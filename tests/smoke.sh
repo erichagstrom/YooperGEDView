@@ -970,6 +970,10 @@ from_elsewhere() { curl -s -g -A "$agent" -b "$1" -c "$1" -H "$2" -o "$work/body
 from_elsewhere "$work/csrf-a" "Sec-Fetch-Site: cross-site" "index.php?logout=1"
 if grep -a -q "another site has sent you" "$work/body" && signed_in "$work/csrf-a"; then result ok "a sign-out link on another site does nothing until confirmed"
 else result other "a sign-out link on another site does nothing until confirmed"; fi
+# The site's own log says why, in the browser's words and without the address, for a notice nobody expected.
+if cat "$work"/site/app/index/pgv-*.log | grep -a -q 'The "another site" notice was shown for index.php: Sec-Fetch-Site=cross-site, .*Referer=not sent'; then
+  result ok "the log says what the browser sent when the notice was shown"
+else result other "the log says what the browser sent when the notice was shown"; fi
 from_elsewhere "$work/csrf-a" "Referer: https://elsewhere.example/page" "individual.php?pid=I1"
 if grep -a -q 'href="/individual.php?pid=I1">continue' "$work/body"; then result ok "an older browser's Referer header is used the same way"
 else result other "an older browser's Referer header is used the same way"; fi
