@@ -1407,6 +1407,12 @@ if [ "$(php "$here/pending-changes.php" "$db" I3)" = 1 ] && [ ! -e "$work/site/a
 else result other "and it is in the database once, with the file it came in put aside"; fi
 check moved "individual.php?pid=I1"
 check moved "index.php"
+# PhpGedView's tables were MyISAM, which keeps no transactions; the first page after the move makes them InnoDB.
+# SQLite has no engine per table, so there the check has nothing to look at and says so.
+engines=$(php "$here/kept.php" "$db" not-innodb)
+if [ "$engines" = 0 ]; then result ok "after the move, every table of the site is InnoDB"
+elif [ "$engines" = sqlite ]; then result ok "after the move, every table of the site is InnoDB (on SQLite there are no engines to look at)"
+else result other "after the move, every table of the site is InnoDB ($engines are not)"; fi
 
 # The tree's settings were a PHP file that PhpGedView wrote and ran. The one the old site left is read as text
 # the first time the tree's settings are wanted, and they are kept in the database from then on.

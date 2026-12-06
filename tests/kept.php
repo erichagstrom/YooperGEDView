@@ -21,6 +21,8 @@ declare(strict_types=1);
 //   trees               how many trees there are
 //   tree-title          the title of the first tree
 //   addresses           how many addresses are banned or listed as search engines
+//   not-innodb          on MariaDB, how many of the site's tables are not InnoDB; on SQLite, which has no engine
+//                       per table, "sqlite"
 
 require __DIR__ . '/database.php';
 
@@ -49,6 +51,10 @@ $queries = [
     'addresses' => 'SELECT COUNT(*) FROM pgv_ip_address',
     'theme' => "SELECT setting_value FROM pgv_user_setting JOIN pgv_user USING (user_id) WHERE setting_name = 'theme' AND user_name = ?",
 ];
+if ($argv[2] === 'not-innodb') {
+    echo testDatabaseIsMariaDb($database) ? count((new YooperGEDView\Database\TableEngines($database, 'pgv_'))->notInnoDb()) : 'sqlite', "\n";
+    exit(0);
+}
 if (!isset($queries[$argv[2]])) {
     fwrite(STDERR, "unknown: {$argv[2]}\n");
     exit(1);

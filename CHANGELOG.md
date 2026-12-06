@@ -5,6 +5,9 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- **A save that fails halfway is now undone on MariaDB too.** On the first page after this update, the site's
+  database tables are converted from MyISAM, which ignores transactions, to InnoDB (decision 176). Take a whole
+  backup before updating; the first page may take some seconds longer than usual. Nothing else changes.
 - **Saving a person could lose them.** A date typed as one number ("20250612") is too large for the
   database's index of dates on MariaDB; the save stopped halfway, after the person's own row was deleted, and
   their page then said the record could not be found. Such a date is now kept in the record and left out of

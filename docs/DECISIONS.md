@@ -1583,6 +1583,22 @@ why, and what the alternative was.
        run. Left at a server's latin1 default, a list page failed on a letter outside latin1 (see "Found on the
        way").
 
+176. **The tables are InnoDB.** Schema step 22 (`db_schema_21_22.php`) converts every table of the site that is
+     not InnoDB, one `ALTER TABLE … ENGINE=InnoDB` at a time, with `YooperGEDView\Database\TableEngines`. It runs
+     on the first page after the update, like every schema step; on SQLite it does nothing. Since decision 175
+     new tables are made InnoDB already. With this, a save that fails halfway is undone on MariaDB too, which
+     is what decision 173 meant and decision 174 said it did not yet do.
+     - Only tables whose names start with the site's prefix are converted; another program's tables in the
+       same database are left alone. A converted table is not looked at again, so an interrupted first page
+       picks up where it stopped. Not in a transaction: `ALTER TABLE` commits anyway.
+     - Nothing in the inherited schema needs MyISAM: no `FULLTEXT` index, and every `AUTO_INCREMENT` column is
+       a primary key on its own. InnoDB allows longer index keys than MyISAM, so every index that fitted fits.
+     - A moved site gets the same on its first page. The smoke test makes its old site MyISAM, as PhpGedView
+       did, and checks after the move that no table is left otherwise; `tests/reference/moved.sh` checks the
+       same on 4.3.0's own database.
+     - Converting rewrites each table and locks it while it lasts: for a tree of a few thousand people,
+       seconds. The changelog tells the keeper to take a backup first.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.

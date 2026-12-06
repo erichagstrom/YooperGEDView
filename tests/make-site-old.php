@@ -6,7 +6,8 @@ declare(strict_types=1);
 // Makes the test site look as PhpGedView 4.3.0 would have left it, for trying "bin/yooper upgrade-from-pgv":
 // every password stored as MD5-crypt (of "the-old-password"), every user set to German, the pending edits
 // written as the PHP file PhpGedView kept them in, and the tree's settings in the PHP file it kept those in:
-// the settings the program ships, with a word added to the title of every page to tell them by.
+// the settings the program ships, with a word added to the title of every page to tell them by. On MariaDB the
+// tables are made MyISAM, as PhpGedView made them.
 
 require __DIR__ . '/database.php';
 
@@ -18,6 +19,11 @@ $database = testDatabase($argv[1]);
 $database->prepare('UPDATE pgv_user SET password = ?')->execute([crypt('the-old-password', '$1$padpadpa$')]);
 $database->exec("UPDATE pgv_user_setting SET setting_value = 'german' WHERE setting_name = 'language'");
 $database->exec("UPDATE pgv_site_setting SET site_setting_value = '14' WHERE site_setting_name = 'PGV_SCHEMA_VERSION'");
+if (testDatabaseIsMariaDb($database)) {
+    foreach (testDatabaseTables($database) as $table) {
+        $database->exec('ALTER TABLE `' . $table . '` ENGINE=MyISAM');
+    }
+}
 
 $changes = <<<'PHP'
     <?php
