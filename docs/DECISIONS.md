@@ -1324,6 +1324,18 @@ why, and what the alternative was.
        can give no suggestions as it is. Turning the setting off loses nothing; taking the lookups out is
        the owner's decision.
 
+161. **"Close Window" closes the edit window whatever became of the page behind it.** Reported by the
+     owner through the site's reporting button: after adding a fact, the close link did nothing. The link
+     first tells the page the window was opened from to show the change, and only then closes; when that
+     page had been closed, or showed another site's page, the first step failed and the second never ran.
+     On a tablet the edit window is a tab of its own, and the page behind it is easily closed.
+     - `edit_close()` in `edit_interface.php` tries the first step and closes either way.
+     - Tried in a browser with the page behind open, closed and elsewhere: before, the window stayed in
+       the last two; now it closes in all three. The smoke test holds that the page carries the guard; it
+       has no browser to click with.
+     - Not changed: the other windows that paste a value into the page behind them (`openerpasteid`),
+       where there is nothing to do without that page.
+
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
   the media firewall is switched on for the tree. The container image does not run PHP in that folder; another

@@ -769,6 +769,14 @@ expect admin "autocomplete.php?field=PLAC&q=Zzqqx" lacks "ERROR"
 expect admin "autocomplete.php?field=PLAC&q=Zzqqx" lacks "array offset"
 php "$here/save-tree-settings.php" "$base" "test-admin-password" sample.ged NEW_USE_GEONAMES no > /dev/null 2> "$work/tree-errors"
 
+# The window an edit is made in closes on "Close Window" even when the page it was opened from has been
+# closed or shows something else: what it tells that page to do is tried, and the window closes either way.
+# (Tried in a browser for decision 161; here, that the page still carries the guard.)
+expect admin "edit_interface.php?action=add&pid=I1&fact=DEAT" has "window.opener.showchanges();
+		} catch (e) {
+		}
+		window.close();"
+
 # The message page is open to visitors who have not signed in. A visitor may write to the tree's contact and
 # nobody else: not to many users at once, not to a user whose name they guess, and not under a user's name.
 # What the visitor typed comes back in the form as text. PhpGedView did none of this.
