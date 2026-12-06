@@ -127,4 +127,9 @@ return [
         'why' => 'The default news text, which the feed carries, names the program.'],
     ['side' => 'new', 'page' => '~^rss\.php~', 'line' => '~^<!\[CDATA\[The genealogy information on this website is powered by YooperGEDView\. ~',
         'why' => 'The other half of the same: this program\'s name.'],
+    // Place names from an outside service: the setting says what it does, and has a field more (decision 164).
+    ['side' => 'old', 'page' => '~^editconfig_gedcom\.php~', 'line' => '~^(Use Geocode database|Geocode Server API key)$~',
+        'why' => 'PhpGedView\'s names for the two settings of the place-name lookup.'],
+    ['side' => 'new', 'page' => '~^editconfig_gedcom\.php~', 'line' => '~^(Suggest place names from an outside service|GeoNames account name|Google Geocoding API key)$~',
+        'why' => 'The other half of the same: the names say what is asked of whom, and GeoNames is asked under an account name of the owner\'s, which is a field of its own.'],
 ];

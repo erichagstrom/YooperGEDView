@@ -1358,6 +1358,25 @@ why, and what the alternative was.
      - Nothing about when the notice is shown is changed: the cause is not yet known, and a guess would
        open what the notice guards. The next time it appears, the log line decides.
 
+164. **Place names from GeoNames, turned on by each site with an account of its own.** Decided by the
+     owner after decision 160: the lookup is worth having, and each site that wants it enables it with its
+     own key. As inherited it asked GeoNames at an unencrypted address and without an account name, which
+     that service does not answer.
+     - A tree setting more, `GEONAMES_USERNAME`: the owner's account name at geonames.org. "Suggest place
+       names from an outside service" (`USE_GEONAMES`, off on a new tree) still turns the lookup on; with it
+       on and no account name and no Google key, nothing is asked of anyone.
+     - `YooperGEDView\Place\GeoNamesLookup` asks at the service's encrypted address, sends nothing shorter
+       than three letters and no more than a hundred, and reads the answer with decision 160's class. The
+       account name is kept as letters, digits, ".", "_" and "-" only, so nothing typed there can reach the
+       stored settings or the request as anything else.
+     - The Google lookup that PhpGedView already had (a key of the owner's) stays as the second choice, now
+       also only when the setting is on and three letters are typed; before, a key alone turned it on.
+     - The labels and help say what is sent to whom, and that a place field is not for a street address.
+     - Tested without the service: the unit tests hand the class a stand-in for the request and hold what is
+       asked and when nothing is; the smoke test holds the setting and the page with a service that does
+       not answer. Not tested: an answer from the real service, which needs an account; the first site to
+       turn it on does that on its trial.
+
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
   the media firewall is switched on for the tree. The container image does not run PHP in that folder; another
