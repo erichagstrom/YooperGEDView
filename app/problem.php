@@ -125,4 +125,9 @@ if (!$problem_report_sent) {
 	AddToLog('A report of a problem could not be kept or mailed.');
 	exit;
 }
+// Every report is also kept in the bucket, which outlasts the message (decision 165). A bucket that cannot be
+// written to costs the user nothing: the report has been passed on.
+if ((new \YooperGEDView\Feedback\ReportBucket((string)$INDEX_DIRECTORY))->add(time(), (string)PGV_USER_NAME, $problem_report)===null) {
+	AddToLog('A report of a problem was passed on, but could not be added to '.\YooperGEDView\Feedback\ReportBucket::FILE.'.');
+}
 echo 'sent';
