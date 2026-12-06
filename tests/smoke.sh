@@ -1203,6 +1203,40 @@ if grep -a -q "Toivo" "$work/body" && grep -a -q "19180612" "$work/body" && [ "$
   result ok "a date too large for the index of dates is saved, and the person is still there"
 else result other "a date too large for the index of dates is saved, and the person is still there"; fi
 
+# Text longer than a column of the index: a name of 300 letters outside ASCII and one with eighty given names, a
+# place part of 151 letters, a fact of one's own whose tag is longer than 15 with a date, a picture's title of 300
+# and an extension of ten. MariaDB in strict mode refused each and the save ended in a PHP error; SQLite kept
+# them all. The record keeps the text as typed; the index keeps what fits (decision 177).
+long() { printf "%0.s$2" $(seq "$1"); }
+i4_record=$(php "$here/kept.php" "$db" record I4)
+long_name="Ö$(long 299 ö)"
+as csrf-a --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=updateraw&pid=I4" --data-urlencode "newgedrec=0 @I4@ INDI
+1 NAME $long_name /Maki/
+1 NAME $(for i in $(seq 80); do printf 'Gus%s ' "$(long $((i % 7 + 1)) x)"; done)/Maki/
+1 SEX M
+1 BIRT
+2 DATE 2 DEC 1918
+2 PLAC Q$(long 150 a), Michigan
+1 _ABCDEFGHIJKLMNOP yes
+2 DATE 1 JAN 1900
+1 OBJE
+2 FILE picture.abcdefghij
+2 TITL T$(long 299 t)
+1 FAMC @F1@" "$base/edit_interface.php"
+as csrf-a --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=accept&cid=I4_sample.ged" "$base/edit_changes.php"
+no_errors; accepted=$?
+as csrf-a "$base/individual.php?pid=I4&ged=sample.ged"
+if [ "$accepted" = 0 ] && grep -a -q "$long_name" "$work/body" && [ "$(kept names I4)" = 2 ] && [ "$(kept person I4)" = 1 ] \
+  && [ "$(php "$here/kept.php" "$db" record I4 | grep -c "_ABCDEFGHIJKLMNOP")" = 1 ] && [ "$(kept people)" = "$people_before" ] && no_errors; then
+  result ok "a name, a place, a tag and a title longer than their index columns are saved as typed, and the person is indexed"
+else result other "a name, a place, a tag and a title longer than their index columns are saved as typed, and the person is indexed (names: $(kept names I4))"; fi
+as csrf-a "$base/indilist.php?surname=MAKI&ged=sample.ged"
+if grep -a -q "pid=I4" "$work/body" && no_errors; then result ok "and the list of people by surname, which reads the index of names, has the person"
+else result other "and the list of people by surname, which reads the index of names, has the person"; fi
+# The person as they were, for the checks that follow.
+as csrf-a --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=updateraw&pid=I4" --data-urlencode "newgedrec=$i4_record" "$base/edit_interface.php"
+as csrf-a --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=accept&cid=I4_sample.ged" "$base/edit_changes.php"
+
 # Links from other sites. An address asked for changes nothing that is kept, so a signed-in visitor another site
 # sends here is shown the page, with no question first (decision 171; the question was decision 38).
 # from_elsewhere <cookie file> <header> <page>: fetch a page as a browser coming from another site would.

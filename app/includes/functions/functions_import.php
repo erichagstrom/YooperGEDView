@@ -765,7 +765,7 @@ function import_record($gedrec, $ged_id, $update) {
 		} else {
 			$_dbid=null;
 		}
-		$sql_insert_sour->execute(array($xref, $ged_id, $name, $gedrec, $_dbid));
+		$sql_insert_sour->execute(array($xref, $ged_id, \YooperGEDView\Tree\IndexText::cut($name, \YooperGEDView\Tree\IndexText::TITLE), $gedrec, $_dbid));
 		break;
 	case 'OBJE':
 		// OBJE records are imported by update_media function
@@ -839,6 +839,7 @@ function update_places($gid, $ged_id, $gedrec) {
 			$place = trim($place);
 			$place=preg_replace('/\\\"/', "", $place);
 			$place=preg_replace("/[\><]/", "", $place);
+			$place=\YooperGEDView\Tree\IndexText::cut($place, \YooperGEDView\Tree\IndexText::PLACE); // YooperGEDView: what fits the index
 			$key = strtolower($place."_".$level."_".$parent_id);
 			//-- if this place has already been added then we don't need to add it again
 			if (isset($placecache[$key])) {
@@ -903,6 +904,10 @@ function update_dates($xref, $ged_id, $gedrec) {
 			// YooperGEDView: a date the table cannot hold ("20250612" is that year) is not indexed.  It stopped
 			// the save halfway, with the record's own row already deleted.
 			if (!\YooperGEDView\Tree\DateIndexRow::fits((int)$date->date1->y, (int)$date->date1->d, (int)$date->date1->minJD, (int)$date->date1->maxJD) || $date->date2 && !\YooperGEDView\Tree\DateIndexRow::fits((int)$date->date2->y, (int)$date->date2->d, (int)$date->date2->minJD, (int)$date->date2->maxJD)) {
+				continue;
+			}
+			// YooperGEDView: nor is a date of a fact whose tag is too long for its column (a cut tag is another tag).
+			if (!\YooperGEDView\Tree\IndexText::fits($fact, \YooperGEDView\Tree\IndexText::TAG)) {
 				continue;
 			}
 			$sql_insert_date->execute(array($date->date1->d, $date->date1->Format('O'), $date->date1->m, $date->date1->y, (int)$date->date1->minJD, (int)$date->date1->maxJD, $fact, $xref, $ged_id, $date->date1->CALENDAR_ESCAPE()));
@@ -974,6 +979,15 @@ function update_names($xref, $ged_id, $record) {
 
 	if ($record->getType()!='FAM' && $record->getXref()) {
 		foreach ($record->getAllNames() as $n=>$name) {
+			// YooperGEDView: the index gets what fits of each form of the name; a kind of name too long for its column is left out.
+			if (!\YooperGEDView\Tree\IndexText::fits($name['type'], \YooperGEDView\Tree\IndexText::TAG)) {
+				continue;
+			}
+			foreach (array('sort', 'full', 'list', 'fullNN', 'listNN', 'surname', 'surn', 'givn') as $form) {
+				if (isset($name[$form])) {
+					$name[$form]=\YooperGEDView\Tree\IndexText::cut($name[$form], \YooperGEDView\Tree\IndexText::NAME);
+				}
+			}
 			if ($record->getType()=='INDI') {
 				if ($name['givn']=='@P.N.') {
 					$soundex_givn_std=null;
@@ -989,6 +1003,10 @@ function update_names($xref, $ged_id, $record) {
 					$soundex_surn_std="'".soundex_std($name['surname'])."'";
 					$soundex_surn_dm="'".soundex_dm($name['surname'])."'";
 				}
+				$soundex_givn_std=\YooperGEDView\Tree\IndexText::cut($soundex_givn_std, \YooperGEDView\Tree\IndexText::NAME);
+				$soundex_surn_std=\YooperGEDView\Tree\IndexText::cut($soundex_surn_std, \YooperGEDView\Tree\IndexText::NAME);
+				$soundex_givn_dm=\YooperGEDView\Tree\IndexText::cut($soundex_givn_dm, \YooperGEDView\Tree\IndexText::NAME);
+				$soundex_surn_dm=\YooperGEDView\Tree\IndexText::cut($soundex_surn_dm, \YooperGEDView\Tree\IndexText::NAME);
 				$sql_insert_name_indi->execute(array($ged_id, $xref, $n, $name['type'], $name['sort'], $name['fullNN'], $name['listNN'], $name['surname'], $name['surn'], $name['givn'], $soundex_givn_std, $soundex_surn_std, $soundex_givn_dm, $soundex_surn_dm));
 			} else {
 				$sql_insert_name_other->execute(array($ged_id, $xref, $n, $name['type'], $name['sort'], $name['full'], $name['list']));
@@ -1051,7 +1069,7 @@ function insert_media($objrec, $objlevel, $update, $gid, $ged_id, $count) {
 		$new_media = Media::in_obje_list($media);
 		if (!$new_media) {
 			//-- add it to the media database table
-			$sql_insert_media->execute(array(get_next_id('media', 'm_id'), $m_media, $media->ext, $media->title, $media->file, $ged_id, $objrec));
+			$sql_insert_media->execute(array(get_next_id('media', 'm_id'), $m_media, \YooperGEDView\Tree\IndexText::fits((string)$media->ext, \YooperGEDView\Tree\IndexText::EXTENSION) ? $media->ext : null, \YooperGEDView\Tree\IndexText::cut($media->title, \YooperGEDView\Tree\IndexText::TITLE), $media->file, $ged_id, $objrec));
 			$media_count++;
 			//-- if this is not an update then write it to the new gedcom file
 			if (!$update && !empty ($fpnewged)) {
@@ -1137,7 +1155,7 @@ function update_media($gid, $ged_id, $gedrec, $update = false) {
 		//--check if we already have a similar object
 		$new_media = Media::in_obje_list($media);
 		if (!$new_media) {
-			$sql_insert_media->execute(array($m_id, $new_m_media, $media->ext, $media->title, $media->file, $ged_id, $gedrec));
+			$sql_insert_media->execute(array($m_id, $new_m_media, \YooperGEDView\Tree\IndexText::fits((string)$media->ext, \YooperGEDView\Tree\IndexText::EXTENSION) ? $media->ext : null, \YooperGEDView\Tree\IndexText::cut($media->title, \YooperGEDView\Tree\IndexText::TITLE), $media->file, $ged_id, $gedrec));
 			$media_count++;
 		} else {
 			$new_m_media = $new_media;
