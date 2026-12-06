@@ -782,14 +782,22 @@ else result other "and is kept when the tree's GEDCOM file is no longer there: $
 mv "$tree_file.away" "$tree_file"
 check admin "individual.php?pid=I5"
 
-# With "more suggestions for place names" on, a place the tree does not know is asked of an outside service.
-# When that service does not answer, the person typing gets no suggestions. PhpGedView read the missing
-# answer as a list and showed "Trying to access array offset on null" under the field.
+# With "suggest place names from an outside service" on, a place the tree does not know is asked of GeoNames
+# under the account name the tree's owner has given. The test site can reach no other site, so the service
+# does not answer, and the person typing gets no suggestions. PhpGedView read the missing answer as a list
+# and showed "Trying to access array offset on null" under the field. (That nothing is asked without an
+# account name, and what is asked with one, is held by the unit tests: no browser or service is needed.)
 if [ "$(php "$here/save-tree-settings.php" "$base" "test-admin-password" sample.ged NEW_USE_GEONAMES yes 2> "$work/tree-errors")" = "yes" ] && [ ! -s "$work/tree-errors" ]; then
   result ok "the tree is set to ask an outside service for place names"
 else result other "the tree is set to ask an outside service for place names: $(head -c 200 "$work/tree-errors")"; fi
 expect admin "autocomplete.php?field=PLAC&q=Zzqqx" lacks "ERROR"
+if [ "$(php "$here/save-tree-settings.php" "$base" "test-admin-password" sample.ged NEW_GEONAMES_USERNAME 'test owner"; <b>' 2> "$work/tree-errors")" = "testownerb" ] && [ ! -s "$work/tree-errors" ]; then
+  result ok "the account name for place names is kept as letters, digits and the marks a name may hold"
+else result other "the account name for place names is kept as letters, digits and the marks a name may hold: $(head -c 200 "$work/tree-errors")"; fi
+expect admin "autocomplete.php?field=PLAC&q=Zzqqx" lacks "ERROR"
 expect admin "autocomplete.php?field=PLAC&q=Zzqqx" lacks "array offset"
+expect admin "autocomplete.php?field=PLAC&q=Zz" lacks "ERROR"
+php "$here/save-tree-settings.php" "$base" "test-admin-password" sample.ged NEW_GEONAMES_USERNAME "" > /dev/null 2> "$work/tree-errors"
 php "$here/save-tree-settings.php" "$base" "test-admin-password" sample.ged NEW_USE_GEONAMES no > /dev/null 2> "$work/tree-errors"
 
 # The window an edit is made in closes on "Close Window" even when the page it was opened from has been

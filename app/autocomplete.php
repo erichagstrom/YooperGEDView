@@ -498,19 +498,19 @@ function autocomplete_NAME($FILTER) {
 * @return Array of string City, County, State/Province, Country
 */
 function autocomplete_PLAC($FILTER, $OPTION) {
-	global $USE_GEONAMES, $GEOCODE_KEY, $lang_short_cut, $LANGUAGE;
+	global $USE_GEONAMES, $GEONAMES_USERNAME, $GEOCODE_KEY, $lang_short_cut, $LANGUAGE;
 
 	$data=get_autocomplete_PLAC($FILTER);
 
-	//-- no match => perform a geoNames query if enabled
-	if (empty($data) && $USE_GEONAMES) {
-		$url = "http://ws.geonames.org/searchJSON".
-					"?name_startsWith=".urlencode($FILTER).
-					"&lang=".$lang_short_cut[$LANGUAGE].
-					"&fcode=CMTY&fcode=ADM4&fcode=PPL&fcode=PPLA&fcode=PPLC".
-					"&style=full";
-		// try to use curl when file_get_contents not allowed
-		if (function_exists('curl_init')) {
+	// YooperGEDView: places the tree does not know are asked of an outside service only when the tree's
+	// owner has turned that on, and of GeoNames only under the account name the owner has given; nothing
+	// shorter than three letters is sent, and the request is encrypted (decision 164).
+	$ask_outside = $USE_GEONAMES && mb_strlen(trim((string)$FILTER), 'UTF-8')>=\YooperGEDView\Place\GeoNamesLookup::SHORTEST;
+	if (empty($data) && $ask_outside) {
+		$geonames = new \YooperGEDView\Place\GeoNamesLookup((string)$GEONAMES_USERNAME, function (string $url) {
+			if (!function_exists('curl_init')) {
+				return false;
+			}
 			$ch = curl_init();
 			curl_setopt($ch, CURLOPT_URL, $url);
 			curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
@@ -518,15 +518,11 @@ function autocomplete_PLAC($FILTER, $OPTION) {
 			curl_setopt($ch, CURLOPT_TIMEOUT, 5);
 			$json = curl_exec($ch);
 			curl_close($ch);
-		} elseif (ini_get('allow_url_fopen')) {
-			$json = file_get_contents($url);
-		} else {
-			return $data;
-		}
-		// YooperGEDView: the answer is another site's, and may be missing or a refusal (decision 160).
-		$data = \YooperGEDView\Place\GeoNamesPlaces::from($json);
+			return $json;
+		});
+		$data = $geonames->places((string)$FILTER, isset($lang_short_cut[$LANGUAGE]) ? (string)$lang_short_cut[$LANGUAGE] : '');
 	}
-	if (empty($data) && !empty($GEOCODE_KEY)) {
+	if (empty($data) && $ask_outside && !empty($GEOCODE_KEY)) {
 		$iso3166=array(
                         'ABW'=>'AW', 'AFG'=>'AF', 'AGO'=>'AO', 'AIA'=>'AI', 'ALA'=>'AX', 'ALB'=>'AL', 'AND'=>'AD', 'ANT'=>'AN',
                         'ARE'=>'AE', 'ARG'=>'AR', 'ARM'=>'AM', 'ASM'=>'AS', 'ATA'=>'AQ', 'ATF'=>'TF', 'ATG'=>'AG', 'AUS'=>'AU',
@@ -561,7 +557,7 @@ function autocomplete_PLAC($FILTER, $OPTION) {
                         'VUT'=>'VU', 'WLF'=>'WF', 'WLS'=>'GB', 'WSM'=>'WS', 'YEM'=>'YE', 'ZAF'=>'ZA', 'ZMB'=>'ZM', 'ZWE'=>'ZW'
                 );
 		$url = 'https://maps.googleapis.com/maps/api/geocode/json?address='.urlencode($FILTER).
-			'&key='.$GEOCODE_KEY.'&language='.$lang_short_cut[$LANGUAGE];
+			'&key='.urlencode($GEOCODE_KEY).'&language='.$lang_short_cut[$LANGUAGE];
 		if (function_exists('curl_init')) {
 			$ch = curl_init();
 			curl_setopt($ch, CURLOPT_URL, $url);

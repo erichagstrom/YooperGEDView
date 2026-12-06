@@ -204,6 +204,7 @@ $GENERATE_UIDS = false;		//-- automatically generate _UID fields for records tha
 $ADVANCED_NAME_FACTS = "NICK,_HEB,ROMN";
 $ADVANCED_PLAC_FACTS = "";
 $USE_GEONAMES = false; // use geonames.org with autocomplete function
+$GEONAMES_USERNAME = ''; // YooperGEDView: the account name at geonames.org that place names are asked under
 $GEOCODE_KEY = ''; // google geocode api server key
 $SURNAME_TRADITION = "paternal";
 $FULL_SOURCES = true; // Include the quality-of-data and date-of-entry-in-original-source fields

@@ -13,6 +13,9 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
   of the windows a page opens, from where it reached the web server's log. Sign out once after updating.
 - When the "another site has sent you to this address" notice is shown, the site's log says what the
   browser sent, so that a notice nobody expected can be explained.
+- **Place names from GeoNames**: a tree can suggest places it does not know yet, under a free geonames.org
+  account of the site's own (tree settings: "Suggest place names from an outside service" and "GeoNames
+  account name"). Off unless both are set; requests are encrypted, and fewer than three letters are not sent.
 
 ## 5.0.0-alpha.1 "Personal Home Peninsula" (2026-12-06)
 
