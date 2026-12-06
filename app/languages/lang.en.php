@@ -920,11 +920,6 @@ $pgv_lang["two_factor_wrong_off"]		= "The password or the code is not right.  No
 $pgv_lang["two_factor_lost"]			= "If you lose the phone, sign in with one of your paper codes, then turn two-step sign-in off here with another and set it up again.  Without paper codes, an administrator of the site's server can turn it off for your account.";
 $pgv_lang["two_factor_paper"]			= "Write these ten codes down, or print this page, and keep them somewhere safe that is not your phone.  Each one signs you in once in place of a code from the app.  They are not shown again.";
 $pgv_lang["two_factor_paper_left"]		= "Paper codes not yet used: #N#.  For ten new ones, turn two-step sign-in off and set it up again.";
-$pgv_lang["basic_realm"]			= "YooperGEDView Authentication System";
-$pgv_lang["basic_auth_failure"]		= "You must enter a valid login ID and password to access this resource";
-$pgv_lang["basic_auth"]				= "Basic Authentication";
-$pgv_lang["digest_auth"]				= "Digest Authentication"; //not used in code yet
-$pgv_lang["no_auth_needed"]			= "No Authentication";
 $pgv_lang["file_not_exists"]		= "The filename entered does not exist.";
 $pgv_lang["research_assistant"]		= "Research Assistant";
 $pgv_lang["utf8_to_ansi"]			= "Convert from UTF-8 to ANSI (ISO-8859-1)";
@@ -1347,9 +1342,6 @@ $pgv_lang["pls_note11"] 			= "To have your password reset, enter your user name.
 
 $pgv_lang["mail04_line01"]			= "Hello #user_fullname# ...";
 $pgv_lang["mail04_line02"]			= "A new password was requested for your user name.";
-$pgv_lang["mail04_line03"]			= "Recommendation:";
-$pgv_lang["mail04_line04"]			= "Please click on the link below or paste it into your browser, login with the new password, and change it immediately to keep the integrity of your data secure.";
-$pgv_lang["mail04_line05"]			= "After you have logged in, select the «#pgv_lang[editowndata]#» link under the «#pgv_lang[mygedview]#» menu and fill in the password fields to change your password.";
 $pgv_lang["mail04_subject"] 		= "Data request at #SERVER_NAME#";
 $pgv_lang["pw_reset_mail_link"]		= "To choose a new password, open this address within one hour:";
 $pgv_lang["pw_reset_mail_ignore"]	= "If you did not ask for this, do nothing.  Your password has not been changed.";
@@ -1359,7 +1351,6 @@ $pgv_lang["pw_reset_invalid"]		= "This link does not work any more.  It may have
 $pgv_lang["pw_reset_not_approved"]	= "This account has not been approved by an administrator yet.  You can choose a password now, but you will not be able to sign in until it has been approved.  Please ask the site administrator.";
 $pgv_lang["pw_reset_done"]			= "Your password has been changed.";
 
-$pgv_lang["pwreqinfo"]				= "Hello...<br /><br />An email with your new password was sent to the address we have on file for <b>#user[email]#</b>.<br /><br />Please check your email account; you should receive our message soon.<br /><br />Recommendation:<br />You should login to this site with your new password as soon as possible, and you should change your password to maintain your data's security.";
 
 $pgv_lang["myuserdata"] 			= "My Account";
 $pgv_lang["user_theme"] 			= "My Theme";
@@ -1749,7 +1740,6 @@ $pgv_lang["rss_feeds"]				= "RSS Feeds";
 $pgv_lang["no_feed_title"]			= "Feed not available";
 $pgv_lang["no_feed"]				= "There is no RSS feed available for this YooperGEDView site";
 $pgv_lang["feed_login"]				= "If you have an account at this YooperGEDView site, you can <a href=\"#AUTH_URL#\">log in</a> to the server using Basic HTTP Authentication to view private information.";
-$pgv_lang["authenticated_feed"]		= "Authenticated Feed";
 
 //-- ASSOciates RELAtionship
 // After any change in the following list, please check $assokeys in edit_interface.php

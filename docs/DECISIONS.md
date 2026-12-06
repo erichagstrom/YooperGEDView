@@ -1398,14 +1398,23 @@ why, and what the alternative was.
      - Not done: reports made before this are messages only; nothing shows the bucket on a page; the web
        server's own log is not grabbed, since the program cannot read it.
 
+166. **The texts of pages that are gone are gone too.** Left over from Phase 2: the language files still
+     held the words of the pages and features removed since Phase 1.
+     - 167 texts are removed: the web installer and its checks of the server, the copying of users between
+       sites, the language editor, the module administration, the links to remote sites, the page that
+       showed PHP's settings, the download of the settings file, the help for the database settings a form
+       once took, the names of databases no longer supported, the mailed-password texts
+       (`mail04_line03` to `05`, `pwreqinfo`) and those of signing in with the browser's own box.
+     - How they were found: a text whose name stands nowhere in `app/` but where it is given, and whose
+       name is not put together as the program runs. Only texts that belong to something removed were
+       taken; some 570 others that are named nowhere (lists of relationship names, kinds of media, help
+       texts looked up by name) stay, since a name can be built at run time.
+     - The note that uploaded files stay in a folder the web server serves is struck from the list below:
+       decisions 112 and 113 dealt with it.
+
 ### Left for later in Phase 2
-- Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
-  the media firewall is switched on for the tree. The container image does not run PHP in that folder; another
-  web server needs the same setting.
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it.
 - An add-on's language file that refers to other `GLOBALS` names in its texts will find them not replaced.
-- The old language strings for the mailed password (`mail04_line03` to `05`, `pwreqinfo`) are unused.
-- Help texts and language strings for the deleted pages are still in the language files.
 
 ### Found on the way, not changed (for Phase 2)
 - The check for break-in attempts still refuses any address that holds `<`, `>`, `"`, `%`, `{`, `}` or `;` once
