@@ -39,8 +39,10 @@ $from_email=was_sent_REQUEST('from_email') ? sent_REQUEST('from_email') : '';
 $from_name =was_sent_REQUEST('from_name' ) ? sent_REQUEST('from_name' ) : '';
 $to        =was_sent_REQUEST('to'        ) ? sent_REQUEST('to'        ) : '';
 $action    =was_sent_REQUEST('action'    ) ? sent_REQUEST('action'    ) : 'compose';
-// YooperGEDView: a message is deleted only when a form sent it by POST; in an address the action is dropped
-if ($action==='delete' && sent_POST('action')!=='delete') {
+// YooperGEDView: a message is sent or deleted only when a form sent it by POST; in an address the action is
+// dropped.  Sending had two guards of PhpGedView's, a switch in the session that looking at the form sets and
+// the word "message.php" somewhere in the address come from, and neither is the session's token.
+if (in_array($action, array('delete', 'send'), true) && sent_POST('action')!==$action) {
 	$action='compose';
 }
 $from      =was_sent_REQUEST('from'      ) ? sent_REQUEST('from'      ) : '';

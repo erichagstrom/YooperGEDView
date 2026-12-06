@@ -1480,6 +1480,22 @@ why, and what the alternative was.
        site's language as the list is shown (`useradmin.php`). The address does not steer it: there is one
        language.
 
+170. **The editing pages save only what a form sent.** The editing window was done in decision 142; these
+     were left.
+     - `edit_quickupdate.php` saved on an address: a person's name, a new fact, an address, a new spouse,
+       child or parents. Any signed-in user reaches the form for their own record where a tree allows it.
+     - `addmedia.php` made, rewrote and deleted a media object, and renamed its file, from an address.
+     - `message.php` sent a message from an address. PhpGedView's two guards, a switch in the session that
+       looking at the form sets and the word "message.php" somewhere in the address come from, are not the
+       session's token; an administrator's browser could be made to write to every user.
+     - Each now acts only when a form sent by POST names the action, and shows its form otherwise.
+     - `edit_interface.php`: copying a fact to the clipboard joins the actions sent by POST (the link sends
+       the footer's form into the window), and the hook for a module's own editing takes a module's name
+       and nothing else: `mod=../media` made the editing window run the media manager inside itself.
+     - **Search and replace** asked whether the reader may accept changes by looking at the form's field
+       alone, so `search.php?action=replace` with the rest in a form passed for anyone. It asks now
+       wherever the name is put, and replaces only for a form that names it.
+
 ### Left for later in Phase 2
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it.
 - An add-on's language file that refers to other `GLOBALS` names in its texts will find them not replaced.

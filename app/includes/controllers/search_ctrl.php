@@ -144,6 +144,12 @@ class SearchControllerRoot extends BaseController {
 		// Aquire all the variables values from the form
 		$varNames = array ("isPostBack", "action", "topsearch", "srfams", "srindi", "srsour", "srnote", "view", "soundex", "subaction", "nameprt", "tagfilter", "showasso", "resultsPageNum", "resultsPerPage", "totalResults", "totalGeneralResults", "indiResultsPrinted", "famResultsPrinted", "multiTotalResults", "srcResultsPrinted", "multiResultsPerPage", "myindilist", "mysourcelist", "mynotelist", "myfamlist");
 		$this->setPostValues($varNames);
+		// YooperGEDView: search and replace is for those who may accept changes, and is done only for a form
+		// sent by POST that names it.  The check above looked at the form's field alone, so "replace" in the
+		// address, with the rest in a form, passed it for anyone.
+		if ($this->action=='replace' && (!PGV_USER_CAN_ACCEPT || sent_POST('action')!=='replace')) {
+			$this->action='general';
+		}
 
 		if (!$this->isPostBack) {
 			// Enable the default gedcom for search
