@@ -1233,6 +1233,22 @@ else result other "a name, a place, a tag and a title longer than their index co
 as csrf-a "$base/indilist.php?surname=MAKI&ged=sample.ged"
 if grep -a -q "pid=I4" "$work/body" && no_errors; then result ok "and the list of people by surname, which reads the index of names, has the person"
 else result other "and the list of people by surname, which reads the index of names, has the person"; fi
+# What names the record itself or a thing of its own cannot be cut: a cut ID is another record, a cut file name
+# another file. Too long for its column, it is refused on the form, which says what and how long it may be, and
+# nothing is saved (decision 178).
+refused_long() {
+  as csrf-a --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=updateraw&pid=I4" --data-urlencode "newgedrec=$2" "$base/edit_interface.php"
+  if grep -a -q "Nothing was saved. $3" "$work/body" && [ "$(php "$here/pending-changes.php" "$db" I4)" = 0 ] && no_errors; then result ok "$1 is refused with a message, and nothing is saved"
+  else result other "$1 is refused with a message, and nothing is saved"; fi
+}
+refused_long "a record's ID longer than 20" "0 @I4$(long 19 9)@ INDI
+1 NAME Toivo /Maki/" "The record&#039;s ID is 21 characters long; it may be at most 20."
+refused_long "a kind of record longer than 15" "0 @I4@ _ABCDEFGHIJKLMNO
+1 NAME Toivo /Maki/" "The kind of record (&quot;_ABCDEFGHIJKLMNO&quot;) is 16 characters long; it may be at most 15."
+refused_long "a picture's file name longer than 255" "0 @I4@ INDI
+1 NAME Toivo /Maki/
+1 OBJE
+2 FILE $(long 252 f).jpg" "A file name is 256 characters long; it may be at most 255."
 # The person as they were, for the checks that follow.
 as csrf-a --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=updateraw&pid=I4" --data-urlencode "newgedrec=$i4_record" "$base/edit_interface.php"
 as csrf-a --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=accept&cid=I4_sample.ged" "$base/edit_changes.php"

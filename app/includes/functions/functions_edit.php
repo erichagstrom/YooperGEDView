@@ -266,6 +266,13 @@ function check_gedcom($gedrec, $chan=true) {
 		}
 		return false;
 	}
+	// YooperGEDView: a record's ID, its kind or a picture's file too long for its column is refused, with a message.
+	$too_long = (new YooperGEDView\Tree\RecordLimits())->tooLong($gedrec);
+	if ($too_long) {
+		echo '<p class="error">Nothing was saved. ', htmlspecialchars(implode(' ', $too_long), ENT_QUOTES, 'UTF-8'), '</p>';
+		AddToChangeLog('Refused, too long: '.implode(' ', $too_long).' ->'.PGV_USER_NAME.'<-');
+		return false;
+	}
 	$gedrec = trim($gedrec);
 	if ($chan) {
 		$pos1 = strpos($gedrec, "1 CHAN");

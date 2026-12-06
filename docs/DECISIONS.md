@@ -1617,6 +1617,18 @@ why, and what the alternative was.
        (`other.o_type`, 15), and a picture's file (`media.m_file`, 255), which still ends the save in an error
        when longer. After them come the other tables (users, messages, news, blocks).
 
+178. **A record's ID, its kind or a picture's file too long for its column is refused, with a message.** The
+     second part of brief 3. These name the record itself or a thing of its own, so they cannot be cut as an
+     index is (decision 177): a cut ID is another record, a cut file name another file. `check_gedcom()`, which
+     every edit form passes through before an edit is kept, now refuses a record whose ID is longer than 20,
+     whose kind (`0 @X1@ KIND`) is longer than 15, or with any `FILE` line longer than 255. The page says
+     "Nothing was saved." and what is too long and how long it may be; the change log says the same.
+     `YooperGEDView\Tree\RecordLimits` holds the rule.
+     - Before, on MariaDB: the file name ended the accept in a PHP error (`media.m_file`). An ID or a kind too
+       long was kept as a pending edit that could not be accepted.
+     - Not done here: a GEDCOM file imported whole does not pass through `check_gedcom()`; an import is the
+       fourth step of "Next". The other tables (users, messages, news, blocks) are the next part of this one.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.
