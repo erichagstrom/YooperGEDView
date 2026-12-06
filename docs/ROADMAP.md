@@ -26,10 +26,9 @@ what is there already, what to do, when it is done, and the traps. Do them in or
 
 1. [x] **The smoke test runs on MariaDB as well as SQLite**, in CI, so that what MariaDB refuses fails a test
    before it fails a save on a site.
-2. [ ] **The tables keep transactions.** On MariaDB the program makes its tables as MyISAM, which ignores
+2. [x] **The tables keep transactions.** On MariaDB the program makes its tables as MyISAM, which ignores
    transactions, so the "all or nothing" of decision 173 does not hold on a site yet (decision 174). New
-   tables are InnoDB and existing ones are converted. *New tables are InnoDB since decision 175; the
-   conversion is left.*
+   tables are InnoDB and existing ones are converted. Done: decisions 175 and 176.
 3. [ ] **Every value a form can send fits its column**: kept in the record and cut or left out of the index,
    or refused on the form with a message; never an error halfway through a save.
 4. [ ] **Every save is all or nothing**, not only a single record's: accepting edits, deleting a record with

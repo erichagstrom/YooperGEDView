@@ -12,7 +12,7 @@ test checks that it comes out as written.
 | Script | What it does | Needs |
 |---|---|---|
 | `composer test` | PHPUnit tests in `Unit/` for the new code in `src/` | `composer install` |
-| `composer test-mariadb` | PHPUnit tests in `MariaDb/`: what the upgrade does to tables in another character set. They make and drop tables whose names start with `cst_`, and change the database's default character set | an empty MariaDB database of its own, given as `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`; PHP `pdo_mysql` |
+| `composer test-mariadb` | PHPUnit tests in `MariaDb/`: what the upgrade does to tables in another character set, and converting tables to InnoDB. They make and drop tables whose names start with `cst_` or `te`, and change the database's default character set | an empty MariaDB database of its own, given as `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`; PHP `pdo_mysql` |
 | `serve.sh [port]` | Runs the program from a throw-away copy with an SQLite database, on `127.0.0.1` only. Gives the site its settings through the environment, as a real site gets them; what is set when it is started (`SITE_URL`, `SMTP_SECURITY`, the `DB_` variables for MariaDB) is passed on | PHP 8.3 with `pdo_sqlite`, `composer install` |
 | `router.php` | The test server's router: sends every address under `media/` to the program, as the image's web server does (`docker/apache.conf`) | Used by `serve.sh` |
 | `provision.php` | Creates the test administrator with `bin/yooper install`'s code and imports the sample tree through the program's own pages. Uses the SQLite database of `serve.sh`, or the one named by `DB_TYPE` and the other `DB_` variables when those are set | PHP `curl` and `dom` |
