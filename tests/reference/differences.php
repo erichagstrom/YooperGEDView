@@ -114,4 +114,17 @@ return [
         'why' => 'A calendar entry names the program that made it, three times.'],
     ['side' => 'new', 'page' => '~^ical\.php~', 'line' => '~^(PRODID:-//YooperGEDView//5\.0\.0//EN|X-WR-CALNAME:YooperGEDView|CATEGORIES:YooperGEDView Events)$~',
         'why' => 'The other half of the same: this program\'s name and number.'],
+    // The English texts name the program as YooperGEDView (decision 158).
+    ['side' => 'old', 'page' => '~^index\.php~', 'line' => '~^Your MyGedView page allows you .* collaborate with other PhpGedView users\.$~',
+        'why' => 'The welcome text names the program.'],
+    ['side' => 'new', 'page' => '~^index\.php~', 'line' => '~^Your MyGedView page allows you .* collaborate with other YooperGEDView users\.$~',
+        'why' => 'The other half of the same: this program\'s name.'],
+    ['side' => 'old', 'page' => '~^(edituser|useradmin|editconfig_gedcom)\.php~', 'line' => '~^PhpGedView (internal messaging|reply address|will use its default actions\.)$~',
+        'why' => 'The choices of how messages are sent, and the tree settings, name the program.'],
+    ['side' => 'new', 'page' => '~^(edituser|useradmin|editconfig_gedcom)\.php~', 'line' => '~^YooperGEDView (internal messaging|reply address|will use its default actions\.)$~',
+        'why' => 'The other half of the same: this program\'s name.'],
+    ['side' => 'old', 'page' => '~^rss\.php~', 'line' => '~^<!\[CDATA\[The genealogy information on this website is powered by PhpGedView\. ~',
+        'why' => 'The default news text, which the feed carries, names the program.'],
+    ['side' => 'new', 'page' => '~^rss\.php~', 'line' => '~^<!\[CDATA\[The genealogy information on this website is powered by YooperGEDView\. ~',
+        'why' => 'The other half of the same: this program\'s name.'],
 ];
