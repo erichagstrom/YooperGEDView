@@ -7,6 +7,8 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 - With "Use Geocode database" on, typing a place the tree does not know no longer shows an error under the
   field when the outside service does not answer.
+- "Close Window" closes the window an edit was made in even when the page it was opened from has been
+  closed or shows something else.
 
 ## 5.0.0-alpha.1 "Personal Home Peninsula" (2026-12-06)
 

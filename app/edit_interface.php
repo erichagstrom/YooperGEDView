@@ -195,11 +195,16 @@ echo PGV_JS_START;
 	}
 
 	function edit_close(newurl) {
-		if (newurl)
-			window.opener.location=newurl;
-		else
-			if (window.opener.showchanges)
-				window.opener.showchanges();
+		// YooperGEDView: the page this window was opened from may be closed or showing something else by
+		// now; the window closes all the same (decision 161).
+		try {
+			if (newurl)
+				window.opener.location=newurl;
+			else
+				if (window.opener.showchanges)
+					window.opener.showchanges();
+		} catch (e) {
+		}
 		window.close();
 	}
 <?php
