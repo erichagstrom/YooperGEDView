@@ -3,6 +3,12 @@
 Every release of YooperGEDView, newest first. Versions follow [Semantic Versioning](https://semver.org/);
 a release is a tag `v<version>` on `main`. The reasons behind each change are in `docs/DECISIONS.md`.
 
+## Not yet released
+
+- The pictures at the top and the foot of each page say YooperGEDView, in a plain wordmark, where they showed
+  PhpGedView's logo. A theme of the program's own is on the roadmap.
+- The link to PhpGedView's list of changes on the administration page says whose list it is.
+
 ## 5.0.0-alpha.1 "Personal Home Peninsula" (2026-12-05)
 
 The first release, and the one in which the program goes by its own name. PHP once stood for "Personal Home
@@ -14,7 +20,8 @@ Addresses, the database and the settings may change between alphas; `docs/DECISI
 ### Its own name
 - The program calls itself YooperGEDView 5.0.0 alpha.1: in page titles, on the administration page, in the
   GEDCOM files, calendars and reports it writes. PhpGedView's copyright notices stay, as its licence asks.
-- Still PhpGedView's: the words in the language files, the logo in the footer and the links to its wiki.
+- Still PhpGedView's: the words in the language files, the logos at the top and the foot of the pages and
+  the links to its wiki.
 
 ### Since PhpGedView 4.3.0
 - **Runs on PHP 8.3**, with MariaDB or SQLite, from a container image. The SOAP service, PEAR, the CMS bridges
