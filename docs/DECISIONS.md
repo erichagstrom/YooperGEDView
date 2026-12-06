@@ -1377,6 +1377,21 @@ why, and what the alternative was.
        not answer. Not tested: an answer from the real service, which needs an account; the first site to
        turn it on does that on its trial.
 
+165. **Every reported problem is kept in a bucket until it is dealt with.** Asked for by the owner, after
+     reports sent with the reporting button turned out to be waiting unread in a mailbox: a report was a
+     message to the site's contact and nothing else, and a message is gone when its reader deletes it.
+     - Each report that is passed on is also added to `problem-reports.jsonl` in the site's index folder,
+       beside the log: a file that only grows, one line a report and one line for each report dealt with,
+       readable by its owner only. A bucket that cannot be written to costs the reporter nothing.
+     - `bin/yooper reports` lists what waits (`--all`: everything); `bin/yooper report-done <number> <note>`
+       ticks one off and notes it in the site's log.
+     - What users wrote may name people, and stays on the site. `--technical` is what may leave it for
+       whoever mends the program: the number, the time, the page without what was asked of it, the browser
+       and how much was written. `--json` is for a script that collects from more than one site.
+     - How the work goes: the site's keeper runs `reports`, passes the technical view on with their own
+       summary of each report's words, and runs `report-done` with the version that mended it.
+     - Not done: reports made before this are messages only; nothing shows the bucket on a page.
+
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
   the media firewall is switched on for the tree. The container image does not run PHP in that folder; another
