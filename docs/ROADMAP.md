@@ -30,7 +30,7 @@ what is there already, what to do, when it is done, and the traps. Do them in or
    transactions, so the "all or nothing" of decision 173 does not hold on a site yet (decision 174). New
    tables are InnoDB and existing ones are converted. Done: decisions 175 and 176.
 3. [ ] **Every value a form can send fits its column**: kept in the record and cut or left out of the index,
-   or refused on the form with a message; never an error halfway through a save. *The index columns are done (decision 177); the identities and the other tables are left.*
+   or refused on the form with a message; never an error halfway through a save. *Records are done (decisions 177 and 178); the other tables are left.*
 4. [ ] **Every save is all or nothing**, not only a single record's: accepting edits, deleting a record with
    its links, the media upload, each slice of an import.
 5. [ ] **The editing forms are tested the way a person uses them**: adding a person, a spouse, a child and

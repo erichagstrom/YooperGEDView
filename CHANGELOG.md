@@ -5,6 +5,8 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- **A record's ID, its kind or a picture's file name too long for the database is refused on the form**, with a
+  message saying what is too long and how long it may be, instead of a PHP error (decision 178).
 - **A long name, place, title or fact tag no longer stops a save on MariaDB.** The record keeps the text as typed;
   the lists and searches keep as much as fits (decision 177).
 - **A save that fails halfway is now undone on MariaDB too.** On the first page after this update, the site's
