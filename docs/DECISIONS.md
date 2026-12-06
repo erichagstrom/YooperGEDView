@@ -1311,6 +1311,19 @@ why, and what the alternative was.
      `5.0.0-alpha.1` and has no "Not yet released" section. The tag `v5.0.0-alpha.1` goes on the commit
      that carries this entry, or a later one, and the release is dated 2026-12-06.
 
+160. **A place lookup that gets no answer gives no suggestions, and no error.** Found by the owner on the
+     live site: with "Use Geocode database" on, a place the tree does not know is asked of an outside
+     service, and when that service does not answer the field showed "Trying to access array offset on
+     null". PhpGedView read whatever came back as a list of places.
+     - `YooperGEDView\Place\GeoNamesPlaces` reads the answer and gives no places for anything that is not
+       a list of them; the second lookup (with a key) checks its answer the same way in place.
+     - Both requests give up after five seconds, so a service that hangs does not hold the page.
+     - The test site's server cannot reach another site, so the test tries exactly the case that failed.
+     - Not decided here: whether the lookups stay. The first sends what is typed in a place field to
+       another site without encryption, to an address that now refuses requests without an account, so it
+       can give no suggestions as it is. Turning the setting off loses nothing; taking the lookups out is
+       the owner's decision.
+
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
   the media firewall is switched on for the tree. The container image does not run PHP in that folder; another

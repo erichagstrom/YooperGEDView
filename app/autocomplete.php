@@ -514,6 +514,8 @@ function autocomplete_PLAC($FILTER, $OPTION) {
 			$ch = curl_init();
 			curl_setopt($ch, CURLOPT_URL, $url);
 			curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+			curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 3);
+			curl_setopt($ch, CURLOPT_TIMEOUT, 5);
 			$json = curl_exec($ch);
 			curl_close($ch);
 		} elseif (ini_get('allow_url_fopen')) {
@@ -521,15 +523,8 @@ function autocomplete_PLAC($FILTER, $OPTION) {
 		} else {
 			return $data;
 		}
-		$places = json_decode($json, true);
-		if ($places["geonames"]) {
-			foreach ($places["geonames"] as $k => $place) {
-				$data[] = $place["name"].", ".
-									$place["adminName2"].", ".
-									$place["adminName1"].", ".
-									$place["countryName"];
-			}
-		}
+		// YooperGEDView: the answer is another site's, and may be missing or a refusal (decision 160).
+		$data = \YooperGEDView\Place\GeoNamesPlaces::from($json);
 	}
 	if (empty($data) && !empty($GEOCODE_KEY)) {
 		$iso3166=array(
@@ -571,6 +566,8 @@ function autocomplete_PLAC($FILTER, $OPTION) {
 			$ch = curl_init();
 			curl_setopt($ch, CURLOPT_URL, $url);
 			curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+			curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 3);
+			curl_setopt($ch, CURLOPT_TIMEOUT, 5);
 			$json = curl_exec($ch);
 			curl_close($ch);
 		} elseif (ini_get('allow_url_fopen')) {
@@ -579,7 +576,7 @@ function autocomplete_PLAC($FILTER, $OPTION) {
 			return $data;
 		}
 		$places = json_decode($json, true);
-		if ($places["status"] == 'OK') {
+		if (is_array($places) && isset($places["status"], $places["results"]) && $places["status"] == 'OK' && is_array($places["results"])) {
 			foreach ($places["results"] as $place) {
 				$plac = '';
 				$comma = '';

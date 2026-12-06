@@ -3,6 +3,11 @@
 Every release of YooperGEDView, newest first. Versions follow [Semantic Versioning](https://semver.org/);
 a release is a tag `v<version>` on `main`. The reasons behind each change are in `docs/DECISIONS.md`.
 
+## Not yet released
+
+- With "Use Geocode database" on, typing a place the tree does not know no longer shows an error under the
+  field when the outside service does not answer.
+
 ## 5.0.0-alpha.1 "Personal Home Peninsula" (2026-12-06)
 
 The first release, and the one in which the program goes by its own name. PHP once stood for "Personal Home

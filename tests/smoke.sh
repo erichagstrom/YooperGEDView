@@ -12,7 +12,9 @@ work=$(mktemp -d)
 export YOOPER_INDEX="$work/site/app/index"
 log="$work/results.txt"
 report() { echo "$1" | tee -a "$log"; }
-"$here/serve.sh" "$port" "$work/site" >"$work/server.log" 2>&1 &
+# Nothing the test site asks of another site gets out: such a request fails at once, as it does on a host
+# with no way out. The place suggestions below are tried against exactly that.
+http_proxy='http://127.0.0.1:9' https_proxy='http://127.0.0.1:9' "$here/serve.sh" "$port" "$work/site" >"$work/server.log" 2>&1 &
 server=$!
 trap 'kill $server 2>/dev/null; rm -rf "$work"' EXIT
 for _ in $(seq 50); do curl -s -o /dev/null "$base/GPL.txt" && break; sleep 0.2; done
@@ -756,6 +758,16 @@ if [ "$(php "$here/save-tree-settings.php" "$base" "test-admin-password" sample.
 else result other "and is kept when the tree's GEDCOM file is no longer there: $(head -c 200 "$work/tree-errors")"; fi
 mv "$tree_file.away" "$tree_file"
 check admin "individual.php?pid=I5"
+
+# With "more suggestions for place names" on, a place the tree does not know is asked of an outside service.
+# When that service does not answer, the person typing gets no suggestions. PhpGedView read the missing
+# answer as a list and showed "Trying to access array offset on null" under the field.
+if [ "$(php "$here/save-tree-settings.php" "$base" "test-admin-password" sample.ged NEW_USE_GEONAMES yes 2> "$work/tree-errors")" = "yes" ] && [ ! -s "$work/tree-errors" ]; then
+  result ok "the tree is set to ask an outside service for place names"
+else result other "the tree is set to ask an outside service for place names: $(head -c 200 "$work/tree-errors")"; fi
+expect admin "autocomplete.php?field=PLAC&q=Zzqqx" lacks "ERROR"
+expect admin "autocomplete.php?field=PLAC&q=Zzqqx" lacks "array offset"
+php "$here/save-tree-settings.php" "$base" "test-admin-password" sample.ged NEW_USE_GEONAMES no > /dev/null 2> "$work/tree-errors"
 
 # The message page is open to visitors who have not signed in. A visitor may write to the tree's contact and
 # nobody else: not to many users at once, not to a user whose name they guess, and not under a user's name.
