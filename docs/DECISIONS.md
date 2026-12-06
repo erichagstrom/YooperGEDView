@@ -1550,6 +1550,20 @@ why, and what the alternative was.
      - Not done: the editing forms still take such a date without a word. The live record is repaired from
        the backup by the site's keeper, with the owner.
 
+174. **Correction to 173: on MariaDB a save is not all or nothing yet.** Found while writing the work briefs
+     (`docs/NEXT.md`). The program makes its MySQL and MariaDB tables as MyISAM (`$DB_ENGINE` in
+     `class_pgv_db.php`, inherited), and MyISAM ignores transactions. The transaction of decision 173 was
+     tested on SQLite, where it holds. The first site's record tables are MyISAM, so there only the other
+     half of 173 protects a save: a date that does not fit is left out of the index, which was the one error
+     known to stop a save.
+     - Nothing in the program is changed by this entry. The tables become InnoDB in the second step of
+       "Next" in the roadmap, after the smoke test runs on MariaDB, so that the change is tested where it
+       matters.
+     - Until then another value MariaDB refuses could stop a save halfway as the date did. The third step
+       goes through the columns for those.
+     - What this cost: a claim in the changelog and to the owner that was true only of the test database.
+       The briefs now say to show a check failing and passing on the database the sites run on.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.

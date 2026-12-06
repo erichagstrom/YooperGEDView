@@ -8,7 +8,9 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 - **Saving a person could lose them.** A date typed as one number ("20250612") is too large for the
   database's index of dates on MariaDB; the save stopped halfway, after the person's own row was deleted, and
   their page then said the record could not be found. Such a date is now kept in the record and left out of
-  the index, and a save is all or nothing: if anything fails, the record stays as it was.
+  the index. A save of a record is also one transaction, which protects it on SQLite; on MariaDB the tables
+  do not keep transactions yet (decision 174), so there it is the first change alone that helps.
+- `docs/NEXT.md`: a work brief for each next step of the roadmap.
 
 ## 5.0.0-alpha.2 (2026-12-06)
 
