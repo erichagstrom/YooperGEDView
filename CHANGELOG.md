@@ -8,6 +8,9 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 - The pictures at the top and the foot of each page say YooperGEDView, in a plain wordmark, where they showed
   PhpGedView's logo. A theme of the program's own is on the roadmap.
 - The link to PhpGedView's list of changes on the administration page says whose list it is.
+- The English texts (page titles, mail subjects, help, administration) call the program YooperGEDView. A
+  tree set up before this keeps "About PhpGedView" and its address until they are changed in the tree's
+  settings.
 
 ## 5.0.0-alpha.1 "Personal Home Peninsula" (2026-12-05)
 

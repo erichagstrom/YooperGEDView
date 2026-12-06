@@ -1296,6 +1296,16 @@ why, and what the alternative was.
      - The link "Version … changes" on the administration page opens PhpGedView's own list of changes, which
        ends with its 4.3.0; with the program's number now 5.0.0 the link says whose list it is.
 
+158. **The English texts name the program as YooperGEDView.** Asked for by the owner after decision 157: the
+     page titles, mail subjects, help and administration texts in `app/languages/*.en.php` said "PhpGedView"
+     for this program, and now say its name. Left as they were: the file headers, the texts that mean the
+     original project (its home site, its developer team, its translations forum, the list of changes up to
+     4.3.0), and the abbreviation "PGV". The help entry on what the program is says it is built on PhpGedView
+     and keeps the credit to its author. The default news text no longer links to phpgedview.net. A new tree's
+     home link defaults to "About YooperGEDView" and the program's own page; a tree that already exists keeps
+     the text and address stored in its settings, which its administrator changes there. The other languages'
+     files are not changed: they are inherited as they are, and only English is maintained.
+
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
   the media firewall is switched on for the tree. The container image does not run PHP in that folder; another

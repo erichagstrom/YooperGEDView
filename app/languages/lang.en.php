@@ -327,8 +327,8 @@ $pgv_lang["review_changes_descr"]	= "The Pending Changes block will give users w
 $pgv_lang["review_changes_block"]	= "Pending Changes";
 $pgv_lang["review_changes_email"]	= "Send out reminder emails?";
 $pgv_lang["review_changes_email_freq"]	= "Reminder email frequency (days)";
-$pgv_lang["review_changes_subject"]	= "PhpGedView - Review changes";
-$pgv_lang["review_changes_body"]	= "Online changes have been made to a genealogical database.  These changes need to be reviewed and accepted before they will appear to all users.  Please use the URL below to enter that PhpGedView site and login to review the changes.";
+$pgv_lang["review_changes_subject"]	= "YooperGEDView - Review changes";
+$pgv_lang["review_changes_body"]	= "Online changes have been made to a genealogical database.  These changes need to be reviewed and accepted before they will appear to all users.  Please use the URL below to enter that YooperGEDView site and login to review the changes.";
 $pgv_lang["show_pending"]		= "Show pending changes";
 $pgv_lang["show_spouses"]		= "Show spouses";
 $pgv_lang["quick_update_title"] = "Quick Update";
@@ -371,7 +371,7 @@ $pgv_lang["header"] 				= "Header";
 $pgv_lang["imageview"]				= "Image Viewer";
 
 //-- CONFIG FILE MESSAGES
-$pgv_lang["login_head"] 			= "PhpGedView User Login";
+$pgv_lang["login_head"] 			= "YooperGEDView User Login";
 $pgv_lang["for_support"]			= "For technical support and information contact";
 $pgv_lang["for_contact"]			= "For help with genealogy questions contact";
 $pgv_lang["for_all_contact"]		= "For technical support or genealogy questions, please contact";
@@ -665,7 +665,7 @@ $pgv_lang["total_shared_notes"]			= "Total Shared Notes";
 //-- BUILDINDEX FILE MESSAGES
 $pgv_lang["invalid_gedformat"]		= "Invalid GEDCOM format";
 $pgv_lang["exec_time"]				= "Execution time:";
-$pgv_lang["unable_to_create_index"] = "Unable to create Index files.  Make sure Write permissions are set on the PhpGedView directory.  Permissions may be restored once Index files are written.";
+$pgv_lang["unable_to_create_index"] = "Unable to create Index files.  Make sure Write permissions are set on the YooperGEDView directory.  Permissions may be restored once Index files are written.";
 $pgv_lang["changes_present"]		= "The current GEDCOM has changes pending review.  If you continue this Import, these pending changes will be discarded.  You should review the pending changes before continuing the Import.";
 $pgv_lang["sec"]					= "sec.";
 
@@ -714,7 +714,7 @@ $pgv_lang["day1"]					= "day";
 $pgv_lang["days"]					= "days";
 $pgv_lang["after_death"]        	= "after death";
 $pgv_lang["at_death_day"]      		= "on the date of death";
-$pgv_lang["timeline_title"] 		= "PhpGedView Timeline";
+$pgv_lang["timeline_title"] 		= "YooperGEDView Timeline";
 $pgv_lang["timeline_chart"] 		= "Timeline Chart";
 $pgv_lang["remove_person"]			= "Remove Person";
 $pgv_lang["show_age"]				= "Show Age Marker";
@@ -920,7 +920,7 @@ $pgv_lang["two_factor_wrong_off"]		= "The password or the code is not right.  No
 $pgv_lang["two_factor_lost"]			= "If you lose the phone, sign in with one of your paper codes, then turn two-step sign-in off here with another and set it up again.  Without paper codes, an administrator of the site's server can turn it off for your account.";
 $pgv_lang["two_factor_paper"]			= "Write these ten codes down, or print this page, and keep them somewhere safe that is not your phone.  Each one signs you in once in place of a code from the app.  They are not shown again.";
 $pgv_lang["two_factor_paper_left"]		= "Paper codes not yet used: #N#.  For ten new ones, turn two-step sign-in off and set it up again.";
-$pgv_lang["basic_realm"]			= "PhpGedView Authentication System";
+$pgv_lang["basic_realm"]			= "YooperGEDView Authentication System";
 $pgv_lang["basic_auth_failure"]		= "You must enter a valid login ID and password to access this resource";
 $pgv_lang["basic_auth"]				= "Basic Authentication";
 $pgv_lang["digest_auth"]				= "Digest Authentication"; //not used in code yet
@@ -1304,7 +1304,7 @@ $pgv_lang["requestaccount"] 		= "Request new user account";
 $pgv_lang["emailadress"]			= "Email Address";
 $pgv_lang["mandatory"] 			= "Fields marked with * are mandatory.";
 $pgv_lang["mail01_line01"]			= "Hello #user_fullname# ...";
-$pgv_lang["mail01_line02"]			= "A request was received at #SERVER_NAME# to create a PhpGedView account with your email address #user_email#.";
+$pgv_lang["mail01_line02"]			= "A request was received at #SERVER_NAME# to create a YooperGEDView account with your email address #user_email#.";
 $pgv_lang["mail01_line03"]			= "Information about the request is shown under the link below.";
 $pgv_lang["mail01_line04"]			= "Please click on the following link and fill in the requested data to confirm your request and email address.";
 $pgv_lang["mail01_line05"]			= "If you didn't request an account, you can just delete this message.";
@@ -1312,7 +1312,7 @@ $pgv_lang["mail01_line06"]			= "You won't get any more email from this site, bec
 $pgv_lang["mail01_subject"] 		= "Your registration at #SERVER_NAME#";
 
 $pgv_lang["mail02_line01"]			= "Hello Administrator ...";
-$pgv_lang["mail02_line02"]			= "A prospective user registered himself with PhpGedView at #SERVER_NAME#.";
+$pgv_lang["mail02_line02"]			= "A prospective user registered himself with YooperGEDView at #SERVER_NAME#.";
 $pgv_lang["mail02_line03"]			= "The user received an email with the information necessary to confirm his access request.";
 $pgv_lang["mail02_line04"]			= "You will be informed by email when this prospective user has confirmed his request.  You can then complete the process by activating the user name.  The new user will not be able to login until you activate the account.";
 $pgv_lang["mail02_line04a"]			= "You will be informed by email when this prospective user has confirmed his request.  After this, the user will be able to login without any action on your part.";
@@ -1427,7 +1427,7 @@ $pgv_lang["message_invalid_from"]	= "Invalid sender address: &lt#email#&gt";
 $pgv_lang["message_invalid_to"]		= "Invalid recipient address: &lt#email#&gt";
 $pgv_lang["reset"]					= "Reset";
 $pgv_lang["site_default"]			= "Site Default";
-$pgv_lang["mygedview_desc"] 		= "Your MyGedView page allows you to keep bookmarks of your favorite people, track upcoming events, and collaborate with other PhpGedView users.";
+$pgv_lang["mygedview_desc"] 		= "Your MyGedView page allows you to keep bookmarks of your favorite people, track upcoming events, and collaborate with other YooperGEDView users.";
 $pgv_lang["no_messages"]			= "You have no pending messages.";
 $pgv_lang["clicking_ok"]			= "When you click OK, another window will open and you may contact #user[fullname]#";
 $pgv_lang["favorites"]				= "Favorites";
@@ -1442,9 +1442,9 @@ $pgv_lang["invalid_email"]			= "Please enter a valid email address.";
 $pgv_lang["enter_subject"]			= "Please enter a message subject.";
 $pgv_lang["enter_body"] 			= "Please enter some message text before sending.";
 $pgv_lang["confirm_message_delete"] = "Are you sure you want to delete this message?  It cannot be retrieved later.";
-$pgv_lang["message_email1"] 		= "The following message has been sent to your PhpGedView user account from ";
-$pgv_lang["message_email2"] 		= "You sent the following message to a PhpGedView user:";
-$pgv_lang["message_email3"] 		= "You sent the following message to a PhpGedView administrator:";
+$pgv_lang["message_email1"] 		= "The following message has been sent to your YooperGEDView user account from ";
+$pgv_lang["message_email2"] 		= "You sent the following message to a YooperGEDView user:";
+$pgv_lang["message_email3"] 		= "You sent the following message to a YooperGEDView administrator:";
 $pgv_lang["viewing_url"]			= "This message was sent while viewing the following URL: ";
 $pgv_lang["messaging2_help"]		= "When you send this message you will receive a copy sent via email to the address you provided.";
 $pgv_lang["random_picture"] 		= "Random Picture";
@@ -1547,10 +1547,10 @@ $pgv_lang["move_right"] 			= "Move Right";
 $pgv_lang["move_left"]				= "Move Left";
 $pgv_lang["broadcast_all"]			= "Broadcast to all users";
 $pgv_lang["hit_count"]				= "Hit Count:";
-$pgv_lang["phpgedview_message"] 	= "PhpGedView Message";
+$pgv_lang["phpgedview_message"] 	= "YooperGEDView Message";
 $pgv_lang["common_surnames"]		= "Most Common Surnames";
 $pgv_lang["default_news_title"] 	= "Welcome to Your Genealogy";
-$pgv_lang["default_news_text"]		= "The genealogy information on this website is powered by <a href=\"http://www.phpgedview.net/\" target=\"_blank\">PhpGedView</a>.  This page provides an introduction and overview to this genealogy.<br /><br />To begin working with the data, choose one of the charts from the Charts menu, go to the Individual list, or search for a name or place.<br /><br />If you have trouble using the site, you can click on the Help icon to give you information on how to use the page that you are currently viewing.<br /><br />Thank you for visiting this site.";
+$pgv_lang["default_news_text"]		= "The genealogy information on this website is powered by YooperGEDView.  This page provides an introduction and overview to this genealogy.<br /><br />To begin working with the data, choose one of the charts from the Charts menu, go to the Individual list, or search for a name or place.<br /><br />If you have trouble using the site, you can click on the Help icon to give you information on how to use the page that you are currently viewing.<br /><br />Thank you for visiting this site.";
 $pgv_lang["reset_default_blocks"]	= "Reset to Default Blocks";
 $pgv_lang["recent_changes"] 		= "Recent Changes";
 $pgv_lang["recent_changes_block"]	= "Recent Changes";
@@ -1744,11 +1744,11 @@ $pgv_lang["fanchart_IE"]			= "This Fanchart image cannot be printed directly by 
 
 //-- RSS Feed
 $pgv_lang["rss_descr"]				= "News and links from the #GEDCOM_TITLE# site";
-$pgv_lang["rss_logo_descr"]			= "Feed created by PhpGedView";
+$pgv_lang["rss_logo_descr"]			= "Feed created by YooperGEDView";
 $pgv_lang["rss_feeds"]				= "RSS Feeds";
 $pgv_lang["no_feed_title"]			= "Feed not available";
-$pgv_lang["no_feed"]				= "There is no RSS feed available for this PhpGedView site";
-$pgv_lang["feed_login"]				= "If you have an account at this PhpGedView site, you can <a href=\"#AUTH_URL#\">log in</a> to the server using Basic HTTP Authentication to view private information.";
+$pgv_lang["no_feed"]				= "There is no RSS feed available for this YooperGEDView site";
+$pgv_lang["feed_login"]				= "If you have an account at this YooperGEDView site, you can <a href=\"#AUTH_URL#\">log in</a> to the server using Basic HTTP Authentication to view private information.";
 $pgv_lang["authenticated_feed"]		= "Authenticated Feed";
 
 //-- ASSOciates RELAtionship
