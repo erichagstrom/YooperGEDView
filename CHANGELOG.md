@@ -26,6 +26,8 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
   anybody; any signed-in user could delete or change another's news, messages, favourites and home-page
   layout; a member could have a GEDCOM export made with an administrator's view of living people; and
   `checklang.php`, which rewrote the language files for any visitor, is removed. Update soon.
+- **Security**: an address could sign a reader out, count failed sign-ins against them, or have a
+  password link mailed to any user. The sign-in pages now act only on their forms.
 
 ## 5.0.0-alpha.1 "Personal Home Peninsula" (2026-12-06)
 

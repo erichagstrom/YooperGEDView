@@ -45,6 +45,12 @@ $help_message=safe_GET('help_messge');
 if (!$url)    $url   =safe_GET('url',  PGV_REGEX_URL);
 if (!$type)   $type  =safe_GET('type', array('full', 'simple'), 'full');
 if (!$action) $action=safe_GET('action');
+// YooperGEDView: a sign-in is tried only when the form was sent by POST.  From an address it had no name
+// and no password, but it signed out whoever was signed in and was counted as a failed attempt, so
+// another site could sign a reader out, or have their address shut out for too many failures.
+if (($action=='login' || $action=='code') && sent_POST('action')!==$action) {
+	$action='';
+}
 
 if (empty($url)) {
 	// If we came here by means of a URL like http://mysite.com/foo/login.php

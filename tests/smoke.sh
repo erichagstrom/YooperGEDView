@@ -1092,6 +1092,17 @@ if grep -a -q "^0 @I1@ INDI" "$work/body" && grep -a -q "created dummy user -> #
   result ok "a member who asks for an export with the administrator's rights is given a visitor's"
 else result other "a member who asks for an export with the administrator's rights is given a visitor's"; fi
 
+# The sign-in pages act only on a form. From an address, "sign in" had no name and no password, but it signed
+# out whoever was signed in and was counted as a failed attempt; "send me a link" mailed one to any user.
+failures_before=$(php "$here/failed-sign-ins.php" "$db" "")
+as csrf-a "$base/login.php?action=login"
+if signed_in "$work/csrf-a" && [ "$(php "$here/failed-sign-ins.php" "$db" "")" = "$failures_before" ]; then result ok "an address that asks to sign in signs nobody out and counts no failed attempt"
+else result other "an address that asks to sign in signs nobody out and counts no failed attempt"; fi
+links_before=$(kept reset-links)
+as visitor "$base/login_register.php?action=requestpw&user_name=member"
+if [ "$(kept reset-links)" = "$links_before" ]; then result ok "an address that asks for a password link has none made"
+else result other "an address that asks for a password link has none made"; fi
+
 # Links from other sites: a signed-in visitor sent to an address with parameters must confirm first.
 # from_elsewhere <cookie file> <header> <page>: fetch a page as a browser coming from another site would.
 from_elsewhere() { curl -s -g -A "$agent" -b "$1" -c "$1" -H "$2" -o "$work/body" "$base/$3"; }

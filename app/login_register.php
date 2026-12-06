@@ -46,6 +46,11 @@ $user_comments  =safe_POST('user_comments');
 $user_password  =safe_POST('user_password');
 $user_hashcode  =safe_POST('user_hashcode');
 if (empty($action)) $action = safe_GET('action');
+// YooperGEDView: what sends mail, makes an account or sets a password is done only when its form was sent by
+// POST.  An address could have a password link mailed to any user, which also ended the link they had.
+if (in_array($action, array('requestpw', 'registernew', 'setpw', 'verify_hash'), true) && sent_POST('action')!==$action) {
+	$action = '';
+}
 if (empty($user_name)) $user_name = safe_GET('user_name', PGV_REGEX_USERNAME);
 if (empty($user_hashcode)) $user_hashcode = safe_GET('user_hashcode');
 
