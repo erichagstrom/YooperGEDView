@@ -3,7 +3,10 @@
 Every release of YooperGEDView, newest first. Versions follow [Semantic Versioning](https://semver.org/);
 a release is a tag `v<version>` on `main`. The reasons behind each change are in `docs/DECISIONS.md`.
 
-## Not yet released
+## 5.0.0-alpha.2 (2026-12-06)
+
+The security core of `docs/ROADMAP.md` (Phase 2) is finished. Update a site that runs alpha.1: several of the
+entries below close holes.
 
 - With "Use Geocode database" on, typing a place the tree does not know no longer shows an error under the
   field when the outside service does not answer.

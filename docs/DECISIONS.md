@@ -1526,6 +1526,11 @@ why, and what the alternative was.
      - The test's site has a log of its own. Addresses nobody would write end in PHP errors on some
        inherited pages (see "Found on the way"); the main site's log must still be clean.
 
+172. **The second release, `5.0.0-alpha.2`, closes Phase 2.** Everything listed as not yet released since
+     alpha.1 goes into it, the security fixes of decisions 167 to 171 first among them. The tag
+     `v5.0.0-alpha.2` goes on the commit that carries this entry. No database or settings change that a
+     site has to make by hand.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.
