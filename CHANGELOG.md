@@ -11,8 +11,9 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
   closed or shows something else.
 - **Security**: the id of the signed-in session is no longer written into every page and into the address
   of the windows a page opens, from where it reached the web server's log. Sign out once after updating.
-- When the "another site has sent you to this address" notice is shown, the site's log says what the
-  browser sent, so that a notice nobody expected can be explained.
+- The "another site has sent you to this address" notice is gone. A link in a mail or on another site leads
+  a signed-in reader straight to the page: no page changes anything any more when it is only asked for by
+  address, and a test asks every page to make sure.
 - **Place names from GeoNames**: a tree can suggest places it does not know yet, under a free geonames.org
   account of the site's own (tree settings: "Suggest place names from an outside service" and "GeoNames
   account name"). Off unless both are set; requests are encrypted, and fewer than three letters are not sent.

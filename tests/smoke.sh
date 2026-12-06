@@ -16,7 +16,7 @@ report() { echo "$1" | tee -a "$log"; }
 # with no way out. The place suggestions below are tried against exactly that.
 http_proxy='http://127.0.0.1:9' https_proxy='http://127.0.0.1:9' "$here/serve.sh" "$port" "$work/site" >"$work/server.log" 2>&1 &
 server=$!
-trap 'kill $server 2>/dev/null; rm -rf "$work"' EXIT
+trap 'kill $server ${sweep_server:-} 2>/dev/null; rm -rf "$work"' EXIT
 for _ in $(seq 50); do curl -s -o /dev/null "$base/GPL.txt" && break; sleep 0.2; done
 
 pass=0; fail=0
@@ -345,18 +345,18 @@ technical=$(bucket reports --technical --json)
 if grep -q '"page":"individual.php","browser"' <<<"$technical" && ! grep -q 'member\|admin\|tried\|twice\|pid=\|"text"\|"user"\|127.0.0.1' <<<"$technical"; then
   result ok "the technical view has no user, no words of theirs and no record"
 else result other "the technical view has no user, no words of theirs and no record"; fi
-# The log grab: a report carries the lines of the site's log from the minutes before it. Here the member is
-# first held up by the "another site" notice, which the log notes, and then reports. The site's people see
-# the lines as they are; the technical view keeps the program's own, without who or from where.
-curl -s -g -o /dev/null -A "$agent" -b "$work/approved" -c "$work/approved" -H "Sec-Fetch-Site: cross-site" "$base/individual.php?pid=I8"
+# The log grab: a report carries the lines of the site's log from the minutes before it. Here the member
+# signs in again, which the log notes, and then reports. The site's people see the lines as they are; the
+# technical view keeps the program's own errors, without who or from where, and here there is none.
+sign_in "$work/approved" member "test-member-password"
 report_problem "$work/approved" "$(token "$work/approved")" "A page I did not expect" > /dev/null
 grabbed=$(bucket reports --json | grep '"text":"A page I did not expect"')
-if grep -q '"log":\["[0-9.]* [0-9:]* - 127.0.0.1 - ' <<<"$grabbed" && grep -q ' - member - The \\"another site\\" notice was shown for individual.php: Sec-Fetch-Site=cross-site' <<<"$grabbed" \
-  && bucket reports | grep -q "    log: .* - member - The \"another site\" notice was shown for individual.php"; then
+if grep -q '"log":\["[0-9.]* [0-9:]* - 127.0.0.1 - ' <<<"$grabbed" && grep -q ' - member - Login Successful"' <<<"$grabbed" \
+  && bucket reports | grep -q "    log: .* - member - Login Successful"; then
   result ok "a report carries what the site's log says about the minutes before it"
 else result other "a report carries what the site's log says about the minutes before it"; fi
 grabbed=$(bucket reports --technical --json | tail -n 1)
-if grep -q '"log":\["[0-9:]* The \\"another site\\" notice was shown for individual.php: Sec-Fetch-Site=cross-site' <<<"$grabbed" && ! grep -q '127.0.0.1\|member\|Login\|not expect' <<<"$grabbed"; then
+if grep -q '"log":\[\]' <<<"$grabbed" && ! grep -q '127.0.0.1\|member\|Login\|not expect' <<<"$grabbed"; then
   result ok "the technical view keeps of the log only what the program said about itself"
 else result other "the technical view keeps of the log only what the program said about itself"; fi
 waiting=$(bucket reports --json | wc -l)
@@ -1170,25 +1170,34 @@ as csrf-a "$base/edit_interface.php?action=mod_edit_fact&mod=../media"
 if ! grep -a -q "Media Manager\|Fatal error" "$work/body" && no_errors; then result ok "the editing window runs no other page for a module's name"
 else result other "the editing window runs no other page for a module's name"; fi
 
-# Links from other sites: a signed-in visitor sent to an address with parameters must confirm first.
+# Links from other sites. An address asked for changes nothing that is kept, so a signed-in visitor another site
+# sends here is shown the page, with no question first (decision 171; the question was decision 38).
 # from_elsewhere <cookie file> <header> <page>: fetch a page as a browser coming from another site would.
 from_elsewhere() { curl -s -g -A "$agent" -b "$1" -c "$1" -H "$2" -o "$work/body" "$base/$3"; }
 from_elsewhere "$work/csrf-a" "Sec-Fetch-Site: cross-site" "index.php?logout=1"
-if grep -a -q "another site has sent you" "$work/body" && signed_in "$work/csrf-a"; then result ok "a sign-out link on another site does nothing until confirmed"
-else result other "a sign-out link on another site does nothing until confirmed"; fi
-# The site's own log says why, in the browser's words and without the address, for a notice nobody expected.
-if cat "$work"/site/app/index/pgv-*.log | grep -a -q 'The "another site" notice was shown for index.php: Sec-Fetch-Site=cross-site, .*Referer=not sent'; then
-  result ok "the log says what the browser sent when the notice was shown"
-else result other "the log says what the browser sent when the notice was shown"; fi
-from_elsewhere "$work/csrf-a" "Referer: https://elsewhere.example/page" "individual.php?pid=I1"
-if grep -a -q 'href="/individual.php?pid=I1">continue' "$work/body"; then result ok "an older browser's Referer header is used the same way"
-else result other "an older browser's Referer header is used the same way"; fi
-from_elsewhere "$work/csrf-a" "Sec-Fetch-Site: same-origin" "individual.php?pid=I8"
-if grep -a -q "February 1975" "$work/body"; then result ok "a link followed on this site is not held up"
-else result other "a link followed on this site is not held up"; fi
+if ! grep -a -q "another site has sent you" "$work/body" && signed_in "$work/csrf-a" && no_errors; then result ok "a sign-out link on another site signs nobody out"
+else result other "a sign-out link on another site signs nobody out"; fi
+from_elsewhere "$work/csrf-a" "Referer: https://elsewhere.example/page" "individual.php?pid=I8"
+if grep -a -q "February 1975" "$work/body" && ! grep -a -q "another site has sent you" "$work/body" && no_errors; then result ok "a link on another site leads a signed-in visitor straight to the page"
+else result other "a link on another site leads a signed-in visitor straight to the page"; fi
 from_elsewhere "$work/visitor" "Sec-Fetch-Site: cross-site" "individual.php?pid=I1"
-if grep -a -q "March 1890" "$work/body"; then result ok "a visitor who is not signed in is not held up"
-else result other "a visitor who is not signed in is not held up"; fi
+if grep -a -q "March 1890" "$work/body"; then result ok "and a visitor who is not signed in"
+else result other "and a visitor who is not signed in"; fi
+
+# What makes that safe: every page, asked for by address with every action its code names, as the administrator,
+# leaves the database and the site's files as they were. It is done on a copy of the site as it is by now, with
+# its news, messages, favourites and pending changes, on a server of its own: addresses nobody would write end
+# in errors of the inherited pages, which are not what is looked for here and are kept out of the main site's log.
+mkdir -p "$work/sweep"
+cp -a "$work/site" "$work/sweep/site"
+sweep_port=$((port + 1))
+http_proxy='http://127.0.0.1:9' https_proxy='http://127.0.0.1:9' "$here/serve.sh" "$sweep_port" "$work/sweep/site" >"$work/sweep/server.log" 2>&1 &
+sweep_server=$!
+for _ in $(seq 50); do curl -s -o /dev/null "http://127.0.0.1:$sweep_port/GPL.txt" && break; sleep 0.2; done
+if swept=$(php "$here/address-changes-nothing.php" "http://127.0.0.1:$sweep_port" "test-admin-password" "$work/sweep/site/app" "$work/sweep/site/app/index/test.sqlite" "$work/sweep/site/app/index" 2>&1); then
+  result ok "no page changes anything when asked for by address ($(echo "$swept" | head -n 1))"
+else result other "no page changes anything when asked for by address"; report "$swept"; fi
+kill $sweep_server 2>/dev/null
 
 # Limit on failed attempts: after ten wrong passwords the right one is refused too, and the page says why.
 for _ in $(seq 10); do sign_in "$work/locked" admin "not-the-password"; done

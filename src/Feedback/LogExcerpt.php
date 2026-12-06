@@ -70,7 +70,7 @@ final readonly class LogExcerpt
 
     /**
      * Of those lines, what the program said about itself, without who or from where: its errors, with the
-     * file and the line, and the notices it logs about a request. The time of day stays.
+     * file and the line. The time of day stays.
      *
      * @param list<string> $lines
      *
@@ -84,7 +84,7 @@ final readonly class LogExcerpt
             if (count($parts) !== 4) {
                 continue;
             }
-            if (preg_match('/^(ERROR \d+: |The "another site" notice was shown for )/', $parts[3]) === 1) {
+            if (preg_match('/^ERROR \d+: /', $parts[3]) === 1) {
                 $kept[] = substr($parts[0], 11) . ' ' . $parts[3];
             }
         }
