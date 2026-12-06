@@ -900,6 +900,11 @@ function update_dates($xref, $ged_id, $gedrec) {
 			$date=new GedcomDate($match[2]);
 			// TODO: we cast JDs to (int) for the benefit of Postgres.  It may (or may not) give
 			// better overall performance if we change the code that generates them to force integer values.
+			// YooperGEDView: a date the table cannot hold ("20250612" is that year) is not indexed.  It stopped
+			// the save halfway, with the record's own row already deleted.
+			if (!\YooperGEDView\Tree\DateIndexRow::fits((int)$date->date1->y, (int)$date->date1->d, (int)$date->date1->minJD, (int)$date->date1->maxJD) || $date->date2 && !\YooperGEDView\Tree\DateIndexRow::fits((int)$date->date2->y, (int)$date->date2->d, (int)$date->date2->minJD, (int)$date->date2->maxJD)) {
+				continue;
+			}
 			$sql_insert_date->execute(array($date->date1->d, $date->date1->Format('O'), $date->date1->m, $date->date1->y, (int)$date->date1->minJD, (int)$date->date1->maxJD, $fact, $xref, $ged_id, $date->date1->CALENDAR_ESCAPE()));
 			if ($date->date2) {
 				$sql_insert_date->execute(array($date->date2->d, $date->date2->Format('O'), $date->date2->m, $date->date2->y, (int)$date->date2->minJD, (int)$date->date2->maxJD, $fact, $xref, $ged_id, $date->date2->CALENDAR_ESCAPE()));
@@ -1513,6 +1518,28 @@ function find_newline_string($haystack, $needle, $offset=0) {
 * @param string $gedrec
 */
 function update_record($gedrec, $ged_id, $delete) {
+	// YooperGEDView: all or nothing.  The record's rows are deleted and written again; an error between the
+	// two left the record out of the database, and the page said it could not be found.
+	$pdo=PGV_DB::getPDO();
+	$own=!$pdo->inTransaction();
+	if ($own) {
+		$pdo->beginTransaction();
+	}
+	try {
+		$done=update_record_rows($gedrec, $ged_id, $delete);
+	} catch (\Throwable $error) {
+		if ($own) {
+			$pdo->rollBack();
+		}
+		throw $error;
+	}
+	if ($own) {
+		$pdo->commit();
+	}
+	return $done;
+}
+
+function update_record_rows($gedrec, $ged_id, $delete) {
 	global $TBLPREFIX, $GEDCOM;
 
 	if (preg_match('/^0 @('.PGV_REGEX_XREF.')@ ('.PGV_REGEX_TAG.')/', $gedrec, $match)) {

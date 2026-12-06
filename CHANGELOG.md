@@ -3,6 +3,13 @@
 Every release of YooperGEDView, newest first. Versions follow [Semantic Versioning](https://semver.org/);
 a release is a tag `v<version>` on `main`. The reasons behind each change are in `docs/DECISIONS.md`.
 
+## Not yet released
+
+- **Saving a person could lose them.** A date typed as one number ("20250612") is too large for the
+  database's index of dates on MariaDB; the save stopped halfway, after the person's own row was deleted, and
+  their page then said the record could not be found. Such a date is now kept in the record and left out of
+  the index, and a save is all or nothing: if anything fails, the record stays as it was.
+
 ## 5.0.0-alpha.2 (2026-12-06)
 
 The security core of `docs/ROADMAP.md` (Phase 2) is finished. Update a site that runs alpha.1: several of the
