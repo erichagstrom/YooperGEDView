@@ -1306,6 +1306,11 @@ why, and what the alternative was.
      the text and address stored in its settings, which its administrator changes there. The other languages'
      files are not changed: they are inherited as they are, and only English is maintained.
 
+159. **The first release takes in the wordmark and the renamed texts.** Asked for by the owner: the tag had
+     not yet been made when decisions 157 and 158 were merged, so `CHANGELOG.md` lists them under
+     `5.0.0-alpha.1` and has no "Not yet released" section. The tag `v5.0.0-alpha.1` goes on the commit
+     that carries this entry, or a later one, and the release is dated 2026-12-06.
+
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
   the media firewall is switched on for the tree. The container image does not run PHP in that folder; another

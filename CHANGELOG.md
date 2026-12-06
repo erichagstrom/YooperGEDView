@@ -3,16 +3,7 @@
 Every release of YooperGEDView, newest first. Versions follow [Semantic Versioning](https://semver.org/);
 a release is a tag `v<version>` on `main`. The reasons behind each change are in `docs/DECISIONS.md`.
 
-## Not yet released
-
-- The pictures at the top and the foot of each page say YooperGEDView, in a plain wordmark, where they showed
-  PhpGedView's logo. A theme of the program's own is on the roadmap.
-- The link to PhpGedView's list of changes on the administration page says whose list it is.
-- The English texts (page titles, mail subjects, help, administration) call the program YooperGEDView. A
-  tree set up before this keeps "About PhpGedView" and its address until they are changed in the tree's
-  settings.
-
-## 5.0.0-alpha.1 "Personal Home Peninsula" (2026-12-05)
+## 5.0.0-alpha.1 "Personal Home Peninsula" (2026-12-06)
 
 The first release, and the one in which the program goes by its own name. PHP once stood for "Personal Home
 Page"; this is PhpGedView's code moved to a home of its own in the Upper Peninsula.
@@ -21,10 +12,15 @@ An alpha: it runs a real site, and Phase 3 of `docs/ROADMAP.md` (the rebuilding 
 Addresses, the database and the settings may change between alphas; `docs/DECISIONS.md` says how.
 
 ### Its own name
-- The program calls itself YooperGEDView 5.0.0 alpha.1: in page titles, on the administration page, in the
-  GEDCOM files, calendars and reports it writes. PhpGedView's copyright notices stay, as its licence asks.
-- Still PhpGedView's: the words in the language files, the logos at the top and the foot of the pages and
-  the links to its wiki.
+- The program calls itself YooperGEDView 5.0.0 alpha.1: in page titles, mail subjects, the help and the
+  administration pages, and in the GEDCOM files, calendars and reports it writes. PhpGedView's copyright
+  notices stay, as its licence asks.
+- The pictures at the top and the foot of each page say YooperGEDView, in a plain wordmark. A theme of the
+  program's own is on the roadmap.
+- Still PhpGedView's: the credit to its author, the links to its wiki and its list of changes up to 4.3.0,
+  which the administration page names as such, and the abbreviation "PGV" in the help.
+- A tree set up before this release keeps the home-link text and address in its settings until they are
+  changed there.
 
 ### Since PhpGedView 4.3.0
 - **Runs on PHP 8.3**, with MariaDB or SQLite, from a container image. The SOAP service, PEAR, the CMS bridges
