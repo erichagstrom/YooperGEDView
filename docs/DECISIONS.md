@@ -1599,6 +1599,24 @@ why, and what the alternative was.
      - Converting rewrites each table and locks it while it lasts: for a tree of a few thousand people,
        seconds. The changelog tells the keeper to take a backup first.
 
+177. **Text longer than an index column: the record keeps it, the index keeps what fits.** The first part of
+     the third step of "Next" (`docs/NEXT.md`, brief 3): the columns that index what a record holds. Sent one
+     character too many through the raw edit on MariaDB in strict mode, these ended the save in a PHP error:
+     `places.p_place` (150), every column of `name` (255: the forms of a name and the lists of soundex codes,
+     which many name parts make long), `dates.d_fact` (15, a tag of one's own), `media.m_titl` (255) and
+     `sources.s_name` (255, which fails in `name` first). SQLite kept them all. Since decision 176 the record
+     was left as it was, but the edit could not be accepted.
+     - The rule, in `YooperGEDView\Tree\IndexText`: text is cut to what fits, counted in characters as
+       MariaDB counts them and never inside one (`mb_substr`). A tag is not cut, since a cut tag is another
+       tag: a date of a fact whose tag does not fit, and a name of a kind that does not fit, are left out of
+       the index. A picture's extension longer than six is left out (`m_ext` is then empty); its title is cut.
+     - Already so before, and left: a link (`link`, `remotelinks`) whose ID or tag does not fit is not indexed,
+       because the inherited code ignores an error on that insert.
+     - Not done here, for the next pull request: what is an identity or a thing of its own and must be refused
+       on the form with a message rather than cut. These are a record's ID (20), a record's own tag
+       (`other.o_type`, 15), and a picture's file (`media.m_file`, 255), which still ends the save in an error
+       when longer. After them come the other tables (users, messages, news, blocks).
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.

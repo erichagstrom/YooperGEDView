@@ -5,6 +5,8 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- **A long name, place, title or fact tag no longer stops a save on MariaDB.** The record keeps the text as typed;
+  the lists and searches keep as much as fits (decision 177).
 - **A save that fails halfway is now undone on MariaDB too.** On the first page after this update, the site's
   database tables are converted from MyISAM, which ignores transactions, to InnoDB (decision 176). Take a whole
   backup before updating; the first page may take some seconds longer than usual. Nothing else changes.
