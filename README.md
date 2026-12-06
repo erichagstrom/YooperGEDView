@@ -88,6 +88,7 @@ cannot be sent, the reason is in the site's log (`index/pgv-<year><month>.log`),
 - `app/`: the program. The first commit that adds it is the untouched upstream release, so
   `git diff <that commit> -- app` shows every change made since.
 - `docs/ROADMAP.md`: where things stand, what comes next, the phases, and the upgrade path from PhpGedView.
+- `docs/NEXT.md`: a work brief for each line under "Next" in the roadmap.
 - `docs/DECISIONS.md`: each choice made so far, with the reason and the alternative.
 - `docs/CODING-STANDARDS.md`: the rules for new and inherited code.
 - `src/`: new code, written to the coding standards and unit-tested. `bin/yooper`: the command-line tool.

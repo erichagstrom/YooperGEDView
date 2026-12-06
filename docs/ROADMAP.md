@@ -10,7 +10,8 @@
 - **What the first weeks of real use taught.** The serious problems found since the site went live were in
   saving data, not in keeping strangers out. A date too large for a database column stopped a save halfway and
   took a person out of the database (decision 173). The tests had not seen it: they run on SQLite, which keeps
-  any number in any column, and the site runs on MariaDB. Several editing forms are still not exercised the
+  any number in any column, and the site runs on MariaDB, where the tables do not keep transactions either
+  (decision 174). Several editing forms are still not exercised the
   way a person uses them.
 - So the order changes: **first make every save safe and tested on the database the site runs on**, then the
   rebuilding of Phase 3, in small steps that each ship.
@@ -20,28 +21,26 @@ Phase 5.
 
 ## Next
 
-Each line is one pull request or a short run of them, and ends in a release a site can run.
+Each line is one pull request or a short run of them. **`docs/NEXT.md` holds a work brief for each**: why,
+what is there already, what to do, when it is done, and the traps. Do them in order.
 
-1. [ ] **The smoke test runs on MariaDB as well as SQLite**, in CI, so that what MariaDB refuses (a value too
-   long or too large for its column, a strict-mode rule) fails a test before it fails a save on a site.
-2. [ ] **Every value a form can send fits its column.** Go through the tables a save writes (records, names,
-   dates, places, links, media, pending edits) for each column with a size: what the user can type into it,
-   and what happens at the limit. Too long is either refused on the form with a message, or kept in the record
-   and left out of the index, as dates are now; never an error halfway through.
-3. [ ] **Every save is all or nothing**, not only a single record's (decision 173): accepting all pending
-   edits, importing a tree, deleting a record with its links, the media upload.
-4. [ ] **The editing forms are tested the way a person uses them**: adding a person, a spouse, a child and
-   parents; adding and changing a fact with a date and a place; linking and unlinking a family; the media
-   form. On both databases. This was left over from Phase 1.
-5. [ ] **A tree can be checked and repaired from the command line.** `bin/yooper check-tree` lists what does
-   not agree in the database: a family that names a person with no row, names or dates with no record,
-   links to nothing. `bin/yooper reimport-record` rebuilds one record's rows from its text, through the same
-   code a save uses. After decision 173 the repair had to be done by hand.
-6. [ ] **A date the program cannot read is pointed out on the form** before it is saved, with the forms
-   GEDCOM understands ("12 JUN 2025", "ABT 1890", "BET 1880 AND 1885").
-7. [ ] **Release `5.0.0-alpha.3`.**
+1. [ ] **The smoke test runs on MariaDB as well as SQLite**, in CI, so that what MariaDB refuses fails a test
+   before it fails a save on a site.
+2. [ ] **The tables keep transactions.** On MariaDB the program makes its tables as MyISAM, which ignores
+   transactions, so the "all or nothing" of decision 173 does not hold on a site yet (decision 174). New
+   tables are InnoDB and existing ones are converted.
+3. [ ] **Every value a form can send fits its column**: kept in the record and cut or left out of the index,
+   or refused on the form with a message; never an error halfway through a save.
+4. [ ] **Every save is all or nothing**, not only a single record's: accepting edits, deleting a record with
+   its links, the media upload, each slice of an import.
+5. [ ] **The editing forms are tested the way a person uses them**: adding a person, a spouse, a child and
+   parents; a fact with a date and a place; linking a family; the media form. On both databases.
+6. [ ] **A tree can be checked and repaired from the command line**: `bin/yooper check-tree` and
+   `bin/yooper reimport-record`.
+7. [ ] **A date the program cannot read is pointed out** after it is saved, with examples of forms it reads.
+8. [ ] **Release `5.0.0-alpha.3`.**
 
-Then Phase 3, starting from its first step below.
+Then Phase 3. Each of its steps gets a brief in `docs/NEXT.md` before it is started.
 
 ## Phases
 
@@ -85,7 +84,7 @@ The largest piece of work. Cut into steps that each leave a working site, each w
 3. [ ] **Privacy as one service that every read goes through**, with its own unit tests; the privacy tests
    from outside stay as they are and must pass unchanged.
 4. [ ] **Saving a record as one service**: delete and write a record's rows, in a transaction, with the
-   checks of item 2 in "Next". The forms and `bin/yooper reimport-record` call it.
+   checks of item 3 in "Next". The forms and `bin/yooper reimport-record` call it.
 5. [ ] **Domain classes** (`Person`, `Family`, `Source`, `Media`) with no database or HTML inside, and
    repositories that own the SQL, one record type at a time, starting with the person.
 6. [ ] **A small service container** in place of `global`, file by file as each is touched; the PHPStan level
@@ -177,7 +176,7 @@ All of it uses made-up data (`tests/fixtures/`), so it can live in this public r
 | Unit tests (`composer test`) | PHPUnit tests of the new code in `src/` | In CI, blocking |
 | Local server (`tests/serve.sh`) | The program on PHP 8.3 with SQLite; no Docker or database server needed | Works |
 | Container image | Builds, starts with MariaDB, creates its tables, sets up an administrator, limits sign-ins, mails a password link | In CI, blocking |
-| Smoke test (`tests/smoke.sh`) | About 610 checks on a freshly set-up site: every listed page and report as visitor and administrator with no PHP error, every form carrying its token, the sign-in, session and forged-request rules, who may change what, uploads, exports, saves that fail halfway | In CI, blocking. **SQLite only** (see "Next", item 1) |
+| Smoke test (`tests/smoke.sh`) | About 610 checks on a freshly set-up site: every listed page and report as visitor and administrator with no PHP error, every form carrying its token, the sign-in, session and forged-request rules, who may change what, uploads, exports, saves that fail halfway | In CI, blocking. **SQLite only** until item 1 of "Next" |
 | Address sweep (`tests/address-changes-nothing.php`) | Every page asked by address with every action its code names, as administrator; the database and the files must be as they were | In CI, blocking, inside the smoke test |
 | Reference site and page comparison | The untouched 4.3.0 on PHP 5.6 and MariaDB, loaded with the sample tree; the same pages asked of both, every difference explained | In CI, blocking. Still to add: more pages and more shapes of data |
 | Privacy tests | What every person and family shows to a visitor, a member, a member limited to close relatives and the administrator, under six sets of privacy settings, written down in `tests/fixtures/privacy.txt` and held against 4.3.0 | In CI, blocking. Still to add: `RESN`, rules for one fact, people on the border of being taken for dead |
