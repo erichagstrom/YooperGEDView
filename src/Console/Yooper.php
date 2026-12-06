@@ -7,6 +7,7 @@ namespace YooperGEDView\Console;
 use InvalidArgumentException;
 use PDOException;
 use YooperGEDView\Database\ConnectionFactory;
+use YooperGEDView\Feedback\ReportBucket;
 use YooperGEDView\Log\AuditLogRepository;
 use YooperGEDView\Log\SiteLog;
 use YooperGEDView\Security\PasswordHasher;
@@ -25,7 +26,8 @@ use YooperGEDView\User\UserRepository;
  * to do from a page that anyone could reach first. "set-password" gives an existing user a new password, for
  * when the link by mail cannot be used: no mail set up, or an account carried over without a usable password.
  * "password-link" prints the same kind of link the site would mail, for the administrator to pass on.
- * "upgrade-from-pgv" prepares a copy of a PhpGedView site for this program.
+ * "upgrade-from-pgv" prepares a copy of a PhpGedView site for this program. "reports" and "report-done" read
+ * and tick off the problems users have reported.
  */
 final readonly class Yooper
 {
@@ -39,6 +41,8 @@ final readonly class Yooper
                bin/yooper password-link <user-name> [--hours=<number>] [--approve]
                bin/yooper two-factor-off <user-name>
                bin/yooper upgrade-from-pgv --index=<folder> [--apply]
+               bin/yooper reports [--all] [--technical] [--json]
+               bin/yooper report-done <number> [<note>]
 
         install            Creates the site's first administrator.
         set-password       Gives an existing user a new password and signs them out everywhere.
@@ -52,6 +56,16 @@ final readonly class Yooper
         upgrade-from-pgv   Looks over a copy of a PhpGedView 4.3.0 site (its database, and its "index" folder)
                            and says what moving it to this program involves. With --apply it makes the
                            changes that are needed before the program is started on it. Use a copy.
+
+        reports            Lists the problems users have reported with the site's reporting button that
+                           nobody has dealt with yet, oldest first; with --all, those dealt with too. They
+                           are kept in problem-reports.jsonl in the site's index folder, each with the
+                           lines of the site's log from the 15 minutes before it. --technical leaves out who
+                           wrote, what they wrote and what was asked of the page, and keeps of the log only
+                           the program's own errors and notices: that much may be passed to whoever mends
+                           the program. --json prints one JSON object a line.
+        report-done        Marks a report as dealt with, with a note on how (a version, a commit, "not a
+                           fault"), and notes that in the site's log.
 
         The password is read from standard input, one line, so that it does not show up in the list of
         running programs or in the shell's history:
@@ -115,6 +129,8 @@ final readonly class Yooper
                 'password-link' => $this->passwordLink(array_slice($arguments, 1), $environment),
                 'two-factor-off' => $this->twoFactorOff($this->userNameFrom(array_slice($arguments, 1)), $environment),
                 'upgrade-from-pgv' => $this->upgradeFromPgv(array_slice($arguments, 1), $environment),
+                'reports' => $this->reports(array_slice($arguments, 1)),
+                'report-done' => $this->reportDone(array_slice($arguments, 1)),
                 default => throw new InvalidArgumentException('Unknown command "' . $arguments[0] . '".'),
             };
         } catch (InvalidArgumentException $exception) {
@@ -206,6 +222,73 @@ final readonly class Yooper
 
         return 'Two-step sign-in is off for "' . $userName . '", and their open sessions are ended. Their password signs them in.'
             . $this->logged('Two-step sign-in of user ' . $userName . ' was turned off on the command line (two-factor-off)', $database, $prefix);
+    }
+
+    /**
+     * @param list<string> $arguments
+     */
+    private function reports(array $arguments): string
+    {
+        $unknown = array_diff($arguments, ['--all', '--technical', '--json']);
+        if ($unknown !== []) {
+            throw new InvalidArgumentException('reports does not know "' . reset($unknown) . '".');
+        }
+        $lines = [];
+        foreach ($this->bucket()->reports() as $report) {
+            if ($report['done'] !== null && !in_array('--all', $arguments, true)) {
+                continue;
+            }
+            $shown = in_array('--technical', $arguments, true) ? ReportBucket::technical($report) : $report;
+            if (in_array('--json', $arguments, true)) {
+                $lines[] = (string) json_encode($shown, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+                continue;
+            }
+            $line = '#' . $shown['number'] . '  ' . date('Y-m-d H:i', $shown['time']) . ' UTC  ' . ($shown['page'] === '' ? '(no page)' : $shown['page']);
+            if (isset($shown['user'], $shown['text'])) {
+                $line .= '  from ' . $shown['user'] . "\n    " . str_replace("\n", "\n    ", $shown['text']);
+            } else {
+                $line .= '  ' . $shown['characters'] . ' characters written';
+            }
+            $line .= "\n    " . $shown['browser'];
+            foreach ($shown['log'] as $logged) {
+                $line .= "\n    log: " . $logged;
+            }
+            if ($shown['done'] !== null) {
+                $line .= "\n    done " . date('Y-m-d H:i', $shown['done']['time']) . ' UTC: ' . $shown['done']['note'];
+            }
+            $lines[] = $line;
+        }
+        if ($lines === [] && !in_array('--json', $arguments, true)) {
+            return in_array('--all', $arguments, true) ? 'No problem has been reported.' : 'No reported problem is waiting.';
+        }
+
+        return implode("\n", $lines);
+    }
+
+    /**
+     * @param list<string> $arguments
+     */
+    private function reportDone(array $arguments): string
+    {
+        if ($arguments === [] || preg_match('/^[1-9][0-9]{0,8}$/', $arguments[0]) !== 1) {
+            throw new InvalidArgumentException('report-done needs the number of a report.');
+        }
+        $number = (int) $arguments[0];
+        $note = implode(' ', array_slice($arguments, 1));
+        if (!$this->bucket()->done($number, $note, $this->now)) {
+            throw new CommandFailed('There is no waiting report with the number ' . $number . ', or the bucket could not be written to.');
+        }
+
+        return 'Report ' . $number . ' is marked as dealt with.' . $this->logged('Problem report ' . $number . ' was marked as dealt with on the command line (report-done)');
+    }
+
+    private function bucket(): ReportBucket
+    {
+        if ($this->indexFolder === null) {
+            throw new CommandFailed('The site\'s index folder is not known. YOOPER_INDEX names it.');
+        }
+
+        return new ReportBucket($this->indexFolder);
     }
 
     /**

@@ -330,6 +330,43 @@ else result other "the page that takes reports takes none from an address: $code
 code=$(report_problem "$work/visitor" "$(token "$work/visitor")" "From a visitor")
 if [ "$code" != 200 ] && [ "$(cat "$work/body")" != sent ] && [ "$(reports "From a visitor")" = 0 ]; then result ok "a visitor who has not signed in reports nothing"
 else result other "a visitor who has not signed in reports nothing: $code"; fi
+# The bucket: every report that was passed on is also kept in a file in the site's index folder, which
+# outlasts the message; the refused ones are not in it. bin/yooper lists what waits, in full for the site's
+# people and without the user or their words for whoever mends the program, and ticks reports off.
+bucket() { "$here/../bin/yooper" "$@" 2>&1; }
+if bucket reports | grep -q "from member" && bucket reports | grep -q "    I tried <b>twice</b>." && bucket reports | grep -q "individual.php?pid=I8"; then
+  result ok "bin/yooper reports lists what was reported, with who and their words"
+else result other "bin/yooper reports lists what was reported, with who and their words"; fi
+if [ "$(bucket reports --json | wc -l)" = "$(bucket reports --json | grep -c '"done":null')" ] && [ "$(bucket reports --json | wc -l)" -ge 3 ] \
+  && ! bucket reports | grep -q "Sent before the button was there\|From a page elsewhere.*elsewhere.example\|Sent without the token\|Asked for by address\|From a visitor"; then
+  result ok "the bucket holds the reports that were passed on, and none that were refused"
+else result other "the bucket holds the reports that were passed on, and none that were refused"; fi
+technical=$(bucket reports --technical --json)
+if grep -q '"page":"individual.php","browser"' <<<"$technical" && ! grep -q 'member\|admin\|tried\|twice\|pid=\|"text"\|"user"\|127.0.0.1' <<<"$technical"; then
+  result ok "the technical view has no user, no words of theirs and no record"
+else result other "the technical view has no user, no words of theirs and no record"; fi
+# The log grab: a report carries the lines of the site's log from the minutes before it. Here the member is
+# first held up by the "another site" notice, which the log notes, and then reports. The site's people see
+# the lines as they are; the technical view keeps the program's own, without who or from where.
+curl -s -g -o /dev/null -A "$agent" -b "$work/approved" -c "$work/approved" -H "Sec-Fetch-Site: cross-site" "$base/individual.php?pid=I8"
+report_problem "$work/approved" "$(token "$work/approved")" "A page I did not expect" > /dev/null
+grabbed=$(bucket reports --json | grep '"text":"A page I did not expect"')
+if grep -q '"log":\["[0-9.]* [0-9:]* - 127.0.0.1 - ' <<<"$grabbed" && grep -q ' - member - The \\"another site\\" notice was shown for individual.php: Sec-Fetch-Site=cross-site' <<<"$grabbed" \
+  && bucket reports | grep -q "    log: .* - member - The \"another site\" notice was shown for individual.php"; then
+  result ok "a report carries what the site's log says about the minutes before it"
+else result other "a report carries what the site's log says about the minutes before it"; fi
+grabbed=$(bucket reports --technical --json | tail -n 1)
+if grep -q '"log":\["[0-9:]* The \\"another site\\" notice was shown for individual.php: Sec-Fetch-Site=cross-site' <<<"$grabbed" && ! grep -q '127.0.0.1\|member\|Login\|not expect' <<<"$grabbed"; then
+  result ok "the technical view keeps of the log only what the program said about itself"
+else result other "the technical view keeps of the log only what the program said about itself"; fi
+waiting=$(bucket reports --json | wc -l)
+if bucket report-done 1 "mended in a test" | grep -q "Report 1 is marked as dealt with" && [ "$(bucket reports --json | wc -l)" = $((waiting - 1)) ] \
+  && bucket reports --all | grep -q "done .* UTC: mended in a test" && grep -a -q "Problem report 1 was marked as dealt with" "$work"/site/app/index/pgv-*.log; then
+  result ok "bin/yooper report-done ticks a report off and notes it in the log"
+else result other "bin/yooper report-done ticks a report off and notes it in the log"; fi
+if ! bucket report-done 1 "again" > /dev/null && ! bucket report-done 999 > /dev/null && ! bucket report-done first > /dev/null; then
+  result ok "a report that is done, not there or not a number cannot be ticked off"
+else result other "a report that is done, not there or not a number cannot be ticked off"; fi
 # What the contact writes back is shown where the report was written: a reply to a report is a message like any
 # other, and the button shows it to the user until they say they have read it. Whose reply it is decides: any
 # user can send a message with any subject, and only the contact's or an administrator's words are an answer.
