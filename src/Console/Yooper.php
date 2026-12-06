@@ -59,9 +59,11 @@ final readonly class Yooper
 
         reports            Lists the problems users have reported with the site's reporting button that
                            nobody has dealt with yet, oldest first; with --all, those dealt with too. They
-                           are kept in problem-reports.jsonl in the site's index folder. --technical leaves
-                           out who wrote, what they wrote and what was asked of the page: that much may be
-                           passed to whoever mends the program. --json prints one JSON object a line.
+                           are kept in problem-reports.jsonl in the site's index folder, each with the
+                           lines of the site's log from the 15 minutes before it. --technical leaves out who
+                           wrote, what they wrote and what was asked of the page, and keeps of the log only
+                           the program's own errors and notices: that much may be passed to whoever mends
+                           the program. --json prints one JSON object a line.
         report-done        Marks a report as dealt with, with a note on how (a version, a commit, "not a
                            fault"), and notes that in the site's log.
 
@@ -248,6 +250,9 @@ final readonly class Yooper
                 $line .= '  ' . $shown['characters'] . ' characters written';
             }
             $line .= "\n    " . $shown['browser'];
+            foreach ($shown['log'] as $logged) {
+                $line .= "\n    log: " . $logged;
+            }
             if ($shown['done'] !== null) {
                 $line .= "\n    done " . date('Y-m-d H:i', $shown['done']['time']) . ' UTC: ' . $shown['done']['note'];
             }

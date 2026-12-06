@@ -342,9 +342,23 @@ if [ "$(bucket reports --json | wc -l)" = "$(bucket reports --json | grep -c '"d
   result ok "the bucket holds the reports that were passed on, and none that were refused"
 else result other "the bucket holds the reports that were passed on, and none that were refused"; fi
 technical=$(bucket reports --technical --json)
-if grep -q '"page":"individual.php","browser"' <<<"$technical" && ! grep -q 'member\|admin\|tried twice\|pid=\|"text"\|"user"' <<<"$technical"; then
+if grep -q '"page":"individual.php","browser"' <<<"$technical" && ! grep -q 'member\|admin\|tried\|twice\|pid=\|"text"\|"user"\|127.0.0.1' <<<"$technical"; then
   result ok "the technical view has no user, no words of theirs and no record"
 else result other "the technical view has no user, no words of theirs and no record"; fi
+# The log grab: a report carries the lines of the site's log from the minutes before it. Here the member is
+# first held up by the "another site" notice, which the log notes, and then reports. The site's people see
+# the lines as they are; the technical view keeps the program's own, without who or from where.
+curl -s -g -o /dev/null -A "$agent" -b "$work/approved" -c "$work/approved" -H "Sec-Fetch-Site: cross-site" "$base/individual.php?pid=I8"
+report_problem "$work/approved" "$(token "$work/approved")" "A page I did not expect" > /dev/null
+grabbed=$(bucket reports --json | grep '"text":"A page I did not expect"')
+if grep -q '"log":\["[0-9.]* [0-9:]* - 127.0.0.1 - ' <<<"$grabbed" && grep -q ' - member - The \\"another site\\" notice was shown for individual.php: Sec-Fetch-Site=cross-site' <<<"$grabbed" \
+  && bucket reports | grep -q "    log: .* - member - The \"another site\" notice was shown for individual.php"; then
+  result ok "a report carries what the site's log says about the minutes before it"
+else result other "a report carries what the site's log says about the minutes before it"; fi
+grabbed=$(bucket reports --technical --json | tail -n 1)
+if grep -q '"log":\["[0-9:]* The \\"another site\\" notice was shown for individual.php: Sec-Fetch-Site=cross-site' <<<"$grabbed" && ! grep -q '127.0.0.1\|member\|Login\|not expect' <<<"$grabbed"; then
+  result ok "the technical view keeps of the log only what the program said about itself"
+else result other "the technical view keeps of the log only what the program said about itself"; fi
 waiting=$(bucket reports --json | wc -l)
 if bucket report-done 1 "mended in a test" | grep -q "Report 1 is marked as dealt with" && [ "$(bucket reports --json | wc -l)" = $((waiting - 1)) ] \
   && bucket reports --all | grep -q "done .* UTC: mended in a test" && grep -a -q "Problem report 1 was marked as dealt with" "$work"/site/app/index/pgv-*.log; then

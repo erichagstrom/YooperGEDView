@@ -25,8 +25,10 @@ final readonly class ReportBucket
     /**
      * Adds a report and returns its number, or null when it could not be written. The report has been
      * passed on as a message all the same.
+     *
+     * @param list<string> $log what the site's log says about the minutes before, see LogExcerpt
      */
-    public function add(int $now, string $userName, ProblemReport $report): ?int
+    public function add(int $now, string $userName, ProblemReport $report, array $log = []): ?int
     {
         return $this->append(static fn(int $next): array => [
             'report' => $next,
@@ -35,6 +37,7 @@ final readonly class ReportBucket
             'page' => $report->page,
             'browser' => $report->browser,
             'text' => $report->text,
+            'log' => $log,
         ]);
     }
 
@@ -65,7 +68,7 @@ final readonly class ReportBucket
     /**
      * The reports, oldest first. A line that is not one of the bucket's is passed over.
      *
-     * @return list<array{number: int, time: int, user: string, page: string, browser: string, text: string, done: array{time: int, note: string}|null}>
+     * @return list<array{number: int, time: int, user: string, page: string, browser: string, text: string, log: list<string>, done: array{time: int, note: string}|null}>
      */
     public function reports(): array
     {
@@ -80,6 +83,7 @@ final readonly class ReportBucket
                     'page' => self::text($line['page'] ?? null),
                     'browser' => self::text($line['browser'] ?? null),
                     'text' => self::text($line['text'] ?? null),
+                    'log' => self::texts($line['log'] ?? null),
                     'done' => null,
                 ];
                 continue;
@@ -95,11 +99,12 @@ final readonly class ReportBucket
 
     /**
      * A report as it may leave the site: when, which page of the program without what was asked of it, the
-     * browser, how much was written, and whether it is done. No user, no words of theirs, no record's id.
+     * browser, how much was written, what the program logged about itself just before, and whether it is
+     * done. No user, no words of theirs, no record's id.
      *
-     * @param array{number: int, time: int, user: string, page: string, browser: string, text: string, done: array{time: int, note: string}|null} $report
+     * @param array{number: int, time: int, user: string, page: string, browser: string, text: string, log: list<string>, done: array{time: int, note: string}|null} $report
      *
-     * @return array{number: int, time: int, page: string, browser: string, characters: int, done: array{time: int, note: string}|null}
+     * @return array{number: int, time: int, page: string, browser: string, characters: int, log: list<string>, done: array{time: int, note: string}|null}
      */
     public static function technical(array $report): array
     {
@@ -109,12 +114,13 @@ final readonly class ReportBucket
             'page' => explode('?', $report['page'], 2)[0],
             'browser' => $report['browser'],
             'characters' => mb_strlen($report['text'], 'UTF-8'),
+            'log' => LogExcerpt::technical($report['log']),
             'done' => $report['done'],
         ];
     }
 
     /**
-     * @param callable(int): array<string, int|string> $line the line to add, given the number the next report gets
+     * @param callable(int): array<string, int|list<string>|string> $line the line to add, given the number the next report gets
      */
     private function append(callable $line): ?int
     {
@@ -179,6 +185,14 @@ final readonly class ReportBucket
     private static function text(mixed $value): string
     {
         return is_string($value) ? $value : '';
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function texts(mixed $value): array
+    {
+        return is_array($value) ? array_values(array_filter($value, is_string(...))) : [];
     }
 
     private static function whole(mixed $value): int

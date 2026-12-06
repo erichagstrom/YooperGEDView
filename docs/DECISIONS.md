@@ -1388,9 +1388,15 @@ why, and what the alternative was.
      - What users wrote may name people, and stays on the site. `--technical` is what may leave it for
        whoever mends the program: the number, the time, the page without what was asked of it, the browser
        and how much was written. `--json` is for a script that collects from more than one site.
+     - A log grab, asked for by the owner in the same breath: each report carries the lines of the site's
+       own log (`pgv-*.log`) from the 15 minutes before it, 60 at most, taken as the report is made
+       (`LogExcerpt`). That log holds the program's errors with file and line, so the error a user saw is
+       beside their words. The lines name users and addresses and stay in the bucket; the technical view
+       keeps only the program's errors and its notices about a request, with the time of day.
      - How the work goes: the site's keeper runs `reports`, passes the technical view on with their own
        summary of each report's words, and runs `report-done` with the version that mended it.
-     - Not done: reports made before this are messages only; nothing shows the bucket on a page.
+     - Not done: reports made before this are messages only; nothing shows the bucket on a page; the web
+       server's own log is not grabbed, since the program cannot read it.
 
 ### Left for later in Phase 2
 - Uploaded files keep the names their senders gave them and stay in a folder the web server serves, unless
