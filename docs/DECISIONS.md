@@ -1629,6 +1629,23 @@ why, and what the alternative was.
      - Not done here: a GEDCOM file imported whole does not pass through `check_gedcom()`; an import is the
        fourth step of "Next". The other tables (users, messages, news, blocks) are the next part of this one.
 
+179. **The other forms refuse what is too long for its column, with a message.** The third part of brief 3: the
+     tables beside the records. Sent too much on MariaDB in strict mode, five forms ended in a PHP error: a news
+     item's title (`news.n_title`, 255), a favourite's address and title (`favorites.fv_url`, `fv_title`, 255),
+     a new user's name (`user.user_name`, 32; the user's settings then failed on a missing user), a user's
+     first and last name, e-mail address and comment (`user_setting.setting_value`, 255) on the user page and
+     on one's own account page, and a tree's title and file name (`gedcom_setting.setting_value`, 255).
+     - These are things of their own, so the rule is the second of the brief's two: the form is refused with a
+       sentence that says what is too long and how long it may be, and nothing is saved.
+       `YooperGEDView\Form\FieldLimits` makes the sentence; each page calls it before it saves.
+     - Found to be safe already and left: what a visitor reaches. A user name of any length at sign-in is cut
+       to 64 for the record of attempts (decision 31's table); a visitor's message with a long sender or
+       subject is refused by the message form's own checks; an address that asks for a person by an ID longer
+       than 20 counts no hit, since no such record can be saved (decision 178).
+     - Not looked at yet: the list of banned addresses (`ip_address.comment`), the site's settings page (which
+       checks its own choices, decision 117), the audit log's text (`audit_log.action`, 500, written by the
+       program) and the blocks' names. They are the last of brief 3.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.

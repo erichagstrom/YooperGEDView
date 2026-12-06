@@ -139,7 +139,11 @@ if ($action=="compose") {
 	$message["date"]=$date;
 	$message["title"] = $title;
 	$message["text"] = $text;
-	if (addNews($message)) {
+	// YooperGEDView: a title too long for its column is refused, with a message.
+	$too_long=\YooperGEDView\Form\FieldLimits::refusal(array('The title'=>array($title, \YooperGEDView\Form\FieldLimits::TEXT)));
+	if ($too_long!==null) {
+		echo '<p class="error">', htmlspecialchars($too_long, ENT_QUOTES, 'UTF-8'), '</p>';
+	} else if (addNews($message)) {
 		print $pgv_lang["news_saved"];
 	}
 } else if ($action=="delete") {

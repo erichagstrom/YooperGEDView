@@ -1249,6 +1249,27 @@ refused_long "a picture's file name longer than 255" "0 @I4@ INDI
 1 NAME Toivo /Maki/
 1 OBJE
 2 FILE $(long 252 f).jpg" "A file name is 256 characters long; it may be at most 255."
+# The same for the other forms: what is a thing of its own (a news item's title, a favourite's address, a user's
+# name or e-mail address, a tree's title) is refused with a message when too long for its column, and nothing is
+# saved. On MariaDB each ended in a PHP error (decision 179).
+refused_form() {
+  if grep -a -q "Nothing was saved. $2" "$work/body" && no_errors; then result ok "$1 is refused with a message"
+  else result other "$1 is refused with a message"; fi
+}
+news_count=$(kept news)
+as csrf-a --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=save&username=sample.ged&text=x" --data-urlencode "title=$(long 256 n)" "$base/editnews.php"
+refused_form "a news title longer than 255" "The title is 256 characters long; it may be at most 255."
+if [ "$(kept news)" != "$news_count" ]; then result other "and the news item is not saved"; fi
+as csrf-a --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=addfav&favtitle=Far" --data-urlencode "url=http://example.org/$(long 237 u)" "$base/index.php?ctype=user"
+refused_form "a favourite's address longer than 255" "The address is 256 characters long; it may be at most 255."
+as csrf-a --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=createuser&pass1=a-long-password-1&pass2=a-long-password-1&emailaddress=new@example.org&user_language=english&firstname=New&lastname=User" --data-urlencode "username=$(long 33 u)" "$base/useradmin.php"
+refused_form "a new user's name longer than 32" "The user name is 33 characters long; it may be at most 32."
+as csrf-a --data-urlencode "csrf=$(token "$work/csrf-a")" --data "form_action=update&form_username=admin&form_lastname=Admin&form_email=admin@example.org" --data-urlencode "form_firstname=$(long 256 f)" "$base/edituser.php"
+refused_form "one's own first name longer than 255" "The first name is 256 characters long; it may be at most 255."
+tree_title=$(kept tree-title)
+as csrf-a --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=update&ged=sample.ged" --data-urlencode "gedcom_title=$(long 256 t)" "$base/editconfig_gedcom.php"
+refused_form "a tree's title longer than 255" "The tree&#039;s title is 256 characters long; it may be at most 255."
+if [ "$(kept tree-title)" != "$tree_title" ]; then result other "and the tree's title is not changed"; fi
 # The person as they were, for the checks that follow.
 as csrf-a --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=updateraw&pid=I4" --data-urlencode "newgedrec=$i4_record" "$base/edit_interface.php"
 as csrf-a --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=accept&cid=I4_sample.ged" "$base/edit_changes.php"

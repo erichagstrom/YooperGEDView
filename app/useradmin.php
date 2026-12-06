@@ -121,6 +121,10 @@ if ($action=='createuser' || $action=='edituser2') {
 	if (($action=='createuser' || $action=='edituser2' && $username!=$oldusername) && get_user_id($username)) {
 		print_header($pgv_lang['user_admin']);
 		echo "<span class=\"error\">", $pgv_lang["duplicate_username"], "</span><br />";
+	} else if (($too_long=\YooperGEDView\Form\FieldLimits::refusal(array('The user name'=>array($username, \YooperGEDView\Form\FieldLimits::USER_NAME), 'The first name'=>array($firstname, \YooperGEDView\Form\FieldLimits::TEXT), 'The last name'=>array($lastname, \YooperGEDView\Form\FieldLimits::TEXT), 'The e-mail address'=>array($emailaddress, \YooperGEDView\Form\FieldLimits::TEXT), 'The comment'=>array($new_comment, \YooperGEDView\Form\FieldLimits::TEXT))))!==null) {
+		// YooperGEDView: what is too long for its column is refused, with a message.
+		print_header($pgv_lang['user_admin']);
+		echo '<span class="error">', htmlspecialchars($too_long, ENT_QUOTES, 'UTF-8'), '</span><br />';
 	} else {
 		if ($pass1!=$pass2) {
 			print_header($pgv_lang['user_admin']);

@@ -169,7 +169,11 @@ if (PGV_USER_ID) {
 		$favorite["url"] = $url;
 		$favorite["note"] = $favnote;
 		$favorite["title"] = $favtitle;
-		if (user_may_change_what_belongs_to($favtype)) addFavorite($favorite); // YooperGEDView: a tree's list is its administrators'
+		// YooperGEDView: an address or title too long for its column is refused, with a message.
+		$too_long=\YooperGEDView\Form\FieldLimits::refusal(array('The address'=>array($url, \YooperGEDView\Form\FieldLimits::TEXT), 'The title'=>array($favtitle, \YooperGEDView\Form\FieldLimits::TEXT)));
+		if ($too_long!==null) {
+			$favorite_refused=$too_long;
+		} else if (user_may_change_what_belongs_to($favtype)) addFavorite($favorite); // YooperGEDView: a tree's list is its administrators'
 	}
 	if (($action=="deletefav")&&(!empty($fv_id))) {
 		if (user_may_change_item('favorite', $fv_id)) deleteFavorite($fv_id); // YooperGEDView: one's own, or a tree's for its administrators
@@ -313,6 +317,8 @@ if ($ctype=="user") {
 } else {
 	print_header(get_gedcom_setting(PGV_GED_ID, 'title'));
 }
+// YooperGEDView: a favourite refused for being too long says so.
+if (!empty($favorite_refused)) echo '<p class="error">', htmlspecialchars($favorite_refused, ENT_QUOTES, 'UTF-8'), '</p>';
 
 if (PGV_USE_LIGHTBOX) {
 	require PGV_ROOT.'modules/lightbox/lb_defaultconfig.php';
