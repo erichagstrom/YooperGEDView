@@ -2,6 +2,7 @@
 
 A fork of PhpGedView 4.3.0 being modernized in place. Read `docs/ROADMAP.md` for the plan and
 `docs/CODING-STANDARDS.md` for the rules. The standards are strict and are not optional.
+Before starting a line under "Next" in the roadmap, read its work brief in `docs/NEXT.md`.
 
 - `app/` is inherited code: smallest possible change, no reformatting, no new features.
 - New code goes outside `app/` (`src/`, `tests/`, `bin/`) and must pass every check with no baseline and no ignores.
