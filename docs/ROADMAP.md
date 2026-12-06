@@ -1,7 +1,7 @@
 # Roadmap: from PhpGedView 4.3.0 to YooperGEDView
 
-Status: Phase 1 (runs on PHP 8.3) done as far as the tests reach. Phase 2 (security core) done but for what is
-listed under "Next". A first site runs the program on the internet: moved from PhpGedView 4.3.0 with
+Status: Phase 1 (runs on PHP 8.3) done as far as the tests reach. Phase 2 (security core) done (decision 171).
+Phase 3 is next. A first site runs the program on the internet: moved from PhpGedView 4.3.0 with
 `upgrade-from-pgv`, behind a proxy that carries HTTPS, every tree behind a sign-in. Scope: `app/`
 (PhpGedView 4.3.0). Backend first; pages keep their current look until Phase 5.
 
@@ -29,7 +29,7 @@ the large rebuilding of Phase 3. Each line is one pull request or a short run of
    digest (decision 130).
 8. [ ] Phase 3. Begun: every page is reached through one front controller with a list of the pages there are
    (decision 136). Next: the checks every page needs (sign-in, tree, privacy) move in front of the pages, and
-   the links that change something become POST requests.
+   the privacy rules become one service.
 
 ## What the code looks like today
 
@@ -108,8 +108,8 @@ Left over from Phase 1:
 - [x] Sign-in: limit on failed attempts with a temporary lock, and a record of every sign-in attempt
 - [x] Audit log of administrator actions in the database, and a page for administrators to read it and the sign-in record
 - [x] CSRF token on every POST request, enforced centrally and added to every form as the page goes out
-- [x] Links that change something (`?action=delete`, `?logout=1` and the like): a signed-in visitor sent to one by another site must confirm first
-- [ ] Those links become POST requests, page by page; the confirmation step then goes
+- [x] Links that change something (`?action=delete`, `?logout=1` and the like): a signed-in visitor sent to one by another site had to confirm first, until the links were gone (decisions 38 and 171)
+- [x] Those links become POST requests, page by page; the confirmation step then goes
   - [x] User administration: adding, changing and deleting a user, and the clean-up, are done only when a form sent them (decision 137)
   - [x] The list of pending edits: accepting one or all, and taking one or all back (decision 138)
   - [x] "Accept all" and "undo all" in the menu of a record's page, and the same actions on the charts (decision 139)
@@ -118,7 +118,7 @@ Left over from Phase 1:
   - [x] The editing window: deleting a fact or a record, and pasting a fact (decision 142)
   - [x] The media manager's links, and deleting a message in the message window (decision 144)
   - [x] Signing out, and "add to favourites" in a record's menu and in the list at the top of the page (decision 155)
-  - [ ] Go through every page for an action an address can still start; then the confirmation step of decision 38 can go
+  - [x] Every page gone through for an action an address could still start (decisions 167 to 170); a test asks for every page by address and holds the database and the files against what they were, and the confirmation step of decision 38 is gone (decision 171)
 - [x] One request object for all input; remove the direct superglobal reads file by file. Done (decisions 119 to 122): `YooperGEDView\Http\Request` is made once for each request, one line of the inherited code hands PHP's three arrays to it, and a check fails when anything else in `app/` or `bin/` names them (1084 mentions at the start). `import_req_variables()` makes variables only of the fields `editconfig_gedcom.php` and `uploadgedcom.php` name (decision 123). Left for later: most reads are still unchecked text (`sent_*`), to be given a pattern or a type as each page is worked on.
 - [x] Remove every `eval`: blocks are called by a name checked against a fixed list, report conditions are worked out by a small interpreter, texts can name only listed values
 - [x] Pending edits are no longer a PHP file that is run: they are kept as data (`pgv_changes.json`)
@@ -141,7 +141,7 @@ Left over from Phase 1:
   GEDCOM, and the file is sent only after the access check
 - [x] Response headers: Content-Security-Policy, HSTS, and the three already set in Apache, sent by the program
 - [x] Nothing in a page is fetched from another site: the Google chart images are removed
-- [ ] Tighten the policy: no scripts or styles written into the HTML, no code run from text (needs the templates of Phase 4)
+- Moved to Phase 4: tightening the Content-Security-Policy, which needs the templates.
 
 ### Phase 3. Architecture
 - [ ] Single front controller and router; the page scripts become routes, old URLs redirect
@@ -157,6 +157,7 @@ Left over from Phase 1:
 - [ ] Raise the PHPStan level as globals disappear
 
 ### Phase 4. Output layer (still the same look)
+- [ ] Tighten the Content-Security-Policy: no scripts or styles written into the HTML, no code run from text
 - [ ] Templates with escaping on by default; HTML moves out of the logic functions (`functions_print*.php`, 692 hand-escaped spots today)
 - [ ] Translations to a standard format (gettext or equivalent), English only; adding a language is one file
 - [ ] Passkeys, as a second way beside the one-time codes (TOTP) that "Next" brings forward

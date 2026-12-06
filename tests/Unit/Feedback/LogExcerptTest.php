@@ -97,7 +97,6 @@ final class LogExcerptTest extends TestCase
             '01.01.2026 10:00:01 - 192.0.2.7 - member - Login Successful',
             '01.01.2026 10:00:02 - 192.0.2.7 - member - Pending changes updated',
             '01.01.2026 10:00:09 - 192.0.2.7 - member - ERROR 2: Trying to access array offset on null; 0 Error occurred on line 5 of file example.php',
-            '01.01.2026 10:00:12 - 192.0.2.7 - member - The "another site" notice was shown for individual.php: Sec-Fetch-Site=cross-site',
             '01.01.2026 10:00:15 - 192.0.2.7 - member - A report about ERROR 2: quoted by someone',
             'not a line of the log',
         ]);
@@ -105,7 +104,6 @@ final class LogExcerptTest extends TestCase
         self::assertSame(
             [
                 '10:00:09 ERROR 2: Trying to access array offset on null; 0 Error occurred on line 5 of file example.php',
-                '10:00:12 The "another site" notice was shown for individual.php: Sec-Fetch-Site=cross-site',
             ],
             $technical,
         );

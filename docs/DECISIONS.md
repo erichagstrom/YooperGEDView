@@ -1496,11 +1496,47 @@ why, and what the alternative was.
        alone, so `search.php?action=replace` with the rest in a form passed for anyone. It asks now
        wherever the name is put, and replaces only for a form that names it.
 
-### Left for later in Phase 2
-- The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it.
+171. **The "continue?" step for arrivals from other sites is gone; a test holds what replaced it.** Decision 38
+     stopped a signed-in visitor whom another site sent to an address with parameters, because many pages
+     changed things on a plain link. Decisions 137 to 155 and 167 to 170 took those links away one page at a
+     time. What says that none is left is a test, not a reading of the code.
+     - `tests/address-changes-nothing.php` signs in as the administrator and asks for every page on the
+       list of pages by address: once with the names the pages take, and once for every action, type and
+       check word the page's own code and its controllers name. It then compares every row of every table
+       and every file in the index and media folders with what was there before, and fails on any
+       difference, and when the administrator is no longer signed in. The smoke test runs it on a copy of
+       its site as it stands late in the run, with news, messages, favourites and pending edits to lose.
+       A page that is added is on the list, so it is asked too.
+     - Left out of the comparison, each because the address does not steer it: the page counter; the time
+       a user was last seen; the time the reminder of pending edits last went out, and that mail itself;
+       whether a person is alive, which is worked out from the record and kept; the caches and thumbnails;
+       the logs. The list of users gives a user without a language the site's (decision 169).
+     - What an address still changes, and may: the reader's own session. Which tree is shown (`ged=`), the
+       language, whether help links show, the people on the timeline and lifespan charts, the choices on
+       the statistics plot, the clippings cart and the choices of the export. Another site can set these
+       for a reader who follows its link. None is kept after signing out, none gives or takes a right,
+       and each is what a bookmark or a link in a mail is expected to do.
+     - The step itself, `CrossSiteRequestPolicy` and the log line of decision 163 are removed. The notice
+       met the owner on their own site with nothing from another site involved (decision 163); that
+       cannot happen now.
+     - The technical view of a problem report (decision 165) kept the notice's log line beside the
+       program's errors; it keeps the errors.
+     - Signing out stays a form (decision 155), and every request other than a read still needs the
+       session's token.
+     - The test's site has a log of its own. Addresses nobody would write end in PHP errors on some
+       inherited pages (see "Found on the way"); the main site's log must still be clean.
+
+### Left for later (Phase 3)
+- The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
+  and only by a form.
 - An add-on's language file that refers to other `GLOBALS` names in its texts will find them not replaced.
 
-### Found on the way, not changed (for Phase 2)
+### Found on the way, not changed
+- Asked for with parameters no link of the program writes, some inherited pages end in a PHP error instead of a
+  message: `edit_interface.php` (an action without its record, a module that is not installed),
+  `clippings.php` (a record that is not there), `find.php`, `reportengine.php` (no report named) and
+  `changelog.php`. Nothing is changed and nothing private is shown. They get their checks as each page moves
+  behind the front controller's own (Phase 3).
 - The check for break-in attempts still refuses any address that holds `<`, `>`, `"`, `%`, `{`, `}` or `;` once
   decoded, so a search for `50%` or `a;b` gets a 403. It goes when output is escaped by templates (Phase 4).
 - The same check refuses any program that does not call itself a browser or a known search engine (`curl`,
