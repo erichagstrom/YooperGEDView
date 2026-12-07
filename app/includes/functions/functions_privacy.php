@@ -458,7 +458,8 @@ function FactEditRestricted($pid, $factrec) {
 			if (gedcom_record_type($pid, PGV_GED_ID)=='FAM') {
 				$famrec = find_family_record($pid, PGV_GED_ID);
 				$parents = find_parents_in_record($famrec);
-				if ($myindi == $parents["HUSB"] || $myindi == $parents["WIFE"]) {
+				// YooperGEDView: a user who is nobody in the tree is not the parent the family lacks
+				if ($myindi && ($myindi == $parents["HUSB"] || $myindi == $parents["WIFE"])) {
 					return false;
 				}
 			}
@@ -499,7 +500,8 @@ function FactViewRestricted($pid, $factrec) {
 			if (gedcom_record_type($pid, $pgv_GED_ID)=='FAM') {
 				$famrec = find_family_record($pid, $pgv_GED_ID);
 				$parents = find_parents_in_record($famrec);
-				if ($myindi == $parents['WIFE'] || $myindi == $parents['HUSB']) {
+				// YooperGEDView: a visitor is nobody in the tree, and so not the parent the family lacks
+				if ($myindi && ($myindi == $parents['WIFE'] || $myindi == $parents['HUSB'])) {
 					return false;
 				}
 			}

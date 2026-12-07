@@ -1656,6 +1656,24 @@ if [ "$(php "$here/sql.php" "$db" "SELECT COUNT(*) FROM pgv_user WHERE user_name
 else result other "and the user made up for it is gone afterwards"; fi
 as admin "$base/clippings.php?action=empty"
 
+# A fact of a family that is marked for the family alone ("2 RESN privacy") is for its two parents. A family
+# with one parent not known lacks a parent, and a visitor is nobody in the tree: the two were taken to be the
+# same, and the fact was shown. The family is changed in the database for this, and put back.
+family_before=$(php "$here/sql.php" "$db" "SELECT f_gedcom FROM pgv_families WHERE f_id = 'F1'")
+restricted=$'1 MARR\n2 DATE 6 JUN 1913\n1 EVEN\n2 TYPE Made up\n2 RESN privacy\n2 PLAC Secretville'
+php "$here/sql.php" "$db" "UPDATE pgv_families SET f_gedcom = ? WHERE f_id = 'F1'" $'0 @F1@ FAM\n1 HUSB @I11@\n1 WIFE @I1@\n1 CHIL @I3@\n'"$restricted"
+curl -s -g -o "$work/body" -A "$agent" "$base/gedrecord.php?pid=F1"
+if grep -a -q "6 JUN 1913" "$work/body" && ! grep -a -q "Secretville" "$work/body" && no_errors; then result ok "a visitor is not shown a fact of a family that is marked for the family alone"
+else result other "a visitor is not shown a fact of a family that is marked for the family alone"; fi
+php "$here/sql.php" "$db" "UPDATE pgv_families SET f_gedcom = ? WHERE f_id = 'F1'" $'0 @F1@ FAM\n1 WIFE @I1@\n1 CHIL @I3@\n'"$restricted"
+curl -s -g -o "$work/body" -A "$agent" "$base/gedrecord.php?pid=F1"
+if grep -a -q "6 JUN 1913" "$work/body" && ! grep -a -q "Secretville" "$work/body" && no_errors; then result ok "nor where one of its parents is not known"
+else result other "nor where one of its parents is not known"; fi
+curl -s -g -o "$work/body" -A "$agent" "$base/family.php?famid=F1"
+if grep -a -q "1913" "$work/body" && ! grep -a -q "Secretville" "$work/body" && no_errors; then result ok "nor on the family's page"
+else result other "nor on the family's page"; fi
+php "$here/sql.php" "$db" "UPDATE pgv_families SET f_gedcom = ? WHERE f_id = 'F1'" "$family_before"
+
 # Links from other sites. An address asked for changes nothing that is kept, so a signed-in visitor another site
 # sends here is shown the page, with no question first (decision 171; the question was decision 38).
 # from_elsewhere <cookie file> <header> <page>: fetch a page as a browser coming from another site would.

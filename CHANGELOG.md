@@ -5,6 +5,9 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- **A fact of a family that is marked private (`RESN privacy`) is no longer shown to visitors where one
+  of the family's parents is not known.** PhpGedView 4.3.0 showed it, and let any member who may edit
+  change one marked `locked` (decision 210).
 - The rules for whether a record and a name are shown are a class of their own with unit tests; they
   decide as before (decision 209).
 - The rule for who is taken to be alive is a class of its own with unit tests; it decides as before
