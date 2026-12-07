@@ -2141,6 +2141,24 @@ why, and what the alternative was.
      - What nobody is shown has not changed: `tests/fixtures/privacy.txt` and the sweep pass as they
        were.
 
+210. **A fact marked for the family alone is not shown where the family lacks a parent.** Found while
+     reading the rules for facts, before moving them (Phase 3, step 3). A fact with `2 RESN privacy` in
+     a family's record is for its two parents; one with `privacy` or `locked` may be changed by them
+     alone. `FactViewRestricted()` and `FactEditRestricted()` asked whether the viewer's own record is
+     the husband's or the wife's. A family with one parent not known has an empty ID there, and a
+     visitor, or a user who is nobody in the tree, has an empty ID too: the two were equal, and the
+     fact was shown to every visitor, and could be changed by every member with the right to edit.
+     - Now an empty ID is nobody's. Two lines in `app/`.
+     - This is PhpGedView 4.3.0's own behaviour, not something this program added, so
+       `tests/fixtures/privacy.txt` does not hold it: the sample tree has no such fact.
+     - Three checks in `tests/smoke.sh`, on a family changed in the database for it and put back:
+       the fact is hidden with both parents known, with one, and on the family's page. Seen to fail
+       without the fix.
+     - Not tested: the change of such a fact by a member. The rule moves to a class with unit tests
+       next, and gets its test there.
+     - Site keepers: the marking is rare (`RESN` on a fact, in a family with one parent). Nothing has
+       to be done; what was shown is no longer.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.
