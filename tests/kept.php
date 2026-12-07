@@ -30,6 +30,7 @@ declare(strict_types=1);
 //   other <id>          the text of the other record with that ID
 //   dates-too-large     how many indexed dates hold a year or a day number their columns cannot on MariaDB
 //   media               how many media objects the trees hold
+//   media-titled <title> the ID of the newest media object with that title, or nothing
 //   trees               how many trees there are
 //   tree-title          the title of the first tree
 //   addresses           how many addresses are banned or listed as search engines
@@ -53,6 +54,7 @@ $queries = [
     'blocks' => 'SELECT COUNT(*) FROM pgv_blocks WHERE b_username = ?',
     'reset-links' => 'SELECT COUNT(*) FROM pgv_password_reset',
     'media' => 'SELECT COUNT(*) FROM pgv_media',
+    'media-titled' => 'SELECT m_media FROM pgv_media WHERE m_titl = ? ORDER BY LENGTH(m_media) DESC, m_media DESC',
     'people' => 'SELECT COUNT(*) FROM pgv_individuals',
     'person' => 'SELECT COUNT(*) FROM pgv_individuals WHERE i_id = ?',
     'names' => 'SELECT COUNT(*) FROM pgv_name WHERE n_id = ?',

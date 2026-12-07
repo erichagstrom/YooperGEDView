@@ -1456,6 +1456,29 @@ edit_form "edit_interface.php?action=reorder_fams&pid=I12" "order[F6]=0" "order[
 accept_all
 if [ "$(kept record I12 | grep "^1 FAMS" | tr '\n' '|')" = "1 FAMS @F6@|1 FAMS @F5@|" ]; then result ok "the families of a person put in another order"
 else result other "the families of a person put in another order ($(kept record I12 | grep "^1 FAMS" | tr '\n' '|'))"; fi
+# A picture added on the media form, linked to a person. The form is sent as multipart/form-data with the file;
+# its script would set the file's format from the file's name, so that is set here as it would be.
+media=$(kept media)
+php "$here/picture.php" make "$work/kesa.png" 40 30
+edit_form "addmedia.php?action=showmediaform&linktoid=$vaino&level=1" "file:mediafile=$work/kesa.png" "text[]#2=png" "text[]#4=Kesä mökillä"
+accept_all
+picture=$(kept media-titled "Kesä mökillä")
+if [ -n "$picture" ] && [ "$(kept media)" = $((media + 1)) ] && cmp -s "$work/kesa.png" "$stored/kesa.png" \
+  && grep -q "^1 OBJE @$picture@" <<<"$(kept record "$vaino")"; then result ok "a picture added on the media form is saved, stored as sent, and linked to the person"
+else result other "a picture added on the media form is saved, stored as sent, and linked to the person (ID '$picture', media $(kept media))"; fi
+shown "the picture's page has its title" "mediaviewer.php?mid=$picture&ged=sample.ged" "Kesä mökillä"
+shown "and the person's page shows the picture" "individual.php?pid=$vaino&ged=sample.ged" "kesa.png"
+# A second picture, then the first dragged before it on the page that reorders a person's pictures. The page
+# lists the newest first; what it sends is the order of the list, which the record keeps.
+php "$here/picture.php" make "$work/talvi.png" 30 20
+edit_form "addmedia.php?action=showmediaform&linktoid=$vaino&level=1" "file:mediafile=$work/talvi.png" "text[]#2=png" "text[]#4=Talvi"
+accept_all
+second=$(kept media-titled "Talvi")
+edit_form "edit_interface.php?action=reorder_media&pid=$vaino" "move:order1[$picture]=order1[$second]" "order1[$picture]=0" "order1[$second]=1"
+accept_all
+if [ -n "$second" ] && [ "$(kept record "$vaino" | grep "^1 _PGV_OBJS" | tr '\n' '|')" = "1 _PGV_OBJS @$picture@|1 _PGV_OBJS @$second@|" ]; then
+  result ok "a person's pictures put in another order"
+else result other "a person's pictures put in another order ($(kept record "$vaino" | grep "^1 _PGV_OBJS" | tr '\n' '|'))"; fi
 # Deleting, as the pages send it (a form sent by POST from the page, after a question): a fact, then each of
 # the records made above. Once accepted, each is gone, one fewer of its kind, and nothing points at it.
 # delete_record <action> <address's query>
