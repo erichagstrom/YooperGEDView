@@ -3,7 +3,8 @@
 One brief for each open line under "Next" in `ROADMAP.md`, written so that whoever picks a line up can start
 without having been there when it was planned. When a brief is done, tick its line in the roadmap and delete
 the brief here in the same pull request. The briefs for the eight steps that made saving safe (release
-`5.0.0-alpha.3`) are done and gone; what they found is in `DECISIONS.md`, entries 174 to 190.
+`5.0.0-alpha.3`) are done and gone; what they found is in `DECISIONS.md`, entries 174 to 190. So is the
+brief for Phase 3, step 2 (the checks in front of every page), entries 192 to 201. No brief is open now.
 
 A brief says what is known. Where it says **find out first**, that is not known yet: look before building, and
 write what you found into the pull request.
@@ -65,99 +66,6 @@ say and has cost time before.
 - The sites are run from another repository by another session. This repository never holds their data or
   their host details. A change that a site must act on (a migration that takes long, a setting to add, a
   repair) is written into the changelog entry as an instruction to the keeper.
-
----
-
-## Phase 3, step 2. The checks every page needs run before the page
-
-**Why.** Who may ask for a page is decided today by each page for itself, in its first lines, in a dozen
-different ways: `auditlog.php` sends anyone who is not a site administrator to the sign-in page,
-`downloadbackup.php` prints "access denied", `admin.php` sends a signed-in user home and a visitor to sign in,
-`edit_privacy.php` asks `userGedcomAdmin()` again instead of reading what `session.php` worked out. A page
-that forgets its lines is open, and nothing says so. The list of pages (`YooperGEDView\Http\Routes`, decision
-136) is where the answer belongs: one table says what each page needs at the least, one piece of code holds
-every request to it, and a test fails when a page is listed without an answer.
-
-**What is there.**
-- `app/front.php` finds the page and `require`s it. It knows nothing of users: the page's own
-  `require './config.php'` loads `app/includes/session.php`, which opens the session and the database, works
-  out the tree, and defines who is asking: `PGV_USER_ID`, `PGV_USER_IS_ADMIN`, `PGV_USER_GEDCOM_ADMIN`,
-  `PGV_USER_CAN_ACCEPT`, `PGV_USER_CAN_EDIT`, `PGV_USER_CAN_ACCESS` (lines 626 to 635; each includes the ones
-  above it).
-- `session.php` already holds four checks that run in front of every page, each with its own list of pages
-  let through, written out in the line: a site with no tree yet (to `editgedcoms.php`), a tree that asks
-  everyone to sign in (`$REQUIRE_AUTHENTICATION`, to `login.php`, with a special case for
-  `mediafirewall.php`), an administrator who must set up two-step sign-in (to `twofactor.php`), and a site
-  with no database or no administrator (`site_not_ready()`).
-- Of the 83 pages in `Routes::PAGES`, 54 name one of the `PGV_USER_*` constants or a `user…()` function.
-  For some it is the gate in the first lines (`auditlog.php`, `siteconfig.php`, `useradmin.php`,
-  `edit_changes.php`, `checks.php`, `uploadmedia.php`, `gedcheck.php`); for others it only decides whether a
-  link is shown (`family.php`, `search.php`). The two are not told apart by a grep.
-- The smoke test asks every listed page as a visitor and as the administrator, and has sections on who may
-  change what; jars for a visitor, a member who is not an editor (`approved`), a member limited to relatives
-  (`relative`) and two administrators. There is **no editor who is not an administrator** and no tree
-  administrator who is not a site administrator among them.
-
-**Find out first.** Write the table before any code, and put it in the pull request.
-1. For each of the 83 pages: what it needs at the least today (anyone; signed in; may see the tree; editor;
-   may accept; tree administrator; site administrator), and what it answers to someone with less (which
-   address it sends them to, or which words and status). Read the page's first gate, not a grep. Where a
-   page's need depends on what is asked of it (`edit_interface.php` by action, `message.php`, `index_edit.php`,
-   `clippings.php`, `module.php` by module), the table holds the least any use of it needs, and says that the
-   page decides the rest.
-2. Which pages are let past each of the four checks in `session.php`, and whether the lists agree with the
-   table (`client.php` and `genservice.php` are named there and are not pages any more).
-3. Where the check can run. The roles are known only after `session.php` has run, and `session.php` is run by
-   the page. The plain place is the end of `session.php`, which every page passes before its own first line.
-   Whether `front.php` could load `config.php` itself, so that the page starts with it already done, depends on
-   what the pages take from the scope they start in (`front.php` has none on purpose): look, and say which
-   was chosen and why.
-4. What the page comparison and the privacy tests see. A visitor sent to sign in by the new check must end
-   where the old gate sent them, or `tests/reference/differences.php` has to explain it.
-
-**Do.** In this order, each a pull request that leaves every check green.
-1. **The table and its test.** Done (decision 192): `YooperGEDView\Http\Access` holds the least every page
-   needs as a `Need`, and says which pages decide the rest themselves. Six needs, not seven: no page asks
-   "may see the tree" for itself; that is the tree's sign-in rule in `session.php`.
-2. **The check.** Done (decision 193): `YooperGEDView\Http\Gate`, called at the end of `session.php`, sends
-   away from the thirteen pages whose own gate is a plain redirect, to the same address. The pages that
-   answer in their own words (`edit_merge.php`, `manageservers.php`, `problem.php`, `useradmin.php`) and the
-   22 that decide the rest are still left to answer themselves; item 5 takes them on.
-3. **The users the tests lack, and the sweep.** Done (decisions 194 and 195): `tests/access-users.php` makes
-   an editor, an accepter and a tree administrator; `tests/access-sweep.php` asks every page once as each of
-   six kinds of user and holds the answer to the table. Its first run found decision 194.
-4. **The four checks in `session.php`.** Done (decision 196): which pages are served on a site with no
-   tree, before sign-in, before two-step sign-in and without a database is read from `Access`.
-5. **Pages lose their own gate**, a few at a time, each shown to need none: with the page's gate taken out,
-   the smoke test's checks of where that page sends a member still pass, and with the table's entry loosened
-   they fail. Done for the thirteen the check in front sends away from (decisions 197 and 198). Still to
-   do: the four that answer in their own words (`edit_merge.php`, `manageservers.php`, `problem.php`,
-   `useradmin.php`), for which the table has to learn their answer first. A page whose need depends on what
-   is asked of it keeps its inner checks.
-
-**Done when.** Every page has an entry; every request passes the check before the page's first line; the
-smoke test holds every page to its entry for seven kinds of user on both databases; the pages with a plain
-gate have none of their own; the privacy tests and the page comparison pass unchanged. Tick step 2 in the
-roadmap. Pages that keep inner checks are listed in the decision, each with why.
-
-**Traps.**
-- This step moves checks; it does not change who may do what. A page found open to someone it should not be
-  open to is a finding: fix it in a pull request of its own, before the step that would hide it, with a check
-  that fails without the fix, and tell the owner.
-- A refusal must not say more than the old one did: no page name, record or user in an address or a message
-  that the old gate did not put there.
-- `PGV_USER_GEDCOM_ADMIN` and the three below it are about the tree the request is for. A request that names
-  another tree (`ged=`) is checked against that tree; `session.php` has settled it by line 475, and the check
-  must come after.
-- Some pages answer scripts, not people (`autocomplete.php`, `ajax_block.php`, `expand_view.php`,
-  `hourglass_ajax.php`, `imageflush.php`, `mediafirewall.php`, `ical.php`, `rss.php`): a redirect to the
-  sign-in page is the wrong answer there if it is not the answer today. The table says what each gives.
-- `login.php`, `login_register.php`, `twofactor.php` and `help_text.php` must stay reachable by someone who
-  is refused everything else, or nobody can sign in.
-- Do not make the smoke test's sweep of every page slower than it has to be: seven users times 83 pages is
-  one request each, with no page read twice.
-- The address sweep (`tests/address-changes-nothing.php`) asks every page as administrator and must still
-  find nothing changed.
 
 ---
 

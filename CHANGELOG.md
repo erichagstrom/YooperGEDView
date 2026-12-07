@@ -5,6 +5,7 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- Phase 3, step 2 of the roadmap is closed; nothing in the program changes with it (decision 201).
 - **An administrator who must set up two-step sign-in can do so on a site with no tree.** The two-step page
   and the list of trees sent the browser to each other until it gave up (decision 200).
 - **A tree's own administrator can read the tree's log files.** Only site administrators could
