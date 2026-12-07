@@ -1456,6 +1456,36 @@ edit_form "edit_interface.php?action=reorder_fams&pid=I12" "order[F6]=0" "order[
 accept_all
 if [ "$(kept record I12 | grep "^1 FAMS" | tr '\n' '|')" = "1 FAMS @F6@|1 FAMS @F5@|" ]; then result ok "the families of a person put in another order"
 else result other "the families of a person put in another order ($(kept record I12 | grep "^1 FAMS" | tr '\n' '|'))"; fi
+# Deleting, as the pages send it (a form sent by POST from the page, after a question): a fact, then each of
+# the records made above. Once accepted, each is gone, one fewer of its kind, and nothing points at it.
+# delete_record <action> <address's query>
+delete_record() { as csrf-a --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=$1" "$base/edit_interface.php?$2"; }
+# gone <what> <ID> <count before> <count after>
+gone() {
+  if [ "$3" = "$4" ] && [ "$(kept links-to "$2")" = 0 ] && no_errors; then result ok "$1"
+  else result other "$1 (count $4, expected $3; links to it: $(kept links-to "$2"))"; fi
+}
+occu_line=$(($(kept record "$vaino" | grep -n "^1 OCCU" | cut -d: -f1) - 1))
+delete_record delete "pid=$vaino&linenum=$occu_line"
+accept_all
+if ! kept record "$vaino" | grep -q "OCCU\|FROM 1940" && kept record "$vaino" | grep -q "^1 BIRT"; then result ok "a fact deleted goes with its date and place, and the other facts stay"
+else result other "a fact deleted goes with its date and place, and the other facts stay"; fi
+delete_record deletenote "pid=$note"; accept_all
+gone "a shared note deleted" "$note" "$notes" "$(kept others NOTE)"
+delete_record deleterepo "pid=$repository"; accept_all
+gone "a repository deleted" "$repository" "$repositories" "$(kept others REPO)"
+delete_record deletesource "pid=$source"; accept_all
+gone "a source deleted" "$source" "$sources" "$(kept sources)"
+families_now=$(kept families); linked_family=$(kept family-of I16)
+delete_record deletefamily "famid=$linked_family"; accept_all
+gone "a family deleted" "$linked_family" $((families_now - 1)) "$(kept families)"
+if ! kept record I8 | grep -q "@$linked_family@" && ! kept record I16 | grep -q "@$linked_family@"; then result ok "and neither spouse names it any more"
+else result other "and neither spouse names it any more"; fi
+people_now=$(kept people)
+delete_record deleteperson "pid=$child"; accept_all
+gone "a person deleted" "$child" $((people_now - 1)) "$(kept people)"
+shown "and the mother's page no longer names the child" "individual.php?pid=I9&ged=sample.ged" "Peterson"
+if ! grep -a -q "pid=$child\b" "$work/body"; then result ok "nor links to the child"; else result other "nor links to the child"; fi
 
 # Links from other sites. An address asked for changes nothing that is kept, so a signed-in visitor another site
 # sends here is shown the page, with no question first (decision 171; the question was decision 38).
