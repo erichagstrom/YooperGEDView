@@ -1319,16 +1319,36 @@ else result other "no page changes anything when asked for by address"; report "
 saved_base=$base
 base="http://127.0.0.1:$sweep_port"
 sign_in "$work/sweep-admin" admin "test-admin-password"
-php "$here/refuse-date.php" "$sweep_db" on 1777
+php "$here/refuse.php" "$sweep_db" date 1777
 curl -s -o "$work/body" -A "$agent" -b "$work/sweep-admin" -c "$work/sweep-admin" --data-urlencode "csrf=$(token "$work/sweep-admin")" --data "action=updateraw&pid=I3" \
   --data-urlencode "newgedrec=$(php "$here/kept.php" "$sweep_db" record I3)
 1 RESI
 2 DATE 1777" "$base/edit_interface.php"
 curl -s -o "$work/body" -A "$agent" -b "$work/sweep-admin" -c "$work/sweep-admin" --data-urlencode "csrf=$(token "$work/sweep-admin")" --data "action=accept&cid=I3_sample.ged" "$base/edit_changes.php"
-php "$here/refuse-date.php" "$sweep_db" off
+php "$here/refuse.php" "$sweep_db" off
 names=$(php "$here/kept.php" "$sweep_db" names I3)
 if [ "$(php "$here/kept.php" "$sweep_db" person I3)" = 1 ] && [ "$names" -gt 0 ]; then result ok "a save that fails halfway leaves the person and their names where they were"
 else result other "a save that fails halfway leaves the person and their names where they were (person rows: $(php "$here/kept.php" "$sweep_db" person I3), names: $names)"; fi
+# Accepting an edit is all or nothing (decision 181): the record's rows and the removal of the pending edit
+# are saved together. The edit to I3 from above still waits; taking it out of the pending edits is refused.
+sweep_post() { curl -s -o "$work/body" -A "$agent" -b "$work/sweep-admin" -c "$work/sweep-admin" --data-urlencode "csrf=$(token "$work/sweep-admin")" "$@"; }
+php "$here/refuse.php" "$sweep_db" pending-removal
+sweep_post --data "action=accept&cid=I3_sample.ged" "$base/edit_changes.php"
+php "$here/refuse.php" "$sweep_db" off
+if grep -a -q "Not accepted, and still waiting: I3." "$work/body" && [ "$(php "$here/pending-changes.php" "$sweep_db" I3)" = 1 ] \
+  && ! php "$here/kept.php" "$sweep_db" record I3 | grep -q "DATE 1777"; then
+  result ok "an edit whose removal from the pending edits fails is not accepted: the record is as it was, the edit still waits, the page says so"
+else result other "an edit whose removal from the pending edits fails is not accepted: the record is as it was, the edit still waits, the page says so"; fi
+# Accepting all: the edit that fails stays and is named; the others go through.
+sweep_post --data "action=updateraw&pid=I4" --data-urlencode "newgedrec=$(php "$here/kept.php" "$sweep_db" record I4)
+1 NOTE Accepted with the others" "$base/edit_interface.php"
+php "$here/refuse.php" "$sweep_db" date 1777
+sweep_post --data "action=acceptall&ged=sample.ged" "$base/edit_changes.php"
+php "$here/refuse.php" "$sweep_db" off
+if grep -a -q "Not accepted, and still waiting: I3." "$work/body" && [ "$(php "$here/pending-changes.php" "$sweep_db")" = 1 ] \
+  && [ "$(php "$here/pending-changes.php" "$sweep_db" I3)" = 1 ] && php "$here/kept.php" "$sweep_db" record I4 | grep -q "Accepted with the others"; then
+  result ok "accepting all saves every edit it can, and the one that fails still waits and is named"
+else result other "accepting all saves every edit it can, and the one that fails still waits and is named (pending: $(php "$here/pending-changes.php" "$sweep_db"))"; fi
 base=$saved_base
 kill $sweep_server 2>/dev/null
 

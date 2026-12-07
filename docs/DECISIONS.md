@@ -1656,6 +1656,25 @@ why, and what the alternative was.
      - With this, every form a person can send was tried with values one longer than their columns, on both
        databases, and none ends in an error halfway through a save. Step 3 is done.
 
+181. **Accepting an edit is all or nothing.** The first part of brief 4. Accepting an edit wrote the record's
+     rows (one transaction since decision 173) and then, in a second save, took the edit out of the pending
+     edits. When the second failed, the record had changed and the edit still waited to be accepted; accepting
+     all stopped at the first edit that failed, with a PHP error, and the edits accepted before it stayed
+     pending too, since they were taken away only at the end.
+     - What a person expects if it stops halfway: the edit is either accepted (record changed, no longer
+       pending) or not (record as it was, still pending), and the page says which. Accepting all saves every
+       edit it can; one that fails stays pending and is named on the page.
+     - `accept_changes()` now runs the inherited steps in one transaction with the removal of the pending
+       edit (`YooperGEDView\Database\Transaction`, which joins a transaction already open, so a linked edit
+       accepted with it is part of the same one). The pending edits' store joins it too. The GEDCOM file is
+       written only after the commit, so a failure leaves the file as it was. After a failure the pending
+       edits are read again from the database, so the page and a later save see what is really there.
+     - The review page catches the failure, logs the reason and says "Not accepted, and still waiting: I3.";
+       the other pages that accept an edit at once (a user whose edits need no review) still end in an error
+       when the save fails, as before, but nothing is half saved.
+     - Not done yet (the rest of brief 4): deleting a record with its links, the media upload, the slices of
+       an import.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.
