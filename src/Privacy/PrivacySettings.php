@@ -195,6 +195,44 @@ final readonly class PrivacySettings
         return $this->numbers['MAX_ALIVE_AGE'];
     }
 
+    /** The most steps between two people for them to count as related, where members are shown only relatives. */
+    public function maxRelationPath(): int
+    {
+        return $this->numbers['MAX_RELATION_PATH_LENGTH'];
+    }
+
+    /**
+     * Who is shown what a setting covers, as one of LEVELS.
+     *
+     * @throws InvalidArgumentException
+     */
+    public function levelOf(string $setting): int
+    {
+        return $this->levels[$setting] ?? throw new InvalidArgumentException('"' . $setting . '" is not a level.');
+    }
+
+    /**
+     * Whether a setting that is on or off is on.
+     *
+     * @throws InvalidArgumentException
+     */
+    public function isOn(string $setting): bool
+    {
+        return $this->switches[$setting] ?? throw new InvalidArgumentException('"' . $setting . '" is not on or off.');
+    }
+
+    /** Who is shown one person or family, where the tree has a rule for that record; null where it has none. */
+    public function ruleForRecord(string $id): ?int
+    {
+        return $this->recordRules[$id] ?? null;
+    }
+
+    /** What one user is shown of a record, or of every record ("all"), where the tree has such a rule. */
+    public function ruleForUser(string $user, string $id): ?int
+    {
+        return $this->userRules[$user][$id] ?? null;
+    }
+
     private static function level(mixed $value, string $setting): int
     {
         if (!is_int($value) || !in_array($value, self::LEVELS, true)) {

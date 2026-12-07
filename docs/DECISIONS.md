@@ -2109,6 +2109,38 @@ why, and what the alternative was.
        were, on both databases, and the import still stores "not known yet" for whoever's own record
        does not say.
 
+209. **Whether a record is shown is decided by a class with unit tests.** The fourth piece of Phase 3,
+     step 3. `displayDetailsById()` and `showLivingNameById()` were 350 lines that read fifteen globals,
+     the session and the database as they went. The rules are now `YooperGEDView\Privacy\RecordPrivacy`:
+     it is handed the tree's settings, who is asking, the year, and a `Tree` to ask (a record, a family's
+     parents, what a media item or a shared note hangs on, who is dead, who is related, what a member
+     chose). The two functions in `app/` are the call.
+     - The rules are 4.3.0's, in its order, and are written out at the top of the class. 58 unit tests,
+       one or more for each.
+     - Kept, and pinned by a test each, because 4.3.0 does it:
+       - A user who is signed in but was not given access to the tree is shown the living only where
+         the level for their names is *above* the user's own; every other rule compares with "at least".
+       - An answer is remembered by the record's ID alone, so what a record was first asked as decides.
+       - A restriction of "privacy" in a record lets the person whose record it is see it only if they
+         are a member of the tree.
+       - Where the recently dead are kept private, the marriage is looked for in the person's own
+         record, as in 208.
+       - A rule for a record that names a repository hides the sources kept there.
+       - Whether a member is shown only relatives is asked of the user who is signed in, also while a
+         download is made "as" somebody else (noted in 206).
+     - Different, each in the direction of showing less:
+       - IDs are compared as text. PHP compared them loosely, so that "10" and "1e1" were one record.
+       - A restriction is what its own line says. 4.3.0 glued continuation lines to it, so that a
+         "confidential" with a second line was not confidential to a member.
+     - Different, and not to be seen from outside:
+       - The settings are the tree's own, as they are stored (`get_privacy_settings()`), not the global
+         variables they were copied to. If they change while a page is made, what was remembered
+         under the old ones is dropped; it was kept.
+       - `checkPrivacyByYear()` is gone, into the class. The log that `PGV_DEBUG_PRIV` could switch on
+         in the source is gone from these two functions; it was off.
+     - What nobody is shown has not changed: `tests/fixtures/privacy.txt` and the sweep pass as they
+       were.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.

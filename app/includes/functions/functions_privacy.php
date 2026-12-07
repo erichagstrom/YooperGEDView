@@ -128,53 +128,43 @@ function is_dead($indirec, $current_year='', $import=false, $sitemap=false) {
 if (!function_exists("displayDetailsById")) {
 
 /**
-* checks if the person has died recently before showing their data
-* @param string $pid the id of the person to check
-* @return boolean
-*/
-function checkPrivacyByYear($pid) {
-	global $MAX_ALIVE_AGE;
-	global $GEDCOM;
+ * The rules for whether a record is shown, for who is asking now and the tree that is asked about.
+ *
+ * YooperGEDView: the rules themselves are YooperGEDView\Privacy\RecordPrivacy, which has the unit tests.
+ * What is here is what they are handed: the tree's settings, who is asking, and a way to ask the tree.
+ * One is kept for each viewer and tree, because it remembers its answers; it is made again if the tree's
+ * settings were changed since.
+ *
+ * @return \YooperGEDView\Privacy\RecordPrivacy
+ */
+function privacy_of_records() {
+	global $GEDCOM, $HIDE_LIVE_PEOPLE;
+	static $rules=array();
+
+	$viewer=privacy_viewer();
 	$ged_id=get_id_from_gedcom($GEDCOM);
-
-	$cyear = date("Y");
-	$indirec = find_person_record($pid, $ged_id);
-	//-- check death record
-	$deatrec = get_sub_record(1, "1 DEAT", $indirec);
-	$ct = preg_match("/2 DATE .*(\d\d\d\d).*/", $deatrec, $match);
-	if ($ct>0) {
-		$dyear = $match[1];
-		if (($cyear-$dyear) <= $MAX_ALIVE_AGE-25) {
-			return false;
-		}
-	}
-
-	//-- check marriage records
-	$famids = find_families_in_record($indirec, "FAMS");
-	foreach($famids as $indexval => $famid) {
-		$famrec = find_family_record($famid, $ged_id);
-		//-- check death record
-		$marrrec = get_sub_record(1, "1 MARR", $indirec);
-		$ct = preg_match("/2 DATE .*(\d\d\d\d).*/", $marrrec, $match);
-		if ($ct>0) {
-			$myear = $match[1];
-			if (($cyear-$myear) <= $MAX_ALIVE_AGE-15) {
-				return false;
+	$settings=get_privacy_settings($ged_id);
+	$key=$viewer->key."\0".$GEDCOM;
+	if (!isset($rules[$key]) || !$rules[$key]->isFor($settings, (bool)$HIDE_LIVE_PEOPLE)) {
+		$tree=new class($ged_id) implements \YooperGEDView\Privacy\Tree {
+			private $ged_id;
+			public function __construct($ged_id) { $this->ged_id=$ged_id; }
+			public function record(string $id): string { return (string)find_gedcom_record($id, $this->ged_id); }
+			public function person(string $id): string { return (string)find_person_record($id, $this->ged_id); }
+			public function source(string $id): string { return (string)find_source_record($id, $this->ged_id); }
+			public function parents(string $family): ?array { $parents=find_parents($family); return $parents ? $parents : null; }
+			public function recordsWithMedia(string $media): array { return (array)get_media_relations($media); }
+			public function recordsWithNote(string $note): array {
+				global $TBLPREFIX;
+				return PGV_DB::prepare("SELECT l_from FROM `{$TBLPREFIX}link` WHERE l_to=? AND l_file=?")->execute(array($note, $this->ged_id))->fetchOneColumn();
 			}
-		}
+			public function isDead(string $record, bool $keep): bool { return (bool)is_dead($record, "", false, !$keep); }
+			public function related(string $from, string $to, bool $byMarriage, int $steps): bool { return get_relationship($from, $to, $byMarriage, $steps)!==false; }
+			public function relationChoice(string $name): string { return (string)get_user_setting(PGV_USER_ID, $name); }
+		};
+		$rules[$key]=new \YooperGEDView\Privacy\RecordPrivacy($settings, (bool)$HIDE_LIVE_PEOPLE, $viewer, $tree, (int)date("Y"));
 	}
-
-	//-- check birth record
-	$birtrec = get_sub_record(1, "1 BIRT", $indirec);
-	$ct = preg_match("/2 DATE .*(\d\d\d\d).*/", $birtrec, $match);
-	if ($ct>0) {
-		$byear = $match[1];
-		if (($cyear-$byear) <= $MAX_ALIVE_AGE) {
-			return false;
-		}
-	}
-
-	return true;
+	return $rules[$key];
 }
 
 
@@ -196,306 +186,14 @@ function checkPrivacyByYear($pid) {
 * @return boolean return true to show the persons details, return false to keep them private
 */
 function displayDetailsById($pid, $type = "INDI", $sitemap = false) {
-	global $PRIV_PUBLIC, $PRIV_USER, $PRIV_NONE, $PRIV_HIDE, $USE_RELATIONSHIP_PRIVACY, $CHECK_MARRIAGE_RELATIONS, $MAX_RELATION_PATH_LENGTH;
-	global $global_facts, $person_privacy, $user_privacy, $HIDE_LIVE_PEOPLE, $GEDCOM, $SHOW_DEAD_PEOPLE, $MAX_ALIVE_AGE, $PRIVACY_BY_YEAR;
-	global $PRIVACY_CHECKS, $PRIVACY_BY_RESN, $SHOW_SOURCES, $SHOW_LIVING_NAMES, $INDEX_DIRECTORY;
-	global $GEDCOM;
-	$ged_id=get_id_from_gedcom($GEDCOM);
+	global $PRIVACY_CHECKS;
 
-	$viewer=privacy_viewer(); // YooperGEDView: who is asking, from one place
-	$pgv_GED_ID=$viewer->treeId;
-	$pgv_USER_NAME=$viewer->name;
-	$pgv_USER_GEDCOM_ADMIN=$viewer->treeAdministrator;
-	$pgv_USER_CAN_ACCESS=$viewer->mayAccess;
-	$pgv_USER_ACCESS_LEVEL=$viewer->accessLevel;
-	$pgv_USER_GEDCOM_ID=$viewer->ownRecord;
-
-	static $privacy_cache = array();
-
-	if (!$HIDE_LIVE_PEOPLE) return true;
-	if (empty($pid)) return true;
-
-	// YooperGEDView: remembered for this viewer.  It was kept by record alone, so an answer given to whoever
-	// is signed in would have done for the made-up user of a download in the same request.
-	$pkey = $viewer->key."\0".$GEDCOM.$pid;
-	//-- check if the privacy has been cached and use it
-	if (isset($privacy_cache[$pkey])) {
-		return $privacy_cache[$pkey];
-	}
-
+	$rules=privacy_of_records();
+	$decided=$rules->decided();
+	$shown=$rules->showsDetails((string)$pid, (string)$type, (bool)$sitemap);
 	//-- keep a count of how many times we have checked for privacy
-	if (!isset($PRIVACY_CHECKS)) $PRIVACY_CHECKS = 1;
-	else $PRIVACY_CHECKS++;
-
-	if (PGV_DEBUG_PRIV) {
-		$fp = fopen($INDEX_DIRECTORY."/priv_log.txt", "a");
-		$backtrace = debug_backtrace();
-		$temp = "";
-		if (isset($backtrace[2])) $temp .= basename($backtrace[2]["file"])." (".$backtrace[2]["line"].")";
-		if (isset($backtrace[1])) $temp .= basename($backtrace[1]["file"])." (".$backtrace[1]["line"].")";
-		$temp .= basename($backtrace[0]["file"])." (".$backtrace[0]["line"].")";
-		fwrite($fp, date("Y-m-d H:i:s")."\t".PGV_SCRIPT_NAME."\t".$temp."\t".$PRIVACY_CHECKS."- checking privacy for ".$type." ".$pid.PGV_EOL);
-		fclose($fp);
-	}
-
-	$cache_privacy = true;
-
-	//-- start of user specific privacy checks
-	$username = $pgv_USER_NAME;
-	if ($username) {
-		if (isset($user_privacy[$username]["all"])) {
-			if ($user_privacy[$username]["all"] >= $pgv_USER_ACCESS_LEVEL) {
-				if ($cache_privacy) $privacy_cache[$pkey] = true;
-				return true;
-			} else {
-				if ($cache_privacy) $privacy_cache[$pkey] = false;
-				return false;
-			}
-		}
-		if (isset($user_privacy[$username][$pid])) {
-			if ($user_privacy[$username][$pid] >= $pgv_USER_ACCESS_LEVEL) {
-				if ($cache_privacy) $privacy_cache[$pkey] = true;
-				return true;
-			} else {
-				if ($cache_privacy) $privacy_cache[$pkey] = false;
-				return false;
-			}
-		}
-
-		if (isset($person_privacy[$pid])) {
-			if ($person_privacy[$pid]>=$pgv_USER_ACCESS_LEVEL) {
-				if ($cache_privacy) $privacy_cache[$pkey] = true;
-				return true;
-			}
-			else {
-				if ($cache_privacy) $privacy_cache[$pkey] = false;
-				return false;
-			}
-		}
-		if ($pgv_USER_GEDCOM_ADMIN) {
-			if ($cache_privacy) $privacy_cache[$pkey] = true;
-			return true;
-		}
-
-		//-- look for an Ancestral File RESN (restriction) tag
-		if (isset($PRIVACY_BY_RESN) && ($PRIVACY_BY_RESN==true)) {
-			$gedrec = find_gedcom_record($pid, $ged_id);
-			$resn = get_gedcom_value("RESN", 1, $gedrec);
-			if (!empty($resn)) {
-				if ($resn == "confidential") {
-					$ret = false;
-				} elseif ($resn=="privacy" && $pgv_USER_GEDCOM_ID != $pid) {
-					$ret = false;
-				} else {
-					$ret = true;
-				}
-				if (!$ret) {
-					if ($cache_privacy) {
-						$privacy_cache[$pkey] = $ret;
-					}
-					return $ret;
-				}
-			}
-		}
-
-		if ($pgv_USER_CAN_ACCESS) {
-			if ($type=="INDI") {
-				$gedrec = find_person_record($pid, $ged_id);
-				$isdead = is_dead($gedrec);
-				if ($USE_RELATIONSHIP_PRIVACY || get_user_setting(PGV_USER_ID, 'relationship_privacy')=="Y") {
-					if ($isdead) {
-						if ($SHOW_DEAD_PEOPLE>=$pgv_USER_ACCESS_LEVEL) {
-							if ($PRIVACY_BY_YEAR && $SHOW_DEAD_PEOPLE==$pgv_USER_ACCESS_LEVEL) {
-								if (!checkPrivacyByYear($pid)) {
-									if ($cache_privacy) $privacy_cache[$pkey] = false;
-									return false;
-								}
-							}
-							if ($cache_privacy) $privacy_cache[$pkey] = true;
-							return true;
-						} else {
-							if ($cache_privacy) $privacy_cache[$pkey] = false;
-							return false;
-						}
-					} else {
-						$my_id=$pgv_USER_GEDCOM_ID;
-						if (empty($my_id)) {
-							if ($cache_privacy) $privacy_cache[$pkey] = false;
-							return false;
-						}
-						if ($my_id==$pid) {
-							if ($cache_privacy) $privacy_cache[$pkey] = true;
-							return true;
-						}
-						if (get_user_setting(PGV_USER_ID, 'max_relation_path')>0) {
-							$path_length = get_user_setting(PGV_USER_ID, 'max_relation_path');
-						} else {
-							$path_length = $MAX_RELATION_PATH_LENGTH;
-						}
-						$relationship = get_relationship($pgv_USER_GEDCOM_ID, $pid, $CHECK_MARRIAGE_RELATIONS, $path_length);
-						if ($relationship!==false) {
-							if ($cache_privacy) $privacy_cache[$pkey] = true;
-							return true;
-						} else {
-							if ($cache_privacy) $privacy_cache[$pkey] = false;
-							return false;
-						}
-					}
-				} else {
-					if ($isdead) {
-						if ($SHOW_DEAD_PEOPLE>=$pgv_USER_ACCESS_LEVEL) {
-							if ($cache_privacy) $privacy_cache[$pkey] = true;
-							return true;
-						} else {
-							if ($cache_privacy) $privacy_cache[$pkey] = false;
-							return false;
-						}
-					} else {
-						if ($SHOW_LIVING_NAMES>=$pgv_USER_ACCESS_LEVEL) {
-							if ($cache_privacy) $privacy_cache[$pkey] = true;
-							return true;
-						} else {
-							if ($cache_privacy) $privacy_cache[$pkey] = false;
-							return false;
-						}
-					}
-				}
-			}
-		}
-	} //-- end the user specif privacy settings
-
-	//-- check the person privacy array for an exception
-	if (isset($person_privacy[$pid])) {
-		if ($person_privacy[$pid]>=$pgv_USER_ACCESS_LEVEL) {
-			if ($cache_privacy) {
-				$privacy_cache[$pkey] = true;
-			}
-			return true;
-		} else {
-			if ($cache_privacy) {
-				$privacy_cache[$pkey] = false;
-			}
-			return false;
-		}
-	}
-
-	//-- look for an Ancestral File RESN (restriction) tag
-	if (isset($PRIVACY_BY_RESN) && ($PRIVACY_BY_RESN==true)) {
-		$gedrec = find_gedcom_record($pid, $ged_id);
-		$resn = get_gedcom_value("RESN", 1, $gedrec);
-		if ($resn == "none") {
-			if ($cache_privacy) $privacy_cache[$pkey] = true;
-			return true;
-		} else if (!empty($resn)) {
-			if ($cache_privacy) $privacy_cache[$pkey] = false;
-			return false;
-		}
-	}
-
-	if ($type=="INDI") {
-		//-- option to keep person living if they haven't been dead very long
-		if ($PRIVACY_BY_YEAR) {
-			if (!checkPrivacyByYear($pid)) {
-				if ($cache_privacy) {
-					$privacy_cache[$pkey] = false;
-				}
-				return false;
-			}
-		}
-
-		$gedrec = find_person_record($pid, $ged_id);
-		$disp = is_dead($gedrec, "", false, $sitemap);
-		if ($disp) {
-			if ($SHOW_DEAD_PEOPLE>=$pgv_USER_ACCESS_LEVEL) {
-				if ($cache_privacy) {
-					$privacy_cache[$pkey] = true;
-				}
-				return true;
-			} else {
-				if ($cache_privacy) {
-					$privacy_cache[$pkey] = false;
-				}
-				return false;
-			}
-		} else {
-			if (empty($username)) {
-				if ($cache_privacy) {
-					$privacy_cache[$pkey] = false;
-				}
-				return false;
-			}
-			if ($SHOW_LIVING_NAMES>$pgv_USER_ACCESS_LEVEL) {
-				if ($cache_privacy) {
-					$privacy_cache[$pkey] = true;
-				}
-				return true;
-			} else {
-				if ($cache_privacy) {
-					$privacy_cache[$pkey] = false;
-				}
-				return false;
-			}
-		}
-	}
-	if ($type=="FAM") {
-		//-- check if we can display both parents
-		$parents = find_parents($pid);
-		$display = displayDetailsById($parents["HUSB"]) && displayDetailsById($parents["WIFE"]);
-		$privacy_cache[$pkey] = $display;
-		return $display;
-	}
-	if ($type=="SOUR") {
-		if ($SHOW_SOURCES>=$pgv_USER_ACCESS_LEVEL) {
-			$disp = true;
-			$sourcerec = find_source_record($pid, $ged_id);
-			if (!empty($sourcerec)) {
-				$repoid = get_gedcom_value("REPO", 1, $sourcerec);
-				$disp = displayDetailsById($repoid, "REPO");
-			}
-			$privacy_cache[$pkey] = $disp;
-			return $disp;
-		} else {
-			$privacy_cache[$pkey] = false;
-			return false;
-		}
-	}
-	if ($type=="REPO") {
-		if ($SHOW_SOURCES>=$pgv_USER_ACCESS_LEVEL) {
-			$privacy_cache[$pkey] = true;
-			return true;
-		} else {
-			$privacy_cache[$pkey] = false;
-			return false;
-		}
-	}
-	if ($type=="OBJE") {
-		//-- for media privacy check all of the links to the media
-		$links = get_media_relations($pid);
-		$disp = true;
-		foreach($links as $gid=>$type) {
-			$disp = $disp && displayDetailsById($gid, $type);
-			if (!$disp) {
-				$privacy_cache[$pkey] = false;
-				return false;
-			}
-		}
-		$privacy_cache[$pkey] = $disp;
-		return $disp;
-	}
-	if ($type=="NOTE") {
-		global $TBLPREFIX;
-		// Hide notes if they are attached to private records
-		$linked_gids=PGV_DB::prepare(
-			"SELECT l_from FROM `{$TBLPREFIX}link` WHERE l_to=? AND l_file=?"
-		)->execute(array($pid, $ged_id))->fetchOneColumn();
-		foreach ($linked_gids as $linked_gid) {
-			if (!displayDetailsById($linked_gid)) {
-				return $privacy_cache[$pkey] = false;
-			}
-		}
-	}
-	$privacy_cache[$pkey] = true;
-	return true;
+	$PRIVACY_CHECKS=(isset($PRIVACY_CHECKS) ? $PRIVACY_CHECKS : 0)+$rules->decided()-$decided;
+	return $shown;
 }
 }
 
@@ -516,32 +214,7 @@ if (!function_exists("showLivingNameById")) {
 * @return boolean return true to show the person's name, return false to keep it private
 */
 function showLivingNameById($pid) {
-	global $GEDCOM;
-	global $SHOW_LIVING_NAMES, $person_privacy, $user_privacy;
-
-	$viewer=privacy_viewer(); // YooperGEDView: who is asking, from one place
-	$pgv_USER_NAME=$viewer->name;
-	$pgv_USER_ACCESS_LEVEL=$viewer->accessLevel;
-
-	if (displayDetailsById($pid)) return true;
-	if (!empty($pgv_USER_NAME)) {
-		if (isset($user_privacy[$pgv_USER_NAME]["all"])) {
-			if ($user_privacy[$pgv_USER_NAME]["all"] >= $pgv_USER_ACCESS_LEVEL) return true;
-			else return false;
-		}
-		if (isset($user_privacy[$pgv_USER_NAME][$pid])) {
-			if ($user_privacy[$pgv_USER_NAME][$pid] >= $pgv_USER_ACCESS_LEVEL) return true;
-			else return false;
-		}
-	}
-
-	if (isset($person_privacy[$pid])) {
-		if ($person_privacy[$pid]>=$pgv_USER_ACCESS_LEVEL) return true;
-		else return false;
-	}
-
-	if ($SHOW_LIVING_NAMES>=$pgv_USER_ACCESS_LEVEL) return true;
-	return false;
+	return privacy_of_records()->showsName((string)$pid);
 }
 }
 
