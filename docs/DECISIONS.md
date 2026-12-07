@@ -2207,6 +2207,17 @@ why, and what the alternative was.
        longer do. They go when those pages ask `get_privacy_settings()` instead.
      - Nothing anybody is shown changes.
 
+214. **The raw reads of records are counted and sorted; none is changed yet.** The inventory the
+     seventh piece of Phase 3, step 3 needs first. 269 calls of `find_*_record()` in 52 files were
+     read: 88 only look something up, 53 show text after a check on the same record, 87 are on the
+     way to saving, importing or exporting, and 41 show something with no check found. The list of
+     the 41, in the order to take them, is in `docs/NEXT.md`.
+     - The list was made by reading. An entry is a place to try on a site, not a leak: the first
+       group tried (relatives in the GRAMPS file of the cart) showed nothing private in four tries.
+     - Each entry that holds gets its own pull request with a check that fails without the fix, as
+       210 did. What does not hold is struck from the list with what was tried.
+     Nothing in the program changes with this entry.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.

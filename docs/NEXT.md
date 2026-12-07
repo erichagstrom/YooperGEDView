@@ -115,11 +115,46 @@ this step: "Unit tests for the privacy rules, when they become a service of thei
 1. **The cache and the made-up user.** Answered (decisions 203 and 204): no download asks anything as its
    maker before it asks as the made-up user, so nothing remembered reaches a file. What was found instead:
    the cart's GRAMPS file was not made as the made-up user at all. Mended.
-2. **The raw reads.** For each of the calls of `find_*_record()`: is the text shown, or only used to
-   find something (a family's parents, a date to compare)? Where it is shown, what asks first? List the
-   files where nothing does. The sweep in `tests/privacy.php` looks at the smoke test's pages and the
-   person and family pages; which of the 83 pages that show records are not among them (charts, lists,
-   search, reports, RSS, `autocomplete.php`, `expand_view.php`, the media pages)?
+2. **The raw reads.** Counted and sorted (decision 214): 269 calls of `find_*_record()` in 52 files.
+   88 only look something up, 53 show text after a check on the same record, 87 are on the way to
+   saving, importing or exporting with privacy of their own, and 41 show something with no check found.
+   The 41 were found by reading, not by trying; each is to be tried on a site before it is called a
+   leak or changed. One group was tried and did not hold (first line). In the order to take them:
+   - *Tried, nothing shown:* the GRAMPS file of the cart, relatives fetched raw
+     (`class_geclippings.php:54,110,132`). A living family in the cart, in four orders, made "as a
+     visitor": no date of theirs in the file. Lines 237 and 438 (a sealing's family, a cited source)
+     and `class_grampsexport.php:433` (a media item) were not tried.
+   - *A visitor can reach it:*
+     - `clippings_ctrl.php:273`: the cart's ZIP takes media files named in the raw record, also
+       those in facts that were left out of the text.
+     - Shared notes printed by the record that cites them, with no check on the note:
+       `functions.php:840` (`get_gedcom_value`), `functions_print_facts.php:1026,1214,1215`.
+       `print_fact_notes()` does check.
+     - `functions_print_facts.php:503`: a submitter's name and address, of whatever a fact points to.
+     - Reports: `reportengine.php:94,102`, `class_reportbase.php:1887,1897,1903` make the raw record
+       the report's current one. Most handlers check; `PGVRSetVar` and `PGVRif` read it unchecked,
+       and the image handler (3061) shows a media item's file unchecked. Whether a shipped report
+       prints such a value was not established.
+     - Text of an edit not yet approved, read with no check that the viewer may edit:
+       `fanchart.php:211`, `media_ctrl.php:383`, `functions_print_facts.php:1376,1439`,
+       `functions_charts.php:442`. (`gedrecord.php:60` needs `$fromfile`, which nothing sets.)
+     - A restriction on a marriage fact not honoured where the date is printed from the raw family:
+       `familybook.php:136`, `functions_charts.php:388`.
+     - Small: "never married" and "childless" labels and the LDS "S" flag from an unchecked family
+       (`individual_ctrl.php:1231,1239`, `functions_charts.php:443,447`, `functions_print.php:2697`).
+     - Charts and the cart read relatives' IDs from raw text, so that a link to a hidden record
+       exists is not hidden there, where the tree hides such links (`familybook.php`,
+       `fanchart.php:337-365`, `clippings_ctrl.php:643-773`).
+   - *Administrators and editors only:* the GRAMPS file of a whole tree made "as a visitor" holds
+     families and sources as they are (`class_gedownloadgedcom.php:190,249,424`); the merge form
+     (`edit_merge.php:63-70`); a parent's name prefilled in the add-child form
+     (`functions_edit.php:459,460`).
+   - *Cannot be reached today:* `individual_ctrl.php:1200`, `functions.php:715`.
+   - *No person in it:* six reads of the tree's header (software, place form).
+   - *Not finished:* the report handlers and templates; what each `create_*` of the GRAMPS writers
+     emits; whether `edit_quickupdate.php` checks each relative it rewrites; what gates search and
+     replace at `search_ctrl.php:297`.
+   Which of the 83 pages the sweep does not ask is still open.
 3. **What the rules need to know.** For `displayDetailsById()` and `is_dead()`: every global, every
    constant, every call that reaches the database, by line. That list is the service's interface; it
    decides whether one `Records` interface (the text of a record, a family's parents, what links to a
