@@ -1325,6 +1325,7 @@ edit_form "edit_interface.php?action=addchild&gender=&famid=F1" GIVN="Väinö" S
   BIRT_DATE="4 JUL 1921" BIRT_PLAC="Calumet, Houghton, Michigan, USA"
 accept_all
 added "a child added to a family" "Väinö" $((people + 1)) "$families"
+vaino=$added
 linked "the child is the family's, both ways" "$added" FAMC F1 CHIL
 shown "the family's page has the child" "family.php?famid=F1&ged=sample.ged" "pid=$added"
 shown "the child's page has the name and the exact date" "individual.php?pid=$added&ged=sample.ged" "4 July 1921"
@@ -1378,6 +1379,38 @@ if [ "$(kept families)" = $((families + 3)) ] && grep -A1 "^1 FAMC @F3@" <<<"$(k
 else result other "a person linked to a family as a foster child"; fi
 linked "the foster child is the family's, both ways" I14 FAMC F3 CHIL
 shown "the family's page has the foster child" "family.php?famid=F3&ged=sample.ged" "pid=I14"
+# A fact added, with a date and a place; then the birth's date changed on the form that edits a fact. The form
+# sends the fact as parallel lists, text[] in step with tag[]: the n-th text goes with the n-th tag.
+edit_form "edit_interface.php?action=add&pid=$vaino&fact=OCCU" "text[]#1=Miner" "text[]#3=FROM 1940 TO 1950" \
+  "text[]#4=Calumet, Houghton, Michigan, USA"
+accept_all
+if grep -A2 "^1 OCCU Miner" <<<"$(kept record "$vaino")" | tr '\n' '|' | grep -q "^1 OCCU Miner|2 DATE FROM 1940 TO 1950|2 PLAC Calumet, Houghton, Michigan, USA|"; then
+  result ok "a fact added with a date and a place is saved as typed"
+else result other "a fact added with a date and a place is saved as typed"; fi
+shown "and the person's page has it" "individual.php?pid=$vaino&ged=sample.ged" "Miner"
+birth_line=$(($(kept record "$vaino" | grep -n "^1 BIRT" | cut -d: -f1) - 1))
+edit_form "edit_interface.php?action=edit&pid=$vaino&linenum=$birth_line" "text[]#2=5 JUL 1921"
+accept_all
+if [ "$(kept record "$vaino" | grep -c "^1 BIRT")" = 1 ] \
+  && grep -A2 "^1 BIRT" <<<"$(kept record "$vaino")" | tr '\n' '|' | grep -q "^1 BIRT|2 DATE 5 JUL 1921|2 PLAC Calumet, Houghton, Michigan, USA|"; then
+  result ok "a birth's date changed on the form is saved, with its place kept and no second birth"
+else result other "a birth's date changed on the form is saved, with its place kept and no second birth"; fi
+shown "and the person's page has the new date" "individual.php?pid=$vaino&ged=sample.ged" "5 July 1921"
+# A second name added, then the first one changed. Both are indexed: the list by surname finds the person
+# under each.
+names=$(kept names "$vaino")
+edit_form "edit_interface.php?action=addname&pid=$vaino" GIVN="Väinö" SURN="Koski" NAME="Väinö /Koski/"
+accept_all
+if [ "$(kept names "$vaino")" = $((names + 1)) ] && [ "$(kept record "$vaino" | grep -c "^1 NAME")" = 2 ]; then result ok "a second name added is saved and indexed"
+else result other "a second name added is saved and indexed (names: $(kept names "$vaino"))"; fi
+shown "the list by surname has the person under the second name" "indilist.php?surname=KOSKI&ged=sample.ged" "pid=$vaino"
+name_line=$(($(kept record "$vaino" | grep -n "^1 NAME" | head -n 1 | cut -d: -f1) - 1))
+edit_form "edit_interface.php?action=editname&pid=$vaino&linenum=$name_line" GIVN="Väinö Juhani" SURN="Mäki" NAME="Väinö Juhani /Mäki/"
+accept_all
+if [ "$(kept names "$vaino")" = $((names + 1)) ] && kept record "$vaino" | grep -q "^1 NAME Väinö Juhani /Mäki/" \
+  && kept record "$vaino" | grep -q "^1 NAME Väinö /Koski/" && [ "$(kept named "Väinö Juhani")" = "$vaino" ]; then
+  result ok "a name changed on the form is saved and indexed, and the other name is kept"
+else result other "a name changed on the form is saved and indexed, and the other name is kept"; fi
 
 # Links from other sites. An address asked for changes nothing that is kept, so a signed-in visitor another site
 # sends here is shown the page, with no question first (decision 171; the question was decision 38).
@@ -1464,15 +1497,19 @@ php "$here/sql.php" "$sweep_db" "INSERT INTO pgv_user_setting (user_id, setting_
 php "$here/refuse.php" "$sweep_db" removal pgv_individuals i_id I8
 sweep_post --data "action=deleteperson" "$base/edit_interface.php?pid=I8"
 php "$here/refuse.php" "$sweep_db" off
-if family F3 | grep -q "CHIL @I8@" && [ "$(php "$here/kept.php" "$sweep_db" person I8)" = 1 ] && [ "$(php "$here/pending-changes.php" "$sweep_db")" = 1 ]; then
+# What is tested is read once, and the failure says what was read: it failed once, with three runs of the
+# test at the same time, and the same values read a moment later were right.
+holds=$(family F3 | grep -c "CHIL @I8@"); still=$(php "$here/kept.php" "$sweep_db" person I8); waiting=$(php "$here/pending-changes.php" "$sweep_db")
+if [ "$holds" = 1 ] && [ "$still" = 1 ] && [ "$waiting" = 1 ]; then
   result ok "a deletion accepted at once that fails halfway leaves the person in their family"
-else result other "a deletion accepted at once that fails halfway leaves the person in their family (F3 holds I8: $(family F3 | grep -c "CHIL @I8@"), I8: $(php "$here/kept.php" "$sweep_db" person I8), pending: $(php "$here/pending-changes.php" "$sweep_db"))"; fi
+else result other "a deletion accepted at once that fails halfway leaves the person in their family (F3 holds I8: $holds, I8: $still, pending: $waiting; the page: $(sed -e 's/<[^>]*>//g' "$work/body" | tr -s ' \n' ' ' | tail -c 300))"; fi
 php "$here/refuse.php" "$sweep_db" removal pgv_sources s_id S1
 sweep_post --data "action=deletesource" "$base/edit_interface.php?pid=S1"
 php "$here/refuse.php" "$sweep_db" off
-if family F1 | grep -q "SOUR @S1@" && [ "$(php "$here/pending-changes.php" "$sweep_db")" = 1 ]; then
+cites=$(family F1 | grep -c "SOUR @S1@"); waiting=$(php "$here/pending-changes.php" "$sweep_db")
+if [ "$cites" = 1 ] && [ "$waiting" = 1 ]; then
   result ok "a source's deletion that fails halfway leaves the records that cite it as they were"
-else result other "a source's deletion that fails halfway leaves the records that cite it as they were"; fi
+else result other "a source's deletion that fails halfway leaves the records that cite it as they were (F1 cites S1: $cites, pending: $waiting; the page: $(sed -e 's/<[^>]*>//g' "$work/body" | tr -s ' \n' ' ' | tail -c 300))"; fi
 php "$here/sql.php" "$sweep_db" "DELETE FROM pgv_user_setting WHERE setting_name = 'auto_accept' AND user_id = (SELECT user_id FROM pgv_user WHERE user_name = 'admin')"
 # Importing a tree: a slice of the import is one transaction and a record one savepoint in it (decision 185).
 # F6 is the last family of the sample; its own row is refused after its dates and links were written. None of
