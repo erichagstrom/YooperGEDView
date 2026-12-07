@@ -253,6 +253,18 @@ expect admin "twofactor.php" has 'name="twofactorstart"'
 went=$(followed approved "individual.php?pid=I1")
 if [ "$went" = "200 $base/individual.php?pid=I1" ]; then result ok "and a member is not"
 else result other "and a member is not: $went"; fi
+# The same on a site with no tree yet, which serves only a few pages and sends every other one to the list of
+# trees. The page for two-step sign-in was not among the few: it sent to the list of trees, which sent back to
+# it, and the administrator's browser gave up.
+php "$here/sql.php" "$db" "UPDATE pgv_gedcom_setting SET setting_value = '' WHERE setting_name = 'imported'"
+went=$(followed admin index.php)
+if [ "$went" = "200 $base/twofactor.php" ] && no_errors; then result ok "and on a site with no tree yet"
+else result other "and on a site with no tree yet: $went"; fi
+expect admin "twofactor.php" has 'name="twofactorstart"'
+went=$(followed approved index.php)
+if [ "$went" = "200 $base/login.php?url=editgedcoms.php" ]; then result ok "where a member is still sent towards the list of trees"
+else result other "where a member is still sent towards the list of trees: $went"; fi
+php "$here/sql.php" "$db" "UPDATE pgv_gedcom_setting SET setting_value = '1' WHERE setting_name = 'imported'"
 php "$here/site-choice.php" "$db" REQUIRE_ADMIN_TWO_STEP 0
 went=$(followed admin "individual.php?pid=I1")
 if [ "$went" = "200 $base/individual.php?pid=I1" ]; then result ok "without the choice, the administrator goes where they asked"

@@ -147,7 +147,9 @@ final readonly class Access
 
     /**
      * Pages that are served on a site with no tree yet: those for adding one, for signing in and for the
-     * site's administration. Every other page sends to the list of trees.
+     * site's administration. Every other page sends to the list of trees. The page for two-step sign-in is
+     * among them because an administrator who must set it up is sent there from every page, the list of trees
+     * included: left out, the two sent that administrator back and forth.
      */
     private const array OPEN_WITHOUT_A_TREE = [
         'addmedia.php',
@@ -164,6 +166,7 @@ final readonly class Access
         'login.php',
         'login_register.php',
         'printlog.php',
+        'twofactor.php',
         'uploadgedcom.php',
         'useradmin.php',
     ];
