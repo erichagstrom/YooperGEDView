@@ -117,8 +117,9 @@ foreach ($kinds as $kind => $asker) {
     foreach (Routes::PAGES as $page) {
         $answer = ask($base . '/' . $page, $kind === 'visitor' ? null : $argv[2] . '/' . $kind);
         $wrong = wrong($page, $asker, $answer, $base, $access);
-        // As PHP writes it. The change log page shows the words themselves, in the old release's notes.
-        if (preg_match('/Fatal error<\/b>:|Fatal error: Uncaught/', $answer['body']) === 1) {
+        // As PHP 8 writes it, with the class of what was not caught. The change log page shows the old release's
+        // notes, which quote such a line from PHP 5: "Fatal error: Uncaught exception '...".
+        if (preg_match('/Fatal error(<\/b>)?:\s+Uncaught [\w\\\\]+:/', $answer['body']) === 1) {
             $failed[$page] = true;
             $wrong ??= in_array($page, FAILS_ASKED_WITH_NOTHING, true) ? null : 'ended in a PHP error';
         }
