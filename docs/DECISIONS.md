@@ -2075,6 +2075,18 @@ why, and what the alternative was.
        A download made "as a member" by an administrator on a tree with relationship privacy is the case
        to look at when that rule moves (item 4 of the brief).
 
+207. **A date written as digits counts in the privacy sweep only when it stands alone.** A mistake in 205,
+     found when the comparison with PhpGedView failed on a pull request that had nothing to do with it:
+     "a visitor reads 20010503 on the list of people". The list writes no date that way. Every page
+     carries dozens of numbers made up on the spot, for its menus and tables, ten to sixteen digits long,
+     and the eight digits of a private date are found inside one of them by chance: about once in ten
+     runs of the sweep's 4,816 pages.
+     - The sweep now takes a date of digits alone for shown only where no digit stands before or after
+       it. A calendar file and a GRAMPS file write it that way; a menu's number does not.
+     - Tried on examples of both kinds; the other spellings are looked for as before.
+     - Nothing was shown that should not have been, then or now.
+     Nothing in the program changes with this entry.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.
