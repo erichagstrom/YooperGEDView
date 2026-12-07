@@ -3,6 +3,11 @@
 Every release of YooperGEDView, newest first. Versions follow [Semantic Versioning](https://semver.org/);
 a release is a tag `v<version>` on `main`. The reasons behind each change are in `docs/DECISIONS.md`.
 
+## Not yet released
+
+- **Nothing in the program yet.** The plan for the next piece of work is written down: the checks on who may
+  ask for a page move in front of every page, in one place (decision 191). Nothing for a site's keeper to do.
+
 ## 5.0.0-alpha.3 (2026-12-07)
 
 Saving data is made safe on MariaDB: every save is all or nothing, every value fits its column or is refused

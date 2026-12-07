@@ -12,36 +12,27 @@
   took a person out of the database (decision 173). The tests had not seen it: they run on SQLite, which keeps
   any number in any column, and the site runs on MariaDB, where the tables do not keep transactions either
   (decision 174).
-- So the order changes: **first make every save safe and tested on the database the site runs on**, then the
-  rebuilding of Phase 3, in small steps that each ship.
+- So the order changed: **first every save was made safe and tested on the database the site runs on**
+  (release `5.0.0-alpha.3`, decision 190); now the rebuilding of Phase 3, in small steps that each ship.
 
 Scope: `app/` (PhpGedView 4.3.0) is modernized in place (path B, below). Pages keep their current look until
 Phase 5.
 
 ## Next
 
-Each line is one pull request or a short run of them. **`docs/NEXT.md` holds a work brief for each**: why,
-what is there already, what to do, when it is done, and the traps. Do them in order.
+Each line is one pull request or a short run of them. **`docs/NEXT.md` holds a work brief for each open
+line**: why, what is there already, what to do, when it is done, and the traps.
 
-1. [x] **The smoke test runs on MariaDB as well as SQLite**, in CI, so that what MariaDB refuses fails a test
-   before it fails a save on a site.
-2. [x] **The tables keep transactions.** On MariaDB the program makes its tables as MyISAM, which ignores
-   transactions, so the "all or nothing" of decision 173 does not hold on a site yet (decision 174). New
-   tables are InnoDB and existing ones are converted. Done: decisions 175 and 176.
-3. [x] **Every value a form can send fits its column**: kept in the record and cut or left out of the index,
-   or refused on the form with a message; never an error halfway through a save. Done: decisions 177 to 180.
-4. [x] **Every save is all or nothing**, not only a single record's: accepting edits, deleting a record with
-   its links, the media upload, each slice of an import. Done: decisions 181 to 185.
-5. [x] **The editing forms are tested the way a person uses them**: adding a person, a spouse, a child and
-   parents; a fact with a date and a place; linking a family; the media form. On both databases.
-   Done: decisions 186 and 187.
-6. [x] **A tree can be checked from the command line**: `bin/yooper check-tree`. Done: decision 188. The
-   repair, `bin/yooper reimport-record`, is built on the saving service of Phase 3, step 4.
-7. [x] **A date the program cannot read is pointed out** after it is saved, with examples of forms it reads.
-   Done: decision 189.
-8. [x] **Release `5.0.0-alpha.3`.** Done: decision 190.
+- [x] **Saving is safe and tested on the database the sites run on**: the smoke test on MariaDB, InnoDB
+  tables, values that fit their columns, saves that are all or nothing, the editing forms tested as a person
+  uses them, `bin/yooper check-tree`, dates the program cannot read pointed out. Eight steps, decisions 174
+  to 190, released as `5.0.0-alpha.3`.
+1. [ ] **Phase 3, step 2: the checks every page needs run before the page.** One table says what each page
+   needs at the least (signed in, may see the tree, editor, administrator), one check holds every request to
+   it, and the smoke test asks every page as every kind of user. The brief is in `docs/NEXT.md`.
 
-Then Phase 3. Each of its steps gets a brief in `docs/NEXT.md` before it is started.
+Then the further steps of Phase 3, in the order given below. Each gets a brief in `docs/NEXT.md` before it
+is started.
 
 ## Phases
 
