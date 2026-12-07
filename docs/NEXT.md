@@ -130,10 +130,9 @@ every request to it, and a test fails when a page is listed without an answer.
    tree, before sign-in, before two-step sign-in and without a database is read from `Access`.
 5. **Pages lose their own gate**, a few at a time, each shown to need none: with the page's gate taken out,
    the smoke test's checks of where that page sends a member still pass, and with the table's entry loosened
-   they fail. Done for the seven whose gate was one constant in the first lines (decision 197). Still to do:
-   the other six the check in front sends away from (`changelog.php`, `edit_privacy.php`,
-   `editconfig_gedcom.php`, `editgedcoms.php`, `twofactor.php`, `ical.php`), then the four that answer in
-   their own words, for which the table has to learn their answer first. A page whose need depends on what
+   they fail. Done for the thirteen the check in front sends away from (decisions 197 and 198). Still to
+   do: the four that answer in their own words (`edit_merge.php`, `manageservers.php`, `problem.php`,
+   `useradmin.php`), for which the table has to learn their answer first. A page whose need depends on what
    is asked of it keeps its inner checks.
 
 **Done when.** Every page has an entry; every request passes the check before the page's first line; the

@@ -23,10 +23,8 @@
 define('PGV_SCRIPT_NAME', 'twofactor.php');
 require './config.php';
 
-if (!PGV_USER_ID) {
-	header("Location: login.php?url=twofactor.php");
-	exit;
-}
+// YooperGEDView: who may ask for this page is decided before it runs, from the table of what each page needs
+// (YooperGEDView\Http\Access, called at the end of session.php).  The page had a check of its own here.
 
 $two_factor_action=safe_POST('action', array('start', 'confirm', 'cancel', 'off'));
 $two_factor_code=(string)safe_POST('code', '[0-9 ]{6,12}');

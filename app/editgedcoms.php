@@ -65,12 +65,8 @@ function check_gedcom_downloadable($gedfile) {
 	return $url;
 }
 
-//-- make sure that they have admin status before they can use this page
-//-- otherwise have them login again
-if (!PGV_USER_GEDCOM_ADMIN) {
-	header("Location: login.php?url=editgedcoms.php");
-	exit;
-}
+// YooperGEDView: who may ask for this page is decided before it runs, from the table of what each page needs
+// (YooperGEDView\Http\Access, called at the end of session.php).  The page had a check of its own here.
 if ($action=="delete" && $ged!==null) {
 	AddToAuditLog("Tree ".$ged." deleted");
 	delete_gedcom(get_id_from_gedcom($ged));

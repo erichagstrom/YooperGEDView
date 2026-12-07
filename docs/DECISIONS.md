@@ -1915,6 +1915,20 @@ why, and what the alternative was.
      - None of the seven is included by another page, so none is reached under another page's rule.
      - Still with a check of their own: the other six pages the check in front sends away from, the four
        that answer in their own words, and the 22 that look further at what is asked of them.
+198. **Six more pages leave who may ask for them to the check in front.** The second part of the fifth piece
+     of Phase 3, step 2. `changelog.php`, `edit_privacy.php`, `editconfig_gedcom.php`, `editgedcoms.php`,
+     `twofactor.php` and `ical.php` lose their own check, as the seven of 197 did. With them, every page
+     the check in front sends away from has no check of its own left.
+     - Each is sent where it was: the change log to the sign-in page with `admin.php`'s address, the two
+       settings pages to the list of trees, the list of trees and the two-step page to the sign-in page,
+       the calendar file to the sign-in page and back to the very address asked for.
+     - `edit_privacy.php` asked about the tree named in the request; that is the tree the request is for,
+       which is what the table's "tree's administrator" means, so nothing is lost (194 stays mended: the
+       smoke test still asks as a tree's administrator, an accepter and an editor).
+     - Shown to matter: on a scratch copy with the six marked open to anyone in the table, the smoke test
+       failed for each of them.
+     - Still with a check of their own: the four pages that answer in their own words, and the 22 that
+       look further at what is asked of them.
 
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
