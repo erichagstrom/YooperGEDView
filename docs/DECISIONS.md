@@ -2045,7 +2045,7 @@ why, and what the alternative was.
      tabs, the calendar file and the rest about people anyone may see, so those pages were never asked
      the question that matters.
      - Now every address in the lists that names a person or a family is asked again for each record that
-       is private to the user: 4,924 pages read where there were 2,394, about 40 seconds on SQLite.
+       is private to the user: 4,816 pages read where there were 2,394, about 40 seconds on SQLite.
      - A date is looked for as the pages write it and also as `19750201` and `1975-02-01`, the way a
        calendar file and a GRAMPS file do.
      - It found nothing: no page shows a visitor, a member or a relative a private date or a hidden name,
