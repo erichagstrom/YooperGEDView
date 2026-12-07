@@ -37,15 +37,39 @@ final readonly class RecordLimits
                 $problems[] = sprintf('The kind of record ("%s") is %d characters long; it may be at most %d.', mb_substr($match[2], 0, 40, 'UTF-8'), $length, self::KIND);
             }
         }
-        if (preg_match_all('/^[1-9] FILE (.*)$/m', $record, $matches) !== false) {
-            foreach ($matches[1] as $file) {
-                $length = mb_strlen(trim($file), 'UTF-8');
-                if ($length > self::FILE) {
-                    $problems[] = sprintf('A file name is %d characters long; it may be at most %d.', $length, self::FILE);
-                }
+        foreach ($this->fileNames($record) as $file) {
+            $length = mb_strlen(trim($file), 'UTF-8');
+            if ($length > self::FILE) {
+                $problems[] = sprintf('A file name is %d characters long; it may be at most %d.', $length, self::FILE);
             }
         }
 
         return $problems;
+    }
+
+    /**
+     * Each file name in the record, whole: a long one is written over several lines, the rest of it on CONC
+     * lines one level below (decision 183).
+     *
+     * @return list<string>
+     */
+    private function fileNames(string $record): array
+    {
+        $names = [];
+        $level = null;
+        $lines = preg_split('/\r\n|\r|\n/', $record);
+        foreach ($lines === false ? [] : $lines as $line) {
+            if ($level !== null && preg_match('/^' . ($level + 1) . ' CONC ?(.*)$/', $line, $match) === 1) {
+                $names[] = array_pop($names) . $match[1];
+                continue;
+            }
+            $level = null;
+            if (preg_match('/^([1-9]) FILE (.*)$/', $line, $match) === 1) {
+                $level = (int) $match[1];
+                $names[] = $match[2];
+            }
+        }
+
+        return $names;
     }
 }

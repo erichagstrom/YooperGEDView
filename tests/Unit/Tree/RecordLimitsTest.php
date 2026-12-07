@@ -45,6 +45,14 @@ final class RecordLimitsTest extends TestCase
         );
     }
 
+    public function testAFileNameWrittenOverSeveralLinesIsMeasuredWhole(): void
+    {
+        $record = "0 @M1@ OBJE\n1 FILE media/" . str_repeat('f', 200) . "\n2 CONC " . str_repeat('g', 50) . "\n2 CONC .jpg\n1 TITL t";
+
+        self::assertSame(['A file name is 260 characters long; it may be at most 255.'], (new RecordLimits())->tooLong($record));
+        self::assertSame([], (new RecordLimits())->tooLong("0 @M1@ OBJE\n1 FILE media/a\n2 CONC b.jpg\n1 NOTE x\n2 CONC " . str_repeat('n', 300)));
+    }
+
     public function testTheLimitsCountCharacters(): void
     {
         self::assertSame([], (new RecordLimits())->tooLong('0 @' . str_repeat('ö', RecordLimits::ID) . "@ INDI\n1 FILE " . str_repeat('ö', RecordLimits::FILE)));
