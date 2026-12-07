@@ -2039,6 +2039,24 @@ why, and what the alternative was.
      - For the site's keeper: a GRAMPS file made from the cart "as a visitor" or "as a member" before this
        release may hold more than was meant. If one was handed on, make it again.
 
+205. **The privacy tests ask every page about the records it must not show.** The first piece of Phase 3,
+     step 3, before any rule moves. `tests/privacy.php` read the pages of the smoke test's lists and the
+     page of every person and family for a private date or a hidden name. The lists ask the charts, the
+     tabs, the calendar file and the rest about people anyone may see, so those pages were never asked
+     the question that matters.
+     - Now every address in the lists that names a person or a family is asked again for each record that
+       is private to the user: 4,924 pages read where there were 2,394, about 40 seconds on SQLite.
+     - A date is looked for as the pages write it and also as `19750201` and `1975-02-01`, the way a
+       calendar file and a GRAMPS file do.
+     - It found nothing: no page shows a visitor, a member or a relative a private date or a hidden name,
+       under any of the six sets of settings.
+     - Seen to work: with `expand_view.php` made to print the stored record, the sweep as it was reports
+       4 things shown and the widened one 69.
+     - Not covered still: `module.php`, `statisticsplot.php` and `search_engine.php` are in no list, and no
+       search or suggestion is asked for a hidden person by name. `gedrecord.php` is what the test asks
+       its answers of, so it is held to `privacy.txt` itself.
+     Nothing in the program changes with this entry.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.
