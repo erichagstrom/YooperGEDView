@@ -1602,6 +1602,32 @@ if [ "$(sent accepter edit_privacy.php)" = "editgedcoms.php" ] && [ "$(sent edit
   result ok "an editor and one who may accept are sent away from the tree's privacy settings"
 else result other "an editor and one who may accept are sent away from the tree's privacy settings"; fi
 
+# A tree's own administrator reads the tree's log files, and no others. The page looked the tree up the wrong
+# way round, so only the site's administrators read any log. A name with a folder in it shows nobody anything:
+# the check for break-in attempts in front of every page refuses it.
+index="$work/site/app/index"
+echo "2026-12-01 10:00:00 - 127.0.0.1 - Made-up line in the tree log" > "$index/ged-sample.ged202612.log"
+# The search log has its own shape, which the page takes apart.
+echo "Date / Time: 01.12.2026 10:00:00 - IP: 127.0.0.1 - User: member<br />Searchtype: Gedcom<br />Type: General<br />Query: Made-up line in the search log<br /><br />" > "$index/srch-sample.ged202612.log"
+echo "2026-12-01 10:00:00 - 127.0.0.1 - Made-up line in the log of another tree" > "$index/ged-other.ged202612.log"
+echo "2026-12-01 10:00:00 - 127.0.0.1 - Made-up line in the site log" > "$index/pgv-000000.log"
+# shows <cookie file> <log file> <words>: whether the log page shows that user the words.
+shows() { as "$1" "$base/printlog.php?logfile=$2"; grep -a -q "$3" "$work/body"; }
+if shows treeadmin ged-sample.ged202612.log "line in the tree log" && shows treeadmin srch-sample.ged202612.log "line in the search log" && no_errors; then
+  result ok "a tree's administrator reads the tree's log and its search log"
+else result other "a tree's administrator reads the tree's log and its search log"; fi
+if ! shows treeadmin pgv-000000.log "Made-up line" && ! shows treeadmin ged-other.ged202612.log "Made-up line"; then
+  result ok "a tree's administrator reads neither the site's log nor the log of a tree that is not theirs"
+else result other "a tree's administrator reads neither the site's log nor the log of a tree that is not theirs"; fi
+if ! shows treeadmin "ged-sample.ged/../pgv-000000.log" "Made-up line" && ! shows admin "ged-sample.ged/../pgv-000000.log" "Made-up line" \
+  && shows admin pgv-000000.log "line in the site log" && shows admin ged-sample.ged202612.log "line in the tree log"; then
+  result ok "a log named with a folder is shown to nobody, and the site's administrator reads the site's and the tree's"
+else result other "a log named with a folder is shown to nobody, and the site's administrator reads the site's and the tree's"; fi
+if [ "$(sent accepter printlog.php?logfile=ged-sample.ged202612.log)" = "login.php?url=admin.php" ]; then
+  result ok "one who may accept is sent away from the tree's log"
+else result other "one who may accept is sent away from the tree's log"; fi
+rm -f "$index/ged-sample.ged202612.log" "$index/srch-sample.ged202612.log" "$index/ged-other.ged202612.log" "$index/pgv-000000.log"
+
 # Links from other sites. An address asked for changes nothing that is kept, so a signed-in visitor another site
 # sends here is shown the page, with no question first (decision 171; the question was decision 38).
 # from_elsewhere <cookie file> <header> <page>: fetch a page as a browser coming from another site would.
