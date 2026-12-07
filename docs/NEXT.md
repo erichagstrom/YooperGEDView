@@ -136,10 +136,10 @@ this step: "Unit tests for the privacy rules, when they become a service of thei
    GRAMPS file write them too. It found nothing shown that should not be. Not in it, and still to look
    at under "find out first" 2: `module.php`, `statisticsplot.php`, `search_engine.php`, and a search or a
    suggestion asked for a hidden person by name.
-2. **Who is asking, as a value.** `YooperGEDView\Privacy\Viewer`: name, access level, tree administrator,
-   may see the tree, own record, own relationship settings. Made once from the constants, and once by the
-   export for its made-up user, in place of the `$_SESSION['pgv_USER_*']` detour. The inherited functions
-   take it from one place. The cache is kept by viewer.
+2. **Who is asking, as a value.** Done (decision 206): `YooperGEDView\Privacy\Viewer`, made in one place
+   (`privacy_viewer()`), and what `displayDetailsById()` remembers is kept by viewer. The export still
+   leaves its made-up user in `$_SESSION['pgv_USER_*']` for that one place to read; handing the rules a
+   viewer directly comes with items 4 to 6, when they take one as an argument.
 3. **Alive or dead.** The rule of `is_dead()` in `src/Privacy/`, with no global and no database: it is
    handed the person's record, the year, the settings and a way to ask for related records. Unit tests for
    each of its eight rules and the edges between them (the birthday exactly `$MAX_ALIVE_AGE` years ago, a

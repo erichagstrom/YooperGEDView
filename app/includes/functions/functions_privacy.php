@@ -46,6 +46,27 @@ if ($USE_RELATIONSHIP_PRIVACY) {
 	$NODE_CACHE = array();
 }
 
+/**
+ * Who is asking, for the rules below.
+ *
+ * YooperGEDView: each rule worked this out in its own first lines.  It is the user who is signed in, unless a
+ * download is being made as another kind of user would see the tree: createTempUser() then leaves that user
+ * in the session.
+ *
+ * @return \YooperGEDView\Privacy\Viewer
+ */
+function privacy_viewer() {
+	static $signed_in=null;
+
+	if (getUserId()==PGV_USER_ID) {
+		if ($signed_in===null) {
+			$signed_in=new \YooperGEDView\Privacy\Viewer((int)PGV_GED_ID, (string)PGV_USER_NAME, (int)PGV_USER_ACCESS_LEVEL, (bool)PGV_USER_GEDCOM_ADMIN, (bool)PGV_USER_CAN_ACCESS, (string)PGV_USER_GEDCOM_ID);
+		}
+		return $signed_in;
+	}
+	return new \YooperGEDView\Privacy\Viewer((int)$_SESSION["pgv_GED_ID"], (string)$_SESSION["pgv_USER_NAME"], (int)$_SESSION["pgv_USER_ACCESS_LEVEL"], (bool)$_SESSION["pgv_USER_GEDCOM_ADMIN"], (bool)$_SESSION["pgv_USER_CAN_ACCESS"], (string)$_SESSION["pgv_USER_GEDCOM_ID"]);
+}
+
 //-- allow users to overide functions in privacy file
 if (!function_exists("is_dead")) {
 /**
@@ -348,34 +369,22 @@ function displayDetailsById($pid, $type = "INDI", $sitemap = false) {
 	global $GEDCOM;
 	$ged_id=get_id_from_gedcom($GEDCOM);
 
-	if (getUserId()==PGV_USER_ID) {
-		// Normal operation
-		$pgv_GEDCOM            = PGV_GEDCOM;
-		$pgv_GED_ID            = PGV_GED_ID;
-		$pgv_USER_ID           = PGV_USER_ID;
-		$pgv_USER_NAME         = PGV_USER_NAME;
-		$pgv_USER_GEDCOM_ADMIN = PGV_USER_GEDCOM_ADMIN;
-		$pgv_USER_CAN_ACCESS   = PGV_USER_CAN_ACCESS;
-		$pgv_USER_ACCESS_LEVEL = PGV_USER_ACCESS_LEVEL;
-		$pgv_USER_GEDCOM_ID    = PGV_USER_GEDCOM_ID;
-	} else {
-		// We're in the middle of a Download -- get overriding information from cache
-		$pgv_GEDCOM            = $_SESSION["pgv_GEDCOM"];
-		$pgv_GED_ID            = $_SESSION["pgv_GED_ID"];
-		$pgv_USER_ID           = $_SESSION["pgv_USER_ID"];
-		$pgv_USER_NAME         = $_SESSION["pgv_USER_NAME"];
-		$pgv_USER_GEDCOM_ADMIN = $_SESSION["pgv_USER_GEDCOM_ADMIN"];
-		$pgv_USER_CAN_ACCESS   = $_SESSION["pgv_USER_CAN_ACCESS"];
-		$pgv_USER_ACCESS_LEVEL = $_SESSION["pgv_USER_ACCESS_LEVEL"];
-		$pgv_USER_GEDCOM_ID    = $_SESSION["pgv_USER_GEDCOM_ID"];
-	}
+	$viewer=privacy_viewer(); // YooperGEDView: who is asking, from one place
+	$pgv_GED_ID=$viewer->treeId;
+	$pgv_USER_NAME=$viewer->name;
+	$pgv_USER_GEDCOM_ADMIN=$viewer->treeAdministrator;
+	$pgv_USER_CAN_ACCESS=$viewer->mayAccess;
+	$pgv_USER_ACCESS_LEVEL=$viewer->accessLevel;
+	$pgv_USER_GEDCOM_ID=$viewer->ownRecord;
 
 	static $privacy_cache = array();
 
 	if (!$HIDE_LIVE_PEOPLE) return true;
 	if (empty($pid)) return true;
 
-	$pkey = $GEDCOM.$pid;
+	// YooperGEDView: remembered for this viewer.  It was kept by record alone, so an answer given to whoever
+	// is signed in would have done for the made-up user of a download in the same request.
+	$pkey = $viewer->key."\0".$GEDCOM.$pid;
 	//-- check if the privacy has been cached and use it
 	if (isset($privacy_cache[$pkey])) {
 		return $privacy_cache[$pkey];
@@ -677,15 +686,9 @@ function showLivingNameById($pid) {
 	global $GEDCOM;
 	global $SHOW_LIVING_NAMES, $person_privacy, $user_privacy;
 
-	if (getUserId()==PGV_USER_ID) {
-		// Normal operation
-		$pgv_USER_NAME			= PGV_USER_NAME;
-		$pgv_USER_ACCESS_LEVEL	= PGV_USER_ACCESS_LEVEL;
-	} else {
-		// We're in the middle of a Download -- get overriding information from cache
-		$pgv_USER_NAME			= $_SESSION["pgv_USER_NAME"];
-		$pgv_USER_ACCESS_LEVEL	= $_SESSION["pgv_USER_ACCESS_LEVEL"];
-	}
+	$viewer=privacy_viewer(); // YooperGEDView: who is asking, from one place
+	$pgv_USER_NAME=$viewer->name;
+	$pgv_USER_ACCESS_LEVEL=$viewer->accessLevel;
 
 	if (displayDetailsById($pid)) return true;
 	if (!empty($pgv_USER_NAME)) {
@@ -727,13 +730,8 @@ function showFact($fact, $pid, $type='INDI') {
 	global $GEDCOM;
 	global $global_facts, $person_facts, $SHOW_SOURCES;
 
-	if (getUserId()==PGV_USER_ID) {
-		// Normal operation
-		$pgv_USER_ACCESS_LEVEL	= PGV_USER_ACCESS_LEVEL;
-	} else {
-		// We're in the middle of a Download -- get overriding information from cache
-		$pgv_USER_ACCESS_LEVEL	= $_SESSION["pgv_USER_ACCESS_LEVEL"];
-	}
+	$viewer=privacy_viewer(); // YooperGEDView: who is asking, from one place
+	$pgv_USER_ACCESS_LEVEL=$viewer->accessLevel;
 
 	//-- first check the global facts array
 	if (isset($global_facts[$fact]["show"])) {
@@ -778,13 +776,8 @@ function showFactDetails($fact, $pid) {
 	global $GEDCOM;
 	global $global_facts, $person_facts;
 
-	if (getUserId()==PGV_USER_ID) {
-		// Normal operation
-		$pgv_USER_ACCESS_LEVEL	= PGV_USER_ACCESS_LEVEL;
-	} else {
-		// We're in the middle of a Download -- get overriding information from cache
-		$pgv_USER_ACCESS_LEVEL	= $_SESSION["pgv_USER_ACCESS_LEVEL"];
-	}
+	$viewer=privacy_viewer(); // YooperGEDView: who is asking, from one place
+	$pgv_USER_ACCESS_LEVEL=$viewer->accessLevel;
 
 	//-- first check the global facts array
 	if (isset($global_facts[$fact]["details"])) {
@@ -978,17 +971,10 @@ function FactEditRestricted($pid, $factrec) {
 * @return int Allowed or not allowed
 */
 function FactViewRestricted($pid, $factrec) {
-	if (getUserId()==PGV_USER_ID) {
-		// Normal operation
-		$pgv_GED_ID				= PGV_GED_ID;
-		$pgv_USER_GEDCOM_ADMIN	= PGV_USER_GEDCOM_ADMIN;
-		$pgv_USER_GEDCOM_ID		= PGV_USER_GEDCOM_ID;
-	} else {
-		// We're in the middle of a Download -- get overriding information from cache
-		$pgv_GED_ID           =$_SESSION['pgv_GED_ID'];
-		$pgv_USER_GEDCOM_ADMIN=$_SESSION['pgv_USER_GEDCOM_ADMIN'];
-		$pgv_USER_GEDCOM_ID   =$_SESSION['pgv_USER_GEDCOM_ID'];
-	}
+	$viewer=privacy_viewer(); // YooperGEDView: who is asking, from one place
+	$pgv_GED_ID=$viewer->treeId;
+	$pgv_USER_GEDCOM_ADMIN=$viewer->treeAdministrator;
+	$pgv_USER_GEDCOM_ID=$viewer->ownRecord;
 
 	if ($pgv_USER_GEDCOM_ADMIN) {
 		return false;
