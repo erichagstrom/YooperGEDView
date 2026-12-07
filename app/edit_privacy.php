@@ -33,7 +33,9 @@ loadLangFile('pgv_confighelp, pgv_help');
 
 if (empty($ged)) $ged = $GEDCOM;
 
-if (!userGedcomAdmin(PGV_USER_ID, $ged)) {
+// YooperGEDView: asked by the tree's ID.  It was asked by the tree's name, which no user is an administrator
+// of: a tree's own administrator was sent away from its privacy settings, and only the site's got in.
+if (!userGedcomAdmin(PGV_USER_ID, get_id_from_gedcom($ged))) {
 	header('Location: editgedcoms.php');
 	exit;
 }
