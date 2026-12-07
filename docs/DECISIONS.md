@@ -1897,7 +1897,7 @@ why, and what the alternative was.
        two-step sign-in, one who has not set it up is sent from the two-step page to the list of trees and
        back, without end. The setting can only be turned on from a site that has a tree, so it takes a tree
        deleted afterwards. `twofactor.php` would have to be served without a tree; that changes who is
-       served what, so it is left for the owner to say.
+       served what, so it is left for the owner to say. Tried and mended in 200.
 197. **Seven pages no longer check for themselves who may ask for them.** The fifth piece of Phase 3, step 2,
      its first part. `auditlog.php`, `siteconfig.php`, `checks.php`, `edit_changes.php`, `gedcheck.php`,
      `uploadgedcom.php` and `uploadmedia.php` each began with one line that sent away whoever had not what
@@ -1943,6 +1943,22 @@ why, and what the alternative was.
      - Not changed: the tree's name is found in the file's name by its first ".ged", so the administrator
        of a tree `a.ged` would be shown the log of a tree named `a.gedcom` on the same site. Tree names that
        begin alike in that way are unlikely, and the logs go when the audit log takes their place.
+
+200. **The page for two-step sign-in is served on a site with no tree.** Seen while the older checks of
+     `session.php` were moved to the table (196), tried on the owner's word and found real. A site may ask
+     two-step sign-in of its administrators; one who has not set it up is sent to `twofactor.php` from every
+     page. A site with no tree yet sends every page but a few to the list of trees, and `twofactor.php` was
+     not among the few. So the administrator was sent from the list of trees to the two-step page and back
+     until the browser gave up, and could add no tree.
+     - `twofactor.php` joins the pages served with no tree (`Access::OPEN_WITHOUT_A_TREE`). The page needs
+       nothing of a tree. A unit test holds every page served before two-step sign-in to being served with
+       no tree as well, so a second such page cannot bring the circle back.
+     - The smoke test turns the choice on, marks the tree as not imported, and follows the administrator
+       from the first page: they end on the two-step page with its form. A member is still sent towards
+       the list of trees. Without the change the first check ends in a redirect that leads nowhere.
+     - How a site gets there: the choice is saved on `siteconfig.php`, which is not served without a tree,
+       so it takes a site whose only tree was deleted or whose import stopped, or a choice put in the
+       database by hand. Unlikely, but the only way out was the database.
 
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,

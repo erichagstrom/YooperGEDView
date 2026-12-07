@@ -5,6 +5,8 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- **An administrator who must set up two-step sign-in can do so on a site with no tree.** The two-step page
+  and the list of trees sent the browser to each other until it gave up (decision 200).
 - **A tree's own administrator can read the tree's log files.** Only site administrators could
   (decision 199).
 - **A tree's own administrator can open the tree's privacy settings.** A user who administers one tree and

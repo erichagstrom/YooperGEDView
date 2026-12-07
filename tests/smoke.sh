@@ -262,8 +262,8 @@ if [ "$went" = "200 $base/twofactor.php" ] && no_errors; then result ok "and on 
 else result other "and on a site with no tree yet: $went"; fi
 expect admin "twofactor.php" has 'name="twofactorstart"'
 went=$(followed approved index.php)
-if [ "$went" = "200 $base/login.php?url=editgedcoms.php" ]; then result ok "where a member is still sent to the list of trees"
-else result other "where a member is still sent to the list of trees: $went"; fi
+if [ "$went" = "200 $base/login.php?url=editgedcoms.php" ]; then result ok "where a member is still sent towards the list of trees"
+else result other "where a member is still sent towards the list of trees: $went"; fi
 php "$here/sql.php" "$db" "UPDATE pgv_gedcom_setting SET setting_value = '1' WHERE setting_name = 'imported'"
 php "$here/site-choice.php" "$db" REQUIRE_ADMIN_TWO_STEP 0
 went=$(followed admin "individual.php?pid=I1")
