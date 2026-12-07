@@ -140,7 +140,7 @@ this step: "Unit tests for the privacy rules, when they become a service of thei
    (`privacy_viewer()`), and what `displayDetailsById()` remembers is kept by viewer. The export still
    leaves its made-up user in `$_SESSION['pgv_USER_*']` for that one place to read; handing the rules a
    viewer directly comes with items 4 to 6, when they take one as an argument.
-3. **Alive or dead.** Done (decision 207): `YooperGEDView\Privacy\AliveOrDead`, handed ways to ask for
+3. **Alive or dead.** Done (decision 208): `YooperGEDView\Privacy\AliveOrDead`, handed ways to ask for
    records and to read a date; `is_dead()` in `app/` is the call and the write to `i_isdead`.
 4. **May the record be shown, and the name.** `displayDetailsById()` and `showLivingNameById()` the same
    way: `YooperGEDView\Privacy\Privacy` (or a better name), handed settings, viewer and records. One unit

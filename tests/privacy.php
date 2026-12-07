@@ -155,6 +155,20 @@ function askedAbout(array $addresses, string $id): array
     return $about;
 }
 
+/**
+ * Whether a page holds a text that is looked for. A date written as digits alone (19750201) must stand by
+ * itself: every page carries dozens of numbers made up on the spot, for its menus and tables, and eight
+ * digits are found inside one of those by chance about once in ten runs.
+ */
+function holds(string $page, string $text): bool
+{
+    if (!ctype_digit($text)) {
+        return str_contains($page, $text);
+    }
+
+    return preg_match('/(?<![0-9])' . $text . '(?![0-9])/', $page) === 1;
+}
+
 function datesOf(string $record): array
 {
     preg_match_all('/^2 DATE (\d+) ([A-Z]{3}) (\d{4})$/m', $record, $matches, PREG_SET_ORDER);
@@ -341,8 +355,7 @@ foreach (SETTINGS as $settings => $steps) {
             $page = request($base . $address, $jars[$user]);
             $looked++;
             foreach ($hidden as $text => $what) {
-                // A date written as digits alone is a number as an array's key.
-                if (str_contains($page, (string) $text)) {
+                if (holds($page, (string) $text)) {
                     $failures++;
                     echo 'SHOWN with settings "', $settings, '", ', $user, ' reads "', $text, '" on ', $address, ': ', $what, "\n";
                 }
