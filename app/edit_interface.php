@@ -2826,8 +2826,13 @@ if (empty($goto) || empty($link)) {
 	$link='';
 }
 
+// YooperGEDView: a date that was kept but not read is named, and the window stays open to say so (decision 189)
+if (!empty($unread_dates)) {
+	echo '<p class="error">', htmlspecialchars(\YooperGEDView\Tree\DateText::notice($unread_dates)), '</p>';
+}
+
 // autoclose window when update successful  ====
-if ($success && $EDIT_AUTOCLOSE && !PGV_DEBUG ) {
+if ($success && $EDIT_AUTOCLOSE && !PGV_DEBUG && empty($unread_dates)) {
 	echo PGV_JS_START;
 	if ($action=="copy") {
 		echo "window.close();";

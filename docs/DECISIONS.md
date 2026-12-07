@@ -1778,6 +1778,21 @@ why, and what the alternative was.
        Until then a missing row is put back as decision 173's was, from a backup.
      - The smoke test runs it after every editing form (nothing found), takes a person's row away by hand
        (found where the family still names them, status 1), and puts it back (nothing found).
+189. **A date the program does not read is kept as typed and named on the page after the save.** Brief 7.
+     - `YooperGEDView\Tree\DateText::isRead()` says whether a date text is in a form GEDCOM 5.5.1 has: day
+       month year, month year, year (with `B.C.` or a dual year such as `1731/32`); `ABT`, `CAL`, `EST`, `BEF`,
+       `AFT`, `INT`, `FROM`, `TO`, `BET … AND …` and `FROM … TO …`; the calendar escapes `GedcomDate` knows
+       (Gregorian, Julian, Hebrew, French, Hijri, Roman), with a month of that calendar; text in brackets, alone
+       or after a date. Letters in any case and `.,-:;` as spaces, as `GedcomDate` reads them. A year has at
+       most four digits: `GedcomDate` reads `20250612` as the year 20250612, which is the case this is for.
+     - Every date typed on a form goes through `check_input_date()` (the edit, add and quick-update forms
+       alike); that is where one not read is noted. The page that follows names each and gives two that are
+       read (`12 JUN 2025`, `ABT 1890`). With "close the window after a save" on, the window stays open when
+       there is something to say.
+     - The save is not refused and what was typed is not changed beyond what `check_input_date()` already did
+       (words of the site's language put in GEDCOM's). `valid_date()` in the browser is left as it is.
+     - The smoke test adds a fact dated `20250612` (named, kept as typed) and one dated `12 JUN 2025` (nothing
+       said, kept). Without the change the first check fails.
 
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,

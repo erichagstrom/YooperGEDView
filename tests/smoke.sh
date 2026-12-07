@@ -1396,6 +1396,24 @@ if [ "$(kept record "$vaino" | grep -c "^1 BIRT")" = 1 ] \
   result ok "a birth's date changed on the form is saved, with its place kept and no second birth"
 else result other "a birth's date changed on the form is saved, with its place kept and no second birth"; fi
 shown "and the person's page has the new date" "individual.php?pid=$vaino&ged=sample.ged" "5 July 1921"
+# A date the program does not read is kept as typed, and the page that follows says so, with two that it reads.
+# One it reads is saved with nothing said (decision 189).
+edit_form "edit_interface.php?action=add&pid=$vaino&fact=EDUC" "text[]#1=Lake School" "text[]#3=20250612"
+if grep -q "The date &quot;20250612&quot; was saved as typed, but it was not understood. Dates are understood when written like &quot;12 JUN 2025&quot; or &quot;ABT 1890&quot;." "$work/body"; then
+  result ok "a date the program does not read is named on the page after the save, with two it reads"
+else result other "a date the program does not read is named on the page after the save, with two it reads"; fi
+accept_all
+if grep -A1 "^1 EDUC Lake School" <<<"$(kept record "$vaino")" | tr '\n' '|' | grep -q "^1 EDUC Lake School|2 DATE 20250612|"; then
+  result ok "and it is kept as typed"
+else result other "and it is kept as typed"; fi
+edit_form "edit_interface.php?action=add&pid=$vaino&fact=GRAD" "text[]#2=Lake School" "text[]#4=12 JUN 2025"
+if grep -q "Update successful" "$work/body" && ! grep -q "not understood" "$work/body"; then
+  result ok "a date the program reads is saved with nothing said about it"
+else result other "a date the program reads is saved with nothing said about it"; fi
+accept_all
+if grep -A2 "^1 GRAD" <<<"$(kept record "$vaino")" | tr '\n' '|' | grep -q "^1 GRAD|2 TYPE Lake School|2 DATE 12 JUN 2025|"; then
+  result ok "and it is kept"
+else result other "and it is kept"; fi
 # A second name added, then the first one changed. Both are indexed: the list by surname finds the person
 # under each.
 names=$(kept names "$vaino")
