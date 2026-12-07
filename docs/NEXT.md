@@ -142,9 +142,9 @@ this step: "Unit tests for the privacy rules, when they become a service of thei
    viewer directly comes with items 4 to 6, when they take one as an argument.
 3. **Alive or dead.** Done (decision 208): `YooperGEDView\Privacy\AliveOrDead`, handed ways to ask for
    records and to read a date; `is_dead()` in `app/` is the call and the write to `i_isdead`.
-4. **May the record be shown, and the name.** `displayDetailsById()` and `showLivingNameById()` the same
-   way: `YooperGEDView\Privacy\Privacy` (or a better name), handed settings, viewer and records. One unit
-   test for each rule, written down next to the line of `privacy.txt` it explains where there is one.
+4. **May the record be shown, and the name.** Done (decision 209): `YooperGEDView\Privacy\RecordPrivacy`,
+   handed the settings, the viewer and a `Tree` to ask; `displayDetailsById()` and `showLivingNameById()`
+   in `app/` are the call. `privacy_of_records()` keeps one for each viewer and tree.
 5. **Facts.** `showFact()`, `showFactDetails()`, `FactViewRestricted()`, `FactEditRestricted()`.
 6. **The record as the viewer is given it.** `privatize_gedcom()`: text in, text out.
 7. **Every read goes through.** The raw reads that show text (from 2) ask the service; the ones that only

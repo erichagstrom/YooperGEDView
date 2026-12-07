@@ -95,6 +95,44 @@ final class PrivacySettingsTest extends TestCase
         self::assertSame(110, PrivacySettings::fromArray(self::CUSTOMISED)->maxAliveAge());
     }
 
+    public function testASettingIsAskedForByName(): void
+    {
+        $settings = PrivacySettings::fromArray(self::CUSTOMISED);
+
+        self::assertSame(1, $settings->levelOf('SHOW_LIVING_NAMES'));
+        self::assertSame(2, $settings->levelOf('SHOW_DEAD_PEOPLE'));
+        self::assertTrue($settings->isOn('PRIVACY_BY_YEAR'));
+        self::assertFalse($settings->isOn('PRIVACY_BY_RESN'));
+        self::assertSame(3, $settings->maxRelationPath());
+    }
+
+    public function testANameThatIsNotThatKindOfSettingIsRefused(): void
+    {
+        $settings = PrivacySettings::defaults();
+
+        try {
+            $settings->levelOf('PRIVACY_BY_YEAR');
+            self::fail('A switch was taken for a level.');
+        } catch (InvalidArgumentException) {
+        }
+        $this->expectException(InvalidArgumentException::class);
+        $settings->isOn('SHOW_DEAD_PEOPLE');
+    }
+
+    public function testTheRulesForRecordsAndUsersAreAskedForOneAtATime(): void
+    {
+        $settings = PrivacySettings::fromArray(self::CUSTOMISED + ['MAX_RELATION_PATH_LENGTH' => 4]);
+
+        self::assertSame(2, $settings->ruleForRecord('I9'));
+        self::assertSame(0, $settings->ruleForRecord('I2'));
+        self::assertNull($settings->ruleForRecord('I1'));
+        self::assertSame(0, $settings->ruleForUser('member', 'I7'));
+        self::assertSame(1, $settings->ruleForUser('member', 'all'));
+        self::assertNull($settings->ruleForUser('member', 'I9'));
+        self::assertNull($settings->ruleForUser('nobody', 'all'));
+        self::assertSame(4, $settings->maxRelationPath());
+    }
+
     public function testClosedSettingsShowOnlyAdministratorsAnything(): void
     {
         $closed = PrivacySettings::closed()->toArray();

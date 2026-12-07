@@ -5,6 +5,8 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- The rules for whether a record and a name are shown are a class of their own with unit tests; they
+  decide as before (decision 209).
 - The rule for who is taken to be alive is a class of its own with unit tests; it decides as before
   (decision 208).
 - The privacy tests no longer take a page's made-up numbers for a private date now and then; nothing in
