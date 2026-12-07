@@ -1359,6 +1359,25 @@ child=$added; new_family=$(kept family-of I9)
 linked "the child is the new family's, both ways" "$child" FAMC "$new_family" CHIL
 linked "and the mother is its wife" I9 FAMS "$new_family" WIFE
 shown "the child's page has the year alone" "individual.php?pid=$child&ged=sample.ged" "1999"
+# A wife who is already in the tree, linked to a man in a new family with a date before a year.
+edit_form "edit_interface.php?action=linkspouse&pid=I8&famtag=WIFE&famid=new" spid=I16 MARR_DATE="BEF 2001" \
+  MARR_PLAC="Marquette, Marquette, Michigan, USA"
+accept_all
+new_family=$(kept family-of I16)
+if [ -n "$new_family" ] && [ "$(kept people)" = $((people + 4)) ] && [ "$(kept families)" = $((families + 3)) ] \
+  && grep -q "^2 DATE BEF 2001" <<<"$(kept family "$new_family")"; then result ok "a wife already in the tree linked in a new family, with the marriage's date"
+else result other "a wife already in the tree linked in a new family, with the marriage's date (family '$new_family', families $(kept families))"; fi
+linked "the wife is the new family's, both ways" I16 FAMS "$new_family" WIFE
+linked "and so is the husband" I8 FAMS "$new_family" HUSB
+shown "the new family's page has the marriage" "family.php?famid=$new_family&ged=sample.ged" 'before <a href="calendar.php?cal=@%23DGREGORIAN@&amp;year=2001&amp;month=&amp;'
+# A person already in the tree linked as a foster child of a family.
+edit_form "edit_interface.php?action=addfamlink&pid=I14&famtag=CHIL" famid=F3 pedigree=foster
+accept_all
+if [ "$(kept families)" = $((families + 3)) ] && grep -A1 "^1 FAMC @F3@" <<<"$(kept record I14)" | grep -q "^2 PEDI foster"; then
+  result ok "a person linked to a family as a foster child"
+else result other "a person linked to a family as a foster child"; fi
+linked "the foster child is the family's, both ways" I14 FAMC F3 CHIL
+shown "the family's page has the foster child" "family.php?famid=F3&ged=sample.ged" "pid=I14"
 
 # Links from other sites. An address asked for changes nothing that is kept, so a signed-in visitor another site
 # sends here is shown the page, with no question first (decision 171; the question was decision 38).
