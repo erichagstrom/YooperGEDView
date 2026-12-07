@@ -1823,6 +1823,30 @@ why, and what the alternative was.
        for the rule of a page that has none is an error, never "open".
      - Nothing uses the table yet: every page decides as before. The check that holds requests to it is the
        next piece.
+193. **The check on who may ask for a page runs in front of every page.** The second piece of Phase 3, step 2.
+     At the end of `session.php`, which every page passes before its own first line, `YooperGEDView\Http\Gate`
+     asks the table (192) what the page needs and whether whoever asks has it (`Asker`: signed in, editor,
+     may accept, the tree's administrator, the site's). Someone who has not is sent where the page itself
+     sent them.
+     - It was put at the end of `session.php` and not in `front.php`: who is asking is known only once
+       `session.php` has opened the session and settled the tree, and the pages take that from the scope
+       they run in.
+     - It sends away from thirteen pages today, those whose own check is a plain redirect: the audit log,
+       the site's choices, the change log, the checks, the pending edits, the privacy and tree settings, the
+       list of trees, the tree check, the two uploads, the two-step page and the calendar file. Each goes
+       where it went: most to the sign-in page with the page's name, the change log with `admin.php`'s, the
+       two settings pages to the list of trees, the calendar file back to the very address asked for.
+     - Four pages tell a user in their own words or with a status (`edit_merge.php`, `manageservers.php`,
+       `problem.php`), or send to a sign-in page the site can set elsewhere (`useradmin.php`). They and the
+       22 that look further at what is asked are let through to give their own answer, as before.
+     - Nobody's rights change, and the pages keep their own checks: every request to these thirteen is now
+       checked twice. The pages lose theirs one at a time, each shown to need none.
+     - `ajax_block.php` calls itself `index.php` to the program, so it is checked by that page's rule; both
+       are open to anyone.
+     - Unit tests try every kind of user against every need, and where each page sends. The smoke test asks
+       the thirteen as a member or a visitor and holds the address they are sent to. With the check taken
+       out these still pass, by the pages' own checks; that the new one works alone was tried by taking a
+       page's own check out on a scratch copy, where the visitor was still sent to sign in.
 
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,

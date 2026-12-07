@@ -5,9 +5,10 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
-- **Nothing a user sees yet.** The checks on who may ask for a page are moving in front of every page, in one
-  place (decision 191). The first piece is in: one table of what each page needs at the least (decision 192).
-  No page decides differently yet. Nothing for a site's keeper to do.
+- **Who may ask for a page is now checked once, in front of every page**, from one table of what each page
+  needs (decisions 191 to 193). Nothing a user sees changes: whoever was sent to sign in or to another page
+  is sent to the same place, and each page still has its own check behind the new one. Nothing for a
+  site's keeper to do.
 
 ## 5.0.0-alpha.3 (2026-12-07)
 

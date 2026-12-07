@@ -123,6 +123,29 @@ final readonly class Access
     ];
 
     /**
+     * Where someone who has not what the page needs is sent, for the pages where that is another address.
+     * It is where each of these pages sent them itself. The pages that are not here answer in their own
+     * words (a line that says access is denied, a status of 403), and go on doing so.
+     */
+    private const array SENT_TO = [
+        'auditlog.php' => 'login.php?url=auditlog.php',
+        'changelog.php' => 'login.php?url=admin.php',
+        'checks.php' => 'login.php?url=checks.php',
+        'edit_changes.php' => 'login.php?url=edit_changes.php',
+        'edit_privacy.php' => 'editgedcoms.php',
+        'editconfig_gedcom.php' => 'editgedcoms.php',
+        'editgedcoms.php' => 'login.php?url=editgedcoms.php',
+        'gedcheck.php' => 'login.php?url=gedcheck.php',
+        'siteconfig.php' => 'login.php?url=siteconfig.php',
+        'twofactor.php' => 'login.php?url=twofactor.php',
+        'uploadgedcom.php' => 'login.php?url=uploadgedcom.php',
+        'uploadmedia.php' => 'login.php?url=uploadmedia.php',
+    ];
+
+    /** Pages that send to the sign-in page and from there back to the very address that was asked for. */
+    private const array SENT_TO_SIGN_IN_AND_BACK = ['ical.php'];
+
+    /**
      * @return Need the least the page needs of whoever asks for it
      *
      * @throws \DomainException when the page is not one of the listed ones: a page with no answer is not served
@@ -136,6 +159,21 @@ final readonly class Access
     public function decidesTheRest(string $page): bool
     {
         return isset(self::NEEDS_AT_LEAST[$page]);
+    }
+
+    /**
+     * @param string $query what followed "?" in the address that was asked for
+     *
+     * @return string|null where someone who has not what the page needs is sent; null when the page tells
+     *                     them itself, or looks further at what is asked of it and so decides itself
+     */
+    public function sentTo(string $page, string $query): ?string
+    {
+        if (in_array($page, self::SENT_TO_SIGN_IN_AND_BACK, true)) {
+            return 'login.php?url=' . urlencode($page . ($query === '' ? '' : '?' . $query));
+        }
+
+        return self::SENT_TO[$page] ?? null;
     }
 
     /**

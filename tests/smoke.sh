@@ -1545,6 +1545,35 @@ php "$here/sql.php" "$db" "DROP TABLE smoke_kept_row"
 if out=$(yooper check-tree 1 2>&1) && [ "$out" = "Tree 1: nothing found." ]; then result ok "and with the row back, nothing"
 else result other "and with the row back, nothing ($(head -c 300 <<<"$out"))"; fi
 
+# Who may ask for a page is decided in front of every page, from one table (YooperGEDView\Http\Access). Someone
+# who has not what a page needs is sent where that page always sent them: a member who is no editor here, and a
+# visitor for the pages that need no more than a sign-in.
+# sent <cookie file> <page>: the address the answer sends a browser to, without the site's own address.
+sent() { local to; to=$(curl -s -g -m 120 -o /dev/null -w '%{redirect_url}' -A "$agent" -b "$work/$1" -c "$work/$1" "$base/$2"); printf '%s' "${to#"$base"/}"; }
+while read -r who page to; do
+  went=$(sent "$who" "$page")
+  if [ "$went" = "$to" ]; then result ok "$who who asks for $page is sent to $to"
+  else result other "$who who asks for $page is sent to $to: $went"; fi
+done <<'SENT'
+approved auditlog.php login.php?url=auditlog.php
+approved changelog.php login.php?url=admin.php
+approved checks.php login.php?url=checks.php
+approved edit_changes.php login.php?url=edit_changes.php
+approved edit_privacy.php editgedcoms.php
+approved editconfig_gedcom.php editgedcoms.php
+approved editgedcoms.php login.php?url=editgedcoms.php
+approved gedcheck.php login.php?url=gedcheck.php
+approved siteconfig.php login.php?url=siteconfig.php
+approved uploadgedcom.php login.php?url=uploadgedcom.php
+approved uploadmedia.php login.php?url=uploadmedia.php
+visitor twofactor.php login.php?url=twofactor.php
+visitor ical.php?action=today login.php?url=ical.php%3Faction%3Dtoday
+visitor checks.php login.php?url=checks.php
+SENT
+if [ "$(sent approved twofactor.php)" = "" ] && [ "$(sent admin checks.php)" = "" ] && [ "$(sent visitor indilist.php)" = "" ]; then
+  result ok "a member is let through to the two-step page, an administrator to the checks, a visitor to the list of people"
+else result other "a member is let through to the two-step page, an administrator to the checks, a visitor to the list of people"; fi
+
 # Links from other sites. An address asked for changes nothing that is kept, so a signed-in visitor another site
 # sends here is shown the page, with no question first (decision 171; the question was decision 38).
 # from_elsewhere <cookie file> <header> <page>: fetch a page as a browser coming from another site would.
