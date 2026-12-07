@@ -7,7 +7,7 @@ namespace YooperGEDView\Tree;
 use InvalidArgumentException;
 use JsonException;
 use PDO;
-use Throwable;
+use YooperGEDView\Database\Transaction;
 
 /**
  * Keeps the edits that wait to be accepted in the database, one row for each. They were one file in the index
@@ -69,7 +69,8 @@ final class PendingChangesRepository
     /**
      * Makes the table hold these edits, as far as this object knows the table: for each record, the edits it
      * read that are still at the front of the list stay, those after them are removed, and the rest of the
-     * list is added in order. Rows it never read are another editor's and stay. All of it happens, or none.
+     * list is added in order. Rows it never read are another editor's and stay. All of it happens, or none: in a
+     * transaction of its own, or in the one already open, which may still roll it back; load() again after that.
      *
      * @param array<array-key, mixed> $changes edits by record, as load() gives them; a record with none may be left out
      *
@@ -90,8 +91,7 @@ final class PendingChangesRepository
         }
 
         $known = [];
-        $this->database->beginTransaction();
-        try {
+        Transaction::run($this->database, function () use ($wanted, &$known): void {
             $delete = $this->database->prepare('DELETE FROM ' . $this->table . ' WHERE change_id = ?');
             $insert = $this->database->prepare('INSERT INTO ' . $this->table . ' (record_key, change_data) VALUES (?, ?)');
             foreach ($this->known as $record => $rows) {
@@ -111,11 +111,7 @@ final class PendingChangesRepository
                     $known[$record][] = [(int) $this->database->lastInsertId(), $json];
                 }
             }
-            $this->database->commit();
-        } catch (Throwable $problem) {
-            $this->database->rollBack();
-            throw $problem;
-        }
+        });
         $this->known = $known;
     }
 }

@@ -1405,6 +1405,46 @@ function write_file() {
 * @param string $cid The change id of the record to accept
 */
 function accept_changes($cid) {
+	// YooperGEDView: all or nothing.  The record's rows and the removal of its pending edit were two saves;
+	// when the second failed, the record had changed and the edit still waited to be accepted.  They are one
+	// transaction now, and the GEDCOM file is written only once it is committed.  When it fails, the pending
+	// edits and the file are as they were, and the error goes on to the page.
+	global $pgv_changes, $SYNC_GEDCOM_FILE, $fcontents, $manual_save;
+
+	$alone=empty($manual_save);
+	$file_before=$fcontents;
+	$manual_save=true;
+	if ($alone && $SYNC_GEDCOM_FILE) {
+		$mutex=new Mutex("accept_changes");
+		$mutex->Wait();
+	}
+	try {
+		$accepted=\YooperGEDView\Database\Transaction::run(PGV_DB::getPDO(), function() use ($cid) {
+			if (!accept_one_change($cid)) {
+				return false;
+			}
+			if (!write_changes()) {
+				throw new RuntimeException('The pending edits could not be saved.');
+			}
+			return true;
+		});
+		if ($alone && $accepted && $SYNC_GEDCOM_FILE) {
+			write_file();
+		}
+	} catch (Throwable $error) {
+		$fcontents=$file_before;
+		$pgv_changes=pending_changes_repository()->load();
+		throw $error;
+	} finally {
+		$manual_save=!$alone;
+		if (isset($mutex)) {
+			$mutex->Release();
+		}
+	}
+	return $accepted;
+}
+
+function accept_one_change($cid) {
 	global $pgv_changes, $GEDCOM, $TBLPREFIX, $SYNC_GEDCOM_FILE, $fcontents, $manual_save;
 
 	if (isset ($pgv_changes[$cid])) {

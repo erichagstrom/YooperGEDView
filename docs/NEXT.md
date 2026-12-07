@@ -44,7 +44,7 @@ say and has cost time before.
   the comment line that starts `# Links from other sites.`
 - The last checks of the smoke test fail when the server's output or the site's log holds a PHP error. A check
   that has to cause an error does it on the second site the smoke test makes (`$work/sweep/site`, served on
-  `$sweep_port`), whose log is its own. Look for `refuse-date.php` in `smoke.sh` for how.
+  `$sweep_port`), whose log is its own. Look for `refuse.php` in `smoke.sh` for how.
 - PHP written inside `smoke.sh` fails shellcheck. Put it in a small script under `tests/` and call that.
 - A helper script that reads the SQLite file must let go of it: open the connection inside a function, read
   with `fetchAll`, return. A connection or an unread result left open makes every save on the test site wait
@@ -93,7 +93,7 @@ and never refuses one. Decision 173 was found by a user, not by a test.
    and `DB_TYPE=sqlite` are written out now. `SMOKE_DB=mariadb tests/smoke.sh` picks MariaDB; without it,
    nothing changes.
 3. The second site on MariaDB: it needs a database of its own, filled from the first (`mariadb-dump` piped
-   into the second database is enough). `tests/refuse-date.php` needs a MariaDB form of its trigger
+   into the second database is enough). `tests/refuse-date.php` (now `tests/refuse.php`) needs a MariaDB form of its trigger
    (`SIGNAL SQLSTATE '45000'`).
 4. A CI job `smoke-mariadb` beside `smoke`, with a MariaDB 11.4 service pinned by the same digest, and the
    server left in its default `sql_mode` (strict). Update the table in "Test infrastructure" in the roadmap and
@@ -203,7 +203,7 @@ place and then write a record. Pending edits are rows (`YooperGEDView\Tree\Pendi
   import that did not finish must be plain to see on the tree's page, which the inherited code already tries
   to do: check that it does, and test it.
 
-Each gets a check that makes the step fail halfway (the trigger of `tests/refuse-date.php` is the pattern;
+Each gets a check that makes the step fail halfway (the triggers of `tests/refuse.php` are the pattern;
 widen that script, do not copy it) on both databases.
 
 **Done when.** Each bullet has a check that fails without the change and passes with it, on SQLite and MariaDB.

@@ -5,6 +5,9 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- **Accepting an edit is now all or nothing.** If the save fails, the record stays as it was, the edit keeps
+  waiting and the review page names it. "Accept all" saves every edit it can instead of stopping at the first
+  that fails (decision 181).
 - **A comment on a banned address or search robot too long for the database is refused**, with a message,
   instead of a PHP error on MariaDB (decision 180).
 - **News, favourites, users and tree settings refuse a value too long for the database**, with a message saying

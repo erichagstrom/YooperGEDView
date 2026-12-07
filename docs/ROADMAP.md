@@ -32,7 +32,7 @@ what is there already, what to do, when it is done, and the traps. Do them in or
 3. [x] **Every value a form can send fits its column**: kept in the record and cut or left out of the index,
    or refused on the form with a message; never an error halfway through a save. Done: decisions 177 to 180.
 4. [ ] **Every save is all or nothing**, not only a single record's: accepting edits, deleting a record with
-   its links, the media upload, each slice of an import.
+   its links, the media upload, each slice of an import. *Accepting edits is done (decision 181).*
 5. [ ] **The editing forms are tested the way a person uses them**: adding a person, a spouse, a child and
    parents; a fact with a date and a place; linking a family; the media form. On both databases.
 6. [ ] **A tree can be checked and repaired from the command line**: `bin/yooper check-tree` and
