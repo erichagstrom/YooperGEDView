@@ -1861,6 +1861,29 @@ why, and what the alternative was.
      - Not changed: `printlog.php` asks the same question the same wrong way for a tree's own log files, so
        only a site administrator reads those. It errs on the closed side, and the way it finds the tree's
        name in the file's name wants a look of its own.
+195. **Every page is asked as every kind of user, and held to the table.** The third piece of Phase 3, step 2.
+     `tests/access-sweep.php`, run inside the smoke test on both databases, asks each of the 83 pages once as
+     a visitor, a member, an editor, one who may accept, a tree administrator and a site administrator: 498
+     requests, seven results: one for each kind of user, and one for the pages that fail.
+     - Whoever has what a page needs must not be turned away: not sent to the sign-in page, not sent where
+       that page sends the ones it refuses, no "Access Denied", no 403.
+     - Whoever has not must be turned away. Where the table names an address, to exactly that address;
+       where the page answers for itself, by a redirect, a 403 or 404, or the words "Access Denied".
+     - A page that looks further at what is asked of it may turn away someone who has its least need, since
+       it is asked here with nothing; it must not fail.
+     - `inverselink.php` turns nobody away: to someone who is not an editor it says "nothing to do" on an
+       otherwise empty page. The sweep takes that for its answer; the page gets a proper one when it loses
+       its own check.
+     - What this is for: a page added to the list without a rule fails the unit test (192); one with the
+       wrong rule, or whose own check disagrees with the table, fails here. Tried on a scratch copy with
+       the checks page marked open to anyone: the sweep failed for the visitor and the member.
+     - Its first run found that a tree's administrator was sent away from the tree's privacy settings (194).
+     - It runs on the smoke test's second site, whose log is its own: asked with nothing, three inherited
+       pages end in a PHP error for someone they let in and four more write a warning ("Found on the way").
+       The sweep names the three, fails on any other page that does so, and fails when one of the three no
+       longer does, so the list can only get shorter.
+     - Not asked: pages with what a use of them sends (an action, a record). The sweep holds the door of each
+       page, not what is behind it; the editing tests of decision 186 and the privacy tests do that.
 
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
@@ -1876,7 +1899,11 @@ why, and what the alternative was.
   message: `edit_interface.php` (an action without its record, a module that is not installed),
   `clippings.php` (a record that is not there), `find.php`, `reportengine.php` (no report named) and
   `changelog.php`. Nothing is changed and nothing private is shown. They get their checks as each page moves
-  behind the front controller's own (Phase 3).
+  behind the front controller's own (Phase 3). Asked with nothing at all, as the sweep of decision 195 asks,
+  three end in a PHP error for someone they let in: `expand_view.php` (anyone; no person named),
+  `ical.php` and `edit_quickupdate.php` (a signed-in user whose account is not tied to a person of the tree).
+  The sweep lists the three and fails on a fourth. `index_edit.php`, `edit_interface.php`,
+  `individual.php` and `family.php` write a warning to the log the same way.
 - The check for break-in attempts still refuses any address that holds `<`, `>`, `"`, `%`, `{`, `}` or `;` once
   decoded, so a search for `50%` or `a;b` gets a 403. It goes when output is escaped by templates (Phase 4).
 - The same check refuses any program that does not call itself a browser or a known search engine (`curl`,
