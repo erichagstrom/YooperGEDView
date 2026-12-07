@@ -5,6 +5,8 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- The privacy rules take who is asking from one place; nobody is shown anything else than before
+  (decision 206).
 - The privacy tests now ask every page about the records it must not show; they found nothing wrong, and
   nothing in the program changes with it (decision 205).
 - **A GRAMPS file of the clippings cart made "as a visitor" or "as a member" now holds only what they are

@@ -2057,6 +2057,24 @@ why, and what the alternative was.
        its answers of, so it is held to `privacy.txt` itself.
      Nothing in the program changes with this entry.
 
+206. **Who is asking is worked out in one place.** The second piece of Phase 3, step 3. Five of the
+     inherited privacy functions began with the same lines: the constants of whoever is signed in, or,
+     while a download is made as another kind of user, that user's values from the session. Those lines
+     are now one function, `privacy_viewer()`, which hands back a `YooperGEDView\Privacy\Viewer`: the
+     tree, the name, the access level, whether they administer the tree, whether they are a member of it,
+     and which person in the tree they are. The rules read the same values as before, from it.
+     - What `displayDetailsById()` remembers within a request is now kept by viewer and record. It was
+       kept by record alone. No request was found that asks as two viewers about the same record (204),
+       so this changes no answer today; it makes the mistake impossible instead of absent.
+     - Unit tests: two viewers have the same key only when nothing about them differs.
+     - What nobody is shown has not changed: the privacy answers (`tests/fixtures/privacy.txt`) and the
+       widened sweep (205) pass as they were, on both databases.
+     - Kept as it is, and seen: inside the rule for members, the user's own "relationship privacy"
+       setting is read for whoever is signed in, not for the made-up user of a download.
+       `createTempUser()` sets that setting to "N" for the made-up user, and it is never looked at.
+       A download made "as a member" by an administrator on a tree with relationship privacy is the case
+       to look at when that rule moves (item 4 of the brief).
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.
