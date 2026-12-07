@@ -27,12 +27,12 @@ line**: why, what is there already, what to do, when it is done, and the traps.
   tables, values that fit their columns, saves that are all or nothing, the editing forms tested as a person
   uses them, `bin/yooper check-tree`, dates the program cannot read pointed out. Eight steps, decisions 174
   to 190, released as `5.0.0-alpha.3`.
-1. [ ] **Phase 3, step 2: the checks every page needs run before the page.** One table says what each page
-   needs at the least (signed in, may see the tree, editor, administrator), one check holds every request to
-   it, and the smoke test asks every page as every kind of user. The brief is in `docs/NEXT.md`.
+- [x] **Phase 3, step 2: the checks every page needs run before the page.** One table says what each page
+  needs at the least, one check holds every request to it, and the smoke test asks every page as every kind
+  of user. Decisions 192 to 201.
 
-Then the further steps of Phase 3, in the order given below. Each gets a brief in `docs/NEXT.md` before it
-is started.
+Then the further steps of Phase 3, in the order given below, starting with step 3 (privacy as one service).
+Each gets a brief in `docs/NEXT.md` before it is started; none is written yet.
 
 ## Phases
 
@@ -70,9 +70,10 @@ The largest piece of work. Cut into steps that each leave a working site, each w
 
 1. [x] **One door**: every request for a page goes through `app/front.php`, which runs only what is on the
    list in `YooperGEDView\Http\Routes` (decision 136).
-2. [ ] **The checks every page needs run before the page**: signed in or not, which tree, whether the tree
+2. [x] **The checks every page needs run before the page**: signed in or not, which tree, whether the tree
    needs a sign-in, whether the user may see or edit it. Done once in front of every page, so that no page
-   can forget one. The pages keep their own checks until each has been shown to need none.
+   can forget one (`YooperGEDView\Http\Access` and `Gate`, decisions 192 to 201). The pages whose own
+   check was a plain redirect have lost it; the ones that keep a check are listed in decision 201.
 3. [ ] **Privacy as one service that every read goes through**, with its own unit tests; the privacy tests
    from outside stay as they are and must pass unchanged.
 4. [ ] **Saving a record as one service**: delete and write a record's rows, in a transaction, with the

@@ -1960,6 +1960,32 @@ why, and what the alternative was.
        so it takes a site whose only tree was deleted or whose import stopped, or a choice put in the
        database by hand. Unlikely, but the only way out was the database.
 
+201. **Phase 3, step 2 is done: who may ask for a page is checked in front of every page.** Closed on the
+     owner's word. What the brief asked for is there: all 83 pages have an entry in `Access` (192), every
+     request passes `Gate` at the end of `session.php` before the page's first line (193), the smoke test
+     holds every page to its entry on both databases (195), the four older checks read their pages from
+     the same table (196), and the thirteen pages whose own check was a plain redirect have none (197,
+     198). The privacy tests and the page comparison passed unchanged throughout. The brief is deleted.
+     - Six kinds of user are asked, not the seven the brief counted: no page asks "may see the tree" for
+       itself, so there is no seventh need to make a user for (192).
+     - What the step found and mended on the way: a tree's administrator could not open the tree's privacy
+       settings (194) nor read its logs (199), and an administrator who had to set up two-step sign-in on
+       a site with no tree was sent in circles (200).
+     - Pages that keep a check of their own, and why:
+       - `edit_merge.php`, `manageservers.php`, `problem.php`, `useradmin.php` refuse in their own words
+         on a page of their own, not by a redirect. The check in front would have to learn each answer;
+         the owner chose to leave them. The sweep holds them to the table all the same.
+       - The 22 whose need depends on what is asked of them. The table holds the least any use needs, the
+         check in front holds them to that, and the page decides the rest: `addmedia.php`, `admin.php`,
+         `clippings.php`, `downloadbackup.php`, `downloadgedcom.php`, `edit_interface.php`,
+         `edit_quickupdate.php`, `editnews.php`, `edituser.php`, `export_gedcom.php`, `faq.php`,
+         `gedrecord.php`, `index.php`, `index_edit.php`, `inverselink.php`, `media.php`,
+         `mediafirewall.php`, `message.php`, `module.php`, `printlog.php`, `reportengine.php`,
+         `themechange.php`.
+     - Still known and not mended: `edit_quickupdate.php`, `expand_view.php` and `ical.php` end in a PHP
+       error when asked with nothing after their name (195). No link of the program asks them that way.
+     - Not released: the family site stays on `5.0.0-alpha.3` until the owner asks for a release.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.
