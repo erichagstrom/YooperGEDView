@@ -3,7 +3,10 @@
 Every release of YooperGEDView, newest first. Versions follow [Semantic Versioning](https://semver.org/);
 a release is a tag `v<version>` on `main`. The reasons behind each change are in `docs/DECISIONS.md`.
 
-## Not yet released
+## 5.0.0-alpha.3 (2026-12-07)
+
+Saving data is made safe on MariaDB: every save is all or nothing, every value fits its column or is refused
+with a message, and the editing forms are tested on both databases. Take a whole backup before updating.
 
 - **A date the program cannot read is pointed out** on the page after a save, with two examples of dates it
   reads. The date is still saved as typed (decision 189).
