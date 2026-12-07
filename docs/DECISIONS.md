@@ -1799,6 +1799,15 @@ why, and what the alternative was.
      program cannot read pointed out. The tag `v5.0.0-alpha.3` goes on the commit that carries this entry.
      On the first page after the update a site's MyISAM tables are converted to InnoDB (decision 176); no
      other database or settings change has to be made by hand.
+191. **Phase 3 goes on with its second step, and the step has its brief.** With saving made safe (190), the
+     next piece of work is the checks every page needs, run once in front of every page. `docs/NEXT.md` now
+     holds the brief for it and no other: the eight briefs behind release `5.0.0-alpha.3` are done and taken
+     out, and what they found stays here (174 to 190). The brief was written from a look at the code: 54 of
+     the 83 pages decide for themselves who may ask for them, each in its own way; `session.php` holds four
+     more checks with their lists of pages written into the lines; and the tests have no editor who is not
+     an administrator, so what an editor may reach is tried by no check today. The step moves checks and
+     changes nobody's rights: a page found open to someone it should not be is mended on its own, first.
+     Nothing in the program changes with this entry.
 
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
