@@ -815,4 +815,20 @@ if (isset($USE_CLUSTRMAPS_ANALYTICS) && $USE_CLUSTRMAPS_ANALYTICS) {
 	else define ('PGV_CLUSTRMAPS_SITE', PGV_SERVER_NAME.PGV_SCRIPT_PATH);
 	if (!empty($PGV_CLUSTRMAPS_SERVER)) define ('PGV_CLUSTRMAPS_SERVER', $PGV_CLUSTRMAPS_SERVER);
 }
+
+// YooperGEDView: who may ask for a page is decided here, once, in front of every page, from one table
+// (YooperGEDView\Http\Access).  Each page decided it for itself in its first lines, and a page that forgot
+// was open.  Someone who has not what the page needs is sent where the page itself sent them.
+if (PGV_DB::isConnected()) {
+	$sent_away=(new \YooperGEDView\Http\Gate(new \YooperGEDView\Http\Access()))->sendsAway(
+		PGV_SCRIPT_NAME,
+		new \YooperGEDView\Http\Asker((bool)PGV_USER_ID, PGV_USER_CAN_EDIT, PGV_USER_CAN_ACCEPT, PGV_USER_GEDCOM_ADMIN, PGV_USER_IS_ADMIN),
+		(string)$QUERY_STRING
+	);
+	if ($sent_away!==null) {
+		header('Location: '.$sent_away);
+		exit;
+	}
+	unset($sent_away);
+}
 ?>

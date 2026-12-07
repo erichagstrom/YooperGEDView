@@ -119,10 +119,10 @@ every request to it, and a test fails when a page is listed without an answer.
 1. **The table and its test.** Done (decision 192): `YooperGEDView\Http\Access` holds the least every page
    needs as a `Need`, and says which pages decide the rest themselves. Six needs, not seven: no page asks
    "may see the tree" for itself; that is the tree's sign-in rule in `session.php`.
-2. **The check.** One class that is given the page, who is asking (the six facts above, passed in as values,
-   no globals) and answers: let through, or refuse with where to send them. Unit tests for every need against
-   every kind of user. `app/` gets one call to it, where step 3 above put it. It refuses exactly what the
-   page's own gate refuses today, and sends to the same place; the pages keep their gates.
+2. **The check.** Done (decision 193): `YooperGEDView\Http\Gate`, called at the end of `session.php`, sends
+   away from the thirteen pages whose own gate is a plain redirect, to the same address. The pages that
+   answer in their own words (`edit_merge.php`, `manageservers.php`, `problem.php`, `useradmin.php`) and the
+   22 that decide the rest are still left to answer themselves; item 5 takes them on.
 3. **The users the tests lack**: an editor who is not an administrator, one who may accept, a tree
    administrator who is not a site administrator, made by `tests/provision.php`. The smoke test asks every
    page as each of the seven kinds of user and holds the answer to the table: let through, or refused the way
