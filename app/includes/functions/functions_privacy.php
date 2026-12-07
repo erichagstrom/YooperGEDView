@@ -53,12 +53,13 @@ if ($USE_RELATIONSHIP_PRIVACY) {
  * download is being made as another kind of user would see the tree: createTempUser() then leaves that user
  * in the session.
  *
+ * @param bool $signed_in_user the user who is signed in, whoever a download is made as: for what may be changed
  * @return \YooperGEDView\Privacy\Viewer
  */
-function privacy_viewer() {
+function privacy_viewer($signed_in_user=false) {
 	static $signed_in=null;
 
-	if (getUserId()==PGV_USER_ID) {
+	if ($signed_in_user || getUserId()==PGV_USER_ID) {
 		if ($signed_in===null) {
 			$signed_in=new \YooperGEDView\Privacy\Viewer((int)PGV_GED_ID, (string)PGV_USER_NAME, (int)PGV_USER_ACCESS_LEVEL, (bool)PGV_USER_GEDCOM_ADMIN, (bool)PGV_USER_CAN_ACCESS, (string)PGV_USER_GEDCOM_ID);
 		}
@@ -128,29 +129,32 @@ function is_dead($indirec, $current_year='', $import=false, $sitemap=false) {
 if (!function_exists("displayDetailsById")) {
 
 /**
- * The rules for whether a record is shown, for who is asking now and the tree that is asked about.
+ * The privacy rules, for who is asking now and the tree that is asked about.
  *
- * YooperGEDView: the rules themselves are YooperGEDView\Privacy\RecordPrivacy, which has the unit tests.
- * What is here is what they are handed: the tree's settings, who is asking, and a way to ask the tree.
- * One is kept for each viewer and tree, because it remembers its answers; it is made again if the tree's
- * settings were changed since.
+ * YooperGEDView: the rules themselves are YooperGEDView\Privacy\RecordPrivacy and FactPrivacy, which have
+ * the unit tests.  What is here is what they are handed: the tree's settings, who is asking, and a way to
+ * ask the tree.  One set is kept for each viewer and tree, because the rules for records remember their
+ * answers; it is made again if the tree's settings were changed since.
  *
- * @return \YooperGEDView\Privacy\RecordPrivacy
+ * @param bool $signed_in_user as for privacy_viewer()
+ * @return object with ->records (RecordPrivacy) and ->facts (FactPrivacy)
  */
-function privacy_of_records() {
+function privacy_rules($signed_in_user=false) {
 	global $GEDCOM, $HIDE_LIVE_PEOPLE;
 	static $rules=array();
 
-	$viewer=privacy_viewer();
+	$viewer=privacy_viewer($signed_in_user);
 	$ged_id=get_id_from_gedcom($GEDCOM);
 	$settings=get_privacy_settings($ged_id);
 	$key=$viewer->key."\0".$GEDCOM;
-	if (!isset($rules[$key]) || !$rules[$key]->isFor($settings, (bool)$HIDE_LIVE_PEOPLE)) {
+	if (!isset($rules[$key]) || !$rules[$key]->records->isFor($settings, (bool)$HIDE_LIVE_PEOPLE)) {
 		$tree=new class($ged_id) implements \YooperGEDView\Privacy\Tree {
 			private $ged_id;
 			public function __construct($ged_id) { $this->ged_id=$ged_id; }
 			public function record(string $id): string { return (string)find_gedcom_record($id, $this->ged_id); }
 			public function person(string $id): string { return (string)find_person_record($id, $this->ged_id); }
+			public function family(string $id): string { return (string)find_family_record($id, $this->ged_id); }
+			public function kindOf(string $id): string { return (string)gedcom_record_type($id, $this->ged_id); }
 			public function source(string $id): string { return (string)find_source_record($id, $this->ged_id); }
 			public function parents(string $family): ?array { $parents=find_parents($family); return $parents ? $parents : null; }
 			public function recordsWithMedia(string $media): array { return (array)get_media_relations($media); }
@@ -162,7 +166,10 @@ function privacy_of_records() {
 			public function related(string $from, string $to, bool $byMarriage, int $steps): bool { return get_relationship($from, $to, $byMarriage, $steps)!==false; }
 			public function relationChoice(string $name): string { return (string)get_user_setting(PGV_USER_ID, $name); }
 		};
-		$rules[$key]=new \YooperGEDView\Privacy\RecordPrivacy($settings, (bool)$HIDE_LIVE_PEOPLE, $viewer, $tree, (int)date("Y"));
+		$set=new stdClass();
+		$set->records=new \YooperGEDView\Privacy\RecordPrivacy($settings, (bool)$HIDE_LIVE_PEOPLE, $viewer, $tree, (int)date("Y"));
+		$set->facts=new \YooperGEDView\Privacy\FactPrivacy($settings, $viewer, $set->records, $tree);
+		$rules[$key]=$set;
 	}
 	return $rules[$key];
 }
@@ -188,7 +195,7 @@ function privacy_of_records() {
 function displayDetailsById($pid, $type = "INDI", $sitemap = false) {
 	global $PRIVACY_CHECKS;
 
-	$rules=privacy_of_records();
+	$rules=privacy_rules()->records;
 	$decided=$rules->decided();
 	$shown=$rules->showsDetails((string)$pid, (string)$type, (bool)$sitemap);
 	//-- keep a count of how many times we have checked for privacy
@@ -214,7 +221,7 @@ if (!function_exists("showLivingNameById")) {
 * @return boolean return true to show the person's name, return false to keep it private
 */
 function showLivingNameById($pid) {
-	return privacy_of_records()->showsName((string)$pid);
+	return privacy_rules()->records->showsName((string)$pid);
 }
 }
 
@@ -233,34 +240,7 @@ if (!function_exists("showFact")) {
 * @return boolean return true to show the fact, return false to keep it private
 */
 function showFact($fact, $pid, $type='INDI') {
-	global $GEDCOM;
-	global $global_facts, $person_facts, $SHOW_SOURCES;
-
-	$viewer=privacy_viewer(); // YooperGEDView: who is asking, from one place
-	$pgv_USER_ACCESS_LEVEL=$viewer->accessLevel;
-
-	//-- first check the global facts array
-	if (isset($global_facts[$fact]["show"])) {
-		if ($pgv_USER_ACCESS_LEVEL>$global_facts[$fact]["show"])
-			return false;
-	}
-	//-- check the person facts array
-	if (isset($person_facts[$pid][$fact]["show"])) {
-		if ($pgv_USER_ACCESS_LEVEL>$person_facts[$pid][$fact]["show"])
-			return false;
-	}
-	if ($fact=="SOUR") {
-		if ($SHOW_SOURCES<$pgv_USER_ACCESS_LEVEL)
-			return false;
-	}
-	if ($fact!="NAME") {
-		return displayDetailsById($pid, $type);
-	} else {
-		if (!displayDetailsById($pid, $type))
-			return showLivingNameById($pid);
-		else
-			return true;
-	}
+	return privacy_rules()->facts->showsFact((string)$fact, (string)$pid, (string)$type);
 }
 }
 
@@ -279,22 +259,7 @@ if (!function_exists("showFactDetails")) {
 * @return boolean return true to show the fact details, return false to keep it private
 */
 function showFactDetails($fact, $pid) {
-	global $GEDCOM;
-	global $global_facts, $person_facts;
-
-	$viewer=privacy_viewer(); // YooperGEDView: who is asking, from one place
-	$pgv_USER_ACCESS_LEVEL=$viewer->accessLevel;
-
-	//-- first check the global facts array
-	if (isset($global_facts[$fact]["details"])) {
-		if ($pgv_USER_ACCESS_LEVEL>$global_facts[$fact]["details"]) return false;
-	}
-	//-- check the person facts array
-	if (isset($person_facts[$pid][$fact]["details"])) {
-		if ($pgv_USER_ACCESS_LEVEL>$person_facts[$pid][$fact]["details"]) return false;
-	}
-
-	return showFact($fact, $pid);
+	return privacy_rules()->facts->showsFactDetails((string)$fact, (string)$pid);
 }
 }
 
@@ -444,29 +409,8 @@ function getUserAccessLevel($user_id=PGV_USER_ID, $ged_id=PGV_GED_ID) {
 * @return int Allowed or not allowed
 */
 function FactEditRestricted($pid, $factrec) {
-	if (PGV_USER_GEDCOM_ADMIN) {
-		return false;
-	}
-
-	if (preg_match("/2 RESN (.*)/", $factrec, $match)) {
-		$match[1] = strtolower(trim($match[1]));
-		if ($match[1] == "privacy" || $match[1]=="locked") {
-			$myindi=PGV_USER_GEDCOM_ID;
-			if ($myindi == $pid) {
-				return false;
-			}
-			if (gedcom_record_type($pid, PGV_GED_ID)=='FAM') {
-				$famrec = find_family_record($pid, PGV_GED_ID);
-				$parents = find_parents_in_record($famrec);
-				// YooperGEDView: a user who is nobody in the tree is not the parent the family lacks
-				if ($myindi && ($myindi == $parents["HUSB"] || $myindi == $parents["WIFE"])) {
-					return false;
-				}
-			}
-			return true;
-		}
-	}
-	return false;
+	// YooperGEDView: asked of the user who is signed in, as it always was: a download changes nothing
+	return privacy_rules(true)->facts->keptFromChanging((string)$pid, (string)$factrec);
 }
 
 /**
@@ -478,37 +422,7 @@ function FactEditRestricted($pid, $factrec) {
 * @return int Allowed or not allowed
 */
 function FactViewRestricted($pid, $factrec) {
-	$viewer=privacy_viewer(); // YooperGEDView: who is asking, from one place
-	$pgv_GED_ID=$viewer->treeId;
-	$pgv_USER_GEDCOM_ADMIN=$viewer->treeAdministrator;
-	$pgv_USER_GEDCOM_ID=$viewer->ownRecord;
-
-	if ($pgv_USER_GEDCOM_ADMIN) {
-		return false;
-	}
-
-	if (preg_match('/2 RESN (.*)/', $factrec, $match)) {
-		$match[1] = strtolower(trim($match[1]));
-		if ($match[1] == 'confidential') {
-			return true;
-		}
-		if ($match[1] == 'privacy') {
-			$myindi=$pgv_USER_GEDCOM_ID;
-			if ($myindi == $pid) {
-				return false;
-			}
-			if (gedcom_record_type($pid, $pgv_GED_ID)=='FAM') {
-				$famrec = find_family_record($pid, $pgv_GED_ID);
-				$parents = find_parents_in_record($famrec);
-				// YooperGEDView: a visitor is nobody in the tree, and so not the parent the family lacks
-				if ($myindi && ($myindi == $parents['WIFE'] || $myindi == $parents['HUSB'])) {
-					return false;
-				}
-			}
-			return true;
-		}
-	}
-	return false;
+	return privacy_rules()->facts->keptFromViewing((string)$pid, (string)$factrec);
 }
 
 ?>

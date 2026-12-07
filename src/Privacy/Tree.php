@@ -16,6 +16,12 @@ interface Tree
     /** A person's record by ID; empty if there is no such person. */
     public function person(string $id): string;
 
+    /** A family's record by ID; empty if there is no such family. */
+    public function family(string $id): string;
+
+    /** The kind of record an ID is of (INDI, FAM, SOUR, OBJE or another); empty if there is none. */
+    public function kindOf(string $id): string;
+
     /** A source's record by ID; empty if there is no such source. */
     public function source(string $id): string;
 

@@ -130,6 +130,11 @@ final class PrivacySettingsTest extends TestCase
         self::assertSame(1, $settings->ruleForUser('member', 'all'));
         self::assertNull($settings->ruleForUser('member', 'I9'));
         self::assertNull($settings->ruleForUser('nobody', 'all'));
+        self::assertSame(1, $settings->ruleForFact('OCCU', 'show'));
+        self::assertNull($settings->ruleForFact('OCCU', 'details'));
+        self::assertSame(-1, $settings->ruleForFactOf('I1', 'BIRT', 'details'));
+        self::assertNull($settings->ruleForFactOf('I1', 'BIRT', 'show'));
+        self::assertNull($settings->ruleForFactOf('I2', 'BIRT', 'details'));
         self::assertSame(4, $settings->maxRelationPath());
     }
 
