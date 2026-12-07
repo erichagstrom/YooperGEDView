@@ -23,10 +23,8 @@
 define('PGV_SCRIPT_NAME', 'checks.php');
 require './config.php';
 
-if (!PGV_USER_CAN_EDIT) {
-	header("Location: login.php?url=checks.php");
-	exit;
-}
+// YooperGEDView: who may ask for this page is decided before it runs, from the table of what each page needs
+// (YooperGEDView\Http\Access, called at the end of session.php).  The page had a check of its own here.
 
 // Longer lists are cut off: a tree with a thousand people of unknown birth does not need a thousand rows
 define('PGV_CHECKS_SHOWN', 200);

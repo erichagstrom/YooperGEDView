@@ -53,10 +53,8 @@ require_once PGV_ROOT.'includes/functions/functions_export.php';
 
 loadLangFile("pgv_confighelp");
 
-if (!PGV_USER_GEDCOM_ADMIN) {
-	header("Location: login.php?url=uploadgedcom.php");
-	exit;
-}
+// YooperGEDView: who may ask for this page is decided before it runs, from the table of what each page needs
+// (YooperGEDView\Http\Access, called at the end of session.php).  The page had a check of its own here.
 
 // editconfig_gedcom.php and uploadgedcom.php make extensive use of
 // import_request_variables and are heavily inter-dependent.
