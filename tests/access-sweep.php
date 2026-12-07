@@ -23,6 +23,13 @@ const AGENT = 'Mozilla/5.0 (X11; Linux x86_64) Gecko/20100101 Firefox/100.0';
 /** How a page that answers for itself turns someone away: these words, a status, or an address it sends to. */
 const DENIED = 'Access Denied';
 
+/**
+ * Inherited pages that end in a PHP error when asked with nothing, for someone they let in ("Found on the way" in
+ * docs/DECISIONS.md). The list only gets shorter: a page that is on it and no longer fails must be taken off, and
+ * a page that is not on it and fails is a failure here.
+ */
+const FAILS_ASKED_WITH_NOTHING = ['edit_quickupdate.php', 'expand_view.php', 'ical.php'];
+
 /** Pages that turn nobody away and do nothing for someone who has not what they need: what they say then. */
 const DOES_NOTHING = ['inverselink.php' => 'nothing to do'];
 
@@ -103,12 +110,17 @@ $kinds = [
     'admin' => new Asker(true, true, true, true, true),
 ];
 $access = new Access();
+$failed = [];
 foreach ($kinds as $kind => $asker) {
     $failures = [];
     $turnedAway = 0;
     foreach (Routes::PAGES as $page) {
         $answer = ask($base . '/' . $page, $kind === 'visitor' ? null : $argv[2] . '/' . $kind);
         $wrong = wrong($page, $asker, $answer, $base, $access);
+        if (str_contains($answer['body'], 'Fatal error')) {
+            $failed[$page] = true;
+            $wrong ??= in_array($page, FAILS_ASKED_WITH_NOTHING, true) ? null : 'ended in a PHP error';
+        }
         if ($show) {
             printf("%-10s %-24s %-18s %d %s%s\n", $kind, $page, $access->need($page)->name . ($access->decidesTheRest($page) ? '+' : ''), $answer['status'], str_replace($base . '/', '', $answer['to']), str_contains($answer['body'], DENIED) ? ' [denied]' : '');
         }
@@ -123,4 +135,9 @@ foreach ($kinds as $kind => $asker) {
     if (!$show) {
         echo $failures === [] ? 'ok ' . $holds : 'other ' . $holds . ': ' . implode('; ', $failures), "\n";
     }
+}
+$mended = array_diff(FAILS_ASKED_WITH_NOTHING, array_keys($failed));
+$holds = 'no page asked with nothing ends in a PHP error, but the ' . count(FAILS_ASKED_WITH_NOTHING) . ' known to';
+if (!$show) {
+    echo $mended === [] ? 'ok ' . $holds : 'other ' . $holds . ': no longer failing, take off the list: ' . implode(', ', $mended), "\n";
 }

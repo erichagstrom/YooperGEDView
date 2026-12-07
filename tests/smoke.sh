@@ -1590,12 +1590,6 @@ if [ "$(sent accepter edit_privacy.php)" = "editgedcoms.php" ] && [ "$(sent edit
   result ok "an editor and one who may accept are sent away from the tree's privacy settings"
 else result other "an editor and one who may accept are sent away from the tree's privacy settings"; fi
 
-# Every page of the program is asked once as each kind of user, and the answer is held to the table of who may
-# ask for what: whoever has what a page needs is not turned away, and whoever has not is turned away the way
-# that page does it. A page added without a rule, or with the wrong one, fails here.
-sign_in "$work/member" member "test-member-password"
-while read -r how what; do result "$how" "$what"; done < <(php "$here/access-sweep.php" "$base" "$work")
-
 # Links from other sites. An address asked for changes nothing that is kept, so a signed-in visitor another site
 # sends here is shown the page, with no question first (decision 171; the question was decision 38).
 # from_elsewhere <cookie file> <header> <page>: fetch a page as a browser coming from another site would.
@@ -1636,6 +1630,16 @@ else result other "no page changes anything when asked for by address"; report "
 saved_base=$base
 base="http://127.0.0.1:$sweep_port"
 sign_in "$work/sweep-admin" admin "test-admin-password"
+
+# Every page of the program is asked once as each kind of user, and the answer is held to the table of who may
+# ask for what: whoever has what a page needs is not turned away, and whoever has not is turned away the way
+# that page does it. A page added without a rule, or with the wrong one, fails here. It is done on this second
+# site because some inherited pages, asked with nothing, end in a PHP error that this site's own log takes; the
+# sweep knows which, and fails on any other.
+mkdir -p "$work/sweep/as"
+sign_in "$work/sweep/as/admin" admin "test-admin-password"
+for user in member editor accepter treeadmin; do sign_in "$work/sweep/as/$user" "$user" "test-member-password"; done
+while read -r how what; do result "$how" "$what"; done < <(php "$here/access-sweep.php" "$base" "$work/sweep/as")
 php "$here/refuse.php" "$sweep_db" date 1777
 curl -s -o "$work/body" -A "$agent" -b "$work/sweep-admin" -c "$work/sweep-admin" --data-urlencode "csrf=$(token "$work/sweep-admin")" --data "action=updateraw&pid=I3" \
   --data-urlencode "newgedrec=$(php "$here/kept.php" "$sweep_db" record I3)
