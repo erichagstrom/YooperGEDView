@@ -1371,7 +1371,7 @@ sweep_post --data "action=deleteperson" "$base/edit_interface.php?pid=I8"
 php "$here/refuse.php" "$sweep_db" off
 if family F3 | grep -q "CHIL @I8@" && [ "$(php "$here/kept.php" "$sweep_db" person I8)" = 1 ] && [ "$(php "$here/pending-changes.php" "$sweep_db")" = 1 ]; then
   result ok "a deletion accepted at once that fails halfway leaves the person in their family"
-else result other "a deletion accepted at once that fails halfway leaves the person in their family"; fi
+else result other "a deletion accepted at once that fails halfway leaves the person in their family (F3 holds I8: $(family F3 | grep -c "CHIL @I8@"), I8: $(php "$here/kept.php" "$sweep_db" person I8), pending: $(php "$here/pending-changes.php" "$sweep_db"))"; fi
 php "$here/refuse.php" "$sweep_db" removal pgv_sources s_id S1
 sweep_post --data "action=deletesource" "$base/edit_interface.php?pid=S1"
 php "$here/refuse.php" "$sweep_db" off
@@ -1379,6 +1379,25 @@ if family F1 | grep -q "SOUR @S1@" && [ "$(php "$here/pending-changes.php" "$swe
   result ok "a source's deletion that fails halfway leaves the records that cite it as they were"
 else result other "a source's deletion that fails halfway leaves the records that cite it as they were"; fi
 php "$here/sql.php" "$sweep_db" "DELETE FROM pgv_user_setting WHERE setting_name = 'auto_accept' AND user_id = (SELECT user_id FROM pgv_user WHERE user_name = 'admin')"
+# Importing a tree: a slice of the import is one transaction and a record one savepoint in it (decision 185).
+# F6 is the last family of the sample; its own row is refused after its dates and links were written. None of
+# its rows is left, the others are all imported, and the tree's file, written again by the import, keeps F6.
+rows_of() { php "$here/sql.php" "$sweep_db" "SELECT (SELECT COUNT(*) FROM pgv_dates WHERE d_gid = ?) + (SELECT COUNT(*) FROM pgv_link WHERE l_from = ?) + (SELECT COUNT(*) FROM pgv_families WHERE f_id = ?)" "$1" "$1" "$1"; }
+php "$here/refuse.php" "$sweep_db" insertion pgv_families f_id F6
+php "$here/import-tree.php" "$base" "$work/body"
+php "$here/refuse.php" "$sweep_db" off
+if grep -a -q "Import Statistics" "$work/body" && grep -a -q "refused by the test" "$work/body" && [ "$(rows_of F6)" = 0 ] && [ "$(rows_of F5)" -gt 0 ] \
+  && [ "$(php "$here/kept.php" "$sweep_db" people)" = 16 ] && grep -q "^0 @F6@ FAM" "$work/sweep/site/app/index/sample.ged"; then
+  result ok "a record the import cannot save leaves none of its rows, the rest is imported, and the tree's file keeps it"
+else result other "a record the import cannot save leaves none of its rows, the rest is imported, and the tree's file keeps it (F6 rows: $(rows_of F6))"; fi
+# An import that stops after its first slice, as when the browser is closed, is plain to see: the list of trees
+# says the tree is not imported, and the tree's pages lead there.
+php "$here/import-tree.php" "$base" "$work/body" 1
+curl -s -o "$work/body" -A "$agent" -b "$work/sweep-admin" -c "$work/sweep-admin" "$base/editgedcoms.php"
+if grep -a -q "This GEDCOM has not yet been imported." "$work/body" \
+  && [ "$(curl -s -o /dev/null -w '%{redirect_url}' -A "$agent" -b "$work/sweep-admin" "$base/individual.php?pid=I2")" = "$base/editgedcoms.php" ]; then
+  result ok "an import that stopped halfway is shown on the list of trees, and the tree's pages lead there"
+else result other "an import that stopped halfway is shown on the list of trees, and the tree's pages lead there"; fi
 base=$saved_base
 kill $sweep_server 2>/dev/null
 
