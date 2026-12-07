@@ -1998,6 +1998,21 @@ why, and what the alternative was.
        hands out more than a visitor is shown is the first thing the brief has looked at.
      Nothing in the program changes with this entry.
 
+203. **The clippings cart makes a GRAMPS file again when it holds a person and a source the person cites.**
+     Found while trying the first question of the brief for Phase 3, step 3 (202). The cart's GRAMPS writer
+     (`class_geclippings.php`) looked the source up with one argument where the function takes two, and
+     handed the tree's ID to `create_source()` as a line's level. PHP 5 let the first pass with a warning
+     and the second happened to be 1; PHP 8 ends the page with an error, so the download was a page of
+     error text. PhpGedView 4.3.0 has the same lines.
+     - The lookup is given the tree's ID, and `create_source()` is left to its own level. Two lookups of a
+       person in the same file were one argument short in the same way and are mended with it; they are
+       reached only when a family is written before its parents, which the cart's order prevents.
+     - The smoke test puts a person and a source they cite into the cart and asks for the GRAMPS file.
+       Without the change it holds no file and the error.
+     - Seen with it and not mended here: a GRAMPS file writes the date `1900` as `1899-09-09`; and a
+       GRAMPS file of the cart made "as a visitor" holds what its maker is shown. The second is a privacy
+       matter and is next, on its own.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.

@@ -107,7 +107,7 @@ class GEClippings extends GrampsExport {
 				 * perhaps there is some other way this can be done reducing the overhead?
 				 *
 				 */
-				$this->create_person(find_person_record($id), $id);
+				$this->create_person(find_person_record($id, PGV_GED_ID), $id); // YooperGEDView: the lookup was one argument short
 				$pers = $this->query_dom("./people/person[@id=\"$id\"]/@handle");
 			}
 			if (isset ($id) && trim($id) && id_in_cart($id)) {
@@ -129,7 +129,7 @@ class GEClippings extends GrampsExport {
 				 * perhaps there is some other way this can be done reducing the overhead?
 				 *
 				 */
-				$this->create_person(find_person_record($id), $id);
+				$this->create_person(find_person_record($id, PGV_GED_ID), $id); // YooperGEDView: the lookup was one argument short
 				$pers = $this->query_dom("./people/person[@id=\"$id\"]/@handle");
 			}
 			if (isset ($id) && trim($id) != "" && $id != null && id_in_cart($id)) {
@@ -433,7 +433,9 @@ class GEClippings extends GrampsExport {
 				$eSourceRef = $this->dom->createElement("sourceref");
 				$eSourceRef = $eParent->appendChild($eSourceRef);
 				if (($sourceHlink = $this->query_dom("./sources/source[@id = \"$sourceID\"]/@handle")) == null)
-					$this->create_source($sourceID, find_source_record($sourceID), PGV_GED_ID);
+					// YooperGEDView: the tree's ID belongs to the lookup.  It was handed to create_source() as
+					// the line's level instead, and the lookup, one argument short, ends the page on PHP 8.
+					$this->create_source($sourceID, find_source_record($sourceID, PGV_GED_ID));
 
 				$eSourceRef->setAttribute("hlink", $this->query_dom("./sources/source[@id = \"$sourceID\"]/@handle"));
 

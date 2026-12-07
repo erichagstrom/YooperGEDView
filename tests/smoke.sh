@@ -1628,6 +1628,16 @@ if [ "$(sent accepter printlog.php?logfile=ged-sample.ged202612.log)" = "login.p
 else result other "one who may accept is sent away from the tree's log"; fi
 rm -f "$index/ged-sample.ged202612.log" "$index/srch-sample.ged202612.log" "$index/ged-other.ged202612.log" "$index/pgv-000000.log"
 
+# A GRAMPS file of the clippings cart, with a person and a source the person cites in it. The writer looked the
+# source up one argument short, which PHP 5 let pass with a warning and PHP 8 ends the page for.
+as admin "$base/clippings.php?action=add1&id=I11&type=indi&others=none"
+as admin "$base/clippings.php?action=add1&id=S2&type=source&others=none"
+as admin "$base/clippings.php?action=download&privatize_export=none&filetype=gramps"
+if grep -a -q "<database" "$work/body" && grep -a -q 'id="S2"' "$work/body" && grep -a -q 'id="I11"' "$work/body" && no_errors; then
+  result ok "the clippings cart makes a GRAMPS file of a person and a source the person cites"
+else result other "the clippings cart makes a GRAMPS file of a person and a source the person cites"; fi
+as admin "$base/clippings.php?action=empty"
+
 # Links from other sites. An address asked for changes nothing that is kept, so a signed-in visitor another site
 # sends here is shown the page, with no question first (decision 171; the question was decision 38).
 # from_elsewhere <cookie file> <header> <page>: fetch a page as a browser coming from another site would.
