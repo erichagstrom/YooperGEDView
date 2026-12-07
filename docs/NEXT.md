@@ -151,8 +151,9 @@ this step: "Unit tests for the privacy rules, when they become a service of thei
 6. **The record as the viewer is given it.** Done (decision 212): `YooperGEDView\Privacy\RecordAsShown`;
    `privatize_gedcom()` in `app/` is the call and keeps what was held back for an edit.
 7. **Every read goes through.** The raw reads that show text (from 2) ask the service; the ones that only
-   look something up are left, and say so in a comment. The `function_exists` wrappers, `PGV_DEBUG_PRIV`
-   and the privacy globals nobody reads any more go.
+   look something up are left, and say so in a comment. The `function_exists` wrappers and
+   `PGV_DEBUG_PRIV` are gone (decision 213). The privacy globals stay for now: the settings page, the
+   search across trees and others still read them.
 
 **Done when.** The rules are in `src/Privacy/` with no global, no session and no database inside, each with
 unit tests; `functions_privacy.php` holds calls to them and nothing that decides; every page that shows a

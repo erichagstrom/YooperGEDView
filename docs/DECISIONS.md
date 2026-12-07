@@ -2196,6 +2196,17 @@ why, and what the alternative was.
        untouched.
      - Nothing differs. `tests/fixtures/privacy.txt` and the sweep pass as they were.
 
+213. **The privacy functions can no longer be replaced, and their debug log is gone.** Part of the
+     seventh piece of Phase 3, step 3. PhpGedView let a tree's privacy file define `is_dead()`,
+     `displayDetailsById()`, `showLivingNameById()`, `showFact()` and `showFactDetails()` itself: each was
+     wrapped in `if (!function_exists(...))`. A tree's privacy settings have been data since 104 and
+     are never run, so nothing can define them first; the five wrappers go. `PGV_DEBUG_PRIV`, a
+     constant set to false in the source that nothing reads since 209, goes with them.
+     - The global variables the settings are copied to stay. The settings page, the search across
+       trees, the registration form and a dozen other files still read them; the rules themselves no
+       longer do. They go when those pages ask `get_privacy_settings()` instead.
+     - Nothing anybody is shown changes.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.
