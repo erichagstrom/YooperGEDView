@@ -233,6 +233,21 @@ final readonly class PrivacySettings
         return $this->userRules[$user][$id] ?? null;
     }
 
+    /**
+     * Who is shown a kind of fact ("show") or what it says ("details"), in every record, where the tree has
+     * such a rule.
+     */
+    public function ruleForFact(string $fact, string $part): ?int
+    {
+        return $this->factRules[$fact][$part] ?? null;
+    }
+
+    /** The same for a kind of fact in one record. */
+    public function ruleForFactOf(string $id, string $fact, string $part): ?int
+    {
+        return $this->recordFactRules[$id][$fact][$part] ?? null;
+    }
+
     private static function level(mixed $value, string $setting): int
     {
         if (!is_int($value) || !in_array($value, self::LEVELS, true)) {

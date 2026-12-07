@@ -43,6 +43,16 @@ final class FakeTree implements Tree
         return str_contains($this->record($id), ' INDI') ? $this->record($id) : '';
     }
 
+    public function family(string $id): string
+    {
+        return str_contains($this->record($id), ' FAM') ? $this->record($id) : '';
+    }
+
+    public function kindOf(string $id): string
+    {
+        return preg_match('/^0 @\w+@ (\w+)/', $this->record($id), $match) === 1 ? $match[1] : '';
+    }
+
     public function source(string $id): string
     {
         return str_contains($this->record($id), ' SOUR') ? $this->record($id) : '';

@@ -5,6 +5,8 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- The rules for whether a fact is shown, and whether it may be changed, are a class of their own with unit
+  tests; they decide as before (decision 211).
 - **A fact of a family that is marked private (`RESN privacy`) is no longer shown to visitors where one
   of the family's parents is not known.** PhpGedView 4.3.0 showed it, and let any member who may edit
   change one marked `locked` (decision 210).

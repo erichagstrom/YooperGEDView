@@ -2159,6 +2159,29 @@ why, and what the alternative was.
      - Site keepers: the marking is rare (`RESN` on a fact, in a family with one parent). Nothing has
        to be done; what was shown is no longer.
 
+211. **Whether a fact is shown is decided by a class with unit tests.** The fifth piece of Phase 3,
+     step 3. `showFact()`, `showFactDetails()`, `FactViewRestricted()` and `FactEditRestricted()` are now
+     the call; the rules are `YooperGEDView\Privacy\FactPrivacy`, handed the tree's settings, who is
+     asking, the rules for records (209) and the `Tree`. `privacy_rules()` in `app/` keeps one set of
+     both for each viewer and tree.
+     - The rules are 4.3.0's, with the fix of 210. 34 unit tests, one or more for each; the change of a
+       restricted fact, which 210 left untested, is among them.
+     - Kept, and pinned by a test, because 4.3.0 does it: what a fact says (`showFactDetails()`) asks
+       about its record as a person whatever it is. A family that was not asked about before is then a
+       person nobody knows, taken to be alive, and hidden from a visitor. The pages of a record ask
+       about the family first, so it is not seen there. The lists of events by date in
+       `functions_db.php` do not, as far as they were read: a marriage of two people long dead may be
+       missing from a visitor's calendar because of it. It errs towards hiding, and was not looked
+       into further; whether to put it right is the owner's to say.
+     - Different, each in the direction of showing less:
+       - IDs are compared as text, as in 209.
+       - Whether a record is a family, and who its parents are, is asked of the tree that is being
+         asked about. 4.3.0 asked the tree the visitor came in by, also in a list that spans trees.
+     - Whether a fact may be changed is asked of the user who is signed in, as it was, also while a
+       download is made "as" somebody else.
+     - What nobody is shown has not changed: `tests/fixtures/privacy.txt` and the sweep pass as they
+       were.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.
