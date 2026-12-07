@@ -21,6 +21,12 @@ declare(strict_types=1);
 //   family <id>         the text of the family's record with that ID
 //   family-of <id>      the ID of the newest family with that person as husband or wife, or nothing
 //   dates <id>          how many dates are indexed for the record with that ID
+//   sources             how many sources the trees hold
+//   source-titled <title> the ID of the newest source with that title, or nothing
+//   source <id>         the text of the source's record with that ID
+//   others <type>       how many records of that kind (NOTE, REPO) are kept with the other records
+//   other-with <text>   the ID of the newest of the other records whose text holds that text, or nothing
+//   other <id>          the text of the other record with that ID
 //   dates-too-large     how many indexed dates hold a year or a day number their columns cannot on MariaDB
 //   media               how many media objects the trees hold
 //   trees               how many trees there are
@@ -55,6 +61,12 @@ $queries = [
     'family' => 'SELECT f_gedcom FROM pgv_families WHERE f_id = ?',
     'family-of' => 'SELECT f_id FROM pgv_families WHERE ? IN (f_husb, f_wife) ORDER BY LENGTH(f_id) DESC, f_id DESC',
     'dates' => 'SELECT COUNT(*) FROM pgv_dates WHERE d_gid = ?',
+    'sources' => 'SELECT COUNT(*) FROM pgv_sources',
+    'source-titled' => 'SELECT s_id FROM pgv_sources WHERE s_name = ? ORDER BY LENGTH(s_id) DESC, s_id DESC',
+    'source' => 'SELECT s_gedcom FROM pgv_sources WHERE s_id = ?',
+    'others' => 'SELECT COUNT(*) FROM pgv_other WHERE o_type = ?',
+    'other-with' => 'SELECT o_id FROM pgv_other WHERE INSTR(o_gedcom, ?) > 0 ORDER BY LENGTH(o_id) DESC, o_id DESC',
+    'other' => 'SELECT o_gedcom FROM pgv_other WHERE o_id = ?',
     'dates-too-large' => 'SELECT COUNT(*) FROM pgv_dates WHERE d_year > 32767 OR d_year < -32768 OR d_julianday1 > 16777215 OR d_julianday2 > 16777215',
     'trees' => 'SELECT COUNT(*) FROM pgv_gedcom',
     'tree-title' => "SELECT setting_value FROM pgv_gedcom_setting WHERE setting_name = 'title' ORDER BY gedcom_id",
