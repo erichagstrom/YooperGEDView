@@ -5,6 +5,8 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- **The clippings cart's GRAMPS download works again** when the cart holds a person and a source they
+  cite. It ended in a page of error text (decision 203).
 - The work brief for Phase 3, step 3 (privacy as one service) is written; nothing in the program changes
   with it (decision 202).
 - Phase 3, step 2 of the roadmap is closed; nothing in the program changes with it (decision 201).

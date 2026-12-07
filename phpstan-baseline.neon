@@ -79,18 +79,6 @@ parameters:
 			path: app/includes/classes/class_feedcreator.php
 
 		-
-			message: '#^Function find_person_record invoked with 1 parameter, 2 required\.$#'
-			identifier: arguments.count
-			count: 2
-			path: app/includes/classes/class_geclippings.php
-
-		-
-			message: '#^Function find_source_record invoked with 1 parameter, 2 required\.$#'
-			identifier: arguments.count
-			count: 1
-			path: app/includes/classes/class_geclippings.php
-
-		-
 			message: '#^Call to an undefined method GedcomRecord\:\:getAllEvents\(\)\.$#'
 			identifier: method.notFound
 			count: 2
