@@ -2258,6 +2258,8 @@ function check_input_date($datestr) {
 	else
 		$datestr=default_edit_to_gedcom_date($datestr);
 
+	// YooperGEDView: a date the program does not read is kept as typed and named on the page that follows (decision 189)
+	if (trim($datestr)!='' && !\YooperGEDView\Tree\DateText::isRead($datestr)) $GLOBALS['unread_dates'][]=trim($datestr);
 	return trim($datestr);
 }
 

@@ -5,6 +5,8 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- **A date the program cannot read is pointed out** on the page after a save, with two examples of dates it
+  reads. The date is still saved as typed (decision 189).
 - **`bin/yooper check-tree`** looks for rows of a tree that do not fit together, such as a family that names a
   person who has no row, and reports them by ID only (decision 188).
 - **"Add new name" no longer shows a PHP message** at the top of the form (decision 186).

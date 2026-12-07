@@ -37,7 +37,8 @@ what is there already, what to do, when it is done, and the traps. Do them in or
    Done: decisions 186 and 187.
 6. [x] **A tree can be checked from the command line**: `bin/yooper check-tree`. Done: decision 188. The
    repair, `bin/yooper reimport-record`, is built on the saving service of Phase 3, step 4.
-7. [ ] **A date the program cannot read is pointed out** after it is saved, with examples of forms it reads.
+7. [x] **A date the program cannot read is pointed out** after it is saved, with examples of forms it reads.
+   Done: decision 189.
 8. [ ] **Release `5.0.0-alpha.3`.**
 
 Then Phase 3. Each of its steps gets a brief in `docs/NEXT.md` before it is started.
