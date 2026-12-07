@@ -61,6 +61,13 @@ Set `SITE_URL` (see `.env.example`) to the address people open the site by, such
 Links in mail are built from it. Without it the site mails no password link at all, and says so in its log: the
 only other place to take the address from is the request, and a request can name any address it likes.
 
+## Checking a tree
+`bin/yooper check-tree [<tree number>]` looks through a tree's tables, or every tree's, for rows that do not fit
+together: a link to a record that has no row, a name, date, place or media link whose record is gone, a record
+whose text is not its own, pending edits for a tree that is gone. It changes nothing, says what it found with
+record IDs and tree numbers only (never names, so that it can be passed on), and ends with status 1 when it
+found anything. Run it after a restore or an import, or when a page shows a person who is not there.
+
 ## Two-step sign-in
 Each user can turn on one-time codes for their own account (the link is on their account page): signing in
 then takes the password and a six-digit code from an authenticator app (TOTP). The page shows the key as a

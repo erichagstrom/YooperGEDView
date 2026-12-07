@@ -1510,6 +1510,23 @@ gone "a person deleted" "$child" $((people_now - 1)) "$(kept people)"
 shown "and the mother's page no longer names the child" "individual.php?pid=I9&ged=sample.ged" "Peterson"
 if ! grep -a -q "pid=$child\b" "$work/body"; then result ok "nor links to the child"; else result other "nor links to the child"; fi
 
+# bin/yooper check-tree: after every form above, the tree's tables fit together. A person's row taken away by
+# hand, as decision 173 did, is reported where the families still name them, with IDs only, and the command
+# ends with status 1; with the row back, nothing is found (roadmap step 6).
+if out=$(yooper check-tree 2>&1) && [ "$out" = "Tree 1: nothing found." ]; then result ok "check-tree finds nothing in a tree after every editing form"
+else result other "check-tree finds nothing in a tree after every editing form ($(head -c 600 <<<"$out"))"; fi
+php "$here/sql.php" "$db" "CREATE TABLE smoke_kept_row AS SELECT * FROM pgv_individuals WHERE i_id = ?" I13
+php "$here/sql.php" "$db" "DELETE FROM pgv_individuals WHERE i_id = ?" I13
+out=$(yooper check-tree 1 2>&1); status=$?
+if [ "$status" = 1 ] && grep -q "^A family whose husband has no row: 1$" <<<"$out" && grep -q "^  tree 1 F6 -> I13$" <<<"$out" \
+  && grep -q "^A name whose record has no row: 1$" <<<"$out" && ! grep -q "sample\|Niemi" <<<"$out"; then
+  result ok "check-tree reports a person with no row where they are still named, with IDs only, and ends with status 1"
+else result other "check-tree reports a person with no row where they are still named, with IDs only, and ends with status 1 (status $status: $(head -c 600 <<<"$out"))"; fi
+php "$here/sql.php" "$db" "INSERT INTO pgv_individuals SELECT * FROM smoke_kept_row"
+php "$here/sql.php" "$db" "DROP TABLE smoke_kept_row"
+if out=$(yooper check-tree 1 2>&1) && [ "$out" = "Tree 1: nothing found." ]; then result ok "and with the row back, nothing"
+else result other "and with the row back, nothing ($(head -c 300 <<<"$out"))"; fi
+
 # Links from other sites. An address asked for changes nothing that is kept, so a signed-in visitor another site
 # sends here is shown the page, with no question first (decision 171; the question was decision 38).
 # from_elsewhere <cookie file> <header> <page>: fetch a page as a browser coming from another site would.

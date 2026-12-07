@@ -5,6 +5,8 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- **`bin/yooper check-tree`** looks for rows of a tree that do not fit together, such as a family that names a
+  person who has no row, and reports them by ID only (decision 188).
 - **"Add new name" no longer shows a PHP message** at the top of the form (decision 186).
 - **Importing a tree keeps each part whole.** A record the database refuses no longer leaves some of its rows
   behind, and no longer disappears from the tree's GEDCOM file; an import that stops halfway no longer imports

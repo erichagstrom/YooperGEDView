@@ -1762,6 +1762,22 @@ why, and what the alternative was.
      - Left: the reorder pages end in a fatal error when sent no order at all, which no page offers (two or
        more items are needed for the link to appear). An intermittent failure seen twice with three smoke runs
        at once on SQLite, in a deletion check and in a name check; both now report what they read.
+188. **A tree can be checked from the command line; the repair waits for the saving service.** Brief 6.
+     - `bin/yooper check-tree [<tree number>]` (`YooperGEDView\Tree\TreeCheck`) reads a tree's tables with plain
+       SQL, without the program in `app/`, and reports: links to or from a record that has no row; a family's
+       husband, wife or child with no row; names, dates, place links and media links whose record is gone; a
+       media link to a media object that is gone; a person, family or source whose text does not start with
+       its own ID; pending edits for a tree that is gone. Exit status 1 when anything is found.
+     - Record IDs and tree numbers only, never names, record text or a tree's name: its output may be pasted
+       into a pull request, and a tree's file is often named after the family.
+     - IDs are compared without regard to case, as MariaDB compares them, so what the site itself resolves is
+       not reported as missing.
+     - `reimport-record` is not built now. It has to run the program's own save, which needs `app/` started;
+       from the command line that takes a browser's variables set by hand. The owner chose to build it on
+       Phase 3, step 4 (saving a record as one service) instead of making that start a supported one first.
+       Until then a missing row is put back as decision 173's was, from a backup.
+     - The smoke test runs it after every editing form (nothing found), takes a person's row away by hand
+       (found where the family still names them, status 1), and puts it back (nothing found).
 
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
