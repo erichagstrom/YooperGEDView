@@ -1444,6 +1444,18 @@ if [ -n "$repository" ] && [ "$(kept others REPO)" = $((repositories + 1)) ] && 
   result ok "a new repository is saved with its address"
 else result other "a new repository is saved with its address (ID '$repository', repositories $(kept others REPO))"; fi
 shown "the repository's page has its name" "repo.php?rid=$repository&ged=sample.ged" "Kivikylän maakunta-arkisto"
+# The children of a family, and the families of a person, put in another order. The form numbers each one; the
+# record lists them in the order of the numbers, with nothing lost.
+children=$(kept family F1 | grep "^1 CHIL" | tr '\n' '|')
+edit_form "edit_interface.php?action=reorder_children&pid=F1" "order[I4]=0" "order[$vaino]=1" "order[I3]=2"
+accept_all
+if [ "$(kept family F1 | grep "^1 CHIL" | tr '\n' '|')" = "1 CHIL @I4@|1 CHIL @$vaino@|1 CHIL @I3@|" ]; then result ok "the children of a family put in another order"
+else result other "the children of a family put in another order (before: $children after: $(kept family F1 | grep "^1 CHIL" | tr '\n' '|'))"; fi
+shown "and the family's page still has all three" "family.php?famid=F1&ged=sample.ged" "pid=$vaino"
+edit_form "edit_interface.php?action=reorder_fams&pid=I12" "order[F6]=0" "order[F5]=1"
+accept_all
+if [ "$(kept record I12 | grep "^1 FAMS" | tr '\n' '|')" = "1 FAMS @F6@|1 FAMS @F5@|" ]; then result ok "the families of a person put in another order"
+else result other "the families of a person put in another order ($(kept record I12 | grep "^1 FAMS" | tr '\n' '|'))"; fi
 
 # Links from other sites. An address asked for changes nothing that is kept, so a signed-in visitor another site
 # sends here is shown the page, with no question first (decision 171; the question was decision 38).
