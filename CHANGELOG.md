@@ -5,6 +5,8 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- Every place that reads a record without the privacy rules is listed, for checking one by one; nothing
+  in the program changes with it (decision 214).
 - Leftovers of the old privacy code are removed: the functions could be replaced by a tree's privacy file,
   which is no longer run, and a debug log that was switched off (decision 213).
 - What is left of a record for somebody who may not see all of it is worked out by a class of its own with
