@@ -45,12 +45,6 @@ if (!isset($logfile)) {
 if (substr($logfile, -4) != ".log") {
 	exit;
 }
-// YooperGEDView: a file of the index folder, by its name alone.  A name with a folder in it was taken, so
-// "ged-<tree>/../<any other>.log" passed for that tree's log; it mattered little while the check below let
-// nobody but the site's administrators through.
-if (basename($logfile) !== $logfile) {
-	exit;
-}
 if (substr($logfile, 0, 4) == "pgv-") {
 	$logtype = "syslog";
 } elseif (substr($logfile, 0, 4) == "srch") {
