@@ -2086,6 +2086,28 @@ why, and what the alternative was.
      - Tried on examples of both kinds; the other spellings are looked for as before.
      - Nothing was shown that should not have been, then or now.
      Nothing in the program changes with this entry.
+208. **Whether a person is taken for dead is decided by a class with unit tests.** The third piece of
+     Phase 3, step 3. `is_dead()` was 200 lines that read globals and the database as they went.
+     The rule is now `YooperGEDView\Privacy\AliveOrDead`: it is handed the person's record, the year,
+     the oldest age, and four ways to ask (a person's record, a family's, a family's parents, the year of
+     a date), and knows nothing of where any of it comes from. `is_dead()` hands those over, and does
+     with the answer what it did: keeps it in `i_isdead`, unless a sitemap asked.
+     - The rule is 4.3.0's, in its order: an undated death; the first death date that can be read; any
+       date of the person's the oldest age ago; then, where the tree says to ask relatives, a parent
+       (40 years more), the person's marriage (10 less), a spouse (40 more), a child (15 less), a
+       grandchild (30 less). 43 unit tests, one or more for each, with the year on each side of the edge.
+     - Kept, and pinned by a test each, because 4.3.0 does it:
+       - A death dated in the future decides that the person is alive, whatever else in the record is
+         old.
+       - The marriage is looked for in the person's own record, where GEDCOM does not keep it, once for
+         every family the person is a spouse in. A marriage in the family's record is not looked at.
+         So the fifth rule answers almost never. Whether it should read the family is the owner's to
+         say: it would make some people dead who are taken for living today, and show them to visitors.
+     - One thing is different and cannot be seen from outside: a parent named in a family but missing
+       from the tree gave PHP 8 a deprecation notice in the log; now it gives none.
+     - What nobody is shown has not changed: `tests/fixtures/privacy.txt` and the sweep pass as they
+       were, on both databases, and the import still stores "not known yet" for whoever's own record
+       does not say.
 
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
