@@ -2663,6 +2663,14 @@ function insert_missing_subtags($level1tag, $add_date=false) {
 * @return boolean true or false based on the successful completion of the deletion
 */
 function delete_person($pid, $gedrec='') {
+	// YooperGEDView: all or nothing.  The person's families were changed one by one before the person was
+	// deleted; a failure between them left a family without the person and the person still there.
+	return save_all_or_nothing(function() use ($pid, $gedrec) {
+		return delete_person_and_links($pid, $gedrec);
+	});
+}
+
+function delete_person_and_links($pid, $gedrec='') {
 	// NOTE: $pgv_changes isn't a global.  Making it global appears to cause problems.
 	global $pgv_lang;
 	if (PGV_DEBUG) {
@@ -2728,6 +2736,13 @@ function delete_person($pid, $gedrec='') {
 * @return boolean true or false based on the successful completion of the deletion
 */
 function delete_family($pid, $gedrec='') {
+	// YooperGEDView: all or nothing, as delete_person().
+	return save_all_or_nothing(function() use ($pid, $gedrec) {
+		return delete_family_and_links($pid, $gedrec);
+	});
+}
+
+function delete_family_and_links($pid, $gedrec='') {
 	// NOTE: $pgv_changes isn't a global.  Making it global appears to cause problems.
 	global $pgv_lang;
 	if (empty($gedrec)) $gedrec = find_family_record($pid, PGV_GED_ID);

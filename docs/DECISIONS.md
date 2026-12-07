@@ -1675,6 +1675,25 @@ why, and what the alternative was.
      - Not done yet (the rest of brief 4): deleting a record with its links, the media upload, the slices of
        an import.
 
+182. **Deleting a record is all or nothing.** The second part of brief 4. Deleting a person changed each of
+     their families (taking the person out, or deleting a family left with fewer than two people) and then
+     deleted the person, each a save of its own; deleting a source, note or repository did the same with
+     every record that pointed at it. A failure in between left some records changed and the record itself
+     still there: for an editor whose edits are accepted at once, a family without its child and the child
+     still in the tree.
+     - What a person expects if it stops halfway: the record and the lines that point at it are all gone,
+       or all as they were; for an editor whose edits wait, no pending edit is left for only part of it.
+     - `delete_person()`, `delete_family()` and the deletion of a source, note or repository run in one
+       transaction through `save_all_or_nothing()`, which `accept_changes()` uses too (decision 181). A save
+       that throws or returns false is rolled back; the GEDCOM file is written after the commit.
+       `Transaction::runUnlessFalse()` is the new part: the inherited code says "failed" by returning false.
+     - `write_changes()` swallowed a failure to save the pending edits (it printed "ERROR 7" and went on, and
+       `delete_gedrec()` did not look). Inside a larger save it now passes the failure on, so the whole save
+       is undone; on its own it behaves as before.
+     - A deletion that fails still ends in an error page, as before; nothing is half deleted. Merging two
+       records (`edit_merge.php`) and deleting from the media page are not changed yet.
+     - Left in brief 4: the media upload and the slices of an import.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.

@@ -2074,6 +2074,10 @@ if (was_sent_REQUEST('action')) $action = sent_REQUEST('action');
 		phpinfo(INFO_VARIABLES);
 		DumpString($gedrec);
 	}
+	// YooperGEDView: all or nothing.  The records that point at this one were changed one by one before it was
+	// deleted; a failure between them left some of them changed and the record still there.
+	$success = save_all_or_nothing(function() use ($pid, $update_CHAN, &$gedrec) {
+		global $pgv_changes, $pgv_lang;
 	if (!empty($gedrec)) {
 		$success = true;
 		// Delete links to this record
@@ -2111,9 +2115,12 @@ if (was_sent_REQUEST('action')) $action = sent_REQUEST('action');
 		if ($success) {
 			$success = $success && delete_gedrec($pid);
 		}
-		if ($success) {
-			echo "<br /><br />".$pgv_lang["gedrec_deleted"];
-		}
+		return $success;
+	}
+		return false;
+	});
+	if ($success) {
+		echo "<br /><br />".$pgv_lang["gedrec_deleted"];
 	}
 	$xref = '';		// Make sure we don't try to paste this ID
 	break;
