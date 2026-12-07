@@ -1847,6 +1847,20 @@ why, and what the alternative was.
        the thirteen as a member or a visitor and holds the address they are sent to. With the check taken
        out these still pass, by the pages' own checks; that the new one works alone was tried by taking a
        page's own check out on a scratch copy, where the visitor was still sent to sign in.
+194. **A tree's own administrator reaches the tree's privacy settings.** Found by asking every page as every
+     kind of user (the third piece of Phase 3, step 2), on the first run. `edit_privacy.php` asked whether
+     the user administers the tree by the tree's name, where the question takes its number; the answer was
+     always no, and only a site administrator got past. A user made administrator of one tree saw the "Edit"
+     link for its privacy settings in the list of trees, and was sent back to the list. PhpGedView 4.3.0 has
+     the same line. The page now asks by the number.
+     - Nobody gains a right they were not meant to have: the page is for the tree's administrators, the list
+       of trees offers it to them, and editors and those who may accept are still sent away.
+     - The test site gets the users it lacked (`tests/access-users.php`): an editor, one who may also accept,
+       and a tree administrator, none of them a site administrator. The smoke test asks for the page as each.
+       Without the change the tree administrator's check fails.
+     - Not changed: `printlog.php` asks the same question the same wrong way for a tree's own log files, so
+       only a site administrator reads those. It errs on the closed side, and the way it finds the tree's
+       name in the file's name wants a look of its own.
 
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,

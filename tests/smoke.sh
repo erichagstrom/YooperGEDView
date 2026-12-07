@@ -1574,6 +1574,22 @@ if [ "$(sent approved twofactor.php)" = "" ] && [ "$(sent admin checks.php)" = "
   result ok "a member is let through to the two-step page, an administrator to the checks, a visitor to the list of people"
 else result other "a member is let through to the two-step page, an administrator to the checks, a visitor to the list of people"; fi
 
+# A tree's own administrator, who does not administer the site, reaches the tree's privacy settings. The page
+# asked whether they administer the tree by its name where its number was wanted, and sent them away. The site
+# gets the kinds of user it lacks here: an editor, one who may also accept, and the tree's administrator.
+php "$here/access-users.php" "$db"
+for user in editor accepter treeadmin; do
+  echo "test-member-password" | yooper set-password "$user" > /dev/null
+  sign_in "$work/$user" "$user" "test-member-password"
+done
+as treeadmin "$base/edit_privacy.php"
+if [ "$(sent treeadmin edit_privacy.php)" = "" ] && grep -a -q 'name="v_SHOW_DEAD_PEOPLE"' "$work/body" && no_errors; then
+  result ok "a tree's administrator who does not administer the site reaches the tree's privacy settings"
+else result other "a tree's administrator who does not administer the site reaches the tree's privacy settings"; fi
+if [ "$(sent accepter edit_privacy.php)" = "editgedcoms.php" ] && [ "$(sent editor edit_privacy.php)" = "editgedcoms.php" ]; then
+  result ok "an editor and one who may accept are sent away from the tree's privacy settings"
+else result other "an editor and one who may accept are sent away from the tree's privacy settings"; fi
+
 # Links from other sites. An address asked for changes nothing that is kept, so a signed-in visitor another site
 # sends here is shown the page, with no question first (decision 171; the question was decision 38).
 # from_elsewhere <cookie file> <header> <page>: fetch a page as a browser coming from another site would.
