@@ -8,9 +8,9 @@ declare(strict_types=1);
 const USER_AGENT = 'Mozilla/5.0 (X11; Linux x86_64) Gecko/20100101 Firefox/100.0';
 
 /**
- * @param array<string, string>|null $post
+ * @param array<string, string>|null $post fields to send by POST; or $body, already encoded
  */
-function request(string $url, string $cookieJar, ?array $post = null): string
+function request(string $url, string $cookieJar, ?array $post = null, ?string $body = null): string
 {
     $curl = curl_init($url);
     if ($curl === false) {
@@ -24,8 +24,8 @@ function request(string $url, string $cookieJar, ?array $post = null): string
         CURLOPT_USERAGENT => USER_AGENT,
         CURLOPT_TIMEOUT => 120,
     ]);
-    if ($post !== null) {
-        curl_setopt($curl, CURLOPT_POSTFIELDS, http_build_query($post));
+    if ($post !== null || $body !== null) {
+        curl_setopt($curl, CURLOPT_POSTFIELDS, $body ?? http_build_query($post ?? []));
     }
     $body = curl_exec($curl);
     if (!is_string($body)) {
@@ -39,21 +39,42 @@ function request(string $url, string $cookieJar, ?array $post = null): string
 }
 
 /**
- * The fields a browser would send for the named form, with their default values.
+ * The fields a browser would send for the named form, with their default values. A name that the form holds
+ * more than once keeps its last value: use formFields() for a form with repeated fields.
  *
  * @return array{action: string, fields: array<string, string>}
  */
 function formDefaults(string $html, string $formName): array
+{
+    $form = formFields($html, $formName);
+    $fields = [];
+    foreach ($form['fields'] as [$name, $value]) {
+        $fields[$name] = $value;
+    }
+
+    return ['action' => $form['action'], 'fields' => $fields];
+}
+
+/**
+ * The fields a browser would send for a form, in the order the form holds them and each as often as it holds
+ * it: the editing forms send parallel lists ("tag[]", "text[]"), whose values must stay in step. With no name,
+ * the first form of the page that has a name and is not one of every page's own (favourites, the footer's).
+ *
+ * @return array{action: string, fields: list<array{0: string, 1: string}>}
+ */
+function formFields(string $html, ?string $formName = null): array
 {
     libxml_use_internal_errors(true);
     $document = new DOMDocument();
     $document->loadHTML($html);
     libxml_clear_errors();
     $xpath = new DOMXPath($document);
-    $forms = $xpath->query(sprintf("//form[@name='%s']", $formName));
+    $forms = $xpath->query($formName === null
+        ? "//form[@name and not(@name='favoriteform') and not(@name='searchform') and not(@id='post_action_form')]"
+        : sprintf("//form[@name='%s']", $formName));
     $form = $forms === false ? null : $forms->item(0);
     if (!$form instanceof DOMElement) {
-        fail('form "' . $formName . '" not found');
+        fail('form "' . ($formName ?? 'of the page') . '" not found');
     }
 
     $fields = [];
@@ -72,16 +93,31 @@ function formDefaults(string $html, string $formName): array
                 $option = $options === false ? null : $options->item(0);
             }
             if ($option instanceof DOMElement) {
-                $fields[$name] = $option->hasAttribute('value') ? $option->getAttribute('value') : $option->textContent;
+                $fields[] = [$name, $option->hasAttribute('value') ? $option->getAttribute('value') : $option->textContent];
             }
         } elseif ($control->nodeName === 'textarea') {
-            $fields[$name] = $control->textContent;
+            $fields[] = [$name, $control->textContent];
         } elseif (in_array($type, ['submit', 'button', 'image', 'file', 'reset'], true)) {
             continue;
-        } elseif (!in_array($type, ['checkbox', 'radio'], true) || $control->hasAttribute('checked')) {
-            $fields[$name] = $control->getAttribute('value');
+        } elseif (!in_array($type, ['checkbox', 'radio'], true)) {
+            $fields[] = [$name, $control->getAttribute('value')];
+        } elseif ($control->hasAttribute('checked')) {
+            // A ticked box with no value of its own is sent as "on".
+            $fields[] = [$name, $control->hasAttribute('value') ? $control->getAttribute('value') : 'on'];
         }
     }
 
     return ['action' => $form->getAttribute('action'), 'fields' => $fields];
+}
+
+/**
+ * Sends a form's fields by POST, each in its place and as often as it comes, as a browser sends them.
+ *
+ * @param list<array{0: string, 1: string}> $fields
+ */
+function post(string $url, string $cookieJar, array $fields): string
+{
+    $body = implode('&', array_map(static fn(array $field): string => rawurlencode($field[0]) . '=' . rawurlencode($field[1]), $fields));
+
+    return request($url, $cookieJar, null, $body);
 }
