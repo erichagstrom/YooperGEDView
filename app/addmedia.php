@@ -144,6 +144,10 @@ if (empty($action)) $action="showmediaform";
 // NOTE: Store the entered data
 if ($action=="newentry") {
 	if (empty($level)) $level = 1;
+	// YooperGEDView: the files this upload puts in place are taken away again when the record that names them
+	// is not saved, also when the save ends in an error: a file that no record names is not left behind.
+	$placed_files = new \YooperGEDView\Upload\PlacedFiles();
+	register_shutdown_function(array($placed_files, 'removeUnlessKept'));
 
 	$error = "";
 	$mediaFile = "";
@@ -196,6 +200,7 @@ if ($action=="newentry") {
 			if (file_exists(filename_decode($newFile))) {
 				$error .= $pgv_lang["media_exists"]."&nbsp;&nbsp;".$newFile."<br />";
 			} else {
+				$placed_files->expect(filename_decode($newFile));
 				if (!move_uploaded_file($_FILES["mediafile"]["tmp_name"], filename_decode($newFile))) {
 					// the file cannot be copied
 					$error .= $pgv_lang["upload_error"]."<br />".file_upload_error_text($_FILES["mediafile"]["error"])."<br />";
@@ -211,6 +216,7 @@ if ($action=="newentry") {
 			if (file_exists(filename_decode($newThum))) {
 				$error .= $pgv_lang["media_thumb_exists"]."&nbsp;&nbsp;".$newThum."<br />";
 			} else {
+				$placed_files->expect(filename_decode($newThum));
 				if (!move_uploaded_file($_FILES["thumbnail"]["tmp_name"], filename_decode($newThum))) {
 					// the file cannot be copied
 					$error .= $pgv_lang["upload_error"]."<br />".file_upload_error_text($_FILES["thumbnail"]["error"])."<br />";
@@ -224,6 +230,7 @@ if ($action=="newentry") {
 			// Copy user-supplied thumbnail file into the main destination directory
 			$whichFile1 = $realThumbFolderName.$mediaFile;
 			$whichFile2 = $realFolderName.$mediaFile;
+			$placed_files->expect(filename_decode($whichFile2));
 			if (!copy(filename_decode($whichFile1), filename_decode($whichFile2))) {
 				// the file cannot be copied
 				$error .= $pgv_lang["upload_error"]."<br />".print_text('copy_error', 0, 1)."<br />";
@@ -240,6 +247,7 @@ if ($action=="newentry") {
 					$ext = strtolower($parts["extension"]);
 					if (isImageTypeSupported($ext)) {
 						$thumbnail = $thumbFolderName.$mediaFile;
+						$placed_files->expect(filename_decode($thumbnail), filename_decode(get_media_firewall_path($thumbnail)));
 						$okThumb = generate_thumbnail($folderName.$mediaFile, $thumbnail, "OVERWRITE");
 						if (!$okThumb) {
 							$error .= print_text("thumbgen_error", 0, 1);
@@ -405,11 +413,16 @@ if ($action=="newentry") {
 		require_once PGV_ROOT.'includes/classes/class_media.php';
 		$media_obje = new Media($newged);
 		$mediaid = Media::in_obje_list($media_obje);
-		if (!$mediaid) $mediaid = append_gedrec($newged, $linktoid);
+		// YooperGEDView: the media record and the link to it are saved together, or neither is (decision 184).
+		$link = false;
+		$mediaid = save_all_or_nothing(function() use ($mediaid, $newged, $linktoid, $level, &$link) {
+			if (!$mediaid) $mediaid = append_gedrec($newged, $linktoid);
+			if ($mediaid && $linktoid!="") $link = linkMedia($mediaid, $linktoid, $level);
+			return $mediaid;
+		});
 		if ($mediaid) {
+			$placed_files->keep();
 			AddToChangeLog("Media ID ".$mediaid." successfully added.");
-			if ($linktoid!="") $link = linkMedia($mediaid, $linktoid, $level);
-			else $link = false;
 			if ($link) {
 				AddToChangeLog("Media ID ".$media_id." successfully added to $linktoid.");
 			} else {
@@ -418,8 +431,10 @@ if ($action=="newentry") {
 				echo "openerpasteid('", $mediaid, "');";
 				echo PGV_JS_END;
 			}
+			print $pgv_lang["update_successful"];
+		} else {
+			echo '<span class="error">The uploaded file was not kept.</span><br />';
 		}
-		print $pgv_lang["update_successful"];
 	}
 }
 // **** end action "newentry"
