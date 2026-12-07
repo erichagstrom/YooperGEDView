@@ -117,7 +117,8 @@ foreach ($kinds as $kind => $asker) {
     foreach (Routes::PAGES as $page) {
         $answer = ask($base . '/' . $page, $kind === 'visitor' ? null : $argv[2] . '/' . $kind);
         $wrong = wrong($page, $asker, $answer, $base, $access);
-        if (str_contains($answer['body'], 'Fatal error')) {
+        // As PHP writes it. The change log page shows the words themselves, in the old release's notes.
+        if (preg_match('/Fatal error<\/b>:|Fatal error: Uncaught/', $answer['body']) === 1) {
             $failed[$page] = true;
             $wrong ??= in_array($page, FAILS_ASKED_WITH_NOTHING, true) ? null : 'ended in a PHP error';
         }
