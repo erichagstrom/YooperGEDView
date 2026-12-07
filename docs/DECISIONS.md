@@ -1745,6 +1745,23 @@ why, and what the alternative was.
        the same.
      - The form is in the list of pages the smoke test opens as the administrator, and `tests/edit-form.php`
        now fails when the form it fills in shows a PHP message: a person would see it even when the save works.
+187. **The editing forms are tested the way a person uses them.** Brief 5, roadmap step 5.
+     - `tests/edit-form.php` fills in any editing form as a browser does: every field the form holds, in its
+       order and as often as it holds it, with the named ones changed; the parallel lists (`tag[]`, `text[]`)
+       stay in step. It sends a list of several choices with nothing chosen as nothing, a file field as
+       multipart with the file or empty, and can move a field before another as dragging an item does on the
+       pages that reorder. It fails when the form shows a PHP message.
+     - The smoke test uses it for every pair of the editing window and for the media form, on both databases:
+       add a child, a spouse, a parent, a child with no other parent; link a spouse and a child already in the
+       tree; add and edit a fact; add and change a name; a new source, shared note and repository; reorder
+       children, families and pictures; delete a fact and each kind of record; add a picture. Each is accepted
+       and read back from the database and from the pages a person looks at. The dates cover every form GEDCOM
+       has; names include letters outside ASCII and an apostrophe; places have four parts.
+     - Found: the add-name form's PHP message (decision 186), and in the helper itself, choices and ticked
+       boxes not sent as a browser sends them.
+     - Left: the reorder pages end in a fatal error when sent no order at all, which no page offers (two or
+       more items are needed for the link to appear). An intermittent failure seen twice with three smoke runs
+       at once on SQLite, in a deletion check and in a name check; both now report what they read.
 
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,

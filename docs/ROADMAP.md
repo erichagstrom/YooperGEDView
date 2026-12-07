@@ -11,8 +11,7 @@
   saving data, not in keeping strangers out. A date too large for a database column stopped a save halfway and
   took a person out of the database (decision 173). The tests had not seen it: they run on SQLite, which keeps
   any number in any column, and the site runs on MariaDB, where the tables do not keep transactions either
-  (decision 174). Several editing forms are still not exercised the
-  way a person uses them.
+  (decision 174).
 - So the order changes: **first make every save safe and tested on the database the site runs on**, then the
   rebuilding of Phase 3, in small steps that each ship.
 
@@ -33,8 +32,9 @@ what is there already, what to do, when it is done, and the traps. Do them in or
    or refused on the form with a message; never an error halfway through a save. Done: decisions 177 to 180.
 4. [x] **Every save is all or nothing**, not only a single record's: accepting edits, deleting a record with
    its links, the media upload, each slice of an import. Done: decisions 181 to 185.
-5. [ ] **The editing forms are tested the way a person uses them**: adding a person, a spouse, a child and
+5. [x] **The editing forms are tested the way a person uses them**: adding a person, a spouse, a child and
    parents; a fact with a date and a place; linking a family; the media form. On both databases.
+   Done: decisions 186 and 187.
 6. [ ] **A tree can be checked and repaired from the command line**: `bin/yooper check-tree` and
    `bin/yooper reimport-record`.
 7. [ ] **A date the program cannot read is pointed out** after it is saved, with examples of forms it reads.

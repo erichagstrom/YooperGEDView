@@ -9,7 +9,8 @@ declare(strict_types=1);
 //
 // <field>=<value> sets the first field of that name; <field>#<n>=<value> sets its n-th (from 1), for the
 // forms' parallel lists ("text[]#3=..."). A name the form does not hold is an error, as a browser cannot send
-// it either.
+// it either. file:<field>=<path> chooses the file a file field sends. move:<field>=<other field> puts the first
+// just before the second, as dragging an item of a list does on the pages that reorder.
 
 require __DIR__ . '/browser.php';
 
@@ -41,7 +42,25 @@ if (preg_match('/(Fatal error|Parse error|Warning|Deprecated|Notice)(<\/b>)?: .{
     fail('the form shows a PHP message: ' . strip_tags($message[0]));
 }
 $form = formFields($page);
+$files = array_fill_keys($form['files'], null);
 foreach (array_slice($argv, 4) as $setting) {
+    if (preg_match('/^move:([^=]+)=(.+)$/s', $setting, $match) === 1) {
+        $from = array_search($match[1], array_column($form['fields'], 0), true);
+        if ($from === false || !in_array($match[2], array_column($form['fields'], 0), true)) {
+            fail('the form has no field ' . ($from === false ? $match[1] : $match[2]));
+        }
+        $moved = array_splice($form['fields'], $from, 1);
+        $to = array_search($match[2], array_column($form['fields'], 0), true);
+        array_splice($form['fields'], (int) $to, 0, $moved);
+        continue;
+    }
+    if (preg_match('/^file:([^=]+)=(.+)$/s', $setting, $match) === 1) {
+        if (!array_key_exists($match[1], $files)) {
+            fail('the form has no file field ' . $match[1]);
+        }
+        $files[$match[1]] = $match[2];
+        continue;
+    }
     if (preg_match('/^([^=#]+)(?:#(\d+))?=(.*)$/s', $setting, $match) !== 1) {
         fail('not <field>=<value>: ' . $setting);
     }
@@ -58,5 +77,5 @@ foreach (array_slice($argv, 4) as $setting) {
 }
 // A form without an address of its own is sent back to the address it came from, as a browser does.
 $target = $form['action'] === '' ? $address : $base . ltrim($form['action'], '/');
-echo post($target, $jar, $form['fields']);
+echo post($target, $jar, $form['fields'], $form['multipart'] ? $files : null);
 unlink($jar);
