@@ -1638,6 +1638,25 @@ if grep -a -q "<database" "$work/body" && grep -a -q 'id="S2"' "$work/body" && g
 else result other "the clippings cart makes a GRAMPS file of a person and a source the person cites"; fi
 as admin "$base/clippings.php?action=empty"
 
+# A file of the cart made "as a visitor" holds what a visitor is shown, in either form. The GRAMPS form made
+# the records private for whoever asked for the file, so it held the dates of the living that its maker sees.
+for id in I6 I7 I8; do as admin "$base/clippings.php?action=add1&id=$id&type=indi&others=none"; done
+as admin "$base/clippings.php?action=add1&id=F3&type=fam&others=none"
+# cart_file <form> <as whom>: the cart's file is in $work/body.
+cart_file() { as admin "$base/clippings.php?action=download&privatize_export=$2&filetype=$1"; }
+cart_file gramps none
+if grep -a -q "1975" "$work/body" && grep -a -q "1970" "$work/body"; then
+  cart_file gramps visitor
+  if grep -a -q "<database" "$work/body" && ! grep -a -q "1975\|1970" "$work/body" && no_errors; then result ok "a GRAMPS file of the cart made as a visitor holds no date of the living"
+  else result other "a GRAMPS file of the cart made as a visitor holds no date of the living"; fi
+else result other "a GRAMPS file of the cart made as a visitor holds no date of the living (the full file lacks them too)"; fi
+cart_file gedcom visitor
+if grep -a -q "^0 @I8@ INDI" "$work/body" && ! grep -a -q "1975\|1970" "$work/body"; then result ok "nor does a GEDCOM file of it"
+else result other "nor does a GEDCOM file of it"; fi
+if [ "$(php "$here/sql.php" "$db" "SELECT COUNT(*) FROM pgv_user WHERE user_name = ?" '#ExPoRt#')" = 0 ]; then result ok "and the user made up for it is gone afterwards"
+else result other "and the user made up for it is gone afterwards"; fi
+as admin "$base/clippings.php?action=empty"
+
 # Links from other sites. An address asked for changes nothing that is kept, so a signed-in visitor another site
 # sends here is shown the page, with no question first (decision 171; the question was decision 38).
 # from_elsewhere <cookie file> <header> <page>: fetch a page as a browser coming from another site would.
