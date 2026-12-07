@@ -1701,6 +1701,22 @@ why, and what the alternative was.
      joins the CONC lines of a FILE before it measures it. Found while writing the check for the media upload
      (brief 4).
 
+184. **A media upload whose record is not saved does not keep its files.** The third part of brief 4. The media
+     form puts the file (and its thumbnail) in place first and writes the record after; when the record was
+     refused or its save failed, the file stayed, named by no record, and sending the same picture again was
+     refused because the file already existed.
+     - What a person expects if it stops halfway: no picture, no file; or the picture with its file. A file
+       on disk is outside any transaction, so the order stays (file first, record after) and what a failure
+       leaves behind is taken away: `YooperGEDView\Upload\PlacedFiles` remembers each file the upload makes
+       that was not there before, and removes them at the end of the request unless the record was saved.
+       It runs at shutdown, so a save that ends in an error is covered too. A file that existed before is
+       never touched.
+     - The media record and the link from the person to it are one save (`save_all_or_nothing()`), so there
+       is no longer a picture saved without the link that was asked for.
+     - The page says "The uploaded file was not kept." and no longer "Update successful" after a refusal.
+     - Not changed: the upload in the editing window (`edit_interface.php`) and the quick update. Both put a
+       file in place for a record written later in the same request; the same guard fits them, with a check
+       of their own. Left in brief 4: the slices of an import.
 185. **A tree's import keeps each slice and each record whole.** The last part of brief 4. A large tree is
      imported over several requests, a slice of its file each, and the session says where the next one starts.
      - A slice is one transaction now, committed when the slice ends, just before the session records where

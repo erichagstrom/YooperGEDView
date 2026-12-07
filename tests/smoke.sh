@@ -664,6 +664,14 @@ php "$here/picture.php" make "$work/large.png" 400 300
 if [ "$(attach_picture "$work/large.png")" = 200 ] && no_errors && grep -a -q "Update successful" "$work/body" \
   && [ "$(php "$here/picture.php" width "$stored/thumbs/large.png")" -gt 0 ]; then result ok "a larger picture, sent with the whole form, gets a thumbnail that is a picture"
 else result other "a larger picture, sent with the whole form, gets a thumbnail that is a picture"; fi
+# A picture whose record cannot be saved is not kept (decision 184): its file name, with the media folder, is
+# longer than the record allows, so the record is refused, and the file and its thumbnail are taken away again.
+picture_name="$(printf "%0.sp" $(seq 249)).png"
+cp "$work/large.png" "$work/$picture_name"
+attach_picture "$work/$picture_name" > /dev/null
+if grep -a -q "Nothing was saved. A file name is 259 characters long" "$work/body" && grep -a -q "The uploaded file was not kept." "$work/body" \
+  && [ ! -e "$stored/$picture_name" ] && [ ! -e "$stored/thumbs/$picture_name" ] && no_errors; then result ok "a picture whose record is refused is not kept, nor its thumbnail"
+else result other "a picture whose record is refused is not kept, nor its thumbnail"; fi
 # A tree whose GEDCOM file is gone can still be edited. The tree is set to keep that file in step with accepted
 # edits; with the file missing, accepting one ended in a server error after the record was made, and left its
 # lock behind (found on the trial, where the file was never copied).
