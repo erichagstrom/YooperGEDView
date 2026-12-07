@@ -58,7 +58,7 @@ function formDefaults(string $html, string $formName): array
 /**
  * The fields a browser would send for a form, in the order the form holds them and each as often as it holds
  * it: the editing forms send parallel lists ("tag[]", "text[]"), whose values must stay in step. With no name,
- * the first form of the page that has a name and is not one of every page's own (favourites, the footer's).
+ * the first form of the page sent by POST that is not one of every page's own (favourites, the footer's).
  *
  * @return array{action: string, fields: list<array{0: string, 1: string}>}
  */
@@ -70,7 +70,7 @@ function formFields(string $html, ?string $formName = null): array
     libxml_clear_errors();
     $xpath = new DOMXPath($document);
     $forms = $xpath->query($formName === null
-        ? "//form[@name and not(@name='favoriteform') and not(@name='searchform') and not(@id='post_action_form')]"
+        ? "//form[translate(@method, 'POST', 'post') = 'post' and not(@name='favoriteform') and not(@id='post_action_form')]"
         : sprintf("//form[@name='%s']", $formName));
     $form = $forms === false ? null : $forms->item(0);
     if (!$form instanceof DOMElement) {
@@ -86,14 +86,22 @@ function formFields(string $html, ?string $formName = null): array
         $name = $control->getAttribute('name');
         $type = strtolower($control->getAttribute('type'));
         if ($control->nodeName === 'select') {
-            $options = $xpath->query('.//option[@selected]', $control);
-            $option = $options === false ? null : $options->item(0);
-            if (!$option instanceof DOMElement) {
-                $options = $xpath->query('.//option', $control);
-                $option = $options === false ? null : $options->item(0);
+            // The options chosen. With none chosen, a list that shows one line at a time sends its first;
+            // one that may hold several, or shows several lines, sends nothing.
+            $chosen = $xpath->query('.//option[@selected]', $control);
+            $options = $chosen === false ? [] : iterator_to_array($chosen);
+            $severalLines = $control->hasAttribute('multiple') || (int) $control->getAttribute('size') > 1;
+            if ($options === [] && !$severalLines) {
+                $first = $xpath->query('.//option', $control);
+                $options = $first === false || $first->length === 0 ? [] : [$first->item(0)];
             }
-            if ($option instanceof DOMElement) {
-                $fields[] = [$name, $option->hasAttribute('value') ? $option->getAttribute('value') : $option->textContent];
+            if (!$control->hasAttribute('multiple')) {
+                $options = array_slice($options, 0, 1);
+            }
+            foreach ($options as $option) {
+                if ($option instanceof DOMElement) {
+                    $fields[] = [$name, $option->hasAttribute('value') ? $option->getAttribute('value') : $option->textContent];
+                }
             }
         } elseif ($control->nodeName === 'textarea') {
             $fields[] = [$name, $control->textContent];

@@ -1407,10 +1407,43 @@ shown "the list by surname has the person under the second name" "indilist.php?s
 name_line=$(($(kept record "$vaino" | grep -n "^1 NAME" | head -n 1 | cut -d: -f1) - 1))
 edit_form "edit_interface.php?action=editname&pid=$vaino&linenum=$name_line" GIVN="Väinö Juhani" SURN="Mäki" NAME="Väinö Juhani /Mäki/"
 accept_all
-if [ "$(kept names "$vaino")" = $((names + 1)) ] && kept record "$vaino" | grep -q "^1 NAME Väinö Juhani /Mäki/" \
-  && kept record "$vaino" | grep -q "^1 NAME Väinö /Koski/" && [ "$(kept named "Väinö Juhani")" = "$vaino" ]; then
+# Read once, and said on failure: this failed once with three runs of the test at the same time.
+now_names=$(kept names "$vaino"); now_record=$(kept record "$vaino"); now_named=$(kept named "Väinö Juhani")
+if [ "$now_names" = $((names + 1)) ] && grep -q "^1 NAME Väinö Juhani /Mäki/" <<<"$now_record" \
+  && grep -q "^1 NAME Väinö /Koski/" <<<"$now_record" && [ "$now_named" = "$vaino" ]; then
   result ok "a name changed on the form is saved and indexed, and the other name is kept"
-else result other "a name changed on the form is saved and indexed, and the other name is kept"; fi
+else result other "a name changed on the form is saved and indexed, and the other name is kept (names: $now_names, indexed as '$now_named', record names: $(grep "^1 NAME" <<<"$now_record" | tr '\n' '|'), pending: $(php "$here/pending-changes.php" "$db"))"; fi
+# A source, a shared note and a repository, each on the form that makes a new one. Each is one more of its kind,
+# with its text as typed, on its own page and, for the source, on the list of sources.
+sources=$(kept sources)
+edit_form "edit_interface.php?action=addnewsource&pid=newsour" TITL="Kirkonkirjat, Kivikylä" ABBR="Kirkonkirjat" AUTH="Pyhän Annan seurakunta" \
+  PUBL="Kivikylä 1900–1950" CALN="KK 12"
+accept_all
+source=$(kept source-titled "Kirkonkirjat, Kivikylä")
+# Nothing is chosen in the form's list of events recorded, so a browser sends none (and so must the helper).
+if [ -n "$source" ] && [ "$(kept sources)" = $((sources + 1)) ] && ! grep -q "EVEN" <<<"$(kept source "$source")"; then
+  result ok "a new source is saved and indexed under its title"
+else result other "a new source is saved and indexed under its title (ID '$source', sources $(kept sources))"; fi
+shown "the source's page has its author" "source.php?sid=$source&ged=sample.ged" "Pyhän Annan seurakunta"
+shown "the list of sources has it" "sourcelist.php?ged=sample.ged" "sid=$source"
+notes=$(kept others NOTE)
+edit_form "edit_interface.php?action=addnewnote&noteid=newnote" NOTE="Tieto on kirjattu O'Brienin muistiin.
+Toinen rivi."
+accept_all
+note=$(kept other-with "O'Brienin muistiin")
+if [ -n "$note" ] && [ "$(kept others NOTE)" = $((notes + 1)) ] && grep -q "Toinen rivi." <<<"$(kept other "$note")"; then
+  result ok "a new shared note is saved with both its lines"
+else result other "a new shared note is saved with both its lines (ID '$note', notes $(kept others NOTE))"; fi
+shown "the note's page has its text" "note.php?nid=$note&ged=sample.ged" "Toinen rivi."
+repositories=$(kept others REPO)
+edit_form "edit_interface.php?action=addnewrepository&pid=newrepo" NAME="Kivikylän maakunta-arkisto" ADDR="Arkistotie 1, Kivikylä" \
+  EMAIL="arkisto@example.org"
+accept_all
+repository=$(kept other-with "Kivikylän maakunta-arkisto")
+if [ -n "$repository" ] && [ "$(kept others REPO)" = $((repositories + 1)) ] && grep -q "arkisto@example.org" <<<"$(kept other "$repository")"; then
+  result ok "a new repository is saved with its address"
+else result other "a new repository is saved with its address (ID '$repository', repositories $(kept others REPO))"; fi
+shown "the repository's page has its name" "repo.php?rid=$repository&ged=sample.ged" "Kivikylän maakunta-arkisto"
 
 # Links from other sites. An address asked for changes nothing that is kept, so a signed-in visitor another site
 # sends here is shown the page, with no question first (decision 171; the question was decision 38).
