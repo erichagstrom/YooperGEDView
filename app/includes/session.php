@@ -35,7 +35,7 @@ if (!defined('PGV_SCRIPT_NAME')) {
 // The constants keep their names: the inherited code asks for them in some two hundred places.
 define('PGV_PHPGEDVIEW',      'YooperGEDView');
 define('PGV_VERSION',         '5.0.0');
-define('PGV_VERSION_RELEASE', 'alpha.2'); // 'alpha.1', 'beta.1', 'rc.1', '', etc.
+define('PGV_VERSION_RELEASE', 'alpha.3'); // 'alpha.1', 'beta.1', 'rc.1', '', etc.
 define('PGV_VERSION_TEXT',    trim(PGV_VERSION.' '.PGV_VERSION_RELEASE));
 define('PGV_PHPGEDVIEW_URL',  'https://github.com/erichagstrom/YooperGEDView');
 define('PGV_PHPGEDVIEW_WIKI', 'http://wiki.phpgedview.net');
@@ -50,7 +50,7 @@ define('PGV_DEBUG_PRIV', false);
 define('PGV_ERROR_LEVEL', 2); // 0=none, 1=minimal, 2=full
 
 // Required version of database tables/columns/indexes/etc.
-define('PGV_SCHEMA_VERSION', 21);
+define('PGV_SCHEMA_VERSION', 22);
 
 // Environmental requirements
 define('PGV_REQUIRED_PHP_VERSION',     '8.3.0');
@@ -814,5 +814,21 @@ if (isset($USE_CLUSTRMAPS_ANALYTICS) && $USE_CLUSTRMAPS_ANALYTICS) {
 	if (!empty($PGV_CLUSTRMAPS_SITE)) define ('PGV_CLUSTRMAPS_SITE', $PGV_CLUSTRMAPS_SITE);
 	else define ('PGV_CLUSTRMAPS_SITE', PGV_SERVER_NAME.PGV_SCRIPT_PATH);
 	if (!empty($PGV_CLUSTRMAPS_SERVER)) define ('PGV_CLUSTRMAPS_SERVER', $PGV_CLUSTRMAPS_SERVER);
+}
+
+// YooperGEDView: who may ask for a page is decided here, once, in front of every page, from one table
+// (YooperGEDView\Http\Access).  Each page decided it for itself in its first lines, and a page that forgot
+// was open.  Someone who has not what the page needs is sent where the page itself sent them.
+if (PGV_DB::isConnected()) {
+	$sent_away=(new \YooperGEDView\Http\Gate(new \YooperGEDView\Http\Access()))->sendsAway(
+		PGV_SCRIPT_NAME,
+		new \YooperGEDView\Http\Asker((bool)PGV_USER_ID, PGV_USER_CAN_EDIT, PGV_USER_CAN_ACCEPT, PGV_USER_GEDCOM_ADMIN, PGV_USER_IS_ADMIN),
+		(string)$QUERY_STRING
+	);
+	if ($sent_away!==null) {
+		header('Location: '.$sent_away);
+		exit;
+	}
+	unset($sent_away);
 }
 ?>

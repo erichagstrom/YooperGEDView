@@ -62,6 +62,7 @@ familybook.php?pid=I8
 placelist.php?display=list&action=show
 hourglass_ajax.php?show_full=1&pid=I1&generations=2&box_width=100&show_spouse=1
 edit_interface.php?action=editname&pid=I1&linenum=1
+edit_interface.php?action=addname&pid=I1
 edit_interface.php?action=add&pid=I1&fact=OCCU
 edit_interface.php?action=addchild&famid=F1
 edit_interface.php?action=editraw&pid=I1

@@ -5,6 +5,46 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- **A tree's own administrator can open the tree's privacy settings.** A user who administers one tree and
+  not the site was sent back to the list of trees; only site administrators got in (decision 194).
+- **Who may ask for a page is now checked once, in front of every page**, from one table of what each page
+  needs (decisions 191 to 193). Nothing a user sees changes: whoever was sent to sign in or to another page
+  is sent to the same place, and each page still has its own check behind the new one. Nothing for a
+  site's keeper to do.
+
+## 5.0.0-alpha.3 (2026-12-07)
+
+Saving data is made safe on MariaDB: every save is all or nothing, every value fits its column or is refused
+with a message, and the editing forms are tested on both databases. Take a whole backup before updating.
+
+- **A date the program cannot read is pointed out** on the page after a save, with two examples of dates it
+  reads. The date is still saved as typed (decision 189).
+- **`bin/yooper check-tree`** looks for rows of a tree that do not fit together, such as a family that names a
+  person who has no row, and reports them by ID only (decision 188).
+- **"Add new name" no longer shows a PHP message** at the top of the form (decision 186).
+- **Importing a tree keeps each part whole.** A record the database refuses no longer leaves some of its rows
+  behind, and no longer disappears from the tree's GEDCOM file; an import that stops halfway no longer imports
+  the same records twice when it goes on (decision 185).
+- **A picture that cannot be saved no longer leaves its file behind.** The upload is taken away again, and
+  the page says so instead of "Update successful" (decision 184).
+- **A picture's file name too long for the database is refused also when the form wrote it over several
+  lines**, instead of a PHP error on MariaDB (decision 183).
+- **Deleting a person, family, source, note or repository is now all or nothing.** A deletion that fails no
+  longer leaves a family without its child, or some records changed and the record still there (decision 182).
+- **Accepting an edit is now all or nothing.** If the save fails, the record stays as it was, the edit keeps
+  waiting and the review page names it. "Accept all" saves every edit it can instead of stopping at the first
+  that fails (decision 181).
+- **A comment on a banned address or search robot too long for the database is refused**, with a message,
+  instead of a PHP error on MariaDB (decision 180).
+- **News, favourites, users and tree settings refuse a value too long for the database**, with a message saying
+  which and how long it may be, instead of a PHP error on MariaDB (decision 179).
+- **A record's ID, its kind or a picture's file name too long for the database is refused on the form**, with a
+  message saying what is too long and how long it may be, instead of a PHP error (decision 178).
+- **A long name, place, title or fact tag no longer stops a save on MariaDB.** The record keeps the text as typed;
+  the lists and searches keep as much as fits (decision 177).
+- **A save that fails halfway is now undone on MariaDB too.** On the first page after this update, the site's
+  database tables are converted from MyISAM, which ignores transactions, to InnoDB (decision 176). Take a whole
+  backup before updating; the first page may take some seconds longer than usual. Nothing else changes.
 - **Saving a person could lose them.** A date typed as one number ("20250612") is too large for the
   database's index of dates on MariaDB; the save stopped halfway, after the person's own row was deleted, and
   their page then said the record could not be found. Such a date is now kept in the record and left out of

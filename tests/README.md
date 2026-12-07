@@ -12,7 +12,7 @@ test checks that it comes out as written.
 | Script | What it does | Needs |
 |---|---|---|
 | `composer test` | PHPUnit tests in `Unit/` for the new code in `src/` | `composer install` |
-| `composer test-mariadb` | PHPUnit tests in `MariaDb/`: what the upgrade does to tables in another character set. They make and drop tables whose names start with `cst_`, and change the database's default character set | an empty MariaDB database of its own, given as `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`; PHP `pdo_mysql` |
+| `composer test-mariadb` | PHPUnit tests in `MariaDb/`: what the upgrade does to tables in another character set, and converting tables to InnoDB. They make and drop tables whose names start with `cst_` or `te`, and change the database's default character set | an empty MariaDB database of its own, given as `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`; PHP `pdo_mysql` |
 | `serve.sh [port]` | Runs the program from a throw-away copy with an SQLite database, on `127.0.0.1` only. Gives the site its settings through the environment, as a real site gets them; what is set when it is started (`SITE_URL`, `SMTP_SECURITY`, the `DB_` variables for MariaDB) is passed on | PHP 8.3 with `pdo_sqlite`, `composer install` |
 | `router.php` | The test server's router: sends every address under `media/` to the program, as the image's web server does (`docker/apache.conf`) | Used by `serve.sh` |
 | `provision.php` | Creates the test administrator with `bin/yooper install`'s code and imports the sample tree through the program's own pages. Uses the SQLite database of `serve.sh`, or the one named by `DB_TYPE` and the other `DB_` variables when those are set | PHP `curl` and `dom` |
@@ -28,6 +28,7 @@ test checks that it comes out as written.
 | `picture.php` | Makes a plain PNG picture of a given size, or prints a picture's width; used by `smoke.sh` for uploads and thumbnails | PHP `gd` |
 | `pending-changes.php` | Prints how many edits wait to be accepted in the test site's database: in all, to one record, or to one record and holding a text; used by `smoke.sh` | PHP `pdo_sqlite`, or `pdo_mysql` with `SMOKE_DB=mariadb` |
 | `quick-update.php` | Changes one field of a person on the quick update form as an editor does, sending everything the form holds; used by `smoke.sh` | a provisioned site, PHP `curl` and `dom` |
+| `edit-form.php` | Fills in any editing form as an editor does: every field the form holds, in its order and as often as it holds it, with the named ones changed; used by `smoke.sh` | a provisioned site, PHP `curl` and `dom` |
 | `site-choice.php` | Puts one of the site's choices into the test site's database unchecked, for what the site does with one it cannot use; used by `smoke.sh` | PHP `pdo_sqlite`, or `pdo_mysql` with `SMOKE_DB=mariadb` |
 | `stored-block.php` | Shows what the test site stores for its FAQ entries, rewrites them in PhpGedView's `serialize()` format, or replaces them with that format's description of an object; used by `smoke.sh` | PHP `pdo_sqlite`, or `pdo_mysql` with `SMOKE_DB=mariadb` |
 | `privacy-rule.php` | Sets or removes the privacy rule for one record of the test site's tree in the database; used by `smoke.sh` | PHP `pdo_sqlite`, or `pdo_mysql` with `SMOKE_DB=mariadb` |

@@ -187,6 +187,26 @@ final class PendingChangesRepositoryTest extends TestCase
         }
     }
 
+    public function testAStoreInsideALargerSaveIsUndoneWithItAndLoadingAgainMakesTheNextStoreRight(): void
+    {
+        $editor = $this->editor();
+        $editor->store(['I1_tree.ged' => [self::edit('I1', 'first')], 'I2_tree.ged' => [self::edit('I2', 'second')]]);
+        $changes = $editor->load();
+        unset($changes['I1_tree.ged']);
+
+        $this->database->beginTransaction();
+        $editor->store($changes);
+        self::assertTrue($this->database->inTransaction());
+        $this->database->rollBack();
+
+        self::assertSame(2, $this->rows());
+        $changes = $editor->load();
+        unset($changes['I2_tree.ged']);
+        $editor->store($changes);
+        self::assertSame(['I1_tree.ged'], array_keys($this->editor()->load()));
+        self::assertSame(1, $this->rows());
+    }
+
     public function testTextThatIsNotUtf8IsStoredWithTheWrongBytesReplaced(): void
     {
         $this->editor()->store(['I1_tree.ged' => [self::edit('I1', "1 NAME M\xE4ki")]]);

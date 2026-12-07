@@ -59,6 +59,22 @@ function edit_changes_button($fields, $label, $confirm='') {
 	return $html.'<input type="submit" value="'.htmlspecialchars($label, ENT_QUOTES, 'UTF-8').'" /></form>';
 }
 
+/**
+ * YooperGEDView: says which edits could not be accepted and are still pending, and logs why.
+ *
+ * @param list<string> $cids
+ */
+function edit_changes_not_accepted($cids, Throwable $error) {
+	global $pgv_changes;
+
+	$records=array();
+	foreach ($cids as $cid) {
+		$records[]=htmlspecialchars(isset($pgv_changes[$cid][0]['gid']) ? $pgv_changes[$cid][0]['gid'] : $cid, ENT_QUOTES, 'UTF-8');
+	}
+	AddToLog('Edits not accepted ('.implode(', ', $cids).'): '.$error->getMessage());
+	echo '<p class="error">Not accepted, and still waiting: ', implode(', ', $records), '. Nothing of ', count($records)==1 ? 'this edit' : 'these edits', ' was saved; the reason is in the site\'s log.</p>';
+}
+
 print_simple_header($pgv_lang['review_changes']);
 ?>
 <script language="JavaScript" type="text/javascript">
@@ -86,7 +102,14 @@ case 'undo':
 	}
 	break;
 case 'accept':
-	if (accept_changes($cid)) {
+	// YooperGEDView: an edit that cannot be saved stays pending, and the page says so.
+	try {
+		$accepted=accept_changes($cid);
+	} catch (Throwable $error) {
+		$accepted=false;
+		edit_changes_not_accepted(array($cid), $error);
+	}
+	if ($accepted) {
 		echo '<b>', $pgv_lang['accept_successful'], '</b>';
 	}
 	break;
@@ -105,15 +128,24 @@ case 'undoall':
 case 'acceptall':
 	//-- only save the file and changes once
 	$manual_save = true;
+	$not_accepted = array();
 	foreach ($pgv_changes as $cid=>$changes) {
 		if ($changes[0]['gedcom']==$ged) {
-			accept_changes($cid);
+			// YooperGEDView: an edit that cannot be saved stays pending and is named; the others go through.
+			try {
+				accept_changes($cid);
+			} catch (Throwable $error) {
+				$not_accepted[$cid]=$error;
+			}
 		}
 	}
 	write_changes();
 	$manual_save = false;
 	if ($SYNC_GEDCOM_FILE) {
 		write_file();
+	}
+	if ($not_accepted) {
+		edit_changes_not_accepted(array_keys($not_accepted), reset($not_accepted));
 	}
 	echo '<b>', $pgv_lang['accept_successful'], '</b>';
 	break;

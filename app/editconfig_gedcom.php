@@ -254,6 +254,11 @@ $error_msg = "";
 if (!file_exists($path.$GEDFILENAME) && $source != "add_new_form" && !($source == "" && $action == "update" && !empty($ged_id) && get_gedcom_setting($ged_id, 'imported'))) {
 	$action="add";
 }
+// YooperGEDView: a title or a file name too long for its column is refused, with a message.
+if ($action=="update" && ($too_long=\YooperGEDView\Form\FieldLimits::refusal(array("The tree's title"=>array(isset($gedcom_title) ? $gedcom_title : '', \YooperGEDView\Form\FieldLimits::TEXT), 'The file name'=>array($path.$GEDFILENAME, \YooperGEDView\Form\FieldLimits::TEXT))))!==null) {
+	$error_msg .= '<span class="error">'.htmlspecialchars($too_long, ENT_QUOTES, 'UTF-8').'</span><br />';
+	$action="";
+}
 if ($action=="update") {
 	$errors = false;
 	$FILE=$GEDFILENAME;

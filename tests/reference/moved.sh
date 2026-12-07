@@ -85,6 +85,9 @@ expect visitor "individual.php?action=ajax&pid=I2&tab=2" lacks "say the Björks"
 # shellcheck disable=SC2016
 collations=$(compose exec -T db sh -c 'MYSQL_PWD="$MARIADB_PASSWORD" mariadb -N -u"$MARIADB_USER" -e "SELECT DISTINCT TABLE_COLLATION FROM information_schema.TABLES WHERE TABLE_SCHEMA = \"moved\""' | tr '\n' ' ')
 if [ "$collations" = "utf8mb4_swedish_ci " ]; then result ok "every table is utf8mb4_swedish_ci"; else result other "every table is utf8mb4_swedish_ci: $collations"; fi
+# PhpGedView made its tables MyISAM, which keeps no transactions; the first page of the moved site makes them InnoDB.
+engines=$(compose exec -T db sh -c "MYSQL_PWD=\"\$MARIADB_PASSWORD\" mariadb -N -u\"\$MARIADB_USER\" -e \"SELECT DISTINCT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA = 'moved' AND TABLE_TYPE = 'BASE TABLE'\"" | tr '\n' ' ')
+if [ "$engines" = "InnoDB " ]; then result ok "every table is InnoDB"; else result other "every table is InnoDB: $engines"; fi
 
 # Who is shown what. First PhpGedView itself is held against the answers written down in tests/fixtures/privacy.txt:
 # what stands there is what that release decides. Then the moved site, whose pages are also read for private dates.

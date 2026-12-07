@@ -664,6 +664,14 @@ php "$here/picture.php" make "$work/large.png" 400 300
 if [ "$(attach_picture "$work/large.png")" = 200 ] && no_errors && grep -a -q "Update successful" "$work/body" \
   && [ "$(php "$here/picture.php" width "$stored/thumbs/large.png")" -gt 0 ]; then result ok "a larger picture, sent with the whole form, gets a thumbnail that is a picture"
 else result other "a larger picture, sent with the whole form, gets a thumbnail that is a picture"; fi
+# A picture whose record cannot be saved is not kept (decision 184): its file name, with the media folder, is
+# longer than the record allows, so the record is refused, and the file and its thumbnail are taken away again.
+picture_name="$(printf "%0.sp" $(seq 249)).png"
+cp "$work/large.png" "$work/$picture_name"
+attach_picture "$work/$picture_name" > /dev/null
+if grep -a -q "Nothing was saved. A file name is 259 characters long" "$work/body" && grep -a -q "The uploaded file was not kept." "$work/body" \
+  && [ ! -e "$stored/$picture_name" ] && [ ! -e "$stored/thumbs/$picture_name" ] && no_errors; then result ok "a picture whose record is refused is not kept, nor its thumbnail"
+else result other "a picture whose record is refused is not kept, nor its thumbnail"; fi
 # A tree whose GEDCOM file is gone can still be edited. The tree is set to keep that file in step with accepted
 # edits; with the file missing, accepting one ended in a server error after the record was made, and left its
 # lock behind (found on the trial, where the file was never copied).
@@ -1156,6 +1164,11 @@ as admin --data-urlencode "csrf=$(token "$work/admin")" --data "action=deleteBan
 if [ "$banned_by_address" = "$addresses_before" ] && [ "$banned_by_form" = "$((addresses_before + 1))" ] && [ "$(kept addresses)" = "$addresses_before" ]; then
   result ok "an address is banned, and a ban lifted, by a form and not by an address"
 else result other "an address is banned, and a ban lifted, by a form and not by an address"; fi
+# A comment too long for its column is refused with a message, and the address is not banned (decision 180).
+as admin --data-urlencode "csrf=$(token "$work/admin")" --data "action=addBanned&address=10.9.8.7" --data-urlencode "comment=$(printf '%0.sc' $(seq 256))" "$base/manageservers.php"
+if grep -a -q "Nothing was saved. The comment is 256 characters long; it may be at most 255." "$work/body" && [ "$(kept addresses)" = "$addresses_before" ] && no_errors; then
+  result ok "a ban's comment longer than 255 is refused with a message"
+else result other "a ban's comment longer than 255 is refused with a message"; fi
 
 # The editing pages save only what a form sent. The quick update form and the media form took their action
 # from an address; a message was sent on one; search and replace asked only a form's field who was asking.
@@ -1203,6 +1216,380 @@ if grep -a -q "Toivo" "$work/body" && grep -a -q "19180612" "$work/body" && [ "$
   result ok "a date too large for the index of dates is saved, and the person is still there"
 else result other "a date too large for the index of dates is saved, and the person is still there"; fi
 
+# Text longer than a column of the index: a name of 300 letters outside ASCII and one with eighty given names, a
+# place part of 151 letters, a fact of one's own whose tag is longer than 15 with a date, a picture's title of 300
+# and an extension of ten. MariaDB in strict mode refused each and the save ended in a PHP error; SQLite kept
+# them all. The record keeps the text as typed; the index keeps what fits (decision 177).
+long() { printf "%0.s$2" $(seq "$1"); }
+i4_record=$(php "$here/kept.php" "$db" record I4)
+long_name="Ö$(long 299 ö)"
+as csrf-a --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=updateraw&pid=I4" --data-urlencode "newgedrec=0 @I4@ INDI
+1 NAME $long_name /Maki/
+1 NAME $(for i in $(seq 80); do printf 'Gus%s ' "$(long $((i % 7 + 1)) x)"; done)/Maki/
+1 SEX M
+1 BIRT
+2 DATE 2 DEC 1918
+2 PLAC Q$(long 150 a), Michigan
+1 _ABCDEFGHIJKLMNOP yes
+2 DATE 1 JAN 1900
+1 OBJE
+2 FILE picture.abcdefghij
+2 TITL T$(long 299 t)
+1 FAMC @F1@" "$base/edit_interface.php"
+as csrf-a --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=accept&cid=I4_sample.ged" "$base/edit_changes.php"
+no_errors; accepted=$?
+as csrf-a "$base/individual.php?pid=I4&ged=sample.ged"
+if [ "$accepted" = 0 ] && grep -a -q "$long_name" "$work/body" && [ "$(kept names I4)" = 2 ] && [ "$(kept person I4)" = 1 ] \
+  && [ "$(php "$here/kept.php" "$db" record I4 | grep -c "_ABCDEFGHIJKLMNOP")" = 1 ] && [ "$(kept people)" = "$people_before" ] && no_errors; then
+  result ok "a name, a place, a tag and a title longer than their index columns are saved as typed, and the person is indexed"
+else result other "a name, a place, a tag and a title longer than their index columns are saved as typed, and the person is indexed (names: $(kept names I4))"; fi
+as csrf-a "$base/indilist.php?surname=MAKI&ged=sample.ged"
+if grep -a -q "pid=I4" "$work/body" && no_errors; then result ok "and the list of people by surname, which reads the index of names, has the person"
+else result other "and the list of people by surname, which reads the index of names, has the person"; fi
+# What names the record itself or a thing of its own cannot be cut: a cut ID is another record, a cut file name
+# another file. Too long for its column, it is refused on the form, which says what and how long it may be, and
+# nothing is saved (decision 178).
+refused_long() {
+  as csrf-a --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=updateraw&pid=I4" --data-urlencode "newgedrec=$2" "$base/edit_interface.php"
+  if grep -a -q "Nothing was saved. $3" "$work/body" && [ "$(php "$here/pending-changes.php" "$db" I4)" = 0 ] && no_errors; then result ok "$1 is refused with a message, and nothing is saved"
+  else result other "$1 is refused with a message, and nothing is saved"; fi
+}
+refused_long "a record's ID longer than 20" "0 @I4$(long 19 9)@ INDI
+1 NAME Toivo /Maki/" "The record&#039;s ID is 21 characters long; it may be at most 20."
+refused_long "a kind of record longer than 15" "0 @I4@ _ABCDEFGHIJKLMNO
+1 NAME Toivo /Maki/" "The kind of record (&quot;_ABCDEFGHIJKLMNO&quot;) is 16 characters long; it may be at most 15."
+refused_long "a picture's file name longer than 255" "0 @I4@ INDI
+1 NAME Toivo /Maki/
+1 OBJE
+2 FILE $(long 252 f).jpg" "A file name is 256 characters long; it may be at most 255."
+refused_long "a picture's file name longer than 255, written over two lines" "0 @I4@ INDI
+1 NAME Toivo /Maki/
+1 OBJE
+2 FILE $(long 200 f)
+3 CONC $(long 52 f).jpg" "A file name is 256 characters long; it may be at most 255."
+# The same for the other forms: what is a thing of its own (a news item's title, a favourite's address, a user's
+# name or e-mail address, a tree's title) is refused with a message when too long for its column, and nothing is
+# saved. On MariaDB each ended in a PHP error (decision 179).
+refused_form() {
+  if grep -a -q "Nothing was saved. $2" "$work/body" && no_errors; then result ok "$1 is refused with a message"
+  else result other "$1 is refused with a message"; fi
+}
+news_count=$(kept news)
+as csrf-a --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=save&username=sample.ged&text=x" --data-urlencode "title=$(long 256 n)" "$base/editnews.php"
+refused_form "a news title longer than 255" "The title is 256 characters long; it may be at most 255."
+if [ "$(kept news)" != "$news_count" ]; then result other "and the news item is not saved"; fi
+as csrf-a --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=addfav&favtitle=Far" --data-urlencode "url=http://example.org/$(long 237 u)" "$base/index.php?ctype=user"
+refused_form "a favourite's address longer than 255" "The address is 256 characters long; it may be at most 255."
+as csrf-a --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=createuser&pass1=a-long-password-1&pass2=a-long-password-1&emailaddress=new@example.org&user_language=english&firstname=New&lastname=User" --data-urlencode "username=$(long 33 u)" "$base/useradmin.php"
+refused_form "a new user's name longer than 32" "The user name is 33 characters long; it may be at most 32."
+as csrf-a --data-urlencode "csrf=$(token "$work/csrf-a")" --data "form_action=update&form_username=admin&form_lastname=Admin&form_email=admin@example.org" --data-urlencode "form_firstname=$(long 256 f)" "$base/edituser.php"
+refused_form "one's own first name longer than 255" "The first name is 256 characters long; it may be at most 255."
+tree_title=$(kept tree-title)
+as csrf-a --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=update&ged=sample.ged" --data-urlencode "gedcom_title=$(long 256 t)" "$base/editconfig_gedcom.php"
+refused_form "a tree's title longer than 255" "The tree&#039;s title is 256 characters long; it may be at most 255."
+if [ "$(kept tree-title)" != "$tree_title" ]; then result other "and the tree's title is not changed"; fi
+# The person as they were, for the checks that follow.
+as csrf-a --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=updateraw&pid=I4" --data-urlencode "newgedrec=$i4_record" "$base/edit_interface.php"
+as csrf-a --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=accept&cid=I4_sample.ged" "$base/edit_changes.php"
+
+# The editing forms as an editor fills them in. tests/edit-form.php loads a form, keeps every field it holds,
+# in its order and as often as it holds it, changes the ones named and sends it all back, as a browser does: a
+# helper that sent only the fields it knows would send another record than a browser. Each person added is
+# accepted, then found again on the pages and in the database: one more person, linked both ways, with the
+# date and the name as typed (roadmap step 5).
+# edit_form <address of the form> [<field>=<value> ...]: the answer is in $work/body.
+edit_form() { php "$here/edit-form.php" "$base" "test-admin-password" "$@" > "$work/body"; }
+accept_all() { as csrf-a --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=acceptall&ged=sample.ged" "$base/edit_changes.php"; }
+# added <what> <given names> <expected people> <expected families>: after accept_all, the person with those
+# given names is there and indexed, and the counts are as expected. Sets $added to the person's ID.
+added() {
+  added=$(kept named "$2")
+  if [ -n "$added" ] && [ "$(kept person "$added")" = 1 ] && [ "$(kept people)" = "$3" ] && [ "$(kept families)" = "$4" ] \
+    && [ "$(kept dates "$added")" -ge 1 ]; then result ok "$1: saved, accepted, and indexed with a date"
+  else result other "$1: saved, accepted, and indexed with a date (ID '$added', people $(kept people), families $(kept families))"; fi
+}
+# linked <what> <person> <tag in the person's record> <family> <tag in the family's record>: both records name
+# each other.
+linked() {
+  if grep -q "^1 $3 @$4@" <<<"$(kept record "$2")" && grep -q "^1 $5 @$2@" <<<"$(kept family "$4")"; then result ok "$1"
+  else result other "$1 ($2 $3 $4, $4 $5 $2)"; fi
+}
+# shown <what> <page> <text>: the page shows the text, with no PHP message.
+shown() {
+  as csrf-a "$base/$2"
+  if grep -a -q -- "$3" "$work/body" && no_errors; then result ok "$1"; else result other "$1"; fi
+}
+people=$(kept people); families=$(kept families)
+# A child of a family, with a name that is not plain ASCII, an exact date and a place in four parts.
+edit_form "edit_interface.php?action=addchild&gender=&famid=F1" GIVN="Väinö" SURN="Mäki" NAME="Väinö /Mäki/" SEX=M \
+  BIRT_DATE="4 JUL 1921" BIRT_PLAC="Calumet, Houghton, Michigan, USA"
+accept_all
+added "a child added to a family" "Väinö" $((people + 1)) "$families"
+vaino=$added
+linked "the child is the family's, both ways" "$added" FAMC F1 CHIL
+shown "the family's page has the child" "family.php?famid=F1&ged=sample.ged" "pid=$added"
+shown "the child's page has the name and the exact date" "individual.php?pid=$added&ged=sample.ged" "4 July 1921"
+shown "the list of people by surname has the child under the name typed" "indilist.php?surname=M%C3%84KI&ged=sample.ged" "pid=$added"
+shown "the place of four parts is listed under its country" "placelist.php?action=find&level=4&parent%5B0%5D=USA&parent%5B1%5D=Michigan&parent%5B2%5D=Houghton&parent%5B3%5D=Calumet&ged=sample.ged" "pid=$added"
+# A wife for a man, in a new family, with an apostrophe in her name and a date that is about a year.
+edit_form "edit_interface.php?action=addspouse&pid=I4&famtag=WIFE&famid=new" GIVN="Maire" SURN="O'Neill" NAME="Maire /O'Neill/" SEX=F \
+  BIRT_DATE="ABT 1920"
+accept_all
+added "a wife added in a new family" "Maire" $((people + 2)) $((families + 1))
+new_family=$(kept family-of "$added")
+linked "the wife is the new family's, both ways" "$added" FAMS "$new_family" WIFE
+linked "and so is the husband" I4 FAMS "$new_family" HUSB
+shown "the new family's page has the wife" "family.php?famid=$new_family&ged=sample.ged" "pid=$added"
+shown "and the husband" "family.php?famid=$new_family&ged=sample.ged" "pid=I4"
+shown "the wife's page has the name with its apostrophe and the date about a year" "individual.php?pid=$added&ged=sample.ged" "about 1920"
+shown "the list of people by surname has her under the name with its apostrophe" "indilist.php?surname=O%27NEILL&ged=sample.ged" "pid=$added"
+# A father for a child whose family has only a mother, born between two years.
+edit_form "edit_interface.php?action=addnewparent&pid=I10&famtag=HUSB&famid=F4" GIVN="Pekka" SURN="Peterson" NAME="Pekka /Peterson/" SEX=M \
+  BIRT_DATE="BET 1940 AND 1950"
+accept_all
+added "a father added to a family with a mother" "Pekka" $((people + 3)) $((families + 1))
+linked "the father is the family's, both ways" "$added" FAMS F4 HUSB
+shown "the father's page has the date between two years" "individual.php?pid=$added&ged=sample.ged" "between 1940 and 1950"
+shown "the child's page names the father" "individual.php?pid=I10&ged=sample.ged" "pid=$added"
+# A child of a woman with no one as the other parent, in a new family, born in a year alone.
+edit_form "edit_interface.php?action=addopfchild&pid=I9&gender=F" GIVN="Kerttu" SURN="Peterson" NAME="Kerttu /Peterson/" SEX=F \
+  BIRT_DATE="1999"
+accept_all
+added "a child added with no other parent" "Kerttu" $((people + 4)) $((families + 2))
+child=$added; new_family=$(kept family-of I9)
+linked "the child is the new family's, both ways" "$child" FAMC "$new_family" CHIL
+linked "and the mother is its wife" I9 FAMS "$new_family" WIFE
+shown "the child's page has the year alone" "individual.php?pid=$child&ged=sample.ged" "1999"
+# A wife who is already in the tree, linked to a man in a new family with a date before a year.
+edit_form "edit_interface.php?action=linkspouse&pid=I8&famtag=WIFE&famid=new" spid=I16 MARR_DATE="BEF 2001" \
+  MARR_PLAC="Marquette, Marquette, Michigan, USA"
+accept_all
+new_family=$(kept family-of I16)
+if [ -n "$new_family" ] && [ "$(kept people)" = $((people + 4)) ] && [ "$(kept families)" = $((families + 3)) ] \
+  && grep -q "^2 DATE BEF 2001" <<<"$(kept family "$new_family")"; then result ok "a wife already in the tree linked in a new family, with the marriage's date"
+else result other "a wife already in the tree linked in a new family, with the marriage's date (family '$new_family', families $(kept families))"; fi
+linked "the wife is the new family's, both ways" I16 FAMS "$new_family" WIFE
+linked "and so is the husband" I8 FAMS "$new_family" HUSB
+shown "the new family's page has the marriage" "family.php?famid=$new_family&ged=sample.ged" 'before <a href="calendar.php?cal=@%23DGREGORIAN@&amp;year=2001&amp;month=&amp;'
+# A person already in the tree linked as a foster child of a family.
+edit_form "edit_interface.php?action=addfamlink&pid=I14&famtag=CHIL" famid=F3 pedigree=foster
+accept_all
+if [ "$(kept families)" = $((families + 3)) ] && grep -A1 "^1 FAMC @F3@" <<<"$(kept record I14)" | grep -q "^2 PEDI foster"; then
+  result ok "a person linked to a family as a foster child"
+else result other "a person linked to a family as a foster child"; fi
+linked "the foster child is the family's, both ways" I14 FAMC F3 CHIL
+shown "the family's page has the foster child" "family.php?famid=F3&ged=sample.ged" "pid=I14"
+# A fact added, with a date and a place; then the birth's date changed on the form that edits a fact. The form
+# sends the fact as parallel lists, text[] in step with tag[]: the n-th text goes with the n-th tag.
+edit_form "edit_interface.php?action=add&pid=$vaino&fact=OCCU" "text[]#1=Miner" "text[]#3=FROM 1940 TO 1950" \
+  "text[]#4=Calumet, Houghton, Michigan, USA"
+accept_all
+if grep -A2 "^1 OCCU Miner" <<<"$(kept record "$vaino")" | tr '\n' '|' | grep -q "^1 OCCU Miner|2 DATE FROM 1940 TO 1950|2 PLAC Calumet, Houghton, Michigan, USA|"; then
+  result ok "a fact added with a date and a place is saved as typed"
+else result other "a fact added with a date and a place is saved as typed"; fi
+shown "and the person's page has it" "individual.php?pid=$vaino&ged=sample.ged" "Miner"
+birth_line=$(($(kept record "$vaino" | grep -n "^1 BIRT" | cut -d: -f1) - 1))
+edit_form "edit_interface.php?action=edit&pid=$vaino&linenum=$birth_line" "text[]#2=5 JUL 1921"
+accept_all
+if [ "$(kept record "$vaino" | grep -c "^1 BIRT")" = 1 ] \
+  && grep -A2 "^1 BIRT" <<<"$(kept record "$vaino")" | tr '\n' '|' | grep -q "^1 BIRT|2 DATE 5 JUL 1921|2 PLAC Calumet, Houghton, Michigan, USA|"; then
+  result ok "a birth's date changed on the form is saved, with its place kept and no second birth"
+else result other "a birth's date changed on the form is saved, with its place kept and no second birth"; fi
+shown "and the person's page has the new date" "individual.php?pid=$vaino&ged=sample.ged" "5 July 1921"
+# A date the program does not read is kept as typed, and the page that follows says so, with two that it reads.
+# One it reads is saved with nothing said (decision 189).
+edit_form "edit_interface.php?action=add&pid=$vaino&fact=EDUC" "text[]#1=Lake School" "text[]#3=20250612"
+if grep -q "The date &quot;20250612&quot; was saved as typed, but it was not understood. Dates are understood when written like &quot;12 JUN 2025&quot; or &quot;ABT 1890&quot;." "$work/body"; then
+  result ok "a date the program does not read is named on the page after the save, with two it reads"
+else result other "a date the program does not read is named on the page after the save, with two it reads"; fi
+accept_all
+if grep -A1 "^1 EDUC Lake School" <<<"$(kept record "$vaino")" | tr '\n' '|' | grep -q "^1 EDUC Lake School|2 DATE 20250612|"; then
+  result ok "and it is kept as typed"
+else result other "and it is kept as typed"; fi
+edit_form "edit_interface.php?action=add&pid=$vaino&fact=GRAD" "text[]#2=Lake School" "text[]#4=12 JUN 2025"
+if grep -q "Update successful" "$work/body" && ! grep -q "not understood" "$work/body"; then
+  result ok "a date the program reads is saved with nothing said about it"
+else result other "a date the program reads is saved with nothing said about it"; fi
+accept_all
+if grep -A2 "^1 GRAD" <<<"$(kept record "$vaino")" | tr '\n' '|' | grep -q "^1 GRAD|2 TYPE Lake School|2 DATE 12 JUN 2025|"; then
+  result ok "and it is kept"
+else result other "and it is kept"; fi
+# A second name added, then the first one changed. Both are indexed: the list by surname finds the person
+# under each.
+names=$(kept names "$vaino")
+edit_form "edit_interface.php?action=addname&pid=$vaino" GIVN="Väinö" SURN="Koski" NAME="Väinö /Koski/"
+accept_all
+if [ "$(kept names "$vaino")" = $((names + 1)) ] && [ "$(kept record "$vaino" | grep -c "^1 NAME")" = 2 ]; then result ok "a second name added is saved and indexed"
+else result other "a second name added is saved and indexed (names: $(kept names "$vaino"))"; fi
+shown "the list by surname has the person under the second name" "indilist.php?surname=KOSKI&ged=sample.ged" "pid=$vaino"
+name_line=$(($(kept record "$vaino" | grep -n "^1 NAME" | head -n 1 | cut -d: -f1) - 1))
+edit_form "edit_interface.php?action=editname&pid=$vaino&linenum=$name_line" GIVN="Väinö Juhani" SURN="Mäki" NAME="Väinö Juhani /Mäki/"
+accept_all
+# Read once, and said on failure: this failed once with three runs of the test at the same time.
+now_names=$(kept names "$vaino"); now_record=$(kept record "$vaino"); now_named=$(kept named "Väinö Juhani")
+if [ "$now_names" = $((names + 1)) ] && grep -q "^1 NAME Väinö Juhani /Mäki/" <<<"$now_record" \
+  && grep -q "^1 NAME Väinö /Koski/" <<<"$now_record" && [ "$now_named" = "$vaino" ]; then
+  result ok "a name changed on the form is saved and indexed, and the other name is kept"
+else result other "a name changed on the form is saved and indexed, and the other name is kept (names: $now_names, indexed as '$now_named', record names: $(grep "^1 NAME" <<<"$now_record" | tr '\n' '|'), pending: $(php "$here/pending-changes.php" "$db"))"; fi
+# A source, a shared note and a repository, each on the form that makes a new one. Each is one more of its kind,
+# with its text as typed, on its own page and, for the source, on the list of sources.
+sources=$(kept sources)
+edit_form "edit_interface.php?action=addnewsource&pid=newsour" TITL="Kirkonkirjat, Kivikylä" ABBR="Kirkonkirjat" AUTH="Pyhän Annan seurakunta" \
+  PUBL="Kivikylä 1900–1950" CALN="KK 12"
+accept_all
+source=$(kept source-titled "Kirkonkirjat, Kivikylä")
+# Nothing is chosen in the form's list of events recorded, so a browser sends none (and so must the helper).
+if [ -n "$source" ] && [ "$(kept sources)" = $((sources + 1)) ] && ! grep -q "EVEN" <<<"$(kept source "$source")"; then
+  result ok "a new source is saved and indexed under its title"
+else result other "a new source is saved and indexed under its title (ID '$source', sources $(kept sources))"; fi
+shown "the source's page has its author" "source.php?sid=$source&ged=sample.ged" "Pyhän Annan seurakunta"
+shown "the list of sources has it" "sourcelist.php?ged=sample.ged" "sid=$source"
+notes=$(kept others NOTE)
+edit_form "edit_interface.php?action=addnewnote&noteid=newnote" NOTE="Tieto on kirjattu O'Brienin muistiin.
+Toinen rivi."
+accept_all
+note=$(kept other-with "O'Brienin muistiin")
+if [ -n "$note" ] && [ "$(kept others NOTE)" = $((notes + 1)) ] && grep -q "Toinen rivi." <<<"$(kept other "$note")"; then
+  result ok "a new shared note is saved with both its lines"
+else result other "a new shared note is saved with both its lines (ID '$note', notes $(kept others NOTE))"; fi
+shown "the note's page has its text" "note.php?nid=$note&ged=sample.ged" "Toinen rivi."
+repositories=$(kept others REPO)
+edit_form "edit_interface.php?action=addnewrepository&pid=newrepo" NAME="Kivikylän maakunta-arkisto" ADDR="Arkistotie 1, Kivikylä" \
+  EMAIL="arkisto@example.org"
+accept_all
+repository=$(kept other-with "Kivikylän maakunta-arkisto")
+if [ -n "$repository" ] && [ "$(kept others REPO)" = $((repositories + 1)) ] && grep -q "arkisto@example.org" <<<"$(kept other "$repository")"; then
+  result ok "a new repository is saved with its address"
+else result other "a new repository is saved with its address (ID '$repository', repositories $(kept others REPO))"; fi
+shown "the repository's page has its name" "repo.php?rid=$repository&ged=sample.ged" "Kivikylän maakunta-arkisto"
+# The children of a family, and the families of a person, put in another order. The form numbers each one; the
+# record lists them in the order of the numbers, with nothing lost.
+children=$(kept family F1 | grep "^1 CHIL" | tr '\n' '|')
+edit_form "edit_interface.php?action=reorder_children&pid=F1" "order[I4]=0" "order[$vaino]=1" "order[I3]=2"
+accept_all
+if [ "$(kept family F1 | grep "^1 CHIL" | tr '\n' '|')" = "1 CHIL @I4@|1 CHIL @$vaino@|1 CHIL @I3@|" ]; then result ok "the children of a family put in another order"
+else result other "the children of a family put in another order (before: $children after: $(kept family F1 | grep "^1 CHIL" | tr '\n' '|'))"; fi
+shown "and the family's page still has all three" "family.php?famid=F1&ged=sample.ged" "pid=$vaino"
+edit_form "edit_interface.php?action=reorder_fams&pid=I12" "order[F6]=0" "order[F5]=1"
+accept_all
+if [ "$(kept record I12 | grep "^1 FAMS" | tr '\n' '|')" = "1 FAMS @F6@|1 FAMS @F5@|" ]; then result ok "the families of a person put in another order"
+else result other "the families of a person put in another order ($(kept record I12 | grep "^1 FAMS" | tr '\n' '|'))"; fi
+# A picture added on the media form, linked to a person. The form is sent as multipart/form-data with the file;
+# its script would set the file's format from the file's name, so that is set here as it would be.
+media=$(kept media)
+php "$here/picture.php" make "$work/kesa.png" 40 30
+edit_form "addmedia.php?action=showmediaform&linktoid=$vaino&level=1" "file:mediafile=$work/kesa.png" "text[]#2=png" "text[]#4=Kesä mökillä"
+accept_all
+picture=$(kept media-titled "Kesä mökillä")
+if [ -n "$picture" ] && [ "$(kept media)" = $((media + 1)) ] && cmp -s "$work/kesa.png" "$stored/kesa.png" \
+  && grep -q "^1 OBJE @$picture@" <<<"$(kept record "$vaino")"; then result ok "a picture added on the media form is saved, stored as sent, and linked to the person"
+else result other "a picture added on the media form is saved, stored as sent, and linked to the person (ID '$picture', media $(kept media))"; fi
+shown "the picture's page has its title" "mediaviewer.php?mid=$picture&ged=sample.ged" "Kesä mökillä"
+shown "and the person's page shows the picture" "individual.php?pid=$vaino&ged=sample.ged" "kesa.png"
+# A second picture, then the first dragged before it on the page that reorders a person's pictures. The page
+# lists the newest first; what it sends is the order of the list, which the record keeps.
+php "$here/picture.php" make "$work/talvi.png" 30 20
+edit_form "addmedia.php?action=showmediaform&linktoid=$vaino&level=1" "file:mediafile=$work/talvi.png" "text[]#2=png" "text[]#4=Talvi"
+accept_all
+second=$(kept media-titled "Talvi")
+edit_form "edit_interface.php?action=reorder_media&pid=$vaino" "move:order1[$picture]=order1[$second]" "order1[$picture]=0" "order1[$second]=1"
+accept_all
+if [ -n "$second" ] && [ "$(kept record "$vaino" | grep "^1 _PGV_OBJS" | tr '\n' '|')" = "1 _PGV_OBJS @$picture@|1 _PGV_OBJS @$second@|" ]; then
+  result ok "a person's pictures put in another order"
+else result other "a person's pictures put in another order ($(kept record "$vaino" | grep "^1 _PGV_OBJS" | tr '\n' '|'))"; fi
+# Deleting, as the pages send it (a form sent by POST from the page, after a question): a fact, then each of
+# the records made above. Once accepted, each is gone, one fewer of its kind, and nothing points at it.
+# delete_record <action> <address's query>
+delete_record() { as csrf-a --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=$1" "$base/edit_interface.php?$2"; }
+# gone <what> <ID> <count before> <count after>
+gone() {
+  if [ "$3" = "$4" ] && [ "$(kept links-to "$2")" = 0 ] && no_errors; then result ok "$1"
+  else result other "$1 (count $4, expected $3; links to it: $(kept links-to "$2"))"; fi
+}
+occu_line=$(($(kept record "$vaino" | grep -n "^1 OCCU" | cut -d: -f1) - 1))
+delete_record delete "pid=$vaino&linenum=$occu_line"
+accept_all
+if ! kept record "$vaino" | grep -q "OCCU\|FROM 1940" && kept record "$vaino" | grep -q "^1 BIRT"; then result ok "a fact deleted goes with its date and place, and the other facts stay"
+else result other "a fact deleted goes with its date and place, and the other facts stay"; fi
+delete_record deletenote "pid=$note"; accept_all
+gone "a shared note deleted" "$note" "$notes" "$(kept others NOTE)"
+delete_record deleterepo "pid=$repository"; accept_all
+gone "a repository deleted" "$repository" "$repositories" "$(kept others REPO)"
+delete_record deletesource "pid=$source"; accept_all
+gone "a source deleted" "$source" "$sources" "$(kept sources)"
+families_now=$(kept families); linked_family=$(kept family-of I16)
+delete_record deletefamily "famid=$linked_family"; accept_all
+gone "a family deleted" "$linked_family" $((families_now - 1)) "$(kept families)"
+if ! kept record I8 | grep -q "@$linked_family@" && ! kept record I16 | grep -q "@$linked_family@"; then result ok "and neither spouse names it any more"
+else result other "and neither spouse names it any more"; fi
+people_now=$(kept people)
+delete_record deleteperson "pid=$child"; accept_all
+gone "a person deleted" "$child" $((people_now - 1)) "$(kept people)"
+shown "and the mother's page no longer names the child" "individual.php?pid=I9&ged=sample.ged" "Peterson"
+if ! grep -a -q "pid=$child\b" "$work/body"; then result ok "nor links to the child"; else result other "nor links to the child"; fi
+
+# bin/yooper check-tree: after every form above, the tree's tables fit together. A person's row taken away by
+# hand, as decision 173 did, is reported where the families still name them, with IDs only, and the command
+# ends with status 1; with the row back, nothing is found (roadmap step 6).
+if out=$(yooper check-tree 2>&1) && [ "$out" = "Tree 1: nothing found." ]; then result ok "check-tree finds nothing in a tree after every editing form"
+else result other "check-tree finds nothing in a tree after every editing form ($(head -c 600 <<<"$out"))"; fi
+php "$here/sql.php" "$db" "CREATE TABLE smoke_kept_row AS SELECT * FROM pgv_individuals WHERE i_id = ?" I13
+php "$here/sql.php" "$db" "DELETE FROM pgv_individuals WHERE i_id = ?" I13
+out=$(yooper check-tree 1 2>&1); status=$?
+if [ "$status" = 1 ] && grep -q "^A family whose husband has no row: 1$" <<<"$out" && grep -q "^  tree 1 F6 -> I13$" <<<"$out" \
+  && grep -q "^A name whose record has no row: 1$" <<<"$out" && ! grep -q "sample\|Niemi" <<<"$out"; then
+  result ok "check-tree reports a person with no row where they are still named, with IDs only, and ends with status 1"
+else result other "check-tree reports a person with no row where they are still named, with IDs only, and ends with status 1 (status $status: $(head -c 600 <<<"$out"))"; fi
+php "$here/sql.php" "$db" "INSERT INTO pgv_individuals SELECT * FROM smoke_kept_row"
+php "$here/sql.php" "$db" "DROP TABLE smoke_kept_row"
+if out=$(yooper check-tree 1 2>&1) && [ "$out" = "Tree 1: nothing found." ]; then result ok "and with the row back, nothing"
+else result other "and with the row back, nothing ($(head -c 300 <<<"$out"))"; fi
+
+# Who may ask for a page is decided in front of every page, from one table (YooperGEDView\Http\Access). Someone
+# who has not what a page needs is sent where that page always sent them: a member who is no editor here, and a
+# visitor for the pages that need no more than a sign-in.
+# sent <cookie file> <page>: the address the answer sends a browser to, without the site's own address.
+sent() { local to; to=$(curl -s -g -m 120 -o /dev/null -w '%{redirect_url}' -A "$agent" -b "$work/$1" -c "$work/$1" "$base/$2"); printf '%s' "${to#"$base"/}"; }
+while read -r who page to; do
+  went=$(sent "$who" "$page")
+  if [ "$went" = "$to" ]; then result ok "$who who asks for $page is sent to $to"
+  else result other "$who who asks for $page is sent to $to: $went"; fi
+done <<'SENT'
+approved auditlog.php login.php?url=auditlog.php
+approved changelog.php login.php?url=admin.php
+approved checks.php login.php?url=checks.php
+approved edit_changes.php login.php?url=edit_changes.php
+approved edit_privacy.php editgedcoms.php
+approved editconfig_gedcom.php editgedcoms.php
+approved editgedcoms.php login.php?url=editgedcoms.php
+approved gedcheck.php login.php?url=gedcheck.php
+approved siteconfig.php login.php?url=siteconfig.php
+approved uploadgedcom.php login.php?url=uploadgedcom.php
+approved uploadmedia.php login.php?url=uploadmedia.php
+visitor twofactor.php login.php?url=twofactor.php
+visitor ical.php?action=today login.php?url=ical.php%3Faction%3Dtoday
+visitor checks.php login.php?url=checks.php
+SENT
+if [ "$(sent approved twofactor.php)" = "" ] && [ "$(sent admin checks.php)" = "" ] && [ "$(sent visitor indilist.php)" = "" ]; then
+  result ok "a member is let through to the two-step page, an administrator to the checks, a visitor to the list of people"
+else result other "a member is let through to the two-step page, an administrator to the checks, a visitor to the list of people"; fi
+
+# A tree's own administrator, who does not administer the site, reaches the tree's privacy settings. The page
+# asked whether they administer the tree by its name where its number was wanted, and sent them away. The site
+# gets the kinds of user it lacks here: an editor, one who may also accept, and the tree's administrator.
+php "$here/access-users.php" "$db"
+for user in editor accepter treeadmin; do
+  echo "test-member-password" | yooper set-password "$user" > /dev/null
+  sign_in "$work/$user" "$user" "test-member-password"
+done
+as treeadmin "$base/edit_privacy.php"
+if [ "$(sent treeadmin edit_privacy.php)" = "" ] && grep -a -q 'name="v_SHOW_DEAD_PEOPLE"' "$work/body" && no_errors; then
+  result ok "a tree's administrator who does not administer the site reaches the tree's privacy settings"
+else result other "a tree's administrator who does not administer the site reaches the tree's privacy settings"; fi
+if [ "$(sent accepter edit_privacy.php)" = "editgedcoms.php" ] && [ "$(sent editor edit_privacy.php)" = "editgedcoms.php" ]; then
+  result ok "an editor and one who may accept are sent away from the tree's privacy settings"
+else result other "an editor and one who may accept are sent away from the tree's privacy settings"; fi
+
 # Links from other sites. An address asked for changes nothing that is kept, so a signed-in visitor another site
 # sends here is shown the page, with no question first (decision 171; the question was decision 38).
 # from_elsewhere <cookie file> <header> <page>: fetch a page as a browser coming from another site would.
@@ -1243,16 +1630,95 @@ else result other "no page changes anything when asked for by address"; report "
 saved_base=$base
 base="http://127.0.0.1:$sweep_port"
 sign_in "$work/sweep-admin" admin "test-admin-password"
-php "$here/refuse-date.php" "$sweep_db" on 1777
+
+# Every page of the program is asked once as each kind of user, and the answer is held to the table of who may
+# ask for what: whoever has what a page needs is not turned away, and whoever has not is turned away the way
+# that page does it. A page added without a rule, or with the wrong one, fails here. It is done on this second
+# site because some inherited pages, asked with nothing, end in a PHP error that this site's own log takes; the
+# sweep knows which, and fails on any other.
+mkdir -p "$work/sweep/as"
+sign_in "$work/sweep/as/admin" admin "test-admin-password"
+for user in member editor accepter treeadmin; do sign_in "$work/sweep/as/$user" "$user" "test-member-password"; done
+while read -r how what; do result "$how" "$what"; done < <(php "$here/access-sweep.php" "$base" "$work/sweep/as")
+php "$here/refuse.php" "$sweep_db" date 1777
 curl -s -o "$work/body" -A "$agent" -b "$work/sweep-admin" -c "$work/sweep-admin" --data-urlencode "csrf=$(token "$work/sweep-admin")" --data "action=updateraw&pid=I3" \
   --data-urlencode "newgedrec=$(php "$here/kept.php" "$sweep_db" record I3)
 1 RESI
 2 DATE 1777" "$base/edit_interface.php"
 curl -s -o "$work/body" -A "$agent" -b "$work/sweep-admin" -c "$work/sweep-admin" --data-urlencode "csrf=$(token "$work/sweep-admin")" --data "action=accept&cid=I3_sample.ged" "$base/edit_changes.php"
-php "$here/refuse-date.php" "$sweep_db" off
+php "$here/refuse.php" "$sweep_db" off
 names=$(php "$here/kept.php" "$sweep_db" names I3)
 if [ "$(php "$here/kept.php" "$sweep_db" person I3)" = 1 ] && [ "$names" -gt 0 ]; then result ok "a save that fails halfway leaves the person and their names where they were"
 else result other "a save that fails halfway leaves the person and their names where they were (person rows: $(php "$here/kept.php" "$sweep_db" person I3), names: $names)"; fi
+# Accepting an edit is all or nothing (decision 181): the record's rows and the removal of the pending edit
+# are saved together. The edit to I3 from above still waits; taking it out of the pending edits is refused.
+sweep_post() { curl -s -o "$work/body" -A "$agent" -b "$work/sweep-admin" -c "$work/sweep-admin" --data-urlencode "csrf=$(token "$work/sweep-admin")" "$@"; }
+php "$here/refuse.php" "$sweep_db" pending-removal
+sweep_post --data "action=accept&cid=I3_sample.ged" "$base/edit_changes.php"
+php "$here/refuse.php" "$sweep_db" off
+if grep -a -q "Not accepted, and still waiting: I3." "$work/body" && [ "$(php "$here/pending-changes.php" "$sweep_db" I3)" = 1 ] \
+  && ! php "$here/kept.php" "$sweep_db" record I3 | grep -q "DATE 1777"; then
+  result ok "an edit whose removal from the pending edits fails is not accepted: the record is as it was, the edit still waits, the page says so"
+else result other "an edit whose removal from the pending edits fails is not accepted: the record is as it was, the edit still waits, the page says so"; fi
+# Accepting all: the edit that fails stays and is named; the others go through.
+sweep_post --data "action=updateraw&pid=I4" --data-urlencode "newgedrec=$(php "$here/kept.php" "$sweep_db" record I4)
+1 NOTE Accepted with the others" "$base/edit_interface.php"
+php "$here/refuse.php" "$sweep_db" date 1777
+sweep_post --data "action=acceptall&ged=sample.ged" "$base/edit_changes.php"
+php "$here/refuse.php" "$sweep_db" off
+if grep -a -q "Not accepted, and still waiting: I3." "$work/body" && [ "$(php "$here/pending-changes.php" "$sweep_db")" = 1 ] \
+  && [ "$(php "$here/pending-changes.php" "$sweep_db" I3)" = 1 ] && php "$here/kept.php" "$sweep_db" record I4 | grep -q "Accepted with the others"; then
+  result ok "accepting all saves every edit it can, and the one that fails still waits and is named"
+else result other "accepting all saves every edit it can, and the one that fails still waits and is named (pending: $(php "$here/pending-changes.php" "$sweep_db"))"; fi
+# Deleting a record is all or nothing (decision 182): the lines in other records that point at it go with it,
+# or stay. I8 is a child in F3; S1 is cited by F1. First for an editor whose edits wait, then for one whose edits
+# are accepted at once.
+family() { php "$here/sql.php" "$sweep_db" "SELECT f_gedcom FROM pgv_families WHERE f_id = ?" "$1"; }
+php "$here/refuse.php" "$sweep_db" pending I8_sample.ged
+sweep_post --data "action=deleteperson" "$base/edit_interface.php?pid=I8"
+php "$here/refuse.php" "$sweep_db" off
+if [ "$(php "$here/pending-changes.php" "$sweep_db")" = 1 ]; then
+  result ok "a deletion that fails halfway leaves no pending edit to the person's families"
+else result other "a deletion that fails halfway leaves no pending edit to the person's families (pending: $(php "$here/pending-changes.php" "$sweep_db"))"; fi
+php "$here/sql.php" "$sweep_db" "DELETE FROM pgv_user_setting WHERE setting_name = 'auto_accept' AND user_id = (SELECT user_id FROM pgv_user WHERE user_name = 'admin')"
+php "$here/sql.php" "$sweep_db" "INSERT INTO pgv_user_setting (user_id, setting_name, setting_value) SELECT user_id, 'auto_accept', 'Y' FROM pgv_user WHERE user_name = 'admin'"
+php "$here/refuse.php" "$sweep_db" removal pgv_individuals i_id I8
+sweep_post --data "action=deleteperson" "$base/edit_interface.php?pid=I8"
+php "$here/refuse.php" "$sweep_db" off
+# What is tested is read once, and the failure says what was read: it failed once, with three runs of the
+# test at the same time, and the same values read a moment later were right.
+holds=$(family F3 | grep -c "CHIL @I8@"); still=$(php "$here/kept.php" "$sweep_db" person I8); waiting=$(php "$here/pending-changes.php" "$sweep_db")
+if [ "$holds" = 1 ] && [ "$still" = 1 ] && [ "$waiting" = 1 ]; then
+  result ok "a deletion accepted at once that fails halfway leaves the person in their family"
+else result other "a deletion accepted at once that fails halfway leaves the person in their family (F3 holds I8: $holds, I8: $still, pending: $waiting; the page: $(sed -e 's/<[^>]*>//g' "$work/body" | tr -s ' \n' ' ' | tail -c 300))"; fi
+php "$here/refuse.php" "$sweep_db" removal pgv_sources s_id S1
+sweep_post --data "action=deletesource" "$base/edit_interface.php?pid=S1"
+php "$here/refuse.php" "$sweep_db" off
+cites=$(family F1 | grep -c "SOUR @S1@"); waiting=$(php "$here/pending-changes.php" "$sweep_db")
+if [ "$cites" = 1 ] && [ "$waiting" = 1 ]; then
+  result ok "a source's deletion that fails halfway leaves the records that cite it as they were"
+else result other "a source's deletion that fails halfway leaves the records that cite it as they were (F1 cites S1: $cites, pending: $waiting; the page: $(sed -e 's/<[^>]*>//g' "$work/body" | tr -s ' \n' ' ' | tail -c 300))"; fi
+php "$here/sql.php" "$sweep_db" "DELETE FROM pgv_user_setting WHERE setting_name = 'auto_accept' AND user_id = (SELECT user_id FROM pgv_user WHERE user_name = 'admin')"
+# Importing a tree: a slice of the import is one transaction and a record one savepoint in it (decision 185).
+# F6 is the last family of the sample; its own row is refused after its dates and links were written. None of
+# its rows is left, the others are all imported, and the tree's file, written again by the import, keeps F6.
+rows_of() { php "$here/sql.php" "$sweep_db" "SELECT (SELECT COUNT(*) FROM pgv_dates WHERE d_gid = ?) + (SELECT COUNT(*) FROM pgv_link WHERE l_from = ?) + (SELECT COUNT(*) FROM pgv_families WHERE f_id = ?)" "$1" "$1" "$1"; }
+sweep_people=$(php "$here/kept.php" "$sweep_db" people)
+php "$here/refuse.php" "$sweep_db" insertion pgv_families f_id F6
+php "$here/import-tree.php" "$base" "$work/body"
+php "$here/refuse.php" "$sweep_db" off
+if grep -a -q "Import Statistics" "$work/body" && grep -a -q "refused by the test" "$work/body" && [ "$(rows_of F6)" = 0 ] && [ "$(rows_of F5)" -gt 0 ] \
+  && [ "$(php "$here/kept.php" "$sweep_db" people)" = "$sweep_people" ] && grep -q "^0 @F6@ FAM" "$work/sweep/site/app/index/sample.ged"; then
+  result ok "a record the import cannot save leaves none of its rows, the rest is imported, and the tree's file keeps it"
+else result other "a record the import cannot save leaves none of its rows, the rest is imported, and the tree's file keeps it (F6 rows: $(rows_of F6))"; fi
+# An import that stops after its first slice, as when the browser is closed, is plain to see: the list of trees
+# says the tree is not imported, and the tree's pages lead there.
+php "$here/import-tree.php" "$base" "$work/body" 1
+curl -s -o "$work/body" -A "$agent" -b "$work/sweep-admin" -c "$work/sweep-admin" "$base/editgedcoms.php"
+if grep -a -q "This GEDCOM has not yet been imported." "$work/body" \
+  && [ "$(curl -s -o /dev/null -w '%{redirect_url}' -A "$agent" -b "$work/sweep-admin" "$base/individual.php?pid=I2")" = "$base/editgedcoms.php" ]; then
+  result ok "an import that stopped halfway is shown on the list of trees, and the tree's pages lead there"
+else result other "an import that stopped halfway is shown on the list of trees, and the tree's pages lead there"; fi
 base=$saved_base
 kill $sweep_server 2>/dev/null
 
@@ -1407,6 +1873,12 @@ if [ "$(php "$here/pending-changes.php" "$db" I3)" = 1 ] && [ ! -e "$work/site/a
 else result other "and it is in the database once, with the file it came in put aside"; fi
 check moved "individual.php?pid=I1"
 check moved "index.php"
+# PhpGedView's tables were MyISAM, which keeps no transactions; the first page after the move makes them InnoDB.
+# SQLite has no engine per table, so there the check has nothing to look at and says so.
+engines=$(php "$here/kept.php" "$db" not-innodb)
+if [ "$engines" = 0 ]; then result ok "after the move, every table of the site is InnoDB"
+elif [ "$engines" = sqlite ]; then result ok "after the move, every table of the site is InnoDB (on SQLite there are no engines to look at)"
+else result other "after the move, every table of the site is InnoDB ($engines are not)"; fi
 
 # The tree's settings were a PHP file that PhpGedView wrote and ran. The one the old site left is read as text
 # the first time the tree's settings are wanted, and they are kept in the database from then on.

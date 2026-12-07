@@ -1001,6 +1001,11 @@ if ($stage == 1) {
 		$import_stats=array();
 		$start_time=microtime(true);
 	}
+	// YooperGEDView: a slice of the import is one transaction and a record one savepoint in it (decision 185).
+	// A request that stopped halfway left records in the database that the next one imported again, and a
+	// record the database refused left some of its rows behind.
+	$import_slice = new \YooperGEDView\Tree\ImportSlice(PGV_DB::getPDO());
+	$import_slice->begin();
 	while (!feof($fpged)) {
 		$temp = fread($fpged, $BLOCK_SIZE);
 		$fcontents .= $temp;
@@ -1024,7 +1029,9 @@ if ($stage == 1) {
 			}
 
 			try {
-				$record_type=import_record($indirec, $ged_id, false);
+				$record_type=$import_slice->record(function() use ($indirec, $ged_id) {
+					return import_record($indirec, $ged_id, false);
+				});
 			} catch (PDOException $ex) {
 				// Import errors are likely to be caused by duplicate records.
 				// There is no safe way of handling these.  Just display them
@@ -1032,6 +1039,9 @@ if ($stage == 1) {
 				echo '<pre class="error">', $ex->getMessage(), '</pre>';
 				echo '<pre>', PGV_GEDCOM, ': ', $ged_id, '</pre>';
 				echo '<pre>', htmlspecialchars($indirec), '</pre>';
+				// YooperGEDView: the record stays in the tree's file, which is written again from what the import
+				// read; it was left out, and the file lost it at the end of the import (decision 185).
+				if (!empty($fpnewged)) fwrite($fpnewged, reformat_record_export($indirec));
 				// Don't let the error message disappear off the screen.
 				$autoContinue=false;
 				$record_type=$pgv_lang['invalid'];
@@ -1076,6 +1086,7 @@ if ($stage == 1) {
 				if (($timelimit != 0) && ($timelimit - $exectime) < 2) {
 					$importtime = $importtime + $exectime;
 					$fcontents = substr($fcontents, $pos2);
+					$import_slice->commit();
 					//-- store the resume information in the session
 					$_SESSION['import_stats']=$import_stats;
 					$_SESSION['start_time']=$start_time;
@@ -1135,6 +1146,7 @@ if ($stage == 1) {
 		}
 		$fcontents = substr($fcontents, $pos2);
 	}
+	$import_slice->commit();
 	fclose($fpged);
 	fclose($fpnewged);
 	//-- as we are importing the file, a new file is being written to store any

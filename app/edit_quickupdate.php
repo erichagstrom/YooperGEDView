@@ -1270,9 +1270,14 @@ if ($action=="update") {
 		echo "<span class=\"error\">", $error, "</span>";
 	}
 
+	// YooperGEDView: a date that was kept but not read is named, and the window stays open to say so (decision 189)
+	if (!empty($unread_dates)) {
+		echo '<p class="error">', htmlspecialchars(\YooperGEDView\Tree\DateText::notice($unread_dates)), '</p>';
+	}
+
 	if ($closewin) {
 		// autoclose window when update successful
-		if ($EDIT_AUTOCLOSE && !PGV_DEBUG) {
+		if ($EDIT_AUTOCLOSE && !PGV_DEBUG && empty($unread_dates)) {
 			echo "\n<script type=\"text/javascript\">\n<!--\nif (window.opener.showchanges) window.opener.showchanges(); window.close();\n//-->\n</script>";
 		}
 		echo "<center><br /><br /><br />";

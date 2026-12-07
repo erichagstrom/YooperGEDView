@@ -85,6 +85,10 @@ if ($form_action=='update') {
 		if (!$pass) {
 			print_header($pgv_lang['user_admin']);
 			echo '<span class="error">', $pgv_lang['invalid_username'], '</span><br />';
+		} else if (($too_long=\YooperGEDView\Form\FieldLimits::refusal(array('The user name'=>array($form_username, \YooperGEDView\Form\FieldLimits::USER_NAME), 'The first name'=>array($form_firstname, \YooperGEDView\Form\FieldLimits::TEXT), 'The last name'=>array($form_lastname, \YooperGEDView\Form\FieldLimits::TEXT), 'The e-mail address'=>array($form_email, \YooperGEDView\Form\FieldLimits::TEXT))))!==null) {
+			// YooperGEDView: what is too long for its column is refused, with a message.
+			print_header($pgv_lang['user_admin']);
+			echo '<span class="error">', htmlspecialchars($too_long, ENT_QUOTES, 'UTF-8'), '</span><br />';
 		} else {
 			// Change password
 			if (!empty($form_pass1)) {

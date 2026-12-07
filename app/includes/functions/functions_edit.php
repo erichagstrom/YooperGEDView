@@ -266,6 +266,13 @@ function check_gedcom($gedrec, $chan=true) {
 		}
 		return false;
 	}
+	// YooperGEDView: a record's ID, its kind or a picture's file too long for its column is refused, with a message.
+	$too_long = (new YooperGEDView\Tree\RecordLimits())->tooLong($gedrec);
+	if ($too_long) {
+		echo '<p class="error">Nothing was saved. ', htmlspecialchars(implode(' ', $too_long), ENT_QUOTES, 'UTF-8'), '</p>';
+		AddToChangeLog('Refused, too long: '.implode(' ', $too_long).' ->'.PGV_USER_NAME.'<-');
+		return false;
+	}
 	$gedrec = trim($gedrec);
 	if ($chan) {
 		$pos1 = strpos($gedrec, "1 CHAN");
@@ -571,6 +578,8 @@ function print_indi_form($nextaction, $famid, $linenum='', $namerec='', $famtag=
 	}
 
 	// Make sure there are two slashes in the name
+	// YooperGEDView: a person given a further name has none to start from; PHP 8 warns of null (decision 186).
+	$name_fields['NAME']=(string) $name_fields['NAME'];
 	if (!preg_match('/\//', $name_fields['NAME']))
 		$name_fields['NAME'].=' /';
 	if (!preg_match('/\/.*\//', $name_fields['NAME']))
@@ -2249,6 +2258,8 @@ function check_input_date($datestr) {
 	else
 		$datestr=default_edit_to_gedcom_date($datestr);
 
+	// YooperGEDView: a date the program does not read is kept as typed and named on the page that follows (decision 189)
+	if (trim($datestr)!='' && !\YooperGEDView\Tree\DateText::isRead($datestr)) $GLOBALS['unread_dates'][]=trim($datestr);
 	return trim($datestr);
 }
 
@@ -2656,6 +2667,14 @@ function insert_missing_subtags($level1tag, $add_date=false) {
 * @return boolean true or false based on the successful completion of the deletion
 */
 function delete_person($pid, $gedrec='') {
+	// YooperGEDView: all or nothing.  The person's families were changed one by one before the person was
+	// deleted; a failure between them left a family without the person and the person still there.
+	return save_all_or_nothing(function() use ($pid, $gedrec) {
+		return delete_person_and_links($pid, $gedrec);
+	});
+}
+
+function delete_person_and_links($pid, $gedrec='') {
 	// NOTE: $pgv_changes isn't a global.  Making it global appears to cause problems.
 	global $pgv_lang;
 	if (PGV_DEBUG) {
@@ -2721,6 +2740,13 @@ function delete_person($pid, $gedrec='') {
 * @return boolean true or false based on the successful completion of the deletion
 */
 function delete_family($pid, $gedrec='') {
+	// YooperGEDView: all or nothing, as delete_person().
+	return save_all_or_nothing(function() use ($pid, $gedrec) {
+		return delete_family_and_links($pid, $gedrec);
+	});
+}
+
+function delete_family_and_links($pid, $gedrec='') {
 	// NOTE: $pgv_changes isn't a global.  Making it global appears to cause problems.
 	global $pgv_lang;
 	if (empty($gedrec)) $gedrec = find_family_record($pid, PGV_GED_ID);

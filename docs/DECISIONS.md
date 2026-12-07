@@ -1532,7 +1532,7 @@ why, and what the alternative was.
      site has to make by hand.
 
 173. **A save is all or nothing, and a date the index cannot hold is left out of it.** Reported by the
-     owner on the live site, the day alpha.2 went on it: adding a residence to their own record ended in
+     owner on the live site, the day alpha.2 went on it: adding a fact to a person's record ended in
      "Access Denied" and then "Unable to find record". The web server's log held one error: a year out of
      range for the column `d_year`.
      - Saving a record deletes its rows (the record, its names, dates, places and links) and writes them
@@ -1583,6 +1583,308 @@ why, and what the alternative was.
        run. Left at a server's latin1 default, a list page failed on a letter outside latin1 (see "Found on the
        way").
 
+176. **The tables are InnoDB.** Schema step 22 (`db_schema_21_22.php`) converts every table of the site that is
+     not InnoDB, one `ALTER TABLE … ENGINE=InnoDB` at a time, with `YooperGEDView\Database\TableEngines`. It runs
+     on the first page after the update, like every schema step; on SQLite it does nothing. Since decision 175
+     new tables are made InnoDB already. With this, a save that fails halfway is undone on MariaDB too, which
+     is what decision 173 meant and decision 174 said it did not yet do.
+     - Only tables whose names start with the site's prefix are converted; another program's tables in the
+       same database are left alone. A converted table is not looked at again, so an interrupted first page
+       picks up where it stopped. Not in a transaction: `ALTER TABLE` commits anyway.
+     - Nothing in the inherited schema needs MyISAM: no `FULLTEXT` index, and every `AUTO_INCREMENT` column is
+       a primary key on its own. InnoDB allows longer index keys than MyISAM, so every index that fitted fits.
+     - A moved site gets the same on its first page. The smoke test makes its old site MyISAM, as PhpGedView
+       did, and checks after the move that no table is left otherwise; `tests/reference/moved.sh` checks the
+       same on 4.3.0's own database.
+     - Converting rewrites each table and locks it while it lasts: for a tree of a few thousand people,
+       seconds. The changelog tells the keeper to take a backup first.
+
+177. **Text longer than an index column: the record keeps it, the index keeps what fits.** The first part of
+     the third step of "Next" (`docs/NEXT.md`, brief 3): the columns that index what a record holds. Sent one
+     character too many through the raw edit on MariaDB in strict mode, these ended the save in a PHP error:
+     `places.p_place` (150), every column of `name` (255: the forms of a name and the lists of soundex codes,
+     which many name parts make long), `dates.d_fact` (15, a tag of one's own), `media.m_titl` (255) and
+     `sources.s_name` (255, which fails in `name` first). SQLite kept them all. Since decision 176 the record
+     was left as it was, but the edit could not be accepted.
+     - The rule, in `YooperGEDView\Tree\IndexText`: text is cut to what fits, counted in characters as
+       MariaDB counts them and never inside one (`mb_substr`). A tag is not cut, since a cut tag is another
+       tag: a date of a fact whose tag does not fit, and a name of a kind that does not fit, are left out of
+       the index. A picture's extension longer than six is left out (`m_ext` is then empty); its title is cut.
+     - Already so before, and left: a link (`link`, `remotelinks`) whose ID or tag does not fit is not indexed,
+       because the inherited code ignores an error on that insert.
+     - Not done here, for the next pull request: what is an identity or a thing of its own and must be refused
+       on the form with a message rather than cut. These are a record's ID (20), a record's own tag
+       (`other.o_type`, 15), and a picture's file (`media.m_file`, 255), which still ends the save in an error
+       when longer. After them come the other tables (users, messages, news, blocks).
+
+178. **A record's ID, its kind or a picture's file too long for its column is refused, with a message.** The
+     second part of brief 3. These name the record itself or a thing of its own, so they cannot be cut as an
+     index is (decision 177): a cut ID is another record, a cut file name another file. `check_gedcom()`, which
+     every edit form passes through before an edit is kept, now refuses a record whose ID is longer than 20,
+     whose kind (`0 @X1@ KIND`) is longer than 15, or with any `FILE` line longer than 255. The page says
+     "Nothing was saved." and what is too long and how long it may be; the change log says the same.
+     `YooperGEDView\Tree\RecordLimits` holds the rule.
+     - Before, on MariaDB: the file name ended the accept in a PHP error (`media.m_file`). An ID or a kind too
+       long was kept as a pending edit that could not be accepted.
+     - Not done here: a GEDCOM file imported whole does not pass through `check_gedcom()`; an import is the
+       fourth step of "Next". The other tables (users, messages, news, blocks) are the next part of this one.
+
+179. **The other forms refuse what is too long for its column, with a message.** The third part of brief 3: the
+     tables beside the records. Sent too much on MariaDB in strict mode, five forms ended in a PHP error: a news
+     item's title (`news.n_title`, 255), a favourite's address and title (`favorites.fv_url`, `fv_title`, 255),
+     a new user's name (`user.user_name`, 32; the user's settings then failed on a missing user), a user's
+     first and last name, e-mail address and comment (`user_setting.setting_value`, 255) on the user page and
+     on one's own account page, and a tree's title and file name (`gedcom_setting.setting_value`, 255).
+     - These are things of their own, so the rule is the second of the brief's two: the form is refused with a
+       sentence that says what is too long and how long it may be, and nothing is saved.
+       `YooperGEDView\Form\FieldLimits` makes the sentence; each page calls it before it saves.
+     - Found to be safe already and left: what a visitor reaches. A user name of any length at sign-in is cut
+       to 64 for the record of attempts (decision 31's table); a visitor's message with a long sender or
+       subject is refused by the message form's own checks; an address that asks for a person by an ID longer
+       than 20 counts no hit, since no such record can be saved (decision 178).
+     - Not looked at yet: the list of banned addresses (`ip_address.comment`), the site's settings page (which
+       checks its own choices, decision 117), the audit log's text (`audit_log.action`, 500, written by the
+       program) and the blocks' names. They are the last of brief 3.
+
+180. **The last of brief 3: a ban's comment is refused when too long; the rest was safe.** The list of banned
+     addresses and search robots kept its comment in `ip_address.comment` (255); a longer one ended in a PHP
+     error on MariaDB and was kept whole on SQLite. It is now refused with the sentence of decision 179, and the
+     address is not banned.
+     - Looked at and left, as they already fit: the audit log cuts its own text to the column before it writes
+       it; the blocks' names are chosen from a fixed list, never typed; the site's settings page checks each of
+       its choices (decision 117).
+     - With this, every form a person can send was tried with values one longer than their columns, on both
+       databases, and none ends in an error halfway through a save. Step 3 is done.
+
+181. **Accepting an edit is all or nothing.** The first part of brief 4. Accepting an edit wrote the record's
+     rows (one transaction since decision 173) and then, in a second save, took the edit out of the pending
+     edits. When the second failed, the record had changed and the edit still waited to be accepted; accepting
+     all stopped at the first edit that failed, with a PHP error, and the edits accepted before it stayed
+     pending too, since they were taken away only at the end.
+     - What a person expects if it stops halfway: the edit is either accepted (record changed, no longer
+       pending) or not (record as it was, still pending), and the page says which. Accepting all saves every
+       edit it can; one that fails stays pending and is named on the page.
+     - `accept_changes()` now runs the inherited steps in one transaction with the removal of the pending
+       edit (`YooperGEDView\Database\Transaction`, which joins a transaction already open, so a linked edit
+       accepted with it is part of the same one). The pending edits' store joins it too. The GEDCOM file is
+       written only after the commit, so a failure leaves the file as it was. After a failure the pending
+       edits are read again from the database, so the page and a later save see what is really there.
+     - The review page catches the failure, logs the reason and says "Not accepted, and still waiting: I3.";
+       the other pages that accept an edit at once (a user whose edits need no review) still end in an error
+       when the save fails, as before, but nothing is half saved.
+     - Not done yet (the rest of brief 4): deleting a record with its links, the media upload, the slices of
+       an import.
+
+182. **Deleting a record is all or nothing.** The second part of brief 4. Deleting a person changed each of
+     their families (taking the person out, or deleting a family left with fewer than two people) and then
+     deleted the person, each a save of its own; deleting a source, note or repository did the same with
+     every record that pointed at it. A failure in between left some records changed and the record itself
+     still there: for an editor whose edits are accepted at once, a family without its child and the child
+     still in the tree.
+     - What a person expects if it stops halfway: the record and the lines that point at it are all gone,
+       or all as they were; for an editor whose edits wait, no pending edit is left for only part of it.
+     - `delete_person()`, `delete_family()` and the deletion of a source, note or repository run in one
+       transaction through `save_all_or_nothing()`, which `accept_changes()` uses too (decision 181). A save
+       that throws or returns false is rolled back; the GEDCOM file is written after the commit.
+       `Transaction::runUnlessFalse()` is the new part: the inherited code says "failed" by returning false.
+     - `write_changes()` swallowed a failure to save the pending edits (it printed "ERROR 7" and went on, and
+       `delete_gedrec()` did not look). Inside a larger save it now passes the failure on, so the whole save
+       is undone; on its own it behaves as before.
+     - A deletion that fails still ends in an error page, as before; nothing is half deleted. Merging two
+       records (`edit_merge.php`) and deleting from the media page are not changed yet.
+     - Left in brief 4: the media upload and the slices of an import.
+
+183. **A long file name written over several lines is measured whole.** Decision 178 refuses a picture's file
+     name longer than its column (255) on the form. The forms write a long value over several lines, the rest
+     of it on CONC lines one level below, and only the first line was measured: a name of 259 characters sent
+     with the media form went through, and on MariaDB the save then ended in a PHP error. `RecordLimits` now
+     joins the CONC lines of a FILE before it measures it. Found while writing the check for the media upload
+     (brief 4).
+
+184. **A media upload whose record is not saved does not keep its files.** The third part of brief 4. The media
+     form puts the file (and its thumbnail) in place first and writes the record after; when the record was
+     refused or its save failed, the file stayed, named by no record, and sending the same picture again was
+     refused because the file already existed.
+     - What a person expects if it stops halfway: no picture, no file; or the picture with its file. A file
+       on disk is outside any transaction, so the order stays (file first, record after) and what a failure
+       leaves behind is taken away: `YooperGEDView\Upload\PlacedFiles` remembers each file the upload makes
+       that was not there before, and removes them at the end of the request unless the record was saved.
+       It runs at shutdown, so a save that ends in an error is covered too. A file that existed before is
+       never touched.
+     - The media record and the link from the person to it are one save (`save_all_or_nothing()`), so there
+       is no longer a picture saved without the link that was asked for.
+     - The page says "The uploaded file was not kept." and no longer "Update successful" after a refusal.
+     - Not changed: the upload in the editing window (`edit_interface.php`) and the quick update. Both put a
+       file in place for a record written later in the same request; the same guard fits them, with a check
+       of their own. Left in brief 4: the slices of an import.
+185. **A tree's import keeps each slice and each record whole.** The last part of brief 4. A large tree is
+     imported over several requests, a slice of its file each, and the session says where the next one starts.
+     - A slice is one transaction now, committed when the slice ends, just before the session records where
+       the import has got to. A request that stopped halfway (a browser closed, a time limit of the server)
+       left its records in the database, and the next request imported them again. On InnoDB it is also much
+       faster: one commit for a slice instead of one for every row.
+     - A record is a savepoint inside it (`YooperGEDView\Tree\ImportSlice`). The import writes a record's
+       places, dates and links before its own row; when the database refused the row, the rest stayed behind.
+       Now none of the record's rows is kept, the error and the record are shown as before, and the import
+       goes on with the next record.
+     - The tree's file is written again during the import from what was read, and copied over the old file at
+       the end. A record that failed was left out of it, so the file lost the record for good (the copy in
+       `.bak` aside). It is now written to the file as it was read.
+     - An import that did not finish is plain to see, as the brief asked to check: the list of trees says "This
+       GEDCOM has not yet been imported." and the tree's pages lead there. That was so already; it has a check
+       now.
+     - Not done: the tree's file is still written outside any transaction; after a request that stopped halfway
+       it can hold the records of that slice twice until the import is run again to its end.
+     - Found on the way, on SQLite only: after one statement is refused, the import's later uses of the same
+       prepared statement fail with "bad parameter or other API misuse", so one refused date loses every later
+       record with a date. Sites run MariaDB, which does not do this; left for later.
+186. **The form that gives a person a further name shows no PHP message.** Found by the first checks of brief 5.
+     - "Add new name" opens the name form with no name to start from, and `print_indi_form()` read the missing
+       name as null; PHP 8 printed "Passing null to parameter #2 ($subject) of type string is deprecated" at
+       the top of the form. The name is now read as empty text, as PHP 5 did; the form and what it saves are
+       the same.
+     - The form is in the list of pages the smoke test opens as the administrator, and `tests/edit-form.php`
+       now fails when the form it fills in shows a PHP message: a person would see it even when the save works.
+187. **The editing forms are tested the way a person uses them.** Brief 5, roadmap step 5.
+     - `tests/edit-form.php` fills in any editing form as a browser does: every field the form holds, in its
+       order and as often as it holds it, with the named ones changed; the parallel lists (`tag[]`, `text[]`)
+       stay in step. It sends a list of several choices with nothing chosen as nothing, a file field as
+       multipart with the file or empty, and can move a field before another as dragging an item does on the
+       pages that reorder. It fails when the form shows a PHP message.
+     - The smoke test uses it for every pair of the editing window and for the media form, on both databases:
+       add a child, a spouse, a parent, a child with no other parent; link a spouse and a child already in the
+       tree; add and edit a fact; add and change a name; a new source, shared note and repository; reorder
+       children, families and pictures; delete a fact and each kind of record; add a picture. Each is accepted
+       and read back from the database and from the pages a person looks at. The dates cover every form GEDCOM
+       has; names include letters outside ASCII and an apostrophe; places have four parts.
+     - Found: the add-name form's PHP message (decision 186), and in the helper itself, choices and ticked
+       boxes not sent as a browser sends them.
+     - Left: the reorder pages end in a fatal error when sent no order at all, which no page offers (two or
+       more items are needed for the link to appear). An intermittent failure seen twice with three smoke runs
+       at once on SQLite, in a deletion check and in a name check; both now report what they read.
+188. **A tree can be checked from the command line; the repair waits for the saving service.** Brief 6.
+     - `bin/yooper check-tree [<tree number>]` (`YooperGEDView\Tree\TreeCheck`) reads a tree's tables with plain
+       SQL, without the program in `app/`, and reports: links to or from a record that has no row; a family's
+       husband, wife or child with no row; names, dates, place links and media links whose record is gone; a
+       media link to a media object that is gone; a person, family or source whose text does not start with
+       its own ID; pending edits for a tree that is gone. Exit status 1 when anything is found.
+     - Record IDs and tree numbers only, never names, record text or a tree's name: its output may be pasted
+       into a pull request, and a tree's file is often named after the family.
+     - IDs are compared without regard to case, as MariaDB compares them, so what the site itself resolves is
+       not reported as missing.
+     - `reimport-record` is not built now. It has to run the program's own save, which needs `app/` started;
+       from the command line that takes a browser's variables set by hand. The owner chose to build it on
+       Phase 3, step 4 (saving a record as one service) instead of making that start a supported one first.
+       Until then a missing row is put back as decision 173's was, from a backup.
+     - The smoke test runs it after every editing form (nothing found), takes a person's row away by hand
+       (found where the family still names them, status 1), and puts it back (nothing found).
+189. **A date the program does not read is kept as typed and named on the page after the save.** Brief 7.
+     - `YooperGEDView\Tree\DateText::isRead()` says whether a date text is in a form GEDCOM 5.5.1 has: day
+       month year, month year, year (with `B.C.` or a dual year such as `1731/32`); `ABT`, `CAL`, `EST`, `BEF`,
+       `AFT`, `INT`, `FROM`, `TO`, `BET … AND …` and `FROM … TO …`; the calendar escapes `GedcomDate` knows
+       (Gregorian, Julian, Hebrew, French, Hijri, Roman), with a month of that calendar; text in brackets, alone
+       or after a date. Letters in any case and `.,-:;` as spaces, as `GedcomDate` reads them. A year has at
+       most four digits: `GedcomDate` reads `20250612` as the year 20250612, which is the case this is for.
+     - Every date typed on a form goes through `check_input_date()` (the edit, add and quick-update forms
+       alike); that is where one not read is noted. The page that follows names each and gives two that are
+       read (`12 JUN 2025`, `ABT 1890`). With "close the window after a save" on, the window stays open when
+       there is something to say.
+     - The save is not refused and what was typed is not changed beyond what `check_input_date()` already did
+       (words of the site's language put in GEDCOM's). `valid_date()` in the browser is left as it is.
+     - The smoke test adds a fact dated `20250612` (named, kept as typed) and one dated `12 JUN 2025` (nothing
+       said, kept). Without the change the first check fails.
+190. **The third release, `5.0.0-alpha.3`, closes the steps that made saving safe.** Steps 1 to 7 of the
+     roadmap's "Next" (decisions 174 to 189): the smoke test on MariaDB, InnoDB tables, values that fit their
+     columns, saves that are all or nothing, the editing forms tested, `bin/yooper check-tree`, and dates the
+     program cannot read pointed out. The tag `v5.0.0-alpha.3` goes on the commit that carries this entry.
+     On the first page after the update a site's MyISAM tables are converted to InnoDB (decision 176); no
+     other database or settings change has to be made by hand.
+191. **Phase 3 goes on with its second step, and the step has its brief.** With saving made safe (190), the
+     next piece of work is the checks every page needs, run once in front of every page. `docs/NEXT.md` now
+     holds the brief for it and no other: the eight briefs behind release `5.0.0-alpha.3` are done and taken
+     out, and what they found stays here (174 to 190). The brief was written from a look at the code: 54 of
+     the 83 pages decide for themselves who may ask for them, each in its own way; `session.php` holds four
+     more checks with their lists of pages written into the lines; and the tests have no editor who is not
+     an administrator, so what an editor may reach is tried by no check today. The step moves checks and
+     changes nobody's rights: a page found open to someone it should not be is mended on its own, first.
+     Nothing in the program changes with this entry.
+192. **One table says what every page needs of whoever asks for it.** The first piece of Phase 3, step 2
+     (191). `YooperGEDView\Http\Access` gives, for each of the 83 pages behind the one door, the least it
+     needs: anyone, signed in, editor, may accept, the tree's administrator, the site's administrator
+     (`Need`). It was read from each page's own first check, not guessed from its name.
+     - 61 pages need the same whatever is asked of them: 44 are open to anyone as far as the tree's privacy
+       settings leave them open, 3 need a sign-in, 2 an editor, 2 someone who may accept, 7 a tree's
+       administrator and 3 the site's.
+     - 22 pages look further at what is asked of them (an action, whose record, one of the tree's settings),
+       and are marked so: the table holds the least any use of them needs, and they keep their own checks.
+     - No page asks for itself whether the user may see the tree; the tree's rule that everyone signs in does
+       that in `session.php`. So there are six needs, where the brief expected seven.
+     - A unit test holds the table to the list of pages: a page added without a rule fails it, and asking
+       for the rule of a page that has none is an error, never "open".
+     - Nothing uses the table yet: every page decides as before. The check that holds requests to it is the
+       next piece.
+193. **The check on who may ask for a page runs in front of every page.** The second piece of Phase 3, step 2.
+     At the end of `session.php`, which every page passes before its own first line, `YooperGEDView\Http\Gate`
+     asks the table (192) what the page needs and whether whoever asks has it (`Asker`: signed in, editor,
+     may accept, the tree's administrator, the site's). Someone who has not is sent where the page itself
+     sent them.
+     - It was put at the end of `session.php` and not in `front.php`: who is asking is known only once
+       `session.php` has opened the session and settled the tree, and the pages take that from the scope
+       they run in.
+     - It sends away from thirteen pages today, those whose own check is a plain redirect: the audit log,
+       the site's choices, the change log, the checks, the pending edits, the privacy and tree settings, the
+       list of trees, the tree check, the two uploads, the two-step page and the calendar file. Each goes
+       where it went: most to the sign-in page with the page's name, the change log with `admin.php`'s, the
+       two settings pages to the list of trees, the calendar file back to the very address asked for.
+     - Four pages tell a user in their own words or with a status (`edit_merge.php`, `manageservers.php`,
+       `problem.php`), or send to a sign-in page the site can set elsewhere (`useradmin.php`). They and the
+       22 that look further at what is asked are let through to give their own answer, as before.
+     - Nobody's rights change, and the pages keep their own checks: every request to these thirteen is now
+       checked twice. The pages lose theirs one at a time, each shown to need none.
+     - `ajax_block.php` calls itself `index.php` to the program, so it is checked by that page's rule; both
+       are open to anyone.
+     - Unit tests try every kind of user against every need, and where each page sends. The smoke test asks
+       the thirteen as a member or a visitor and holds the address they are sent to. With the check taken
+       out these still pass, by the pages' own checks; that the new one works alone was tried by taking a
+       page's own check out on a scratch copy, where the visitor was still sent to sign in.
+194. **A tree's own administrator reaches the tree's privacy settings.** Found by asking every page as every
+     kind of user (the third piece of Phase 3, step 2), on the first run. `edit_privacy.php` asked whether
+     the user administers the tree by the tree's name, where the question takes its number; the answer was
+     always no, and only a site administrator got past. A user made administrator of one tree saw the "Edit"
+     link for its privacy settings in the list of trees, and was sent back to the list. PhpGedView 4.3.0 has
+     the same line. The page now asks by the number.
+     - Nobody gains a right they were not meant to have: the page is for the tree's administrators, the list
+       of trees offers it to them, and editors and those who may accept are still sent away.
+     - The test site gets the users it lacked (`tests/access-users.php`): an editor, one who may also accept,
+       and a tree administrator, none of them a site administrator. The smoke test asks for the page as each.
+       Without the change the tree administrator's check fails.
+     - Not changed: `printlog.php` asks the same question the same wrong way for a tree's own log files, so
+       only a site administrator reads those. It errs on the closed side, and the way it finds the tree's
+       name in the file's name wants a look of its own.
+195. **Every page is asked as every kind of user, and held to the table.** The third piece of Phase 3, step 2.
+     `tests/access-sweep.php`, run inside the smoke test on both databases, asks each of the 83 pages once as
+     a visitor, a member, an editor, one who may accept, a tree administrator and a site administrator: 498
+     requests, seven results: one for each kind of user, and one for the pages that fail.
+     - Whoever has what a page needs must not be turned away: not sent to the sign-in page, not sent where
+       that page sends the ones it refuses, no "Access Denied", no 403.
+     - Whoever has not must be turned away. Where the table names an address, to exactly that address;
+       where the page answers for itself, by a redirect, a 403 or 404, or the words "Access Denied".
+     - A page that looks further at what is asked of it may turn away someone who has its least need, since
+       it is asked here with nothing; it must not fail.
+     - `inverselink.php` turns nobody away: to someone who is not an editor it says "nothing to do" on an
+       otherwise empty page. The sweep takes that for its answer; the page gets a proper one when it loses
+       its own check.
+     - What this is for: a page added to the list without a rule fails the unit test (192); one with the
+       wrong rule, or whose own check disagrees with the table, fails here. Tried on a scratch copy with
+       the checks page marked open to anyone: the sweep failed for the visitor and the member.
+     - Its first run found that a tree's administrator was sent away from the tree's privacy settings (194).
+     - It runs on the smoke test's second site, whose log is its own: asked with nothing, three inherited
+       pages end in a PHP error for someone they let in and four more write a warning ("Found on the way").
+       The sweep names the three, fails on any other page that does so, and fails when one of the three no
+       longer does, so the list can only get shorter.
+     - Not asked: pages with what a use of them sends (an action, a record). The sweep holds the door of each
+       page, not what is behind it; the editing tests of decision 186 and the privacy tests do that.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.
@@ -1597,7 +1899,11 @@ why, and what the alternative was.
   message: `edit_interface.php` (an action without its record, a module that is not installed),
   `clippings.php` (a record that is not there), `find.php`, `reportengine.php` (no report named) and
   `changelog.php`. Nothing is changed and nothing private is shown. They get their checks as each page moves
-  behind the front controller's own (Phase 3).
+  behind the front controller's own (Phase 3). Asked with nothing at all, as the sweep of decision 195 asks,
+  three end in a PHP error for someone they let in: `expand_view.php` (anyone; no person named),
+  `ical.php` and `edit_quickupdate.php` (a signed-in user whose account is not tied to a person of the tree).
+  The sweep lists the three and fails on a fourth. `index_edit.php`, `edit_interface.php`,
+  `individual.php` and `family.php` write a warning to the log the same way.
 - The check for break-in attempts still refuses any address that holds `<`, `>`, `"`, `%`, `{`, `}` or `;` once
   decoded, so a search for `50%` or `a;b` gets a 403. It goes when output is escaped by templates (Phase 4).
 - The same check refuses any program that does not call itself a browser or a known search engine (`curl`,
