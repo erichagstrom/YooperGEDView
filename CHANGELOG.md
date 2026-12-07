@@ -5,6 +5,7 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- **"Add new name" no longer shows a PHP message** at the top of the form (decision 186).
 - **Importing a tree keeps each part whole.** A record the database refuses no longer leaves some of its rows
   behind, and no longer disappears from the tree's GEDCOM file; an import that stops halfway no longer imports
   the same records twice when it goes on (decision 185).

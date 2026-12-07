@@ -578,6 +578,8 @@ function print_indi_form($nextaction, $famid, $linenum='', $namerec='', $famtag=
 	}
 
 	// Make sure there are two slashes in the name
+	// YooperGEDView: a person given a further name has none to start from; PHP 8 warns of null (decision 186).
+	$name_fields['NAME']=(string) $name_fields['NAME'];
 	if (!preg_match('/\//', $name_fields['NAME']))
 		$name_fields['NAME'].=' /';
 	if (!preg_match('/\/.*\//', $name_fields['NAME']))
