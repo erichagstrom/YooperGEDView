@@ -27,10 +27,8 @@
 define('PGV_SCRIPT_NAME', 'changelog.php');
 require './config.php';
 
-if (!PGV_USER_GEDCOM_ADMIN) {
-	header('Location: login.php?url=admin.php');
-	exit;
-}
+// YooperGEDView: who may ask for this page is decided before it runs, from the table of what each page needs
+// (YooperGEDView\Http\Access, called at the end of session.php).  The page had a check of its own here.
 
 $search = @sent_GET('search');
 echo '<title>PhpGedView : changelog (', htmlentities($search, ENT_COMPAT, 'UTF-8'), ')</title>';

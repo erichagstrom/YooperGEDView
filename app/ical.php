@@ -35,12 +35,10 @@ require_once PGV_ROOT.'includes/classes/class_person.php';
 require_once PGV_ROOT.'includes/classes/class_family.php';
 require_once PGV_ROOT.'includes/functions/functions_ical.php';
 
-// YooperGEDView: this page is for signed-in users, as it was. PhpGedView asked anyone else for a user name and
-// password by Basic HTTP authentication; they are sent to the sign-in page instead.
-if (!PGV_USER_ID) {
-	header('Location: login.php?url='.urlencode('ical.php'.($QUERY_STRING=='' ? '' : '?'.$QUERY_STRING)));
-	exit;
-}
+// YooperGEDView: who may ask for this page is decided before it runs, from the table of what each page needs
+// (YooperGEDView\Http\Access, called at the end of session.php).  The page had a check of its own here.
+// This page is for signed-in users, as it was. PhpGedView asked anyone else for a user name and password by
+// Basic HTTP authentication; they are sent to the sign-in page instead.
 
 global $icalEvents, $icalType;
 $icalEvents = array(); //array of all ical events

@@ -46,10 +46,8 @@ if (!isset($_SERVER['REQUEST_METHOD']) || $_SERVER['REQUEST_METHOD']!=='POST') {
 	if ($action=="update") $action = "";
 	unset($GEDCOMPATH);
 }
-if (!PGV_USER_GEDCOM_ADMIN) {
-	header("Location: editgedcoms.php");
-	exit;
-}
+// YooperGEDView: who may ask for this page is decided before it runs, from the table of what each page needs
+// (YooperGEDView\Http\Access, called at the end of session.php).  The page had a check of its own here.
 // YooperGEDView: the page tidies some of what the form sent before saving it. It does that in its own copy:
 // what was sent is not changed.
 $sent_form = all_sent_POST();
