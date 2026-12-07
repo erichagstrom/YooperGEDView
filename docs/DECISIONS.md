@@ -2182,6 +2182,20 @@ why, and what the alternative was.
      - What nobody is shown has not changed: `tests/fixtures/privacy.txt` and the sweep pass as they
        were.
 
+212. **The record as a viewer is given it is made by a class with unit tests.** The sixth piece of
+     Phase 3, step 3. `privatize_gedcom()` is now the call; the rules are
+     `YooperGEDView\Privacy\RecordAsShown`: GEDCOM in, and out comes a `ShownRecord` with the text, the
+     ID and what was held back. It is handed the settings, the rules for records (209) and facts (211),
+     a way to ask whether a word is a kind of fact, and the four phrases that stand in for what is
+     private.
+     - The rules are 4.3.0's, line for line. 15 unit tests.
+     - `privatize_gedcom()` keeps what was held back in `$pgv_private_records`, as before, for
+       `get_last_private_data()` and the edit that puts it back.
+     - Kept because 4.3.0 does it: a fact or event is taken for the kind its `TYPE` line names by its
+       first word alone; what was held back is not cleared when the same record is next handed on
+       untouched.
+     - Nothing differs. `tests/fixtures/privacy.txt` and the sweep pass as they were.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.

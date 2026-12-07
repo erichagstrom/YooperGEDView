@@ -148,7 +148,8 @@ this step: "Unit tests for the privacy rules, when they become a service of thei
 5. **Facts.** Done (decision 211): `YooperGEDView\Privacy\FactPrivacy`; `showFact()`, `showFactDetails()`,
    `FactViewRestricted()` and `FactEditRestricted()` in `app/` are the call. `privacy_rules()` keeps the
    rules for records and for facts together, one set for each viewer and tree.
-6. **The record as the viewer is given it.** `privatize_gedcom()`: text in, text out.
+6. **The record as the viewer is given it.** Done (decision 212): `YooperGEDView\Privacy\RecordAsShown`;
+   `privatize_gedcom()` in `app/` is the call and keeps what was held back for an edit.
 7. **Every read goes through.** The raw reads that show text (from 2) ask the service; the ones that only
    look something up are left, and say so in a comment. The `function_exists` wrappers, `PGV_DEBUG_PRIV`
    and the privacy globals nobody reads any more go.

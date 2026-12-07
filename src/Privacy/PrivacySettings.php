@@ -242,6 +242,22 @@ final readonly class PrivacySettings
         return $this->factRules[$fact][$part] ?? null;
     }
 
+    /**
+     * The kinds of fact the tree has a rule for in every record.
+     *
+     * @return list<string>
+     */
+    public function factsWithRules(): array
+    {
+        return array_map(strval(...), array_keys($this->factRules));
+    }
+
+    /** Whether the tree has a rule for any kind of fact in one record. */
+    public function hasFactRulesFor(string $id): bool
+    {
+        return isset($this->recordFactRules[$id]);
+    }
+
     /** The same for a kind of fact in one record. */
     public function ruleForFactOf(string $id, string $fact, string $part): ?int
     {

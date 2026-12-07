@@ -5,6 +5,8 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- What is left of a record for somebody who may not see all of it is worked out by a class of its own with
+  unit tests; it is the same as before (decision 212).
 - The rules for whether a fact is shown, and whether it may be changed, are a class of their own with unit
   tests; they decide as before (decision 211).
 - **A fact of a family that is marked private (`RESN privacy`) is no longer shown to visitors where one
