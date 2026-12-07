@@ -91,8 +91,17 @@ final class AccessTest extends TestCase
         foreach (['editgedcoms.php', 'uploadgedcom.php', 'editconfig_gedcom.php', 'login.php', 'login_register.php', 'admin.php', 'useradmin.php', 'help_text.php'] as $page) {
             self::assertTrue($access->opensWithoutATree($page), $page);
         }
-        foreach (['index.php', 'individual.php', 'indilist.php', 'siteconfig.php', 'twofactor.php', 'functions.php'] as $page) {
+        foreach (['index.php', 'individual.php', 'indilist.php', 'siteconfig.php', 'functions.php'] as $page) {
             self::assertFalse($access->opensWithoutATree($page), $page);
+        }
+    }
+
+    public function testThePageAnAdministratorIsSentToForTwoStepSignInIsServedOnASiteWithNoTree(): void
+    {
+        $access = new Access();
+
+        foreach (array_filter(Routes::PAGES, $access->opensBeforeTwoStep(...)) as $page) {
+            self::assertTrue($access->opensWithoutATree($page), $page);
         }
     }
 
