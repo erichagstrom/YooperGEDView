@@ -1793,6 +1793,12 @@ why, and what the alternative was.
        (words of the site's language put in GEDCOM's). `valid_date()` in the browser is left as it is.
      - The smoke test adds a fact dated `20250612` (named, kept as typed) and one dated `12 JUN 2025` (nothing
        said, kept). Without the change the first check fails.
+190. **The third release, `5.0.0-alpha.3`, closes the steps that made saving safe.** Steps 1 to 7 of the
+     roadmap's "Next" (decisions 174 to 189): the smoke test on MariaDB, InnoDB tables, values that fit their
+     columns, saves that are all or nothing, the editing forms tested, `bin/yooper check-tree`, and dates the
+     program cannot read pointed out. The tag `v5.0.0-alpha.3` goes on the commit that carries this entry.
+     On the first page after the update a site's MyISAM tables are converted to InnoDB (decision 176); no
+     other database or settings change has to be made by hand.
 
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
