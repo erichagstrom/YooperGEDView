@@ -14,6 +14,8 @@ use YooperGEDView\Security\PasswordHasher;
 use YooperGEDView\Security\PasswordPolicy;
 use YooperGEDView\Security\PasswordReset;
 use YooperGEDView\Security\PasswordResetRepository;
+use YooperGEDView\Tree\TreeCheck;
+use YooperGEDView\Tree\TreeProblem;
 use YooperGEDView\Upgrade\CharacterSetConverter;
 use YooperGEDView\Upgrade\LegacySiteRepository;
 use YooperGEDView\Upgrade\UpgradeFromPgv;
@@ -27,13 +29,16 @@ use YooperGEDView\User\UserRepository;
  * when the link by mail cannot be used: no mail set up, or an account carried over without a usable password.
  * "password-link" prints the same kind of link the site would mail, for the administrator to pass on.
  * "upgrade-from-pgv" prepares a copy of a PhpGedView site for this program. "reports" and "report-done" read
- * and tick off the problems users have reported.
+ * and tick off the problems users have reported. "check-tree" looks for rows of a tree that do not fit together.
  */
 final readonly class Yooper
 {
     public const int OK = 0;
     public const int FAILED = 1;
     public const int WRONG_USE = 2;
+
+    /** How many problems of one kind check-tree lists before it only counts them. */
+    private const int LISTED = 20;
 
     private const string USAGE = <<<'TEXT'
         Usage: bin/yooper install <user-name> --email=<address> [--first-name=<name>] [--last-name=<name>]
@@ -43,6 +48,7 @@ final readonly class Yooper
                bin/yooper upgrade-from-pgv --index=<folder> [--apply]
                bin/yooper reports [--all] [--technical] [--json]
                bin/yooper report-done <number> [<note>]
+               bin/yooper check-tree [<tree number>]
 
         install            Creates the site's first administrator.
         set-password       Gives an existing user a new password and signs them out everywhere.
@@ -66,6 +72,12 @@ final readonly class Yooper
                            the program. --json prints one JSON object a line.
         report-done        Marks a report as dealt with, with a note on how (a version, a commit, "not a
                            fault"), and notes that in the site's log.
+
+        check-tree         Looks through a tree's tables, or every tree's, for rows that do not fit together:
+                           a link to a record that has no row, a name, date, place or media link whose record
+                           is gone, a record whose text is not its own, pending edits for a tree that is gone.
+                           Changes nothing. Says what it found with record IDs and tree numbers only, never
+                           names, so that it may be passed on. Ends with status 1 when it found anything.
 
         The password is read from standard input, one line, so that it does not show up in the list of
         running programs or in the shell's history:
@@ -131,12 +143,17 @@ final readonly class Yooper
                 'upgrade-from-pgv' => $this->upgradeFromPgv(array_slice($arguments, 1), $environment),
                 'reports' => $this->reports(array_slice($arguments, 1)),
                 'report-done' => $this->reportDone(array_slice($arguments, 1)),
+                'check-tree' => $this->checkTree(array_slice($arguments, 1), $environment),
                 default => throw new InvalidArgumentException('Unknown command "' . $arguments[0] . '".'),
             };
         } catch (InvalidArgumentException $exception) {
             fwrite($errors, $exception->getMessage() . "\n\n" . self::USAGE);
 
             return self::WRONG_USE;
+        } catch (ProblemsFound $exception) {
+            fwrite($output, $exception->getMessage() . "\n");
+
+            return self::FAILED;
         } catch (CommandFailed $exception) {
             fwrite($errors, $exception->getMessage() . "\n");
 
@@ -384,6 +401,50 @@ final readonly class Yooper
         }
 
         return implode("\n", (new UpgradeFromPgv(new LegacySiteRepository($database, $prefix), $index, characterSets: new CharacterSetConverter($database, $prefix)))->run($apply));
+    }
+
+    /**
+     * @param list<string> $arguments
+     * @param array<string, string> $environment
+     */
+    private function checkTree(array $arguments, array $environment): string
+    {
+        if (count($arguments) > 1 || ($arguments !== [] && preg_match('/^[1-9][0-9]*$/', $arguments[0]) !== 1)) {
+            throw new InvalidArgumentException('check-tree takes the number of one tree, or nothing for every tree.');
+        }
+        $check = new TreeCheck($this->database($environment), $this->tablePrefix($environment));
+        $trees = array_keys($check->trees());
+        if ($trees === []) {
+            throw new CommandFailed('The site has no trees.');
+        }
+        if ($arguments !== []) {
+            if (!in_array((int) $arguments[0], $trees, true)) {
+                throw new CommandFailed('There is no tree ' . $arguments[0] . '. The trees are ' . implode(', ', $trees) . '.');
+            }
+            $trees = [(int) $arguments[0]];
+        }
+        $problems = $check->find($trees);
+        $looked = (count($trees) === 1 ? 'Tree ' : 'Trees ') . implode(', ', $trees);
+        if ($problems === []) {
+            return $looked . ': nothing found.';
+        }
+        $lines = [$looked . ': ' . count($problems) . (count($problems) === 1 ? ' problem.' : ' problems.')];
+        foreach (TreeCheck::KINDS as $kind => $meaning) {
+            $ofKind = array_values(array_filter($problems, static fn(TreeProblem $problem): bool => $problem->kind === $kind));
+            if ($ofKind === []) {
+                continue;
+            }
+            $lines[] = '';
+            $lines[] = ucfirst($meaning) . ': ' . count($ofKind);
+            foreach (array_slice($ofKind, 0, self::LISTED) as $problem) {
+                $lines[] = '  ' . ($problem->tree === 0 ? '' : 'tree ' . $problem->tree . ' ') . $problem->record . ($problem->other === '' ? '' : ' -> ' . $problem->other);
+            }
+            if (count($ofKind) > self::LISTED) {
+                $lines[] = '  and ' . (count($ofKind) - self::LISTED) . ' more';
+            }
+        }
+
+        throw new ProblemsFound(implode("\n", $lines));
     }
 
     /**

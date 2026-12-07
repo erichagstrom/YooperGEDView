@@ -245,6 +245,10 @@ with its check, not a silent fix inside this one.
 
 ## 6. A tree can be checked and repaired from the command line
 
+> **Split (decision 188).** Item 1 (`check-tree`) is done. Items 2 and 3's repair half (`reimport-record`) are
+> built on Phase 3, step 4 (saving a record as one service), not on a start of `app/` made for the command
+> line. The smoke check of item 3 does the rest: a row taken away by hand is reported, and put back by hand.
+
 **Why.** After decision 173 a person had no row while three families still named them. Nothing reported it, and
 the repair was done by hand with a script written on the spot.
 

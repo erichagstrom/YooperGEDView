@@ -17,6 +17,8 @@ use YooperGEDView\Security\PasswordHasher;
 use YooperGEDView\Security\PasswordPolicy;
 use YooperGEDView\Security\PasswordReset;
 use YooperGEDView\Security\PasswordResetRepository;
+use YooperGEDView\Tree\TreeCheck;
+use YooperGEDView\Tree\TreeProblem;
 use YooperGEDView\User\Administrator;
 use YooperGEDView\User\AdministratorRepository;
 use YooperGEDView\User\UserRepository;
@@ -30,6 +32,9 @@ use YooperGEDView\User\UserRepository;
 #[CoversClass(CommandFailed::class)]
 #[CoversClass(SiteLog::class)]
 #[CoversClass(AuditLogRepository::class)]
+#[CoversClass(TreeCheck::class)]
+#[CoversClass(TreeProblem::class)]
+#[CoversClass(\YooperGEDView\Console\ProblemsFound::class)]
 final class YooperTest extends TestCase
 {
     private const string PASSWORD = 'a long enough password';
@@ -623,5 +628,97 @@ final class YooperTest extends TestCase
         self::assertNotNull($policy->refusal('ääääääääööö'));
         self::assertNull($policy->refusal('ääääääääöööö'));
         self::assertNull($policy->refusal(str_repeat('a', 1000)));
+    }
+    /**
+     * One tree called after a family, as a tree's file may be, with a family of three, linked both ways.
+     */
+    private function tree(): PDO
+    {
+        $database = $this->database();
+        foreach ([
+            'CREATE TABLE pgv_gedcom (gedcom_id INTEGER NOT NULL, gedcom_name TEXT NOT NULL)',
+            'CREATE TABLE pgv_individuals (i_id TEXT NOT NULL, i_file INTEGER NOT NULL, i_gedcom TEXT NOT NULL)',
+            'CREATE TABLE pgv_families (f_id TEXT NOT NULL, f_file INTEGER NOT NULL, f_husb TEXT NULL, f_wife TEXT NULL, f_chil TEXT NULL, f_gedcom TEXT NOT NULL)',
+            'CREATE TABLE pgv_sources (s_id TEXT NOT NULL, s_file INTEGER NOT NULL, s_gedcom TEXT NOT NULL)',
+            'CREATE TABLE pgv_other (o_id TEXT NOT NULL, o_file INTEGER NOT NULL, o_type TEXT NOT NULL, o_gedcom TEXT NOT NULL)',
+            'CREATE TABLE pgv_media (m_media TEXT NOT NULL, m_gedfile INTEGER NOT NULL)',
+            'CREATE TABLE pgv_media_mapping (mm_media TEXT NOT NULL, mm_gid TEXT NOT NULL, mm_gedfile INTEGER NOT NULL)',
+            'CREATE TABLE pgv_link (l_file INTEGER NOT NULL, l_from TEXT NOT NULL, l_type TEXT NOT NULL, l_to TEXT NOT NULL)',
+            'CREATE TABLE pgv_name (n_file INTEGER NOT NULL, n_id TEXT NOT NULL)',
+            'CREATE TABLE pgv_dates (d_file INTEGER NOT NULL, d_gid TEXT NOT NULL)',
+            'CREATE TABLE pgv_placelinks (pl_p_id INTEGER NOT NULL, pl_gid TEXT NOT NULL, pl_file INTEGER NOT NULL)',
+            'CREATE TABLE pgv_pending_change (change_id INTEGER NOT NULL, record_key TEXT NOT NULL, change_data TEXT NOT NULL)',
+            "INSERT INTO pgv_gedcom VALUES (1, 'kivela-family.ged')",
+            "INSERT INTO pgv_individuals VALUES ('I1', 1, '0 @I1@ INDI\n1 NAME Aino /Kivela/\n1 FAMS @F1@'), ('I2', 1, '0 @I2@ INDI\n1 FAMS @F1@'), ('I3', 1, '0 @I3@ INDI\n1 FAMC @F1@')",
+            "INSERT INTO pgv_families VALUES ('F1', 1, 'I1', 'I2', 'I3;', '0 @F1@ FAM')",
+            "INSERT INTO pgv_link VALUES (1, 'I1', 'FAMS', 'F1'), (1, 'I2', 'FAMS', 'F1'), (1, 'I3', 'FAMC', 'F1'), (1, 'F1', 'HUSB', 'I1'), (1, 'F1', 'WIFE', 'I2'), (1, 'F1', 'CHIL', 'I3')",
+            "INSERT INTO pgv_name VALUES (1, 'I1'), (1, 'I2'), (1, 'I3')",
+        ] as $statement) {
+            $database->exec($statement);
+        }
+
+        return $database;
+    }
+
+    public function testCheckTreeSaysWhenNothingIsFound(): void
+    {
+        $this->tree();
+
+        self::assertSame(Yooper::OK, $this->yooper(['check-tree']));
+        self::assertSame("Tree 1: nothing found.\n", $this->output);
+    }
+
+    public function testCheckTreeListsWhatItFindsWithIdsOnlyAndEndsWithStatusOne(): void
+    {
+        // As after decision 173: a person's row is gone, the families still name them.
+        $this->tree()->exec("DELETE FROM pgv_individuals WHERE i_id = 'I1'");
+
+        self::assertSame(Yooper::FAILED, $this->yooper(['check-tree', '1']));
+        self::assertSame(
+            "Tree 1: 4 problems.\n\nA link to a record that has no row: 1\n  tree 1 F1 -> I1\n\nA family whose husband has no row: 1\n"
+            . "  tree 1 F1 -> I1\n\nA link from a record that has no row: 1\n  tree 1 I1 -> F1\n\nA name whose record has no row: 1\n  tree 1 I1\n",
+            $this->output,
+        );
+        // Neither the tree's name nor any name from the records: the output may be passed on.
+        self::assertStringNotContainsStringIgnoringCase('kivela', $this->output);
+        self::assertSame('', $this->errors);
+    }
+
+    public function testCheckTreeCountsWhatIsTooMuchToList(): void
+    {
+        $database = $this->tree();
+        for ($n = 1; $n <= 25; ++$n) {
+            $database->exec("INSERT INTO pgv_dates VALUES (1, 'X{$n}')");
+        }
+
+        self::assertSame(Yooper::FAILED, $this->yooper(['check-tree']));
+        self::assertStringContainsString("A date whose record has no row: 25\n", $this->output);
+        self::assertStringContainsString("  and 5 more\n", $this->output);
+        self::assertSame(20, substr_count($this->output, '  tree 1 X'));
+    }
+
+    public function testCheckTreeForATreeThatIsNotThere(): void
+    {
+        $this->tree();
+
+        self::assertSame(Yooper::FAILED, $this->yooper(['check-tree', '5']));
+        self::assertSame("There is no tree 5. The trees are 1.\n", $this->errors);
+    }
+
+    public function testCheckTreeTakesATreesNumberOnly(): void
+    {
+        $this->tree();
+
+        self::assertSame(Yooper::WRONG_USE, $this->yooper(['check-tree', 'kivela-family.ged']));
+        self::assertSame(Yooper::WRONG_USE, $this->yooper(['check-tree', '1', '2']));
+        self::assertStringContainsString('check-tree takes the number of one tree', $this->errors);
+    }
+
+    public function testCheckTreeOnASiteWithNoTrees(): void
+    {
+        $this->tree()->exec('DELETE FROM pgv_gedcom');
+
+        self::assertSame(Yooper::FAILED, $this->yooper(['check-tree']));
+        self::assertSame("The site has no trees.\n", $this->errors);
     }
 }

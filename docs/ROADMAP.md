@@ -35,8 +35,8 @@ what is there already, what to do, when it is done, and the traps. Do them in or
 5. [x] **The editing forms are tested the way a person uses them**: adding a person, a spouse, a child and
    parents; a fact with a date and a place; linking a family; the media form. On both databases.
    Done: decisions 186 and 187.
-6. [ ] **A tree can be checked and repaired from the command line**: `bin/yooper check-tree` and
-   `bin/yooper reimport-record`.
+6. [x] **A tree can be checked from the command line**: `bin/yooper check-tree`. Done: decision 188. The
+   repair, `bin/yooper reimport-record`, is built on the saving service of Phase 3, step 4.
 7. [ ] **A date the program cannot read is pointed out** after it is saved, with examples of forms it reads.
 8. [ ] **Release `5.0.0-alpha.3`.**
 
@@ -85,6 +85,9 @@ The largest piece of work. Cut into steps that each leave a working site, each w
    from outside stay as they are and must pass unchanged.
 4. [ ] **Saving a record as one service**: delete and write a record's rows, in a transaction, with the
    checks of item 3 in "Next". The forms and `bin/yooper reimport-record` call it.
+   `bin/yooper reimport-record <tree> <record ID> [--from=<file>] [--apply]` comes with it: rebuilds one
+   record's rows from its text, or from a file when the row is gone; the second half of brief 6 in
+   `NEXT.md` (decision 188).
 5. [ ] **Domain classes** (`Person`, `Family`, `Source`, `Media`) with no database or HTML inside, and
    repositories that own the SQL, one record type at a time, starting with the person.
 6. [ ] **A small service container** in place of `global`, file by file as each is touched; the PHPStan level
@@ -155,7 +158,8 @@ Goal: anyone with a PhpGedView 4.3.0 site gets to YooperGEDView with one command
 
 - One command-line tool, `bin/yooper`: `install` (new site), `upgrade-from-pgv` (existing site),
   `set-password` and `password-link` (an account whose password cannot be reset by mail), `two-factor-off`
-  (a lost phone), `reports` and `report-done` (the problem reports). No web installer.
+  (a lost phone), `reports` and `report-done` (the problem reports), `check-tree` (rows of a tree that do
+  not fit together, after a restore or an import). No web installer.
 - `upgrade-from-pgv` takes a copy of the old database and `index/` folder. It looks first and changes nothing
   without `--apply`; runs no file of the old site; removes the old password hashes; carries each tree's
   settings, privacy settings and pending edits over as data, and refuses a file that holds anything else;
