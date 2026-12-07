@@ -68,8 +68,6 @@ function privacy_viewer($signed_in_user=false) {
 	return new \YooperGEDView\Privacy\Viewer((int)$_SESSION["pgv_GED_ID"], (string)$_SESSION["pgv_USER_NAME"], (int)$_SESSION["pgv_USER_ACCESS_LEVEL"], (bool)$_SESSION["pgv_USER_GEDCOM_ADMIN"], (bool)$_SESSION["pgv_USER_CAN_ACCESS"], (string)$_SESSION["pgv_USER_GEDCOM_ID"]);
 }
 
-//-- allow users to overide functions in privacy file
-if (!function_exists("is_dead")) {
 /**
 * check if a person is dead
 *
@@ -123,10 +121,7 @@ function is_dead($indirec, $current_year='', $import=false, $sitemap=false) {
 		return $dead;
 	}
 }
-}
 
-//-- allow users to overide functions in privacy file
-if (!function_exists("displayDetailsById")) {
 
 /**
  * The privacy rules, for who is asking now and the tree that is asked about.
@@ -203,10 +198,7 @@ function displayDetailsById($pid, $type = "INDI", $sitemap = false) {
 	$PRIVACY_CHECKS=(isset($PRIVACY_CHECKS) ? $PRIVACY_CHECKS : 0)+$rules->decided()-$decided;
 	return $shown;
 }
-}
 
-//-- allow users to overide functions in privacy file
-if (!function_exists("showLivingNameById")) {
 /**
 * check if the name for a GEDCOM XRef ID should be shown
 *
@@ -224,10 +216,7 @@ if (!function_exists("showLivingNameById")) {
 function showLivingNameById($pid) {
 	return privacy_rules()->records->showsName((string)$pid);
 }
-}
 
-//-- allow users to overide functions in privacy file
-if (!function_exists("showFact")) {
 /**
 * check if the given GEDCOM fact for the given individual, family, or source XRef ID should be shown
 *
@@ -243,10 +232,7 @@ if (!function_exists("showFact")) {
 function showFact($fact, $pid, $type='INDI') {
 	return privacy_rules()->facts->showsFact((string)$fact, (string)$pid, (string)$type);
 }
-}
 
-//-- allow users to overide functions in privacy file
-if (!function_exists("showFactDetails")) {
 /**
 * check if the details of given GEDCOM fact for the given individual, family, or source XRef ID should be shown
 *
@@ -261,7 +247,6 @@ if (!function_exists("showFactDetails")) {
 */
 function showFactDetails($fact, $pid) {
 	return privacy_rules()->facts->showsFactDetails((string)$fact, (string)$pid);
-}
 }
 
 /**
