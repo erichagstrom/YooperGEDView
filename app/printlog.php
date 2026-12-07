@@ -45,6 +45,12 @@ if (!isset($logfile)) {
 if (substr($logfile, -4) != ".log") {
 	exit;
 }
+// YooperGEDView: a file of the index folder, by its name alone.  A name with a folder in it was taken, so
+// "ged-<tree>/../<any other>.log" passed for that tree's log; it mattered little while the check below let
+// nobody but the site's administrators through.
+if (basename($logfile) !== $logfile) {
+	exit;
+}
 if (substr($logfile, 0, 4) == "pgv-") {
 	$logtype = "syslog";
 } elseif (substr($logfile, 0, 4) == "srch") {
@@ -71,7 +77,9 @@ $auth = false;
 if (($logtype == "syslog") && PGV_USER_IS_ADMIN) {
 	$auth = true;
 }
-if ((($logtype == "gedlog") || ($logtype == "searchlog")) && (userGedcomAdmin(PGV_USER_ID, get_gedcom_from_id($gedname)))) {
+// YooperGEDView: asked by the tree's ID, found from the name in the file's name.  The name was looked up as if
+// it were an ID, which found nothing: a tree's own administrator could not read the tree's logs.
+if ((($logtype == "gedlog") || ($logtype == "searchlog")) && (userGedcomAdmin(PGV_USER_ID, get_id_from_gedcom($gedname)))) {
 	$auth = true;
 }
 

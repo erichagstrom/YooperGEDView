@@ -1858,9 +1858,7 @@ why, and what the alternative was.
      - The test site gets the users it lacked (`tests/access-users.php`): an editor, one who may also accept,
        and a tree administrator, none of them a site administrator. The smoke test asks for the page as each.
        Without the change the tree administrator's check fails.
-     - Not changed: `printlog.php` asks the same question the same wrong way for a tree's own log files, so
-       only a site administrator reads those. It errs on the closed side, and the way it finds the tree's
-       name in the file's name wants a look of its own.
+     - `printlog.php` asked the same question the same wrong way for a tree's own log files; mended in 199.
 195. **Every page is asked as every kind of user, and held to the table.** The third piece of Phase 3, step 2.
      `tests/access-sweep.php`, run inside the smoke test on both databases, asks each of the 83 pages once as
      a visitor, a member, an editor, one who may accept, a tree administrator and a site administrator: 498
@@ -1929,6 +1927,21 @@ why, and what the alternative was.
        failed for each of them.
      - Still with a check of their own: the four pages that answer in their own words, and the 22 that
        look further at what is asked of them.
+199. **A tree's own administrator reads the tree's log files.** Left open in 194, mended on the owner's word.
+     `printlog.php` shows a log file of the index folder: the site's log to the site's administrators, a
+     tree's log and its search log to that tree's. For the tree it took the tree's name out of the file's
+     name and then looked it up as if it were a number, which found nothing, so only the site's
+     administrators read any log. PhpGedView 4.3.0 has the same line. It now looks the name up as a name.
+     - Mended with it, because the first change would have opened it: the file's name was taken with a
+       folder in it, so `ged-<tree>/../<another>.log` passed for that tree's log and showed another file.
+       While only the site's administrators got through that mattered little; with a tree's administrators
+       let in it would have shown them the site's log. A log is now named by its file alone.
+     - The smoke test writes four made-up logs and asks as a tree's administrator, as one who may accept and
+       as the site's administrator: the tree's own two are shown to its administrator; the site's log, the
+       log of another tree and a name with a folder in it are not. Without the change the first check fails.
+     - Not changed: the tree's name is found in the file's name by its first ".ged", so the administrator
+       of a tree `a.ged` would be shown the log of a tree named `a.gedcom` on the same site. Tree names that
+       begin alike in that way are unlikely, and the logs go when the audit log takes their place.
 
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,

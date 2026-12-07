@@ -5,6 +5,8 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- **A tree's own administrator can read the tree's log files.** Only site administrators could; and a log is
+  now named by its file alone, never with a folder (decision 199).
 - **A tree's own administrator can open the tree's privacy settings.** A user who administers one tree and
   not the site was sent back to the list of trees; only site administrators got in (decision 194).
 - **Who may ask for a page is now checked once, in front of every page**, from one table of what each page
