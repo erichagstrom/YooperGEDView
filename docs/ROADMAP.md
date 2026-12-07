@@ -31,8 +31,12 @@ line**: why, what is there already, what to do, when it is done, and the traps.
   needs at the least, one check holds every request to it, and the smoke test asks every page as every kind
   of user. Decisions 192 to 201.
 
-Then the further steps of Phase 3, in the order given below, starting with step 3 (privacy as one service).
-Each gets a brief in `docs/NEXT.md` before it is started; none is written yet.
+1. [ ] **Phase 3, step 3: privacy as one service that every read goes through.** The rules for who is
+   shown what move out of the inherited functions into `src/Privacy/`, with unit tests; what anybody is
+   shown does not change. The brief is in `docs/NEXT.md`.
+
+Then the further steps of Phase 3, in the order given below. Each gets a brief in `docs/NEXT.md` before it
+is started.
 
 ## Phases
 

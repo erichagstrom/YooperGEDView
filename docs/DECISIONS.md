@@ -1986,6 +1986,18 @@ why, and what the alternative was.
        error when asked with nothing after their name (195). No link of the program asks them that way.
      - Not released: the family site stays on `5.0.0-alpha.3` until the owner asks for a release.
 
+202. **Phase 3 goes on with its third step, and the step has its brief.** On the owner's word. The rules
+     for who is shown what of a person are about 1,000 inherited lines that read some forty globals and
+     ask the database as they go, tested only from outside. `docs/NEXT.md` holds the brief for moving them
+     into `src/Privacy/` with unit tests, in seven pull requests: the privacy sweep widened first, then who
+     is asking as a value, alive or dead, the record and the name, facts, the record as it is handed out,
+     and last the reads that go round the rules. The step moves rules and changes what nobody is shown:
+     `tests/fixtures/privacy.txt`, which is what PhpGedView 4.3.0 decides, stays as it is.
+     - Seen while reading, not tried: the answers are remembered by record and not by who asks, and a
+       download "as a visitor" asks as a made-up user within the administrator's request. Whether that
+       hands out more than a visitor is shown is the first thing the brief has looked at.
+     Nothing in the program changes with this entry.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.
