@@ -29,11 +29,8 @@
 define('PGV_SCRIPT_NAME', 'gedcheck.php');
 require './config.php';
 
-// Must be an admin user to use this module
-if (!PGV_USER_GEDCOM_ADMIN) {
-	header('Location: login.php?url=gedcheck.php');
-	exit;
-}
+// YooperGEDView: who may ask for this page is decided before it runs, from the table of what each page needs
+// (YooperGEDView\Http\Access, called at the end of session.php).  The page had a check of its own here.
 print_header($pgv_lang['gedcheck'].' - '.$GEDCOM);
 
 ////////////////////////////////////////////////////////////////////////////////

@@ -28,10 +28,8 @@ define('PGV_SCRIPT_NAME', 'edit_changes.php');
 require './config.php';
 require PGV_ROOT.'includes/functions/functions_edit.php';
 
-if (!PGV_USER_CAN_ACCEPT) {
-	header('Location: login.php?url=edit_changes.php');
-	exit;
-}
+// YooperGEDView: who may ask for this page is decided before it runs, from the table of what each page needs
+// (YooperGEDView\Http\Access, called at the end of session.php).  The page had a check of its own here.
 
 $pgv_changes = read_changes();
 

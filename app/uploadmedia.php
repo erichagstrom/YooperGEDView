@@ -44,10 +44,8 @@ function dir_is_writable($dir) {
 	return($err_write);
 }
 
-if (!PGV_USER_CAN_EDIT) {
-	header("Location: login.php?url=uploadmedia.php");
-	exit;
-}
+// YooperGEDView: who may ask for this page is decided before it runs, from the table of what each page needs
+// (YooperGEDView\Http\Access, called at the end of session.php).  The page had a check of its own here.
 
 print_header($pgv_lang["upload_media"]);
 ?>

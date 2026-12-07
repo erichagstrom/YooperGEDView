@@ -1900,6 +1900,21 @@ why, and what the alternative was.
        back, without end. The setting can only be turned on from a site that has a tree, so it takes a tree
        deleted afterwards. `twofactor.php` would have to be served without a tree; that changes who is
        served what, so it is left for the owner to say.
+197. **Seven pages no longer check for themselves who may ask for them.** The fifth piece of Phase 3, step 2,
+     its first part. `auditlog.php`, `siteconfig.php`, `checks.php`, `edit_changes.php`, `gedcheck.php`,
+     `uploadgedcom.php` and `uploadmedia.php` each began with one line that sent away whoever had not what
+     the page needs. The check in front of every page (193) does that from the table (192), to the same
+     address, so the line in the page is gone and a comment says where the check is.
+     - Nothing a user sees changes: whoever was sent to the sign-in page still is, with the same address to
+       come back to.
+     - From here on the table is the only thing between these seven pages and someone who may not have
+       them. What holds it: the smoke test asks for each as a member and for some as a visitor and wants
+       the sign-in page (193), and the sweep asks all 83 pages as six kinds of user (195).
+     - Shown to matter: on a scratch copy with the audit page marked open to anyone in the table, the smoke
+       test failed where a member and a visitor ask for that page.
+     - None of the seven is included by another page, so none is reached under another page's rule.
+     - Still with a check of their own: the other six pages the check in front sends away from, the four
+       that answer in their own words, and the 22 that look further at what is asked of them.
 
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,

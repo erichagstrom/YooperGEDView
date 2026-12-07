@@ -23,11 +23,8 @@
 define('PGV_SCRIPT_NAME', 'auditlog.php');
 require './config.php';
 
-// Only site administrators: the page names every account and the addresses they came from.
-if (!PGV_USER_IS_ADMIN) {
-	header("Location: login.php?url=auditlog.php");
-	exit;
-}
+// YooperGEDView: who may ask for this page is decided before it runs, from the table of what each page needs
+// (YooperGEDView\Http\Access, called at the end of session.php).  The page had a check of its own here.
 
 loadLangFile("pgv_admin, pgv_confighelp");
 
