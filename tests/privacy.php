@@ -134,13 +134,42 @@ function shown(string $base, string $jar, string $id, string $record): string
  *
  * @return list<string>
  */
+/**
+ * The addresses that name a record of the same kind, asked about this record instead. Where an address names
+ * two (a relationship, two lives side by side), the first is replaced.
+ *
+ * @param list<string> $addresses
+ *
+ * @return list<string>
+ */
+function askedAbout(array $addresses, string $id): array
+{
+    $about = [];
+    foreach ($addresses as $address) {
+        $asked = preg_replace('/(?<==)' . $id[0] . '\d+(?=&|$)/', $id, $address, 1);
+        if (is_string($asked) && $asked !== $address) {
+            $about[] = $asked;
+        }
+    }
+
+    return $about;
+}
+
 function datesOf(string $record): array
 {
-    preg_match_all('/^2 DATE \d+ ([A-Z]{3}) (\d{4})$/m', $record, $matches, PREG_SET_ORDER);
+    preg_match_all('/^2 DATE (\d+) ([A-Z]{3}) (\d{4})$/m', $record, $matches, PREG_SET_ORDER);
     $dates = [];
-    foreach ($matches as [, $month, $year]) {
+    foreach ($matches as [, $day, $month, $year]) {
         if (isset(MONTHS[$month])) {
-            array_push($dates, $month . ' ' . $year, MONTHS[$month] . ' ' . $year);
+            // As the pages write it, and as a calendar file and a GRAMPS file do.
+            $number = (int) array_search($month, array_keys(MONTHS), true) + 1;
+            array_push(
+                $dates,
+                $month . ' ' . $year,
+                MONTHS[$month] . ' ' . $year,
+                sprintf('%04d%02d%02d', $year, $number, $day),
+                sprintf('%04d-%02d-%02d', $year, $number, $day),
+            );
         }
     }
 
@@ -301,11 +330,19 @@ foreach (SETTINGS as $settings => $steps) {
                 $hidden[$name] = 'the name of ' . $id . ', which is hidden from them';
             }
         }
-        foreach ($hidden === [] ? [] : $addresses as $address) {
+        // The pages that are asked about a record in the lists are asked about each record that is private to
+        // this user as well: the lists ask about people anyone may see, and a page asked about one it must
+        // not show is where it matters.
+        $about = [];
+        foreach ($hidden === [] ? [] : $ids as $id) {
+            $about = array_merge($about, askedAbout($addresses, $id));
+        }
+        foreach ($hidden === [] ? [] : array_values(array_unique(array_merge($addresses, $about))) as $address) {
             $page = request($base . $address, $jars[$user]);
             $looked++;
             foreach ($hidden as $text => $what) {
-                if (str_contains($page, $text)) {
+                // A date written as digits alone is a number as an array's key.
+                if (str_contains($page, (string) $text)) {
                     $failures++;
                     echo 'SHOWN with settings "', $settings, '", ', $user, ' reads "', $text, '" on ', $address, ': ', $what, "\n";
                 }

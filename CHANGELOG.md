@@ -5,6 +5,8 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- The privacy tests now ask every page about the records it must not show; they found nothing wrong, and
+  nothing in the program changes with it (decision 205).
 - **A GRAMPS file of the clippings cart made "as a visitor" or "as a member" now holds only what they are
   shown.** It held everything its maker sees, the dates of the living with it. Site keepers: a file made
   that way before this release may hold more than was meant; if one was handed on, make it again

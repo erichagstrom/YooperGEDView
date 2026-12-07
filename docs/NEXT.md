@@ -112,10 +112,9 @@ this step: "Unit tests for the privacy rules, when they become a service of thei
   PHP and could bring its own; `PGV_DEBUG_PRIV` is `false` and writes a file when it is not.
 
 **Find out first.** Write what you find into the pull request of the item it belongs to.
-1. **The cache and the made-up user.** `displayDetailsById()` remembers its answer by record, not by asker.
-   Does a download "as a visitor" (`downloadgedcom.php`, the clippings cart, `export_gedcom.php`) hand out a
-   record the administrator was shown earlier in the same request? Try it on a trial site with a living
-   person. If it does, that is a finding: mend it first, on its own, with a check that fails without.
+1. **The cache and the made-up user.** Answered (decisions 203 and 204): no download asks anything as its
+   maker before it asks as the made-up user, so nothing remembered reaches a file. What was found instead:
+   the cart's GRAMPS file was not made as the made-up user at all. Mended.
 2. **The raw reads.** For each of the calls of `find_*_record()`: is the text shown, or only used to
    find something (a family's parents, a date to compare)? Where it is shown, what asks first? List the
    files where nothing does. The sweep in `tests/privacy.php` looks at the smoke test's pages and the
@@ -132,8 +131,11 @@ this step: "Unit tests for the privacy rules, when they become a service of thei
 
 **Do.** In this order, each a pull request that leaves every check green and the answers in
 `tests/fixtures/privacy.txt` untouched.
-1. **The sweep is widened** to every page that shows records (from "find out first" 2), before anything
-   moves, so that what the move breaks is seen. Anything it finds open is mended first, on its own.
+1. **The sweep is widened.** Done (decision 205): every page the lists ask about a record is asked about
+   each record that is private to the user as well, and dates are looked for as a calendar file and a
+   GRAMPS file write them too. It found nothing shown that should not be. Not in it, and still to look
+   at under "find out first" 2: `module.php`, `statisticsplot.php`, `search_engine.php`, and a search or a
+   suggestion asked for a hidden person by name.
 2. **Who is asking, as a value.** `YooperGEDView\Privacy\Viewer`: name, access level, tree administrator,
    may see the tree, own record, own relationship settings. Made once from the constants, and once by the
    export for its made-up user, in place of the `$_SESSION['pgv_USER_*']` detour. The inherited functions
