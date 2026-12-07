@@ -123,10 +123,9 @@ every request to it, and a test fails when a page is listed without an answer.
    away from the thirteen pages whose own gate is a plain redirect, to the same address. The pages that
    answer in their own words (`edit_merge.php`, `manageservers.php`, `problem.php`, `useradmin.php`) and the
    22 that decide the rest are still left to answer themselves; item 5 takes them on.
-3. **The users the tests lack**: an editor who is not an administrator, one who may accept, a tree
-   administrator who is not a site administrator, made by `tests/provision.php`. The smoke test asks every
-   page as each of the seven kinds of user and holds the answer to the table: let through, or refused the way
-   the table says. This is the check that fails when a page is added without an entry or with the wrong one.
+3. **The users the tests lack, and the sweep.** Done (decisions 194 and 195): `tests/access-users.php` makes
+   an editor, an accepter and a tree administrator; `tests/access-sweep.php` asks every page once as each of
+   six kinds of user and holds the answer to the table. Its first run found decision 194.
 4. **The four checks in `session.php`** read their lists of pages from the table (a page says there whether
    it is open on a site with no tree, before sign-in, before two-step sign-in), in place of names written
    into the lines.

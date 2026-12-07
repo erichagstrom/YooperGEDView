@@ -1861,6 +1861,25 @@ why, and what the alternative was.
      - Not changed: `printlog.php` asks the same question the same wrong way for a tree's own log files, so
        only a site administrator reads those. It errs on the closed side, and the way it finds the tree's
        name in the file's name wants a look of its own.
+195. **Every page is asked as every kind of user, and held to the table.** The third piece of Phase 3, step 2.
+     `tests/access-sweep.php`, run inside the smoke test on both databases, asks each of the 83 pages once as
+     a visitor, a member, an editor, one who may accept, a tree administrator and a site administrator: 498
+     requests, six results, one for each kind of user.
+     - Whoever has what a page needs must not be turned away: not sent to the sign-in page, not sent where
+       that page sends the ones it refuses, no "Access Denied", no 403.
+     - Whoever has not must be turned away. Where the table names an address, to exactly that address;
+       where the page answers for itself, by a redirect, a 403 or 404, or the words "Access Denied".
+     - A page that looks further at what is asked of it may turn away someone who has its least need, since
+       it is asked here with nothing; it must not fail.
+     - `inverselink.php` turns nobody away: to someone who is not an editor it says "nothing to do" on an
+       otherwise empty page. The sweep takes that for its answer; the page gets a proper one when it loses
+       its own check.
+     - What this is for: a page added to the list without a rule fails the unit test (192); one with the
+       wrong rule, or whose own check disagrees with the table, fails here. Tried on a scratch copy with
+       the checks page marked open to anyone: the sweep failed for the visitor and the member.
+     - Its first run found that a tree's administrator was sent away from the tree's privacy settings (194).
+     - Not asked: pages with what a use of them sends (an action, a record). The sweep holds the door of each
+       page, not what is behind it; the editing tests of decision 186 and the privacy tests do that.
 
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
