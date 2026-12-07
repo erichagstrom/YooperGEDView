@@ -4,7 +4,7 @@ One brief for each open line under "Next" in `ROADMAP.md`, written so that whoev
 without having been there when it was planned. When a brief is done, tick its line in the roadmap and delete
 the brief here in the same pull request. The briefs for the eight steps that made saving safe (release
 `5.0.0-alpha.3`) are done and gone; what they found is in `DECISIONS.md`, entries 174 to 190. So is the
-brief for Phase 3, step 2 (the checks in front of every page), entries 192 to 201. No brief is open now.
+brief for Phase 3, step 2 (the checks in front of every page), entries 192 to 201. The one open brief is Phase 3, step 3.
 
 A brief says what is known. Where it says **find out first**, that is not known yet: look before building, and
 write what you found into the pull request.
@@ -66,6 +66,120 @@ say and has cost time before.
 - The sites are run from another repository by another session. This repository never holds their data or
   their host details. A change that a site must act on (a migration that takes long, a setting to add, a
   repair) is written into the changelog entry as an instruction to the keeper.
+
+---
+
+## Phase 3, step 3. Privacy as one service that every read goes through
+
+**Why.** What a visitor, a member or a relative is shown of a person is decided by about 1,000 inherited
+lines in `app/includes/functions/functions_privacy.php`. They read some forty globals, ask the database as
+they go, and are made of comparisons whose meaning PHP 8 changed without raising an error. They are tested
+only from outside: `tests/privacy.php` asks a running site and holds the answers to what PhpGedView 4.3.0
+shows (`tests/fixtures/privacy.txt`). That says whether the answers are right; it does not say why, and a
+rule nobody's sample person happens to meet is tried by nothing. The roadmap's hardening list has waited for
+this step: "Unit tests for the privacy rules, when they become a service of their own".
+
+**What is there.**
+- The rules, all in `functions_privacy.php`:
+  - `is_dead()` (200 lines): whether a person is taken for dead, from their own dates and those of
+    parents, spouses, children and grandchildren against `$MAX_ALIVE_AGE`. It writes its answer into
+    `i_isdead` (`update_isdead()`).
+  - `displayDetailsById($pid, $type)` (330 lines): whether a record's details are shown. Called 46 times in
+    25 files. Rules for single users and records, `RESN`, the dead and the living, relationship privacy
+    (`get_relationship()`), and per kind of record: a family by its two parents, a source by its
+    repository, a media object and a note by the records linked to them.
+  - `showLivingNameById()`, `showFact()`, `showFactDetails()`, `FactViewRestricted()`,
+    `FactEditRestricted()`: names of the living and single facts (89 calls together).
+  - `privatize_gedcom($gedrec)`: the text of a record with what the asker may not see taken out. Called 18
+    times; `GedcomRecord`'s constructor (`class_gedcomrecord.php`, line 88) is one, so everything read
+    through the classes `Person`, `Family` and the rest has passed it.
+  - `checkPrivacyByYear()`, `getUserAccessLevel()`, `get_last_private_data()`.
+- The settings are already out: `YooperGEDView\Privacy\PrivacySettings` (checked values, unit tests) and
+  its repository. `load_privacy_file()` still spreads them into globals (`forInheritedCode()`), which is
+  where the functions above read them.
+- Who is asking is read from the `PGV_USER_*` constants, or, when `getUserId()` is not `PGV_USER_ID`, from
+  `$_SESSION['pgv_USER_*']`: `functions_export.php` (line 205) makes a made-up user so that a tree can be
+  downloaded "as a visitor" or "as a member" would see it.
+- `displayDetailsById()` keeps its answers in a `static` array under the tree's name and the record's ID.
+  Who is asking is not part of the key.
+- Records are also read without the classes: `find_person_record()`, `find_family_record()`,
+  `find_gedcom_record()` and their kin are called about 200 times in some 45 files and return the stored text
+  as it is. Whether the caller asks before showing it is up to the caller.
+- The tests from outside: `tests/privacy.php` under six sets of settings for four kinds of user, then every
+  page of the smoke test and the page of every person and family for a private date or a hidden name. In the
+  smoke test on both databases, and against 4.3.0 itself in `tests/reference/moved.sh`.
+- Dead code: every function is wrapped in `if (!function_exists(...))`, from when a tree's privacy file was
+  PHP and could bring its own; `PGV_DEBUG_PRIV` is `false` and writes a file when it is not.
+
+**Find out first.** Write what you find into the pull request of the item it belongs to.
+1. **The cache and the made-up user.** `displayDetailsById()` remembers its answer by record, not by asker.
+   Does a download "as a visitor" (`downloadgedcom.php`, the clippings cart, `export_gedcom.php`) hand out a
+   record the administrator was shown earlier in the same request? Try it on a trial site with a living
+   person. If it does, that is a finding: mend it first, on its own, with a check that fails without.
+2. **The raw reads.** For each of the calls of `find_*_record()`: is the text shown, or only used to
+   find something (a family's parents, a date to compare)? Where it is shown, what asks first? List the
+   files where nothing does. The sweep in `tests/privacy.php` looks at the smoke test's pages and the
+   person and family pages; which of the 83 pages that show records are not among them (charts, lists,
+   search, reports, RSS, `autocomplete.php`, `expand_view.php`, the media pages)?
+3. **What the rules need to know.** For `displayDetailsById()` and `is_dead()`: every global, every
+   constant, every call that reaches the database, by line. That list is the service's interface; it
+   decides whether one `Records` interface (the text of a record, a family's parents, what links to a
+   media object or a note, whether two people are related within a path length) is enough.
+4. **Which rules the sample tree never meets.** Run the privacy tests with coverage of
+   `functions_privacy.php` (or put a counter in a scratch copy): which branches run under none of the six
+   settings? Those need a unit test written from reading 4.3.0, and a person in `tests/fixtures/sample.ged`
+   only if the answer can be held against 4.3.0 as well.
+
+**Do.** In this order, each a pull request that leaves every check green and the answers in
+`tests/fixtures/privacy.txt` untouched.
+1. **The sweep is widened** to every page that shows records (from "find out first" 2), before anything
+   moves, so that what the move breaks is seen. Anything it finds open is mended first, on its own.
+2. **Who is asking, as a value.** `YooperGEDView\Privacy\Viewer`: name, access level, tree administrator,
+   may see the tree, own record, own relationship settings. Made once from the constants, and once by the
+   export for its made-up user, in place of the `$_SESSION['pgv_USER_*']` detour. The inherited functions
+   take it from one place. The cache is kept by viewer.
+3. **Alive or dead.** The rule of `is_dead()` in `src/Privacy/`, with no global and no database: it is
+   handed the person's record, the year, the settings and a way to ask for related records. Unit tests for
+   each of its eight rules and the edges between them (the birthday exactly `$MAX_ALIVE_AGE` years ago, a
+   date with no year, a date range). `is_dead()` in `app/` becomes the call and the write to `i_isdead`.
+4. **May the record be shown, and the name.** `displayDetailsById()` and `showLivingNameById()` the same
+   way: `YooperGEDView\Privacy\Privacy` (or a better name), handed settings, viewer and records. One unit
+   test for each rule, written down next to the line of `privacy.txt` it explains where there is one.
+5. **Facts.** `showFact()`, `showFactDetails()`, `FactViewRestricted()`, `FactEditRestricted()`.
+6. **The record as the viewer is given it.** `privatize_gedcom()`: text in, text out.
+7. **Every read goes through.** The raw reads that show text (from 2) ask the service; the ones that only
+   look something up are left, and say so in a comment. The `function_exists` wrappers, `PGV_DEBUG_PRIV`
+   and the privacy globals nobody reads any more go.
+
+**Done when.** The rules are in `src/Privacy/` with no global, no session and no database inside, each with
+unit tests; `functions_privacy.php` holds calls to them and nothing that decides; every page that shows a
+record is in the privacy sweep; `tests/fixtures/privacy.txt` is unchanged and passes on both databases and
+against 4.3.0; the page comparison passes unchanged. Tick step 3 in the roadmap and the line "Unit tests
+for the privacy rules" in its hardening list.
+
+**Traps.**
+- This step moves rules; it does not change what anybody is shown. `privacy.txt` is what 4.3.0 decides, on
+  PHP 5. Where the code looks wrong and 4.3.0 does the same (`SHOW_LIVING_NAMES` is compared with `>` in
+  one place and `>=` in another; `checkPrivacyByYear()` reads the marriage date from the person's record,
+  not the family's), keep it, write a unit test that pins it, and tell the owner. A changed answer is the
+  owner's to decide, in a pull request of its own.
+- The levels are numbers compared with `>=`, and the settings may hold them as text. PHP 8 compares a number
+  with a text otherwise than PHP 5 did. `PrivacySettings` hands out integers; keep it so, and compare
+  integers only.
+- `is_dead()` is asked during import as well (`$import`), with the year passed in, and by the sitemap; its
+  answer is stored. A different answer changes `i_isdead` for a whole tree at the next read.
+- Relationship privacy asks `get_relationship()`, which is slow and has a cache of its own (`$NODE_CACHE`).
+  Behind an interface it must be asked no more often than today: the charts ask for hundreds of people.
+  Time the pedigree and the descendancy chart before and after, with relationship privacy on.
+- `privatize_gedcom()` leaves what it took out in a global for `get_last_private_data()`, which the edit
+  code uses to put the hidden lines back when a member saves a record they see only part of. Lose that and
+  a save by a member deletes what they could not see.
+- `displayDetailsById()` calls itself (a family asks for its parents, a media object for what it is linked
+  to). The cache is what keeps that from being asked twice; a record linked to itself must not loop.
+- The made-up user of the export is a real row in the user table, deleted afterwards. If the `Viewer` makes
+  it unnecessary, taking it out is its own pull request.
+- Names of the living, dates and places must not reach a log, an error message or a test's output. All test
+  data is made up; nothing from a real tree goes into a unit test, however good an example it would be.
 
 ---
 

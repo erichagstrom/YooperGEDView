@@ -5,6 +5,8 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- The work brief for Phase 3, step 3 (privacy as one service) is written; nothing in the program changes
+  with it (decision 202).
 - Phase 3, step 2 of the roadmap is closed; nothing in the program changes with it (decision 201).
 - **An administrator who must set up two-step sign-in can do so on a site with no tree.** The two-step page
   and the list of trees sent the browser to each other until it gave up (decision 200).
