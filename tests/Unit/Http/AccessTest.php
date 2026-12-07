@@ -78,4 +78,46 @@ final class AccessTest extends TestCase
         self::assertFalse(Need::Editor->covers(Need::Accepter));
         self::assertFalse(Need::Anyone->covers(Need::SignedIn));
     }
+
+    public function testEveryPageNamedAsOpenInSomeStateOfTheSiteIsAPage(): void
+    {
+        self::assertSame([], array_values(array_diff((new Access())->pagesNamedAsOpen(), Routes::PAGES)));
+    }
+
+    public function testASiteWithNoTreeServesThePagesForAddingOneAndForSigningIn(): void
+    {
+        $access = new Access();
+
+        foreach (['editgedcoms.php', 'uploadgedcom.php', 'editconfig_gedcom.php', 'login.php', 'login_register.php', 'admin.php', 'useradmin.php', 'help_text.php'] as $page) {
+            self::assertTrue($access->opensWithoutATree($page), $page);
+        }
+        foreach (['index.php', 'individual.php', 'indilist.php', 'siteconfig.php', 'twofactor.php', 'functions.php'] as $page) {
+            self::assertFalse($access->opensWithoutATree($page), $page);
+        }
+    }
+
+    public function testWhereEveryoneMustSignInAVisitorIsServedTheWayInAndNothingOfTheTree(): void
+    {
+        $access = new Access();
+        $open = array_values(array_filter(Routes::PAGES, $access->opensBeforeSignIn(...)));
+
+        self::assertSame(['help_text.php', 'login.php', 'login_register.php', 'message.php'], $open);
+        foreach ($open as $page) {
+            self::assertSame(Need::Anyone, $access->need($page), $page);
+        }
+    }
+
+    public function testAnAdministratorWhoMustSetUpTwoStepSignInIsServedOnlyThePageForIt(): void
+    {
+        $access = new Access();
+
+        self::assertSame(['twofactor.php'], array_values(array_filter(Routes::PAGES, $access->opensBeforeTwoStep(...))));
+    }
+
+    public function testASiteWithoutItsDatabaseServesOnlyTheHelpForSettingItUp(): void
+    {
+        $access = new Access();
+
+        self::assertSame(['editconfig_help.php'], array_values(array_filter(Routes::PAGES, $access->opensWithoutADatabase(...))));
+    }
 }

@@ -1884,6 +1884,22 @@ why, and what the alternative was.
        longer does, so the list can only get shorter.
      - Not asked: pages with what a use of them sends (an action, a record). The sweep holds the door of each
        page, not what is behind it; the editing tests of decision 186 and the privacy tests do that.
+196. **The four older checks in front of every page read their pages from the table.** The fourth piece of
+     Phase 3, step 2. `session.php` already turned requests away in four states of a site, each with the
+     pages it lets past written into its line: no database or no administrator yet, no tree yet, a tree
+     that lets nobody in without a sign-in, an administrator who must set up two-step sign-in. The four
+     lists are now in `YooperGEDView\Http\Access`, beside what each page needs, and the lines ask it.
+     - The lists are as they were, less five names that are no pages any more (`client.php`,
+       `genservice.php`, `addnewgedcom.php`, `validategedcom.php`, `importgedcom.php`); a unit test holds
+       that every name on them is a page. Nobody is served a page they were not served before.
+     - Unit tests say which pages each state serves: where everyone must sign in, a visitor gets the
+       sign-in page, the page for a lost password or a new account, the help, and a message to the tree's
+       contacts, and all four are open to anyone by the table.
+     - Seen while reading, not tried and not changed: on a site with no tree whose administrators must use
+       two-step sign-in, one who has not set it up is sent from the two-step page to the list of trees and
+       back, without end. The setting can only be turned on from a site that has a tree, so it takes a tree
+       deleted afterwards. `twofactor.php` would have to be served without a tree; that changes who is
+       served what, so it is left for the owner to say.
 
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,

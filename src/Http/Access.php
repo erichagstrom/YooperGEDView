@@ -146,6 +146,38 @@ final readonly class Access
     private const array SENT_TO_SIGN_IN_AND_BACK = ['ical.php'];
 
     /**
+     * Pages that are served on a site with no tree yet: those for adding one, for signing in and for the
+     * site's administration. Every other page sends to the list of trees.
+     */
+    private const array OPEN_WITHOUT_A_TREE = [
+        'addmedia.php',
+        'admin.php',
+        'edit_changes.php',
+        'edit_privacy.php',
+        'editconfig_gedcom.php',
+        'editconfig_help.php',
+        'editgedcoms.php',
+        'downloadgedcom.php',
+        'export_gedcom.php',
+        'gedcheck.php',
+        'help_text.php',
+        'login.php',
+        'login_register.php',
+        'printlog.php',
+        'uploadgedcom.php',
+        'useradmin.php',
+    ];
+
+    /** Pages a visitor is served where the tree lets nobody in without a sign-in: the way in, and a word to its contacts. */
+    private const array OPEN_BEFORE_SIGN_IN = ['help_text.php', 'login.php', 'login_register.php', 'message.php'];
+
+    /** Pages an administrator is served who must set up two-step sign-in and has not: the page for doing it. */
+    private const array OPEN_BEFORE_TWO_STEP = ['twofactor.php'];
+
+    /** Pages that are served when the site cannot reach its database or has no administrator yet. */
+    private const array OPEN_WITHOUT_A_DATABASE = ['editconfig_help.php'];
+
+    /**
      * @return Need the least the page needs of whoever asks for it
      *
      * @throws \DomainException when the page is not one of the listed ones: a page with no answer is not served
@@ -174,6 +206,41 @@ final readonly class Access
         }
 
         return self::SENT_TO[$page] ?? null;
+    }
+
+    /** Whether the page is served on a site with no tree yet. */
+    public function opensWithoutATree(string $page): bool
+    {
+        return in_array($page, self::OPEN_WITHOUT_A_TREE, true);
+    }
+
+    /** Whether a visitor is served the page where the tree lets nobody in without a sign-in. */
+    public function opensBeforeSignIn(string $page): bool
+    {
+        return in_array($page, self::OPEN_BEFORE_SIGN_IN, true);
+    }
+
+    /** Whether an administrator who has yet to set up the two-step sign-in the site asks of them is served the page. */
+    public function opensBeforeTwoStep(string $page): bool
+    {
+        return in_array($page, self::OPEN_BEFORE_TWO_STEP, true);
+    }
+
+    /** Whether the page is served when the site cannot reach its database or has no administrator yet. */
+    public function opensWithoutADatabase(string $page): bool
+    {
+        return in_array($page, self::OPEN_WITHOUT_A_DATABASE, true);
+    }
+
+    /**
+     * @return list<string> every page one of the four lists above names
+     */
+    public function pagesNamedAsOpen(): array
+    {
+        $pages = array_unique(array_merge(self::OPEN_WITHOUT_A_TREE, self::OPEN_BEFORE_SIGN_IN, self::OPEN_BEFORE_TWO_STEP, self::OPEN_WITHOUT_A_DATABASE));
+        sort($pages);
+
+        return $pages;
     }
 
     /**
