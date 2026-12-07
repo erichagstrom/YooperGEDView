@@ -35,7 +35,12 @@ if (!str_contains(request($base . 'login.php', $jar, $login['fields']), 'logout=
 }
 
 $address = $base . ltrim($argv[3], '/');
-$form = formFields(request($address, $jar));
+$page = request($address, $jar);
+// A form that shows a PHP message is a failure even when it saves: a person would see the message.
+if (preg_match('/(Fatal error|Parse error|Warning|Deprecated|Notice)(<\/b>)?: .{0,160}/', $page, $message) === 1) {
+    fail('the form shows a PHP message: ' . strip_tags($message[0]));
+}
+$form = formFields($page);
 foreach (array_slice($argv, 4) as $setting) {
     if (preg_match('/^([^=#]+)(?:#(\d+))?=(.*)$/s', $setting, $match) !== 1) {
         fail('not <field>=<value>: ' . $setting);

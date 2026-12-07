@@ -1738,6 +1738,13 @@ why, and what the alternative was.
      - Found on the way, on SQLite only: after one statement is refused, the import's later uses of the same
        prepared statement fail with "bad parameter or other API misuse", so one refused date loses every later
        record with a date. Sites run MariaDB, which does not do this; left for later.
+186. **The form that gives a person a further name shows no PHP message.** Found by the first checks of brief 5.
+     - "Add new name" opens the name form with no name to start from, and `print_indi_form()` read the missing
+       name as null; PHP 8 printed "Passing null to parameter #2 ($subject) of type string is deprecated" at
+       the top of the form. The name is now read as empty text, as PHP 5 did; the form and what it saves are
+       the same.
+     - The form is in the list of pages the smoke test opens as the administrator, and `tests/edit-form.php`
+       now fails when the form it fills in shows a PHP message: a person would see it even when the save works.
 
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
