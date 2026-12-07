@@ -5,6 +5,10 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- **A GRAMPS file of the clippings cart made "as a visitor" or "as a member" now holds only what they are
+  shown.** It held everything its maker sees, the dates of the living with it. Site keepers: a file made
+  that way before this release may hold more than was meant; if one was handed on, make it again
+  (decision 204).
 - **The clippings cart's GRAMPS download works again** when the cart holds a person and a source they
   cite. It ended in a page of error text (decision 203).
 - The work brief for Phase 3, step 3 (privacy as one service) is written; nothing in the program changes

@@ -414,6 +414,16 @@ class ClippingsControllerRoot extends BaseController {
 				$ct = count($cart);
 				usort($cart, "same_group");
 
+				// YooperGEDView: asked as the kind of user the file is for, as the GEDCOM file above is.  Here
+				// the records were made private for whoever asked, so a file "for a visitor" held all that its
+				// maker is shown, the dates of the living with it.
+				$tempUserID = '#ExPoRt#';
+				if ($this->privatize_export!='none') {
+					$export_user_id = createTempUser($tempUserID, $this->privatize_export, $GEDCOM);
+					$_SESSION["org_user"]=$_SESSION["pgv_user"];
+					$_SESSION["pgv_user"]=$tempUserID;
+				}
+
 				for ($i = 0; $i < $ct; $i++) {
 					$clipping = $cart[$i];
 
@@ -439,6 +449,11 @@ class ClippingsControllerRoot extends BaseController {
 						$gramps_Exp->create_source($rec, $clipping['id']);
 						break;
 					}
+				}
+				if ($this->privatize_export!='none') {
+					$_SESSION["pgv_user"]=$_SESSION["org_user"];
+					delete_user($export_user_id);
+					AddToLog("deleted dummy user -> {$tempUserID} <-");
 				}
 				$this->download_data = $gramps_Exp->dom->saveXML();
 				if ($convert) $this->download_data = mb_convert_encoding($this->download_data, 'ISO-8859-1', 'UTF-8');

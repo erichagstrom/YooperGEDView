@@ -2013,6 +2013,32 @@ why, and what the alternative was.
        GRAMPS file of the cart made "as a visitor" holds what its maker is shown. The second is a privacy
        matter and is next, on its own.
 
+204. **A GRAMPS file of the clippings cart made "as a visitor" holds what a visitor is shown.** The first
+     finding of Phase 3, step 3, from the brief's first question (202). A file of the cart can be made as
+     a visitor, a member or an administrator would see the tree, to hand on. For the GEDCOM form the cart
+     makes up a user of that kind and asks as them. For the GRAMPS form it did not: the records were made
+     private for whoever asked for the file. An administrator who chose "visitor" got a file with the
+     birth dates of the living and the marriages of living couples in it, and nothing said so. PhpGedView
+     4.3.0 does the same.
+     - Nobody was shown more than they may see themselves; what was wrong is the file, which is made to be
+       given away.
+     - The GRAMPS form now asks as the made-up user, as the GEDCOM form does, and deletes that user
+       afterwards. The whole-tree download (`downloadgedcom.php`) always did, in both forms.
+     - The smoke test puts a living person into the cart: the GRAMPS file made as a visitor holds the
+       person and not the birth date, the full file holds the date. Without the change that fails. Tried
+       by hand on a fresh site with a living couple and their family as well: their marriage is kept out
+       the same way.
+     - What the brief asked about is answered: the answers `displayDetailsById()` remembers are kept by
+       record and not by asker, but no download asks anything as its maker before it asks as the made-up
+       user, so nothing remembered reaches a file today. That it is kept by asker is still item 2 of the
+       brief.
+     - Not looked at here: both GRAMPS writers fetch some records themselves (a family from a person, a
+       source from a citation) and write them as stored. With the whole sample tree in the cart the file
+       made as a visitor holds the same dates as the whole-tree file, under the default settings; other
+       settings are for the list of raw reads the brief asks for.
+     - For the site's keeper: a GRAMPS file made from the cart "as a visitor" or "as a member" before this
+       release may hold more than was meant. If one was handed on, make it again.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.
