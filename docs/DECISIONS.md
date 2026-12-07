@@ -2024,9 +2024,10 @@ why, and what the alternative was.
        given away.
      - The GRAMPS form now asks as the made-up user, as the GEDCOM form does, and deletes that user
        afterwards. The whole-tree download (`downloadgedcom.php`) always did, in both forms.
-     - The smoke test puts a living couple, their child and their family into the cart: the GRAMPS file
-       made as a visitor holds neither the birth date nor the marriage date, the full file does. Without
-       the change the first fails.
+     - The smoke test puts a living person into the cart: the GRAMPS file made as a visitor holds the
+       person and not the birth date, the full file holds the date. Without the change that fails. Tried
+       by hand on a fresh site with a living couple and their family as well: their marriage is kept out
+       the same way.
      - What the brief asked about is answered: the answers `displayDetailsById()` remembers are kept by
        record and not by asker, but no download asks anything as its maker before it asks as the made-up
        user, so nothing remembered reaches a file today. That it is kept by asker is still item 2 of the
