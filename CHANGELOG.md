@@ -5,6 +5,8 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- **Deleting a person, family, source, note or repository is now all or nothing.** A deletion that fails no
+  longer leaves a family without its child, or some records changed and the record still there (decision 182).
 - **Accepting an edit is now all or nothing.** If the save fails, the record stays as it was, the edit keeps
   waiting and the review page names it. "Accept all" saves every edit it can instead of stopping at the first
   that fails (decision 181).

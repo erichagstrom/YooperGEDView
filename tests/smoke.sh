@@ -1349,6 +1349,31 @@ if grep -a -q "Not accepted, and still waiting: I3." "$work/body" && [ "$(php "$
   && [ "$(php "$here/pending-changes.php" "$sweep_db" I3)" = 1 ] && php "$here/kept.php" "$sweep_db" record I4 | grep -q "Accepted with the others"; then
   result ok "accepting all saves every edit it can, and the one that fails still waits and is named"
 else result other "accepting all saves every edit it can, and the one that fails still waits and is named (pending: $(php "$here/pending-changes.php" "$sweep_db"))"; fi
+# Deleting a record is all or nothing (decision 182): the lines in other records that point at it go with it,
+# or stay. I8 is a child in F3; S1 is cited by F1. First for an editor whose edits wait, then for one whose edits
+# are accepted at once.
+family() { php "$here/sql.php" "$sweep_db" "SELECT f_gedcom FROM pgv_families WHERE f_id = ?" "$1"; }
+php "$here/refuse.php" "$sweep_db" pending I8_sample.ged
+sweep_post --data "action=deleteperson" "$base/edit_interface.php?pid=I8"
+php "$here/refuse.php" "$sweep_db" off
+if [ "$(php "$here/pending-changes.php" "$sweep_db")" = 1 ]; then
+  result ok "a deletion that fails halfway leaves no pending edit to the person's families"
+else result other "a deletion that fails halfway leaves no pending edit to the person's families (pending: $(php "$here/pending-changes.php" "$sweep_db"))"; fi
+php "$here/sql.php" "$sweep_db" "DELETE FROM pgv_user_setting WHERE setting_name = 'auto_accept' AND user_id = (SELECT user_id FROM pgv_user WHERE user_name = 'admin')"
+php "$here/sql.php" "$sweep_db" "INSERT INTO pgv_user_setting (user_id, setting_name, setting_value) SELECT user_id, 'auto_accept', 'Y' FROM pgv_user WHERE user_name = 'admin'"
+php "$here/refuse.php" "$sweep_db" removal pgv_individuals i_id I8
+sweep_post --data "action=deleteperson" "$base/edit_interface.php?pid=I8"
+php "$here/refuse.php" "$sweep_db" off
+if family F3 | grep -q "CHIL @I8@" && [ "$(php "$here/kept.php" "$sweep_db" person I8)" = 1 ] && [ "$(php "$here/pending-changes.php" "$sweep_db")" = 1 ]; then
+  result ok "a deletion accepted at once that fails halfway leaves the person in their family"
+else result other "a deletion accepted at once that fails halfway leaves the person in their family"; fi
+php "$here/refuse.php" "$sweep_db" removal pgv_sources s_id S1
+sweep_post --data "action=deletesource" "$base/edit_interface.php?pid=S1"
+php "$here/refuse.php" "$sweep_db" off
+if family F1 | grep -q "SOUR @S1@" && [ "$(php "$here/pending-changes.php" "$sweep_db")" = 1 ]; then
+  result ok "a source's deletion that fails halfway leaves the records that cite it as they were"
+else result other "a source's deletion that fails halfway leaves the records that cite it as they were"; fi
+php "$here/sql.php" "$sweep_db" "DELETE FROM pgv_user_setting WHERE setting_name = 'auto_accept' AND user_id = (SELECT user_id FROM pgv_user WHERE user_name = 'admin')"
 base=$saved_base
 kill $sweep_server 2>/dev/null
 

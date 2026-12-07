@@ -2779,8 +2779,12 @@ function write_changes() {
 	try {
 		pending_changes_repository()->store($pgv_changes);
 	} catch (Exception $ex) {
-		print "ERROR 7: Unable to save the pending changes.\n";
 		AddToLog("The pending changes could not be saved: ".$ex->getMessage());
+		// YooperGEDView: inside a larger save the failure goes on, so that the whole save is undone (decision 182).
+		if (PGV_DB::getPDO()->inTransaction()) {
+			throw $ex;
+		}
+		print "ERROR 7: Unable to save the pending changes.\n";
 		return false;
 	}
 

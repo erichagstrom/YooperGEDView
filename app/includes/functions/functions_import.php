@@ -1407,8 +1407,29 @@ function write_file() {
 function accept_changes($cid) {
 	// YooperGEDView: all or nothing.  The record's rows and the removal of its pending edit were two saves;
 	// when the second failed, the record had changed and the edit still waited to be accepted.  They are one
-	// transaction now, and the GEDCOM file is written only once it is committed.  When it fails, the pending
-	// edits and the file are as they were, and the error goes on to the page.
+	// save now (decision 181).
+	return save_all_or_nothing(function() use ($cid) {
+		if (!accept_one_change($cid)) {
+			return false;
+		}
+		if (!write_changes()) {
+			throw new RuntimeException('The pending edits could not be saved.');
+		}
+		return true;
+	});
+}
+
+/**
+ * YooperGEDView: runs a save that may touch several records all or nothing (decisions 181 and 182): accepting
+ * an edit, deleting a record with the lines in other records that point at it.  It is one transaction, which
+ * joins one that is open already; a save that throws or returns false is rolled back.  The GEDCOM file is
+ * written once the transaction is committed, so a save that fails leaves it as it was.  After a failure the
+ * pending edits are read again from the database, so the page and a later save see what is really there.
+ *
+ * @param callable $work the save; it returns false when it did not succeed
+ * @return mixed what the save returned
+ */
+function save_all_or_nothing($work) {
 	global $pgv_changes, $SYNC_GEDCOM_FILE, $fcontents, $manual_save;
 
 	$alone=empty($manual_save);
@@ -1419,16 +1440,11 @@ function accept_changes($cid) {
 		$mutex->Wait();
 	}
 	try {
-		$accepted=\YooperGEDView\Database\Transaction::run(PGV_DB::getPDO(), function() use ($cid) {
-			if (!accept_one_change($cid)) {
-				return false;
-			}
-			if (!write_changes()) {
-				throw new RuntimeException('The pending edits could not be saved.');
-			}
-			return true;
-		});
-		if ($alone && $accepted && $SYNC_GEDCOM_FILE) {
+		$saved=\YooperGEDView\Database\Transaction::runUnlessFalse(PGV_DB::getPDO(), $work);
+		if ($saved===false) {
+			$fcontents=$file_before;
+			$pgv_changes=pending_changes_repository()->load();
+		} elseif ($alone && $SYNC_GEDCOM_FILE) {
 			write_file();
 		}
 	} catch (Throwable $error) {
@@ -1441,7 +1457,7 @@ function accept_changes($cid) {
 			$mutex->Release();
 		}
 	}
-	return $accepted;
+	return $saved;
 }
 
 function accept_one_change($cid) {

@@ -65,6 +65,40 @@ final class TransactionTest extends TestCase
         self::assertSame([], $this->names());
     }
 
+    public function testWorkThatReturnsFalseIsUndoneWhenAskedFor(): void
+    {
+        self::assertFalse(Transaction::runUnlessFalse($this->database, fn(): bool => $this->add('undone') === ''));
+        self::assertFalse($this->database->inTransaction());
+        self::assertSame([], $this->names());
+
+        self::assertTrue(Transaction::runUnlessFalse($this->database, fn(): bool => $this->add('kept') === 'kept'));
+        self::assertSame(['kept'], $this->names());
+    }
+
+    public function testWorkThatReturnsFalseInAnOpenTransactionIsLeftToWhoeverOpenedIt(): void
+    {
+        $this->database->beginTransaction();
+        self::assertFalse(Transaction::runUnlessFalse($this->database, fn(): bool => $this->add('inner') === ''));
+        self::assertTrue($this->database->inTransaction());
+        $this->database->commit();
+
+        self::assertSame(['inner'], $this->names());
+    }
+
+    public function testWorkThatFailsIsUndoneWhenFalseIsAskedForToo(): void
+    {
+        $this->expectException(RuntimeException::class);
+        try {
+            Transaction::runUnlessFalse($this->database, function (): void {
+                $this->add('half');
+                throw new RuntimeException('stopped halfway');
+            });
+        } finally {
+            self::assertFalse($this->database->inTransaction());
+            self::assertSame([], $this->names());
+        }
+    }
+
     private function add(string $name): string
     {
         $this->database->prepare('INSERT INTO item (name) VALUES (?)')->execute([$name]);
