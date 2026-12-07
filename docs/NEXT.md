@@ -126,9 +126,8 @@ every request to it, and a test fails when a page is listed without an answer.
 3. **The users the tests lack, and the sweep.** Done (decisions 194 and 195): `tests/access-users.php` makes
    an editor, an accepter and a tree administrator; `tests/access-sweep.php` asks every page once as each of
    six kinds of user and holds the answer to the table. Its first run found decision 194.
-4. **The four checks in `session.php`** read their lists of pages from the table (a page says there whether
-   it is open on a site with no tree, before sign-in, before two-step sign-in), in place of names written
-   into the lines.
+4. **The four checks in `session.php`.** Done (decision 196): which pages are served on a site with no
+   tree, before sign-in, before two-step sign-in and without a database is read from `Access`.
 5. **Pages lose their own gate**, a few at a time, each shown to need none: with the page's gate taken out,
    step 3's check still passes for that page, and with the table's entry loosened it fails. Start with the
    seven whose gate is one constant in the first lines. A page whose need depends on what is asked of it

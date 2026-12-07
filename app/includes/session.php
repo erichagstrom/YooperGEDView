@@ -654,7 +654,7 @@ if (PGV_USER_ID && safe_GET_bool('logout') && isset($_SERVER['REQUEST_METHOD']) 
 
 // YooperGEDView: a site may ask two-step sign-in of its administrators (SiteChoices).  One who has not set
 // it up is taken to the page for it, whatever was asked for: an administrator's password alone opens nothing.
-if ($REQUIRE_ADMIN_TWO_STEP && PGV_USER_ID && PGV_DB::isConnected() && PGV_USER_IS_ADMIN && PGV_SCRIPT_NAME!='twofactor.php' && twoFactorKey(PGV_USER_ID)==='') {
+if ($REQUIRE_ADMIN_TWO_STEP && PGV_USER_ID && PGV_DB::isConnected() && PGV_USER_IS_ADMIN && !(new \YooperGEDView\Http\Access())->opensBeforeTwoStep(PGV_SCRIPT_NAME) && twoFactorKey(PGV_USER_ID)==='') {
 	header("Location: ".PGV_SERVER_NAME.PGV_SCRIPT_PATH."twofactor.php");
 	exit;
 }
@@ -672,7 +672,9 @@ if (!isset($_SESSION['pgv_user'])) $_SESSION['pgv_user'] = '';
 if (isset($SHOW_CONTEXT_HELP) && $show_context_help==='yes') $_SESSION['show_context_help'] = true;
 if (isset($SHOW_CONTEXT_HELP) && $show_context_help==='no') $_SESSION['show_context_help'] = false;
 if (!isset($USE_THUMBS_MAIN)) $USE_THUMBS_MAIN = false;
-if (PGV_SCRIPT_NAME!='editconfig_help.php') {
+// YooperGEDView: which pages are let past this check and the two below is read from the table of who may ask
+// for what (YooperGEDView\Http\Access), where each list was written into its line.
+if (!(new \YooperGEDView\Http\Access())->opensWithoutADatabase(PGV_SCRIPT_NAME)) {
 	if (!PGV_DB::isConnected()) {
 		site_not_ready('This site cannot reach its database.');
 	}
@@ -681,12 +683,12 @@ if (PGV_SCRIPT_NAME!='editconfig_help.php') {
 	}
 
 	// A site with no tree yet lets nobody past the pages for adding one, signing in, and asking for a lost password.
-	if (!get_gedcom_setting(PGV_GED_ID, 'imported') && !in_array(PGV_SCRIPT_NAME, array('editconfig_gedcom.php', 'help_text.php', 'editconfig_help.php', 'editgedcoms.php', 'downloadgedcom.php', 'uploadgedcom.php', 'login.php', 'login_register.php', 'admin.php', 'addnewgedcom.php', 'validategedcom.php', 'addmedia.php', 'importgedcom.php', 'client.php', 'edit_privacy.php', 'gedcheck.php', 'printlog.php', 'useradmin.php', 'export_gedcom.php', 'edit_changes.php'))) {
+	if (!get_gedcom_setting(PGV_GED_ID, 'imported') && !(new \YooperGEDView\Http\Access())->opensWithoutATree(PGV_SCRIPT_NAME)) {
 		header('Location: editgedcoms.php');
 		exit;
 	}
 
-	if ($REQUIRE_AUTHENTICATION && !PGV_USER_ID && !in_array(PGV_SCRIPT_NAME, array('login.php', 'login_register.php', 'client.php', 'genservice.php', 'help_text.php', 'message.php'))) {
+	if ($REQUIRE_AUTHENTICATION && !PGV_USER_ID && !(new \YooperGEDView\Http\Access())->opensBeforeSignIn(PGV_SCRIPT_NAME)) {
 		// YooperGEDView: PhpGedView took a user name and password by Basic HTTP authentication here when the
 		// address said auth=basic. There is one way to sign in: the sign-in page.
 		{
