@@ -1808,6 +1808,21 @@ why, and what the alternative was.
      an administrator, so what an editor may reach is tried by no check today. The step moves checks and
      changes nobody's rights: a page found open to someone it should not be is mended on its own, first.
      Nothing in the program changes with this entry.
+192. **One table says what every page needs of whoever asks for it.** The first piece of Phase 3, step 2
+     (191). `YooperGEDView\Http\Access` gives, for each of the 83 pages behind the one door, the least it
+     needs: anyone, signed in, editor, may accept, the tree's administrator, the site's administrator
+     (`Need`). It was read from each page's own first check, not guessed from its name.
+     - 61 pages need the same whatever is asked of them: 44 are open to anyone as far as the tree's privacy
+       settings leave them open, 3 need a sign-in, 2 an editor, 2 someone who may accept, 7 a tree's
+       administrator and 3 the site's.
+     - 22 pages look further at what is asked of them (an action, whose record, one of the tree's settings),
+       and are marked so: the table holds the least any use of them needs, and they keep their own checks.
+     - No page asks for itself whether the user may see the tree; the tree's rule that everyone signs in does
+       that in `session.php`. So there are six needs, where the brief expected seven.
+     - A unit test holds the table to the list of pages: a page added without a rule fails it, and asking
+       for the rule of a page that has none is an error, never "open".
+     - Nothing uses the table yet: every page decides as before. The check that holds requests to it is the
+       next piece.
 
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,

@@ -5,8 +5,9 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
-- **Nothing in the program yet.** The plan for the next piece of work is written down: the checks on who may
-  ask for a page move in front of every page, in one place (decision 191). Nothing for a site's keeper to do.
+- **Nothing a user sees yet.** The checks on who may ask for a page are moving in front of every page, in one
+  place (decision 191). The first piece is in: one table of what each page needs at the least (decision 192).
+  No page decides differently yet. Nothing for a site's keeper to do.
 
 ## 5.0.0-alpha.3 (2026-12-07)
 
