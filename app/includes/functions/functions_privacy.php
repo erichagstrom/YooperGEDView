@@ -137,7 +137,7 @@ if (!function_exists("displayDetailsById")) {
  * answers; it is made again if the tree's settings were changed since.
  *
  * @param bool $signed_in_user as for privacy_viewer()
- * @return object with ->records (RecordPrivacy) and ->facts (FactPrivacy)
+ * @return object with ->records (RecordPrivacy), ->facts (FactPrivacy) and ->settings (PrivacySettings)
  */
 function privacy_rules($signed_in_user=false) {
 	global $GEDCOM, $HIDE_LIVE_PEOPLE;
@@ -169,6 +169,7 @@ function privacy_rules($signed_in_user=false) {
 		$set=new stdClass();
 		$set->records=new \YooperGEDView\Privacy\RecordPrivacy($settings, (bool)$HIDE_LIVE_PEOPLE, $viewer, $tree, (int)date("Y"));
 		$set->facts=new \YooperGEDView\Privacy\FactPrivacy($settings, $viewer, $set->records, $tree);
+		$set->settings=$settings;
 		$rules[$key]=$set;
 	}
 	return $rules[$key];
@@ -272,101 +273,26 @@ function showFactDetails($fact, $pid) {
 * @return string the privatized gedcom record
 */
 function privatize_gedcom($gedrec) {
-	global $pgv_lang, $factarray, $GEDCOM, $SHOW_PRIVATE_RELATIONSHIPS, $pgv_private_records;
-	global $global_facts, $person_facts;
+	global $pgv_lang, $factarray, $pgv_private_records;
 
-	if (preg_match('/^0 @('.PGV_REGEX_XREF.')@ ('.PGV_REGEX_TAG.')(.*)/', (string)$gedrec, $match)) {
-		$gid = $match[1];
-		$type = $match[2];
-		$data = $match[3];
-		if (displayDetailsById($gid, $type)) {
-			// The record is not private, but the individual facts may be.
-			if (
-				!strpos($gedrec, "\n2 RESN") &&
-				!isset($person_facts[$gid]) &&
-				!preg_match('/\n1 (?:'.implode('|', array_keys($global_facts)).')/', $gedrec) &&
-				!preg_match('/\n2 TYPE (?:'.implode('|', array_keys($global_facts)).')/', $gedrec)
-			) {
-				// Nothing to indicate fact privacy needed
-				return $gedrec;
-			}
-
-			$newrec="0 @{$gid}@ {$type}{$data}";
-			$private_record='';
-			// Check each of the sub facts for access
-			if (preg_match_all('/\n1 ('.PGV_REGEX_TAG.').*(?:\n[2-9].*)*/', $gedrec, $matches, PREG_SET_ORDER)) {
-				foreach ($matches as $match) {
-					if (($match[1]=='FACT' || $match[1]=='EVEN') && preg_match('/\n2 TYPE (\w+)/', $match[0], $tmatch) && array_key_exists($tmatch[1], $factarray)) {
-						$tag=$tmatch[1];
-					} else {
-						$tag=$match[1];
-					}
-					if (!FactViewRestricted($gid, $match[0]) && showFact($tag, $gid) && showFactDetails($tag, $gid)) {
-						$newrec.=$match[0];
-					} else {
-						$private_record.=$match[0];
-					}
-				}
-			}
-			// Store the private data, so we can add it back in after an edit.
-			$pgv_private_records[$gid]=$private_record;
-			return $newrec;
-		} else {
-			// The whole record is private - although there are a few things we need to show.
-			switch($type) {
-			case 'INDI':
-				$newrec="0 @{$gid}@ INDI";
-				if (showLivingNameById($gid)) {
-					// Show all the NAME tags, including subtags
-					if (preg_match_all('/\n1 (NAME|_HNM).*(\n[2-9].*)*/', $gedrec, $matches, PREG_SET_ORDER)) {
-						foreach ($matches as $match) {
-							$newrec.=$match[0];
-						}
-					}
-				} else {
-					$newrec.="\n1 NAME {$pgv_lang['private']}";
-				}
-				// Just show the 1 FAMC/FAMS tag, not any subtags, which may contain private data
-				if (preg_match_all('/\n1 FAM[CS] @('.PGV_REGEX_XREF.')@/', $gedrec, $matches, PREG_SET_ORDER)) {
-					foreach ($matches as $match) {
-						if ($SHOW_PRIVATE_RELATIONSHIPS || displayDetailsById($match[1], 'FAM')) {
-							$newrec.=$match[0];
-						}
-					}
-				}
-				// Don't privatize sex
-				if (preg_match('/\n1 SEX [MFU]/', $gedrec, $match)) {
-					$newrec.=$match[0];
-				}
-				$newrec .= "\n1 NOTE {$pgv_lang['person_private']}";
-				break;
-			case 'FAM':
-				$newrec="0 @{$gid}@ FAM";
-				// Just show the 1 CHIL/HUSB/WIFE tag, not any subtags, which may contain private data
-				if (preg_match_all('/\n1 (CHIL|HUSB|WIFE) @('.PGV_REGEX_XREF.')@/', $gedrec, $matches, PREG_SET_ORDER)) {
-					foreach ($matches as $match) {
-						if ($SHOW_PRIVATE_RELATIONSHIPS || displayDetailsById($match[1], 'INDI')) {
-							$newrec.=$match[0];
-						}
-					}
-				}
-				$newrec .= "\n1 NOTE {$pgv_lang['family_private']}";
-				break;
-			case 'SOUR':
-				$newrec="0 @{$gid}@ SOUR\n1 TITL {$pgv_lang['private']}";
-				break;
-			case 'OBJE':
-				$newrec="0 @{$gid}@ OBJE\n1 NOTE {$pgv_lang['media_private']}";
-				break;
-			default:
-				$newrec="0 @{$gid}@ {$type}\n1 NOTE {$pgv_lang['private']}";
-			}
-			return $newrec;
-		}
-	} else {
+	if (!is_string($gedrec)) {
 		// Invalid gedcom record, so nothing to privatize.
 		return $gedrec;
 	}
+	// YooperGEDView: the rules are YooperGEDView\Privacy\RecordAsShown, which has the unit tests.  What is
+	// here is what they are handed, and what is kept of their answer for an edit.
+	$rules=privacy_rules();
+	$as_shown=new \YooperGEDView\Privacy\RecordAsShown(
+		$rules->settings, $rules->records, $rules->facts,
+		function ($tag) use ($factarray) { return array_key_exists($tag, $factarray); },
+		array('private'=>$pgv_lang['private'], 'person'=>$pgv_lang['person_private'], 'family'=>$pgv_lang['family_private'], 'media'=>$pgv_lang['media_private'])
+	);
+	$shown=$as_shown->of($gedrec);
+	if ($shown->heldBack!==null) {
+		// Store the private data, so we can add it back in after an edit.
+		$pgv_private_records[$shown->id]=$shown->heldBack;
+	}
+	return $shown->text;
 }
 
 function get_last_private_data($gid) {
