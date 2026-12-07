@@ -1292,6 +1292,74 @@ if [ "$(kept tree-title)" != "$tree_title" ]; then result other "and the tree's 
 as csrf-a --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=updateraw&pid=I4" --data-urlencode "newgedrec=$i4_record" "$base/edit_interface.php"
 as csrf-a --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=accept&cid=I4_sample.ged" "$base/edit_changes.php"
 
+# The editing forms as an editor fills them in. tests/edit-form.php loads a form, keeps every field it holds,
+# in its order and as often as it holds it, changes the ones named and sends it all back, as a browser does: a
+# helper that sent only the fields it knows would send another record than a browser. Each person added is
+# accepted, then found again on the pages and in the database: one more person, linked both ways, with the
+# date and the name as typed (roadmap step 5).
+# edit_form <address of the form> [<field>=<value> ...]: the answer is in $work/body.
+edit_form() { php "$here/edit-form.php" "$base" "test-admin-password" "$@" > "$work/body"; }
+accept_all() { as csrf-a --data-urlencode "csrf=$(token "$work/csrf-a")" --data "action=acceptall&ged=sample.ged" "$base/edit_changes.php"; }
+# added <what> <given names> <expected people> <expected families>: after accept_all, the person with those
+# given names is there and indexed, and the counts are as expected. Sets $added to the person's ID.
+added() {
+  added=$(kept named "$2")
+  if [ -n "$added" ] && [ "$(kept person "$added")" = 1 ] && [ "$(kept people)" = "$3" ] && [ "$(kept families)" = "$4" ] \
+    && [ "$(kept dates "$added")" -ge 1 ]; then result ok "$1: saved, accepted, and indexed with a date"
+  else result other "$1: saved, accepted, and indexed with a date (ID '$added', people $(kept people), families $(kept families))"; fi
+}
+# linked <what> <person> <tag in the person's record> <family> <tag in the family's record>: both records name
+# each other.
+linked() {
+  if grep -q "^1 $3 @$4@" <<<"$(kept record "$2")" && grep -q "^1 $5 @$2@" <<<"$(kept family "$4")"; then result ok "$1"
+  else result other "$1 ($2 $3 $4, $4 $5 $2)"; fi
+}
+# shown <what> <page> <text>: the page shows the text, with no PHP message.
+shown() {
+  as csrf-a "$base/$2"
+  if grep -a -q -- "$3" "$work/body" && no_errors; then result ok "$1"; else result other "$1"; fi
+}
+people=$(kept people); families=$(kept families)
+# A child of a family, with a name that is not plain ASCII, an exact date and a place in four parts.
+edit_form "edit_interface.php?action=addchild&gender=&famid=F1" GIVN="Väinö" SURN="Mäki" NAME="Väinö /Mäki/" SEX=M \
+  BIRT_DATE="4 JUL 1921" BIRT_PLAC="Calumet, Houghton, Michigan, USA"
+accept_all
+added "a child added to a family" "Väinö" $((people + 1)) "$families"
+linked "the child is the family's, both ways" "$added" FAMC F1 CHIL
+shown "the family's page has the child" "family.php?famid=F1&ged=sample.ged" "pid=$added"
+shown "the child's page has the name and the exact date" "individual.php?pid=$added&ged=sample.ged" "4 July 1921"
+shown "the list of people by surname has the child under the name typed" "indilist.php?surname=M%C3%84KI&ged=sample.ged" "pid=$added"
+shown "the place of four parts is listed under its country" "placelist.php?action=find&level=4&parent%5B0%5D=USA&parent%5B1%5D=Michigan&parent%5B2%5D=Houghton&parent%5B3%5D=Calumet&ged=sample.ged" "pid=$added"
+# A wife for a man, in a new family, with an apostrophe in her name and a date that is about a year.
+edit_form "edit_interface.php?action=addspouse&pid=I4&famtag=WIFE&famid=new" GIVN="Maire" SURN="O'Neill" NAME="Maire /O'Neill/" SEX=F \
+  BIRT_DATE="ABT 1920"
+accept_all
+added "a wife added in a new family" "Maire" $((people + 2)) $((families + 1))
+new_family=$(kept family-of "$added")
+linked "the wife is the new family's, both ways" "$added" FAMS "$new_family" WIFE
+linked "and so is the husband" I4 FAMS "$new_family" HUSB
+shown "the new family's page has the wife" "family.php?famid=$new_family&ged=sample.ged" "pid=$added"
+shown "and the husband" "family.php?famid=$new_family&ged=sample.ged" "pid=I4"
+shown "the wife's page has the name with its apostrophe and the date about a year" "individual.php?pid=$added&ged=sample.ged" "about 1920"
+shown "the list of people by surname has her under the name with its apostrophe" "indilist.php?surname=O%27NEILL&ged=sample.ged" "pid=$added"
+# A father for a child whose family has only a mother, born between two years.
+edit_form "edit_interface.php?action=addnewparent&pid=I10&famtag=HUSB&famid=F4" GIVN="Pekka" SURN="Peterson" NAME="Pekka /Peterson/" SEX=M \
+  BIRT_DATE="BET 1940 AND 1950"
+accept_all
+added "a father added to a family with a mother" "Pekka" $((people + 3)) $((families + 1))
+linked "the father is the family's, both ways" "$added" FAMS F4 HUSB
+shown "the father's page has the date between two years" "individual.php?pid=$added&ged=sample.ged" "between 1940 and 1950"
+shown "the child's page names the father" "individual.php?pid=I10&ged=sample.ged" "pid=$added"
+# A child of a woman with no one as the other parent, in a new family, born in a year alone.
+edit_form "edit_interface.php?action=addopfchild&pid=I9&gender=F" GIVN="Kerttu" SURN="Peterson" NAME="Kerttu /Peterson/" SEX=F \
+  BIRT_DATE="1999"
+accept_all
+added "a child added with no other parent" "Kerttu" $((people + 4)) $((families + 2))
+child=$added; new_family=$(kept family-of I9)
+linked "the child is the new family's, both ways" "$child" FAMC "$new_family" CHIL
+linked "and the mother is its wife" I9 FAMS "$new_family" WIFE
+shown "the child's page has the year alone" "individual.php?pid=$child&ged=sample.ged" "1999"
+
 # Links from other sites. An address asked for changes nothing that is kept, so a signed-in visitor another site
 # sends here is shown the page, with no question first (decision 171; the question was decision 38).
 # from_elsewhere <cookie file> <header> <page>: fetch a page as a browser coming from another site would.
@@ -1391,11 +1459,12 @@ php "$here/sql.php" "$sweep_db" "DELETE FROM pgv_user_setting WHERE setting_name
 # F6 is the last family of the sample; its own row is refused after its dates and links were written. None of
 # its rows is left, the others are all imported, and the tree's file, written again by the import, keeps F6.
 rows_of() { php "$here/sql.php" "$sweep_db" "SELECT (SELECT COUNT(*) FROM pgv_dates WHERE d_gid = ?) + (SELECT COUNT(*) FROM pgv_link WHERE l_from = ?) + (SELECT COUNT(*) FROM pgv_families WHERE f_id = ?)" "$1" "$1" "$1"; }
+sweep_people=$(php "$here/kept.php" "$sweep_db" people)
 php "$here/refuse.php" "$sweep_db" insertion pgv_families f_id F6
 php "$here/import-tree.php" "$base" "$work/body"
 php "$here/refuse.php" "$sweep_db" off
 if grep -a -q "Import Statistics" "$work/body" && grep -a -q "refused by the test" "$work/body" && [ "$(rows_of F6)" = 0 ] && [ "$(rows_of F5)" -gt 0 ] \
-  && [ "$(php "$here/kept.php" "$sweep_db" people)" = 16 ] && grep -q "^0 @F6@ FAM" "$work/sweep/site/app/index/sample.ged"; then
+  && [ "$(php "$here/kept.php" "$sweep_db" people)" = "$sweep_people" ] && grep -q "^0 @F6@ FAM" "$work/sweep/site/app/index/sample.ged"; then
   result ok "a record the import cannot save leaves none of its rows, the rest is imported, and the tree's file keeps it"
 else result other "a record the import cannot save leaves none of its rows, the rest is imported, and the tree's file keeps it (F6 rows: $(rows_of F6))"; fi
 # An import that stops after its first slice, as when the browser is closed, is plain to see: the list of trees

@@ -16,6 +16,11 @@ declare(strict_types=1);
 //   person <id>         how many rows of people have that ID: 1, or 0 when the person is missing
 //   names <id>          how many names are kept for the person with that ID
 //   record <id>         the text of the person's record with that ID
+//   named <given names> the ID of the person with those given names, or nothing
+//   families            how many families the trees hold
+//   family <id>         the text of the family's record with that ID
+//   family-of <id>      the ID of the newest family with that person as husband or wife, or nothing
+//   dates <id>          how many dates are indexed for the record with that ID
 //   dates-too-large     how many indexed dates hold a year or a day number their columns cannot on MariaDB
 //   media               how many media objects the trees hold
 //   trees               how many trees there are
@@ -45,6 +50,11 @@ $queries = [
     'person' => 'SELECT COUNT(*) FROM pgv_individuals WHERE i_id = ?',
     'names' => 'SELECT COUNT(*) FROM pgv_name WHERE n_id = ?',
     'record' => 'SELECT i_gedcom FROM pgv_individuals WHERE i_id = ?',
+    'named' => 'SELECT n_id FROM pgv_name WHERE n_givn = ? ORDER BY n_id',
+    'families' => 'SELECT COUNT(*) FROM pgv_families',
+    'family' => 'SELECT f_gedcom FROM pgv_families WHERE f_id = ?',
+    'family-of' => 'SELECT f_id FROM pgv_families WHERE ? IN (f_husb, f_wife) ORDER BY LENGTH(f_id) DESC, f_id DESC',
+    'dates' => 'SELECT COUNT(*) FROM pgv_dates WHERE d_gid = ?',
     'dates-too-large' => 'SELECT COUNT(*) FROM pgv_dates WHERE d_year > 32767 OR d_year < -32768 OR d_julianday1 > 16777215 OR d_julianday2 > 16777215',
     'trees' => 'SELECT COUNT(*) FROM pgv_gedcom',
     'tree-title' => "SELECT setting_value FROM pgv_gedcom_setting WHERE setting_name = 'title' ORDER BY gedcom_id",
