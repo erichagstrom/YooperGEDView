@@ -1254,6 +1254,11 @@ refused_long "a picture's file name longer than 255" "0 @I4@ INDI
 1 NAME Toivo /Maki/
 1 OBJE
 2 FILE $(long 252 f).jpg" "A file name is 256 characters long; it may be at most 255."
+refused_long "a picture's file name longer than 255, written over two lines" "0 @I4@ INDI
+1 NAME Toivo /Maki/
+1 OBJE
+2 FILE $(long 200 f)
+3 CONC $(long 52 f).jpg" "A file name is 256 characters long; it may be at most 255."
 # The same for the other forms: what is a thing of its own (a news item's title, a favourite's address, a user's
 # name or e-mail address, a tree's title) is refused with a message when too long for its column, and nothing is
 # saved. On MariaDB each ended in a PHP error (decision 179).

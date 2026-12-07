@@ -1694,6 +1694,13 @@ why, and what the alternative was.
        records (`edit_merge.php`) and deleting from the media page are not changed yet.
      - Left in brief 4: the media upload and the slices of an import.
 
+183. **A long file name written over several lines is measured whole.** Decision 178 refuses a picture's file
+     name longer than its column (255) on the form. The forms write a long value over several lines, the rest
+     of it on CONC lines one level below, and only the first line was measured: a name of 259 characters sent
+     with the media form went through, and on MariaDB the save then ended in a PHP error. `RecordLimits` now
+     joins the CONC lines of a FILE before it measures it. Found while writing the check for the media upload
+     (brief 4).
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.

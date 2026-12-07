@@ -5,6 +5,8 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- **A picture's file name too long for the database is refused also when the form wrote it over several
+  lines**, instead of a PHP error on MariaDB (decision 183).
 - **Deleting a person, family, source, note or repository is now all or nothing.** A deletion that fails no
   longer leaves a family without its child, or some records changed and the record still there (decision 182).
 - **Accepting an edit is now all or nothing.** If the save fails, the record stays as it was, the edit keeps
