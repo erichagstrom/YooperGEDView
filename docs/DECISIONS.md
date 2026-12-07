@@ -1717,6 +1717,27 @@ why, and what the alternative was.
      - Not changed: the upload in the editing window (`edit_interface.php`) and the quick update. Both put a
        file in place for a record written later in the same request; the same guard fits them, with a check
        of their own. Left in brief 4: the slices of an import.
+185. **A tree's import keeps each slice and each record whole.** The last part of brief 4. A large tree is
+     imported over several requests, a slice of its file each, and the session says where the next one starts.
+     - A slice is one transaction now, committed when the slice ends, just before the session records where
+       the import has got to. A request that stopped halfway (a browser closed, a time limit of the server)
+       left its records in the database, and the next request imported them again. On InnoDB it is also much
+       faster: one commit for a slice instead of one for every row.
+     - A record is a savepoint inside it (`YooperGEDView\Tree\ImportSlice`). The import writes a record's
+       places, dates and links before its own row; when the database refused the row, the rest stayed behind.
+       Now none of the record's rows is kept, the error and the record are shown as before, and the import
+       goes on with the next record.
+     - The tree's file is written again during the import from what was read, and copied over the old file at
+       the end. A record that failed was left out of it, so the file lost the record for good (the copy in
+       `.bak` aside). It is now written to the file as it was read.
+     - An import that did not finish is plain to see, as the brief asked to check: the list of trees says "This
+       GEDCOM has not yet been imported." and the tree's pages lead there. That was so already; it has a check
+       now.
+     - Not done: the tree's file is still written outside any transaction; after a request that stopped halfway
+       it can hold the records of that slice twice until the import is run again to its end.
+     - Found on the way, on SQLite only: after one statement is refused, the import's later uses of the same
+       prepared statement fail with "bad parameter or other API misuse", so one refused date loses every later
+       record with a date. Sites run MariaDB, which does not do this; left for later.
 
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,

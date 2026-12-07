@@ -5,6 +5,9 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- **Importing a tree keeps each part whole.** A record the database refuses no longer leaves some of its rows
+  behind, and no longer disappears from the tree's GEDCOM file; an import that stops halfway no longer imports
+  the same records twice when it goes on (decision 185).
 - **A picture that cannot be saved no longer leaves its file behind.** The upload is taken away again, and
   the page says so instead of "Update successful" (decision 184).
 - **A picture's file name too long for the database is refused also when the form wrote it over several
