@@ -116,9 +116,9 @@ every request to it, and a test fails when a page is listed without an answer.
    where the old gate sent them, or `tests/reference/differences.php` has to explain it.
 
 **Do.** In this order, each a pull request that leaves every check green.
-1. **The table and its test.** `YooperGEDView\Http\Access` (in `src/Http/`): an enum of the seven needs, and
-   for every page of `Routes::PAGES` the least it needs. A unit test holds that every page has an entry and
-   that no entry names a page that is not listed. No behaviour changes.
+1. **The table and its test.** Done (decision 192): `YooperGEDView\Http\Access` holds the least every page
+   needs as a `Need`, and says which pages decide the rest themselves. Six needs, not seven: no page asks
+   "may see the tree" for itself; that is the tree's sign-in rule in `session.php`.
 2. **The check.** One class that is given the page, who is asking (the six facts above, passed in as values,
    no globals) and answers: let through, or refuse with where to send them. Unit tests for every need against
    every kind of user. `app/` gets one call to it, where step 3 above put it. It refuses exactly what the
