@@ -24,6 +24,7 @@ declare(strict_types=1);
 //   sources             how many sources the trees hold
 //   source-titled <title> the ID of the newest source with that title, or nothing
 //   source <id>         the text of the source's record with that ID
+//   links-to <id>       how many links of the index point at the record with that ID
 //   others <type>       how many records of that kind (NOTE, REPO) are kept with the other records
 //   other-with <text>   the ID of the newest of the other records whose text holds that text, or nothing
 //   other <id>          the text of the other record with that ID
@@ -64,6 +65,7 @@ $queries = [
     'sources' => 'SELECT COUNT(*) FROM pgv_sources',
     'source-titled' => 'SELECT s_id FROM pgv_sources WHERE s_name = ? ORDER BY LENGTH(s_id) DESC, s_id DESC',
     'source' => 'SELECT s_gedcom FROM pgv_sources WHERE s_id = ?',
+    'links-to' => 'SELECT COUNT(*) FROM pgv_link WHERE l_to = ?',
     'others' => 'SELECT COUNT(*) FROM pgv_other WHERE o_type = ?',
     'other-with' => 'SELECT o_id FROM pgv_other WHERE INSTR(o_gedcom, ?) > 0 ORDER BY LENGTH(o_id) DESC, o_id DESC',
     'other' => 'SELECT o_gedcom FROM pgv_other WHERE o_id = ?',
