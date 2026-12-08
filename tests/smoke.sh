@@ -1831,6 +1831,19 @@ if grep -a -q "Church book" "$work/body"; then
   php "$here/privacy-rule.php" "$db" S2 --none
 else result other "the merge form does not show a user a record that is kept from them (it is not shown to begin with)"; fi
 
+# The names a form suggests while one types come from the table of names, and came from all of it: a visitor who
+# asked for given names or surnames was handed those of people whose names the tree keeps from them, the living
+# first of all. A rule is set on I14, the one Karl of the tree, for this, and taken back.
+suggested() { curl -s -g -m 120 -A "$agent" ${2:+-b "$work/$2"} "$base/autocomplete.php?field=$1" | tr '\n' ' '; }
+if [[ "$(suggested "GIVN&q=Kar")" == *Karl* ]]; then
+  php "$here/privacy-rule.php" "$db" I14 0
+  if [[ "$(suggested "GIVN&q=Kar")" != *Karl* && "$(suggested "NAME&q=Kar")" != *Karl* && -n "$(suggested "GIVN&q=a")" ]] && no_errors; then result ok "a visitor is not suggested the given name of someone whose name is kept from them"
+  else result other "a visitor is not suggested the given name of someone whose name is kept from them: $(suggested "GIVN&q=Kar")"; fi
+  if [[ "$(suggested "GIVN&q=Kar" admin)" == *Karl* ]]; then result ok "and an administrator is"
+  else result other "and an administrator is"; fi
+  php "$here/privacy-rule.php" "$db" I14 --none
+else result other "a visitor is not suggested the given name of someone whose name is kept from them (it is not suggested to begin with)"; fi
+
 # Links from other sites. An address asked for changes nothing that is kept, so a signed-in visitor another site
 # sends here is shown the page, with no question first (decision 171; the question was decision 38).
 # from_elsewhere <cookie file> <header> <page>: fetch a page as a browser coming from another site would.

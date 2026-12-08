@@ -180,7 +180,10 @@ this step: "Unit tests for the privacy rules, when they become a service of thei
    - *Not finished:* what each `create_*` of the GRAMPS writers emits beyond the reads tried above
      (decisions 220, 221, 223). The report handlers were tried through every shipped report
      (decision 219), not read one by one.
-   Which of the 83 pages the sweep does not ask is still open.
+   The pages the sweep does not ask (decision 205) were asked by hand as a visitor for the living of
+   the sample tree (decision 225). *Held, and fixed:* the suggestions of given names and surnames
+   (`autocomplete.php`). *Nothing shown:* the searches, the other suggestions, `search_engine.php`,
+   `statistics.php`, `statisticsplot.php`; `module.php` has no module to ask.
 3. **What the rules need to know.** For `displayDetailsById()` and `is_dead()`: every global, every
    constant, every call that reaches the database, by line. That list is the service's interface; it
    decides whether one `Records` interface (the text of a record, a family's parents, what links to a
@@ -194,9 +197,8 @@ this step: "Unit tests for the privacy rules, when they become a service of thei
 `tests/fixtures/privacy.txt` untouched.
 1. **The sweep is widened.** Done (decision 205): every page the lists ask about a record is asked about
    each record that is private to the user as well, and dates are looked for as a calendar file and a
-   GRAMPS file write them too. It found nothing shown that should not be. Not in it, and still to look
-   at under "find out first" 2: `module.php`, `statisticsplot.php`, `search_engine.php`, and a search or a
-   suggestion asked for a hidden person by name.
+   GRAMPS file write them too. It found nothing shown that should not be. Not in it: `module.php`, `statisticsplot.php`, `search_engine.php`, and a search or a
+   suggestion asked for a hidden person by name; those were asked by hand (decision 225).
 2. **Who is asking, as a value.** Done (decision 206): `YooperGEDView\Privacy\Viewer`, made in one place
    (`privacy_viewer()`), and what `displayDetailsById()` remembers is kept by viewer. The export still
    leaves its made-up user in `$_SESSION['pgv_USER_*']` for that one place to read; handing the rules a

@@ -461,7 +461,14 @@ function autocomplete_IFSRO() {
 * @return Array of string
 */
 function autocomplete_SURN($FILTER) {
-	return get_autocomplete_SURN($FILTER);
+	// YooperGEDView: a surname is suggested only if someone who bears it may be named to whoever asks
+	$data=array();
+	foreach (get_autocomplete_SURN($FILTER) as $row) {
+		if (!in_array($row->n_surname, $data) && showLivingNameById($row->n_id)) {
+			$data[]=$row->n_surname;
+		}
+	}
+	return $data;
 }
 
 /**
@@ -478,7 +485,8 @@ function autocomplete_GIVN($FILTER) {
 		list($givn) = explode(",", $givn);
 		list($givn) = explode("*", $givn);
 		list($givn) = explode(" ", $givn);
-		if ($givn) {
+		// YooperGEDView: and a given name only if someone who bears it may be named to whoever asks
+		if ($givn && !in_array($row->n_givn, $data) && showLivingNameById($row->n_id)) {
 			$data[]=$row->n_givn;
 		}
 	}

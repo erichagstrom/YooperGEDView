@@ -2911,19 +2911,21 @@ function get_autocomplete_OBJE($FILTER, $ged_id=PGV_GED_ID) {
 function get_autocomplete_SURN($FILTER, $ged_id=PGV_GED_ID) {
 	global $TBLPREFIX;
 
-	$sql="SELECT DISTINCT n_surname ".
+	// YooperGEDView: with whose name it is, so that the caller can leave out a name nobody shown bears
+	$sql="SELECT DISTINCT n_surname, n_id ".
 			 "FROM {$TBLPREFIX}name ".
 			 "WHERE n_surname ".PGV_DB::$LIKE." ? AND n_file=? ORDER BY n_surname";
 	return
 		PGV_DB::prepareLimit($sql, PGV_AUTOCOMPLETE_LIMIT)
 		->execute(array("%{$FILTER}%", $ged_id))
-		->fetchOneColumn();
+		->fetchAll();
 }
 
 function get_autocomplete_GIVN($FILTER, $ged_id=PGV_GED_ID) {
 	global $TBLPREFIX;
 
-	$sql="SELECT DISTINCT n_givn ".
+	// YooperGEDView: with whose name it is, as for surnames above
+	$sql="SELECT DISTINCT n_givn, n_id ".
 			 "FROM {$TBLPREFIX}name ".
 			 "WHERE n_givn ".PGV_DB::$LIKE." ? AND n_file=? ORDER BY n_givn";
 	return
