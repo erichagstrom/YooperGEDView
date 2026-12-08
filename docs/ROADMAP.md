@@ -37,6 +37,10 @@ line**: why, what is there already, what to do, when it is done, and the traps.
   something kept were fixed. Decisions 203 to 228; what is left for the owner is in 228.
 - [x] **Release `5.0.0-alpha.4`**: Phase 3, steps 2 and 3. Decision 229.
 
+1. [ ] **Phase 3, step 4: saving a record as one service.** The deletes and inserts of a record's rows
+   move out of the inherited import functions into `src/`, with unit tests and a fixture of the rows
+   that must not change; `bin/yooper reimport-record` comes with it. The brief is in `docs/NEXT.md`.
+
 Then the further steps of Phase 3, in the order given below. Each gets a brief in `docs/NEXT.md` before it
 is started.
 
