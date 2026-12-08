@@ -1844,6 +1844,32 @@ if [[ "$(suggested "GIVN&q=Kar")" == *Karl* ]]; then
   php "$here/privacy-rule.php" "$db" I14 --none
 else result other "a visitor is not suggested the given name of someone whose name is kept from them (it is not suggested to begin with)"; fi
 
+# A search that finds one thing sends the reader on to it. For a person it asked first whether they may be
+# named; for a family it asked whether the family has a name to show, which a family of the living has
+# ("Private + Private"), so a visitor who typed the given name of a living husband or wife was sent to their
+# family, and so told which one it is and that the name was right. By now the run has changed F3 and its couple,
+# so in the database both are made living people and the family a marriage of not long ago, and all put back.
+rm -f "$work/search-visitor"
+curl -s -o /dev/null -A "$agent" -c "$work/search-visitor" "$base/index.php"
+# found <cookie file>: where a search of the families for "Dale", the husband's given name in the table of names, answers or sends
+found() { curl -s -g -m 120 -o "$work/body" -w '%{http_code} %{redirect_url}' -A "$agent" -b "$work/$1" -c "$work/$1" --data-urlencode "csrf=$(token "$work/$1")" --data "action=general&isPostBack=true&srfams=yes&query=Dale" "$base/search.php"; }
+found_family_before=$(php "$here/sql.php" "$db" "SELECT f_gedcom FROM pgv_families WHERE f_id = 'F3'")
+for spouse in I6 I7; do
+  php "$here/sql.php" "$db" "SELECT i_gedcom FROM pgv_individuals WHERE i_id = '$spouse'" > "$work/spouse-$spouse"
+  php "$here/sql.php" "$db" "SELECT i_isdead FROM pgv_individuals WHERE i_id = '$spouse'" > "$work/spouse-dead-$spouse"
+  php "$here/sql.php" "$db" "UPDATE pgv_individuals SET i_isdead = 0, i_gedcom = ? WHERE i_id = '$spouse'" "0 @$spouse@ INDI"$'\n1 NAME Made /Up/\n1 BIRT\n2 DATE 1 JAN 1990\n1 FAMS @F3@'
+done
+php "$here/sql.php" "$db" "UPDATE pgv_families SET f_gedcom = ? WHERE f_id = 'F3'" $'0 @F3@ FAM\n1 HUSB @I7@\n1 WIFE @I6@\n1 MARR\n2 DATE 5 MAY 2015\n2 PLAC Madeupville'
+if [[ "$(found admin)" == "302 "*"family.php?famid=F3"* ]]; then
+  sent_to=$(found search-visitor)
+  if [ "$sent_to" = "200 " ] && ! grep -a -q "famid=F3" "$work/body" && no_errors; then result ok "a search does not send a visitor on to the one family it found if that family is kept from them"
+  else result other "a search does not send a visitor on to the one family it found if that family is kept from them: $sent_to"; fi
+else result other "a search does not send a visitor on to the one family it found if that family is kept from them (it does not send an administrator on either)"; fi
+php "$here/sql.php" "$db" "UPDATE pgv_families SET f_gedcom = ? WHERE f_id = 'F3'" "$found_family_before"
+for spouse in I6 I7; do
+  php "$here/sql.php" "$db" "UPDATE pgv_individuals SET i_isdead = ?, i_gedcom = ? WHERE i_id = '$spouse'" "$(cat "$work/spouse-dead-$spouse")" "$(cat "$work/spouse-$spouse")"
+done
+
 # Links from other sites. An address asked for changes nothing that is kept, so a signed-in visitor another site
 # sends here is shown the page, with no question first (decision 171; the question was decision 38).
 # from_elsewhere <cookie file> <header> <page>: fetch a page as a browser coming from another site would.

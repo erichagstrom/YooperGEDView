@@ -182,8 +182,12 @@ this step: "Unit tests for the privacy rules, when they become a service of thei
      (decision 219), not read one by one.
    The pages the sweep does not ask (decision 205) were asked by hand as a visitor for the living of
    the sample tree (decision 225). *Held, and fixed:* the suggestions of given names and surnames
-   (`autocomplete.php`). *Nothing shown:* the searches, the other suggestions, `search_engine.php`,
-   `statistics.php`, `statisticsplot.php`; `module.php` has no module to ask.
+   (`autocomplete.php`), and the forward of a search to the one family it found (decision 226; the
+   searches must be asked by POST, by address they search nothing). *Nothing shown:* the lists of
+   the general and sound-alike searches, the other suggestions, `search_engine.php`,
+   `statistics.php`, `statisticsplot.php`; `module.php` has no module to ask. *Not asked properly:*
+   the advanced search, which was asked by address only. *The owner's to decide:* the count of
+   what a list leaves out ("Hidden : 1"), which says that something kept matched.
 3. **What the rules need to know.** For `displayDetailsById()` and `is_dead()`: every global, every
    constant, every call that reaches the database, by line. That list is the service's interface; it
    decides whether one `Records` interface (the text of a record, a family's parents, what links to a

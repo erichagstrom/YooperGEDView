@@ -443,7 +443,9 @@ class SearchControllerRoot extends BaseController {
 			}
 			if (!$this->myindilist && count($this->myfamlist)==1 && !$this->mysourcelist && !$this->mynotelist) {
 				$fam=$this->myfamlist[0];
-				if ($fam->canDisplayName()) {
+				// YooperGEDView: a family always has a name to show, "Private + Private" at the least, so that
+				// alone sent whoever typed the name of someone living on to that person's family
+				if ($fam->canDisplayName() && $fam->canDisplayDetails()) {
 					header("Location: ".encode_url($fam->getLinkUrl(), false));
 					exit;
 				}
