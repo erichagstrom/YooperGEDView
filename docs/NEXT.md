@@ -172,9 +172,14 @@ this step: "Unit tests for the privacy rules, when they become a service of thei
      (`functions_edit.php:459,460`): the form is refused first.
    - *Cannot be reached today:* `individual_ctrl.php:1200`, `functions.php:715`.
    - *No person in it:* six reads of the tree's header (software, place form).
-   - *Not finished:* the report handlers and templates; what each `create_*` of the GRAMPS writers
-     emits; whether `edit_quickupdate.php` checks each relative it rewrites; what gates search and
-     replace at `search_ctrl.php:297`.
+   - *Tried, nothing shown:* `edit_quickupdate.php`, which reads a person's spouses, parents and
+     children as they are kept: an editor from whom a rule keeps a husband and a child was shown
+     neither on the wife's form, nor the marriage. Search and replace (`search_ctrl.php:297`) is for
+     users who may accept changes (decision 170) and works on what the search
+     found for them: a record kept from such a user was neither listed nor changed.
+   - *Not finished:* what each `create_*` of the GRAMPS writers emits beyond the reads tried above
+     (decisions 220, 221, 223). The report handlers were tried through every shipped report
+     (decision 219), not read one by one.
    Which of the 83 pages the sweep does not ask is still open.
 3. **What the rules need to know.** For `displayDetailsById()` and `is_dead()`: every global, every
    constant, every call that reaches the database, by line. That list is the service's interface; it
