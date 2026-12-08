@@ -2310,6 +2310,17 @@ why, and what the alternative was.
     nothing private is in it: the cart hands a source of its own to `create_source()` with the record
     and the ID in each other's place, so the file gets a second, malformed `<source>` for it.
 
+221. **The lookup of a value does not read a shared note that is kept from the viewer.**
+    `get_gedcom_value()` follows a pointer to another record for one thing only: the text on that
+    record's first line, which a shared note has (`0 @N1@ NOTE text`). It fetched the note as it is kept.
+    Tried on a site first: with a rule that keeps a note for administrators, the note's own page and the
+    GEDCOM form of a cart held nothing of it, and a visitor read all of it in the reports of a person, of
+    their ancestors and of their family, and in the GRAMPS form of the cart. PhpGedView 4.3.0 does the
+    same. The lookup now asks `displayDetailsById()` about a note first and answers with nothing for
+    one that is kept. Only for a note: for any other pointer the lookup's answer is the ID, which
+    callers go on to use. `tests/smoke.sh` holds it, in a report and in the cart, and was seen to fail
+    without the change.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.

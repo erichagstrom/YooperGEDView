@@ -837,6 +837,8 @@ function get_gedcom_value($tag, $level, $gedrec, $truncate='', $convert=true) {
 				$subrec = find_other_record($match[1], $ged_id);
 				break;
 			default:
+				// YooperGEDView: a shared note that is kept from the viewer is not read, and nothing comes of it
+				if ($t=="NOTE" && !displayDetailsById($match[1], "NOTE")) return "";
 				$subrec = find_gedcom_record($match[1], $ged_id);
 				break;
 			}

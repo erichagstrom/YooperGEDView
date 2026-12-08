@@ -1768,6 +1768,22 @@ if grep -a -q "<stitle>Church book" "$work/body" && grep -a -q "not-there.jpg" "
   php "$here/privacy-rule.php" "$db" M1 --none
 else result other "the GRAMPS file of a visitor's cart holds no source or media item that is kept from them (it holds neither to begin with)"; fi
 
+# A shared note that is kept from a visitor, in a report and in the GRAMPS file of a cart. Both read the note
+# through one lookup, which fetched it as it is kept. I12 cites N1; a rule is set on N1 for this, and taken back.
+note_options="${report_options/pid\]=I1/pid]=I12}"
+note_in_report() { curl -s -g -m 120 -o "$work/body" -A "$agent" "$base/reportengine.php?action=run&report=reports/individual.xml&$note_options"; grep -a -q "A note of its own" "$work/body"; }
+rm -f "$work/note-visitor"
+as note-visitor "$base/clippings.php?action=add1&id=I12&type=indi&others=none"
+note_in_cart() { as note-visitor "$base/clippings.php?action=download&privatize_export=visitor&filetype=gramps"; grep -a -q "A note of its own" "$work/body"; }
+if note_in_report && note_in_cart; then
+  php "$here/privacy-rule.php" "$db" N1 0
+  if ! note_in_report && grep -a -q "Individual Report" "$work/body" && no_errors; then result ok "a report does not show a visitor a shared note that is kept from them"
+  else result other "a report does not show a visitor a shared note that is kept from them"; fi
+  if ! note_in_cart && grep -a -q '<person id="I12"' "$work/body" && no_errors; then result ok "nor does the GRAMPS file of their cart hold it"
+  else result other "nor does the GRAMPS file of their cart hold it"; fi
+  php "$here/privacy-rule.php" "$db" N1 --none
+else result other "a report does not show a visitor a shared note that is kept from them (it is not shown to begin with)"; fi
+
 # Links from other sites. An address asked for changes nothing that is kept, so a signed-in visitor another site
 # sends here is shown the page, with no question first (decision 171; the question was decision 38).
 # from_elsewhere <cookie file> <header> <page>: fetch a page as a browser coming from another site would.
