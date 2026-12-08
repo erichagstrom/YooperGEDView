@@ -35,6 +35,7 @@ line**: why, what is there already, what to do, when it is done, and the traps.
   shown what are in `src/Privacy/`, with unit tests that run every line of them; the inherited functions
   call them. Every raw read of a record that shows text was tried on a site, and those that showed
   something kept were fixed. Decisions 203 to 228; what is left for the owner is in 228.
+- [x] **Release `5.0.0-alpha.4`**: Phase 3, steps 2 and 3. Decision 229.
 
 Then the further steps of Phase 3, in the order given below. Each gets a brief in `docs/NEXT.md` before it
 is started.
