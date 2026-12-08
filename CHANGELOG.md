@@ -5,6 +5,9 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- **A ZIP of the clippings cart no longer packs a picture from a fact the viewer is not shown.** The text
+  in the ZIP left the fact out, but the picture file was packed, also for a visitor. PhpGedView 4.3.0
+  does the same (decision 215).
 - Every place that reads a record without the privacy rules is listed, for checking one by one; nothing
   in the program changes with it (decision 214).
 - Leftovers of the old privacy code are removed: the functions could be replaced by a tree's privacy file,

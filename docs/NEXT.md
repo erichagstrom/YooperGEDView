@@ -125,8 +125,8 @@ this step: "Unit tests for the privacy rules, when they become a service of thei
      visitor": no date of theirs in the file. Lines 237 and 438 (a sealing's family, a cited source)
      and `class_grampsexport.php:433` (a media item) were not tried.
    - *A visitor can reach it:*
-     - `clippings_ctrl.php:273`: the cart's ZIP takes media files named in the raw record, also
-       those in facts that were left out of the text.
+     - *Held, and fixed (decision 215):* `clippings_ctrl.php:273`, the cart's ZIP packed media files
+       named in facts that were left out of the text.
      - Shared notes printed by the record that cites them, with no check on the note:
        `functions.php:840` (`get_gedcom_value`), `functions_print_facts.php:1026,1214,1215`.
        `print_fact_notes()` does check.

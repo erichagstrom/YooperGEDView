@@ -271,7 +271,9 @@ class ClippingsControllerRoot extends BaseController {
 					$clipping = $cart[$i];
 					if ($clipping['gedcom'] == $GEDCOM) {
 						$record = find_gedcom_record($clipping['id'], PGV_GED_ID);
-						$savedRecord = $record;		// Save this for the "does this file exist" check
+						// YooperGEDView: the files to pack are those of what is shown, as the text is.  This was
+						// the whole record, so a picture in a fact that is kept from the viewer was packed.
+						$savedRecord = privatize_gedcom($record);		// Save this for the "does this file exist" check
 						if ($clipping['type']=='obje') $record = convert_media_path($record, $this->conv_path, $this->conv_slashes);
 						$record = privatize_gedcom($record);
 						$record = remove_custom_tags($record, $remove);

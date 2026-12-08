@@ -2218,6 +2218,22 @@ why, and what the alternative was.
        210 did. What does not hold is struck from the list with what was tried.
      Nothing in the program changes with this entry.
 
+215. **The ZIP of the cart packs only the pictures of what is shown.** The first entry of the list in 214
+     that held when tried. A download of the clippings cart as a ZIP packs the media files named in
+     each record. The text went through `privatize_gedcom()`, but the files were taken from the whole
+     record: a picture in a fact that is kept from the viewer (a restriction written in the fact, or
+     a rule of the tree for that kind of fact) was packed, though the GEDCOM file beside it did not
+     mention it. A visitor could do it.
+     - The files are now taken from the record as the viewer is given it. One line in
+       `clippings_ctrl.php`.
+     - PhpGedView 4.3.0 does the same; the sample tree has no such fact, so
+       `tests/fixtures/privacy.txt` does not hold it.
+     - A check in `tests/smoke.sh`: a visitor's ZIP of a person with two pictures, one in a
+       restricted fact, holds the one and not the other. Seen to fail without the fix.
+     - A record that is private as a whole was already safe: nothing of it was packed before either,
+       for a visitor cannot put it in the cart. A file made "as a visitor" by an administrator now
+       leaves its pictures out too.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.

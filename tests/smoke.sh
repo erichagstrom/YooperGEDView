@@ -1674,6 +1674,24 @@ if grep -a -q "1913" "$work/body" && ! grep -a -q "Secretville" "$work/body" && 
 else result other "nor on the family's page"; fi
 php "$here/sql.php" "$db" "UPDATE pgv_families SET f_gedcom = ? WHERE f_id = 'F1'" "$family_before"
 
+# The ZIP of the cart packs the media files of the records in it. It took them from the whole record, so a
+# picture in a fact that is kept from a visitor ("2 RESN confidential") was packed though the text left the fact
+# out. The person is changed in the database for this, and put back.
+printf 'a made-up picture' > "$work/site/app/media/made-up-kept.jpg"
+printf 'a made-up picture' > "$work/site/app/media/made-up-shown.jpg"
+person_before=$(php "$here/sql.php" "$db" "SELECT i_gedcom FROM pgv_individuals WHERE i_id = 'I11'")
+php "$here/sql.php" "$db" "UPDATE pgv_individuals SET i_gedcom = ? WHERE i_id = 'I11'" \
+  "$person_before"$'\n1 OBJE\n2 FILE media/made-up-shown.jpg\n2 FORM jpg\n1 OBJE\n2 FILE media/made-up-kept.jpg\n2 FORM jpg\n2 RESN confidential'
+rm -f "$work/zip-visitor"
+as zip-visitor "$base/clippings.php?action=add1&id=I11&type=indi&others=none"
+as zip-visitor "$base/clippings.php?action=download&privatize_export=visitor&filetype=gedcom&Zip=yes&IncludeMedia=yes"
+if grep -a -q "made-up-shown.jpg" "$work/body" && grep -a -q "\.ged" "$work/body"; then
+  if ! grep -a -q "made-up-kept.jpg" "$work/body"; then result ok "the ZIP of a visitor's cart holds no picture of a fact that is kept from them"
+  else result other "the ZIP of a visitor's cart holds no picture of a fact that is kept from them"; fi
+else result other "the ZIP of a visitor's cart holds no picture of a fact that is kept from them (it lacks the picture that is shown, too)"; fi
+php "$here/sql.php" "$db" "UPDATE pgv_individuals SET i_gedcom = ? WHERE i_id = 'I11'" "$person_before"
+rm -f "$work/site/app/media/made-up-kept.jpg" "$work/site/app/media/made-up-shown.jpg"
+
 # Links from other sites. An address asked for changes nothing that is kept, so a signed-in visitor another site
 # sends here is shown the page, with no question first (decision 171; the question was decision 38).
 # from_elsewhere <cookie file> <header> <page>: fetch a page as a browser coming from another site would.
