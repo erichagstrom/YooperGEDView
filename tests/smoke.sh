@@ -1750,6 +1750,24 @@ if grep -a -q "not-there.jpg" "$work/body"; then
 else result other "a report does not show a visitor the picture of a media item that is kept from them (it is not shown to begin with)"; fi
 rm -f "$work/site/app/media/not-there.jpg"
 
+# The cart as a GRAMPS file. Its GEDCOM form leaves out what is kept from whoever the file is for; the GRAMPS
+# form fetched a source cited under a fact, and every media item, as they are kept, so a visitor's file held the
+# title of a source and the file of a media item that the tree's rules keep from them. I11 cites S2 and M1;
+# rules are set on both for this, and taken back.
+rm -f "$work/gramps-visitor"
+as gramps-visitor "$base/clippings.php?action=add1&id=I11&type=indi&others=none"
+as gramps-visitor "$base/clippings.php?action=add1&id=S2&type=source&others=none"
+as gramps-visitor "$base/clippings.php?action=download&privatize_export=visitor&filetype=gramps"
+if grep -a -q "<stitle>Church book" "$work/body" && grep -a -q "not-there.jpg" "$work/body"; then
+  php "$here/privacy-rule.php" "$db" S2 0
+  php "$here/privacy-rule.php" "$db" M1 0
+  as gramps-visitor "$base/clippings.php?action=download&privatize_export=visitor&filetype=gramps"
+  if ! grep -a -q "Church book\|not-there.jpg" "$work/body" && grep -a -q '<person id="I11"' "$work/body" && no_errors; then result ok "the GRAMPS file of a visitor's cart holds no source or media item that is kept from them"
+  else result other "the GRAMPS file of a visitor's cart holds no source or media item that is kept from them"; fi
+  php "$here/privacy-rule.php" "$db" S2 --none
+  php "$here/privacy-rule.php" "$db" M1 --none
+else result other "the GRAMPS file of a visitor's cart holds no source or media item that is kept from them (it holds neither to begin with)"; fi
+
 # Links from other sites. An address asked for changes nothing that is kept, so a signed-in visitor another site
 # sends here is shown the page, with no question first (decision 171; the question was decision 38).
 # from_elsewhere <cookie file> <header> <page>: fetch a page as a browser coming from another site would.

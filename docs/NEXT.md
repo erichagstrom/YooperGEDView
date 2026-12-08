@@ -122,8 +122,11 @@ this step: "Unit tests for the privacy rules, when they become a service of thei
    leak or changed. One group was tried and did not hold (first line). In the order to take them:
    - *Tried, nothing shown:* the GRAMPS file of the cart, relatives fetched raw
      (`class_geclippings.php:54,110,132`). A living family in the cart, in four orders, made "as a
-     visitor": no date of theirs in the file. Lines 237 and 438 (a sealing's family, a cited source)
-     and `class_grampsexport.php:433` (a media item) were not tried.
+     visitor": no date of theirs in the file. *Held, and fixed (decision 220):* line 438 (a cited
+     source) and `class_grampsexport.php:433` (a media item), which put the title and the file of
+     records kept by a rule in a visitor's file. Line 237 (a sealing's family) was not tried. *Found,
+     not fixed:* `clippings_ctrl.php:451` hands `create_source()` the record where the ID goes, so a
+     source in the cart gets a second, malformed element; nothing private is in it.
    - *A visitor can reach it:*
      - *Held, and fixed (decision 215):* `clippings_ctrl.php:273`, the cart's ZIP packed media files
        named in facts that were left out of the text.
@@ -147,8 +150,10 @@ this step: "Unit tests for the privacy rules, when they become a service of thei
        (`gedrecord.php:60` needs `$fromfile`, which nothing sets.)
      - *Held, and fixed (decision 217):* `familybook.php:136`, `functions_charts.php:388`, the date of
        a restricted marriage.
-     - Small: "never married" and "childless" labels and the LDS "S" flag from an unchecked family
-       (`individual_ctrl.php:1231,1239`, `functions_charts.php:443,447`, `functions_print.php:2697`).
+     - *Tried, nothing shown:* the "not married" and "childless" labels from an unchecked family
+       (`individual_ctrl.php:1231,1239`, `functions_charts.php:443,447`): a family of one dead and
+       one living parent, on twelve pages of the dead one; shown once both are dead. *Not tried:* the
+       LDS "S" flag (`functions_print.php:2697`), which needs a setting the sample site leaves off.
      - Charts and the cart read relatives' IDs from raw text, so that a link to a hidden record
        exists is not hidden there, where the tree hides such links (`familybook.php`,
        `fanchart.php:337-365`, `clippings_ctrl.php:643-773`).

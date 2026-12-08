@@ -2294,6 +2294,22 @@ why, and what the alternative was.
     (`class_reporthtml.php`, `class_reportpdf.php`). PHP 5 read that as nothing; the text box now says
     so itself, and the report comes out as before.
 
+220. **The GRAMPS file of a cart leaves out a source or media item that is kept from whoever the file is
+    for.** The cart's GEDCOM form makes each record private before it writes it. The GRAMPS form did so
+    for the records in the cart, but fetched two kinds of record itself, as they are kept: a source cited
+    under a fact (`class_geclippings.php`, `create_sourceref()`) and every media item
+    (`class_grampsexport.php`, `create_mediaref()`). Tried on a site first: a visitor's file held the
+    title of a source and the file name of a media item that rules keep for administrators, where the
+    GEDCOM form of the same cart held neither; and the media item's file goes on the list the ZIP is
+    packed from. PhpGedView 4.3.0 does the same. The cited source is now made private as the others are,
+    and a media item that may not be shown is left out with its reference. `create_mediaref()` is shared
+    with the GRAMPS file of a whole tree, which only an administrator makes; made "as a visitor" it now
+    leaves such media out too. `tests/smoke.sh` holds it and was seen to fail without the change.
+    Tried while here, with nothing shown, so nothing changed: the "not married" and "childless" labels
+    of a family that is kept, on twelve pages of its one parent who is shown. Found and left, since
+    nothing private is in it: the cart hands a source of its own to `create_source()` with the record
+    and the ID in each other's place, so the file gets a second, malformed `<source>` for it.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.
