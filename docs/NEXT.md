@@ -124,7 +124,10 @@ this step: "Unit tests for the privacy rules, when they become a service of thei
      (`class_geclippings.php:54,110,132`). A living family in the cart, in four orders, made "as a
      visitor": no date of theirs in the file. *Held, and fixed (decision 220):* line 438 (a cited
      source) and `class_grampsexport.php:433` (a media item), which put the title and the file of
-     records kept by a rule in a visitor's file. Line 237 (a sealing's family) was not tried. *Found,
+     records kept by a rule in a visitor's file. *Cannot be reached today:* line 237 (a sealing's family): a cart with a person
+     sealed to parents ends in a PHP error two lines earlier, where `create_lds_event()` reads a
+     `$clipping` it was never given. A fault of its own, left; whoever mends it must make the family
+     private first. *Found,
      not fixed:* `clippings_ctrl.php:451` hands `create_source()` the record where the ID goes, so a
      source in the cart gets a second, malformed element; nothing private is in it.
    - *A visitor can reach it:*
@@ -152,11 +155,14 @@ this step: "Unit tests for the privacy rules, when they become a service of thei
        a restricted marriage.
      - *Tried, nothing shown:* the "not married" and "childless" labels from an unchecked family
        (`individual_ctrl.php:1231,1239`, `functions_charts.php:443,447`): a family of one dead and
-       one living parent, on twelve pages of the dead one; shown once both are dead. *Not tried:* the
-       LDS "S" flag (`functions_print.php:2697`), which needs a setting the sample site leaves off.
-     - Charts and the cart read relatives' IDs from raw text, so that a link to a hidden record
-       exists is not hidden there, where the tree hides such links (`familybook.php`,
-       `fanchart.php:337-365`, `clippings_ctrl.php:643-773`).
+       one living parent, on twelve pages of the dead one; shown once both are dead. *Held, and fixed
+       (decision 222):* the LDS "S" flag (`functions_print.php:2697`).
+     - *Tried, no difference:* charts and the cart read relatives' IDs from raw text
+       (`familybook.php`, `fanchart.php:337-365`, `clippings_ctrl.php:643-773`). A living child of
+       dead parents, as a visitor: the parent's own page, the family's page and every chart show a
+       "Private" box that links to the child's ID, and none the name. Only the raw record view
+       leaves the link out. Whether a kept relative should show as a box at all is the owner's to
+       decide, for all of those pages at once.
    - *Administrators and editors only:* the GRAMPS file of a whole tree made "as a visitor" holds
      families and sources as they are (`class_gedownloadgedcom.php:190,249,424`); the merge form
      (`edit_merge.php:63-70`); a parent's name prefilled in the add-child form

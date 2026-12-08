@@ -2321,6 +2321,19 @@ why, and what the alternative was.
     callers go on to use. `tests/smoke.sh` holds it, in a report and in the cart, and was seen to fail
     without the change.
 
+222. **The LDS letters of a person do not say that a family kept from the viewer is sealed.** Where a tree
+    shows LDS ordinances at a glance, `get_lds_glance()` gives four letters, the third an "S" if any
+    family of the person as a spouse has a sealing. It read each family as it is kept. Tried on a site
+    first: the "S" showed on the page of a dead wife whose family, with a living husband, is kept from
+    a visitor. PhpGedView 4.3.0 does the same. A family now counts only if `displayDetailsById()` shows
+    it. `tests/smoke.sh` holds it and was seen to fail without the change. Tried while here, and
+    recorded in `docs/NEXT.md`: a sealing to parents cannot leak through the GRAMPS file of a cart,
+    because any cart with such a person ends in a PHP error first (`create_lds_event()` reads a
+    variable it was never given), which is a fault of its own and is left; and a relative who is kept
+    is shown as a "Private" box that links to their ID on every page that shows relatives, the person's
+    and the family's own pages with the charts, so the charts that read IDs from the record as it is
+    kept show nothing the checked pages do not.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.
