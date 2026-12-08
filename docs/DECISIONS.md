@@ -2470,8 +2470,8 @@ why, and what the alternative was.
       is a question for the piece that moves the media rows, and the owner's if the answer changes
       what a list of media shows.
     - The head and the end of a tree's file are kept as records too; no form saves them.
-    - Seen to fail: in a copy with the dates left out of the import and the links left out of a
-      save, the first check fails; the second is told below.
+    - Seen to fail, each in a copy: with the dates left out of the import the first check fails and
+      lists the missing rows; with the links left out of a save the second does.
     - Not done: the same rows read from PhpGedView 4.3.0's database, to know where the two differ.
     Nothing in the program changes with this entry.
 
