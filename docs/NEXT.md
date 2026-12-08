@@ -134,9 +134,11 @@ this step: "Unit tests for the privacy rules, when they become a service of thei
      - *Held, and fixed (decision 218):* `functions_print_facts.php:503`, a submitter's name and
        address, of whatever a fact points to.
      - Reports: `reportengine.php:94,102`, `class_reportbase.php:1887,1897,1903` make the raw record
-       the report's current one. Most handlers check; `PGVRSetVar` and `PGVRif` read it unchecked,
-       and the image handler (3061) shows a media item's file unchecked. Whether a shipped report
-       prints such a value was not established.
+       the report's current one. Most handlers check; `PGVRSetVar` and `PGVRif` read it unchecked.
+       *Tried, nothing shown:* all nineteen shipped reports as a visitor, for a living child, a living
+       parent and the dead parents of the living: no name, date or place of the living.
+       *Held, and fixed (decision 219):* the image handler (3061), which showed the file of a media
+       item kept by a rule in the report of a person with all pictures.
      - *Tried, nothing shown:* text of an edit not yet approved, read with no check that the viewer
        may edit: `fanchart.php:211`, `media_ctrl.php:383`, `functions_print_facts.php:1376,1439`,
        `functions_charts.php:442`. An administrator's unapproved edits to a media item's title and a

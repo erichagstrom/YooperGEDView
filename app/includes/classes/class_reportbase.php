@@ -3058,7 +3058,7 @@ function PGVRImageSHandler($attrs) {
 	if ($file=="@FILE") {
 		$match = array();
 		if (preg_match("/\d OBJE @(.+)@/", $gedrec, $match)) {
-			$orec = find_gedcom_record($match[1], PGV_GED_ID);
+			$orec = displayDetailsById($match[1], "OBJE") ? find_gedcom_record($match[1], PGV_GED_ID) : "";
 		} else {
 			$orec = $gedrec;
 		}

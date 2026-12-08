@@ -2279,6 +2279,21 @@ why, and what the alternative was.
     shown, so nothing changed: the text of edits an administrator made and nobody approved (a media
     item's title, a family's facts), which a visitor read on none of thirteen pages (`docs/NEXT.md`).
 
+219. **A report shows the picture of a media item only if the viewer may be shown that item.** The report
+    engine makes the raw record the report's current one, and most of its handlers ask before they print.
+    Tried on a site first, as a visitor: all nineteen shipped reports run for living people and their
+    families printed no name, date or place of theirs, so the unchecked reads in `PGVRSetVar` and
+    `PGVRif` show nothing in a shipped report and are left. The picture handler did not hold: the report
+    of a person asked for with all pictures (`photos=all`) showed the file of a media item that a rule
+    keeps for administrators, and as a PDF it puts the picture itself in the file, past the check that
+    guards `media/` (decision 112). The handler for the highlighted picture already asked. PhpGedView
+    4.3.0 does the same. `PGVRImageSHandler` now asks `displayDetailsById()` about the item before it
+    reads it. `tests/smoke.sh` holds it and was seen to fail without the change. The check was the first
+    to run a report that shows a picture, and found that one logs four PHP warnings each time: a text
+    box asks each thing in it for a list of three widths, and a picture answers with one number
+    (`class_reporthtml.php`, `class_reportpdf.php`). PHP 5 read that as nothing; the text box now says
+    so itself, and the report comes out as before.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.
