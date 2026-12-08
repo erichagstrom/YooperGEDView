@@ -5,6 +5,8 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- **The names suggested while typing in a form no longer include the given names and surnames of living
+  people whose names are hidden from the visitor.** PhpGedView 4.3.0 does the same (decision 225).
 - **The form that merges two records no longer shows a record that a privacy rule hides from the user,
   nor merges it.** Only users who may accept changes reach it. PhpGedView 4.3.0 does the same
   (decision 224).

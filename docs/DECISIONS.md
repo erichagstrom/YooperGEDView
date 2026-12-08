@@ -2361,6 +2361,21 @@ why, and what the alternative was.
     records as they are kept (`functions_edit.php:459,460`); an editor from whom the family is kept is
     refused the form before that, and a family is kept whenever a parent is.
 
+225. **A name is suggested only if someone who bears it may be named to whoever asks.** The forms suggest
+    names while one types, through `autocomplete.php`, which answers anyone. Its suggestions of people
+    and families ask the privacy rules. Those of given names and surnames (`field=GIVN`, `SURN`,
+    `NAME`) read the table of names and asked nothing, so a visitor who typed two letters was handed
+    the given names and surnames of the living, where the tree keeps their names: not whose they are,
+    but in a family's tree a given name alone says who. Found by asking, as a visitor, the pages the
+    privacy sweep leaves out (decision 205) for the living of the sample tree. PhpGedView 4.3.0 does
+    the same. The two lookups now hand back whose name each is, and a name is suggested only if
+    `showLivingNameById()` shows one of its bearers. The limit on what is fetched now counts a name
+    once for each bearer, so a very common name uses up more of it. `tests/smoke.sh` holds it and was
+    seen to fail without the change. Asked the same way, with nothing of the living shown: the searches
+    (general, by sound, advanced), the suggestions of people, families and records, `search_engine.php`,
+    `statistics.php` and `statisticsplot.php`. Places are suggested and counted whoever lives there,
+    as the tree's list of places shows them. No module is installed, so `module.php` has nothing to ask.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.
