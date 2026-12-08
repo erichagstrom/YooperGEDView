@@ -187,7 +187,8 @@ class GEDownloadGedcom extends GrampsExport
 				$eSourceRef = $this->dom->createElement("sourceref");
 				if (($sourceHlink = $this->query_dom("./sources/source[@id = \"$sourceID\"]/@handle")) == null)
 				{
-					$tempRecord = find_source_record($sourceID, PGV_GED_ID);
+					// YooperGEDView: made private for whoever the file is for, as the sources written on their own are
+					$tempRecord = privatize_gedcom(find_source_record($sourceID, PGV_GED_ID));
 					if($tempRecord == null || $tempRecord == "")
 					return;
 					$this->create_source($sourceID, $tempRecord);

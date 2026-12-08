@@ -2334,6 +2334,20 @@ why, and what the alternative was.
     and the family's own pages with the charts, so the charts that read IDs from the record as it is
     kept show nothing the checked pages do not.
 
+223. **A tree's GRAMPS file made for a visitor holds no source that is kept from a visitor.** An
+    administrator may download a whole tree "as a visitor", to hand on. The GEDCOM form makes every
+    record private first. The GRAMPS form does so for the records it writes one kind after another, but
+    `create_sourceref()` (`class_gedownloadgedcom.php`) fetched a source cited by a person as it is
+    kept and wrote it first, the same fault as in the cart's writer (decision 220). Tried on a site
+    first, with rules on a source, a media item, a shared note and a family: the living, the family,
+    the note and the media item were not in the file; the source's title was. The cited source is now
+    made private as the others are. `tests/smoke.sh` holds it and was seen to fail without the change.
+    The two other reads of that writer were tried by the same file and show nothing: a person's
+    families (`:249`), and a sealing's family (`:424`), which no tree reaches, since it reads the same
+    variable it was never given as the cart's writer does. Found and left, as in decision 220: the
+    file gets a second, malformed `<source>` for every source, the record and the ID handed over in
+    each other's place (`functions_export.php:449`).
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.

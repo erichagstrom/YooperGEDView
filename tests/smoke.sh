@@ -1801,6 +1801,19 @@ else result other "a visitor is not shown that a family kept from them is sealed
 php "$here/sql.php" "$db" "UPDATE pgv_families SET f_gedcom = ? WHERE f_id = 'F2'" "$sealed_before"
 php "$here/tree-setting.php" "$db" SHOW_LDS_AT_GLANCE false
 
+# A whole tree as a GRAMPS file, made by an administrator for a visitor to have. A source cited by a person was
+# fetched as it is kept, and written before the tree's sources were, so a source that the tree's rules keep from
+# a visitor was in the file with its title. A rule is set on S2 for this, and taken back.
+gramps_export="downloadgedcom.php?action=download&ged=sample.ged&filetype=gramps&privatize_export=visitor"
+as admin "$base/$gramps_export"
+if grep -a -q "<stitle>Church book" "$work/body"; then
+  php "$here/privacy-rule.php" "$db" S2 0
+  as admin "$base/$gramps_export"
+  if ! grep -a -q "Church book" "$work/body" && grep -a -q '<person id="I11"' "$work/body" && no_errors; then result ok "a tree's GRAMPS file made for a visitor holds no source that is kept from a visitor"
+  else result other "a tree's GRAMPS file made for a visitor holds no source that is kept from a visitor"; fi
+  php "$here/privacy-rule.php" "$db" S2 --none
+else result other "a tree's GRAMPS file made for a visitor holds no source that is kept from a visitor (it does not hold the source to begin with)"; fi
+
 # Links from other sites. An address asked for changes nothing that is kept, so a signed-in visitor another site
 # sends here is shown the page, with no question first (decision 171; the question was decision 38).
 # from_elsewhere <cookie file> <header> <page>: fetch a page as a browser coming from another site would.
