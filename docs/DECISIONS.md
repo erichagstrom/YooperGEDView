@@ -2493,6 +2493,24 @@ why, and what the alternative was.
       of who is dead. No page writes a row of them by itself.
     Nothing a user sees changes.
 
+233. **The rows read from a record's text alone are written in `src/`.** The third piece of Phase 3,
+    step 4. `YooperGEDView\Tree\RecordRows` now writes a record's links to other records, its links
+    to other sites, and the row with the text of a family (husband, wife, children, their number),
+    of a source (its name for the lists, whether it is a database) and of any other record.
+    `import_record()` calls it; `update_links()` and `update_rlinks()` are taken out, and the three
+    statements kept in `static` variables with them.
+    - What is written is what was written, quirks included, each pinned by a unit test: a link is
+      taken for written already when its tag and ID put together read the same as an earlier one's
+      ("FAM @S1@" after "FAMS @1@"); a link the table refuses is left out and the rest written; the
+      number of children is the larger of those listed and `1 NCHI`.
+    - A family, a source or another record that the table refuses is an error, as it was.
+    - The head of a tree's file is still given the day's date in `import_record()`, because the
+      import writes the same text to the tree's file.
+    - A statement is now prepared for each row and not once for a page. For an edit that is nothing;
+      a whole-tree import of a large tree has not been timed.
+    - The rows written down in 231 are unchanged on both databases.
+    Nothing a user sees changes.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.

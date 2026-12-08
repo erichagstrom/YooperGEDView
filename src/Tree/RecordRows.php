@@ -6,14 +6,19 @@ namespace YooperGEDView\Tree;
 
 use InvalidArgumentException;
 use PDO;
+use PDOException;
 use YooperGEDView\Database\Transaction;
 
 /**
  * The rows the program keeps for one record of a tree, besides the row with its text: its names, its dates,
  * its places, its links to other records and to other sites, and the media it shows.
  *
- * A save takes all of them away and writes them again from the record's text. This class takes them away; the
- * writing is still done by the inherited import functions (decision 232).
+ * A save takes all of them away and writes them again from the record's text. This class takes them away
+ * (decision 232) and writes the ones that are read from the text alone: the links, and the row with the text
+ * of a family, a source and any record that is not a person or a media object (decision 233). The rest is
+ * still written by the inherited import functions.
+ *
+ * What is written is what PhpGedView 4.3.0 writes, row for row; tests/fixtures/rows.txt holds the program to it.
  */
 final class RecordRows
 {
@@ -27,6 +32,11 @@ final class RecordRows
 
     /** Any other kind of record (a note, a repository, a submitter, the file's head) is kept in one table. */
     private const array OTHER = ['other', 'o_id', 'o_file'];
+
+    /** A record's ID and a tag, as the inherited code reads them (PGV_REGEX_XREF, PGV_REGEX_TAG). */
+    private const string ID = '[A-Za-z0-9:_-]+';
+
+    private const string TAG = '[_A-Z][_A-Z0-9]*';
 
     private readonly string $prefix;
 
@@ -72,6 +82,96 @@ final class RecordRows
             [$table, $idColumn, $treeColumn] = self::MAIN[$type] ?? self::OTHER;
             $this->run('DELETE FROM ' . $this->prefix . $table . ' WHERE ' . $idColumn . ' = ? AND ' . $treeColumn . ' = ?', [$id, $tree]);
         });
+    }
+
+    /**
+     * Writes a row for each other record this one points to, once for each kind of line and record.
+     *
+     * Whether a link was written already is told by the tag and the ID put together, as PhpGedView does, so
+     * "FAM @S1@" after "FAMS @1@" is taken for the same and left out. A link the table refuses, because it
+     * has one that differs only in upper and lower case, is left out too.
+     */
+    public function writeLinks(int $tree, string $id, string $text): void
+    {
+        if (preg_match_all('/^\d+ (' . self::TAG . ') @(' . self::ID . ')@/m', $text, $lines, PREG_SET_ORDER) < 1) {
+            return;
+        }
+        $written = [];
+        foreach ($lines as $line) {
+            if (in_array($line[1] . $line[2], $written, true)) {
+                continue;
+            }
+            $written[] = $line[1] . $line[2];
+            $this->runUnlessRefused('INSERT INTO ' . $this->prefix . 'link (l_from, l_to, l_type, l_file) VALUES (?, ?, ?, ?)', [$id, $line[2], $line[1], $tree]);
+        }
+    }
+
+    /** Writes a row for each record on another site that this one says it is the same as ("1 RFN"). */
+    public function writeRemoteLinks(int $tree, string $id, string $text): void
+    {
+        if (preg_match_all('/\n1 RFN (' . self::ID . ')/', $text, $lines, PREG_SET_ORDER) < 1) {
+            return;
+        }
+        foreach ($lines as $line) {
+            $this->runUnlessRefused('INSERT INTO ' . $this->prefix . 'remotelinks (r_gid, r_linkid, r_file) VALUES (?, ?, ?)', [$id, $line[1], $tree]);
+        }
+    }
+
+    /**
+     * Writes the row with a family's text: its husband, its wife, its children in their order, each followed
+     * by a semicolon, and how many children it has, which is the larger of those listed and "1 NCHI".
+     */
+    public function writeFamily(int $tree, string $id, string $text): void
+    {
+        $husband = preg_match('/\n1 HUSB @(' . self::ID . ')@/', $text, $match) === 1 ? $match[1] : '';
+        $wife = preg_match('/\n1 WIFE @(' . self::ID . ')@/', $text, $match) === 1 ? $match[1] : '';
+        $listed = (int) preg_match_all('/\n1 CHIL @(' . self::ID . ')@/', $text, $match);
+        $children = $listed > 0 ? implode(';', $match[1]) . ';' : '';
+        // The number as it is written in the record, where that is the larger: "007" stays "007".
+        $count = preg_match('/\n1 NCHI (\d+)/', $text, $match) === 1 && (int) $match[1] > $listed ? $match[1] : $listed;
+
+        $this->run(
+            'INSERT INTO ' . $this->prefix . 'families (f_id, f_file, f_husb, f_wife, f_chil, f_gedcom, f_numchil) VALUES (?, ?, ?, ?, ?, ?, ?)',
+            [$id, $tree, $husband, $wife, $children, $text, $count],
+        );
+    }
+
+    /**
+     * Writes the row with a source's text. Its name in the lists is its title, or else its short title, or
+     * else its ID, cut to what the column holds; "1 _DBID" marks it as a database.
+     */
+    public function writeSource(int $tree, string $id, string $text): void
+    {
+        $name = $id;
+        if (preg_match('/\n1 TITL (.+)/', $text, $match) === 1 || preg_match('/\n1 ABBR (.+)/', $text, $match) === 1) {
+            $name = $match[1];
+        }
+        $statement = $this->database->prepare('INSERT INTO ' . $this->prefix . 'sources (s_id, s_file, s_name, s_gedcom, s_dbid) VALUES (?, ?, ?, ?, ?)');
+        $statement->execute([$id, $tree, IndexText::cut($name, IndexText::TITLE), $text, str_contains($text, "\n1 _DBID") ? 'Y' : null]);
+    }
+
+    /**
+     * Writes the row with the text of a record of any other kind: a note, a repository, a submitter, the
+     * head and the end of the file. A kind of a program's own (its tag starts with "_") is not kept.
+     */
+    public function writeOther(int $tree, string $id, string $type, string $text): void
+    {
+        if (str_starts_with($type, '_')) {
+            return;
+        }
+        $this->run('INSERT INTO ' . $this->prefix . 'other (o_id, o_file, o_type, o_gedcom) VALUES (?, ?, ?, ?)', [$id, $tree, $type, $text]);
+    }
+
+    /**
+     * @param list<int|string> $values
+     */
+    private function runUnlessRefused(string $statement, array $values): void
+    {
+        try {
+            $this->run($statement, $values);
+        } catch (PDOException) {
+            // Left out, as PhpGedView leaves it out: a second row that differs only in upper and lower case.
+        }
     }
 
     /**

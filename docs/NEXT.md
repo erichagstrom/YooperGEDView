@@ -139,8 +139,9 @@ service that can be called without a browser (decision 188).
    saving every record of an edited tree again leaves every row as it was.
 2. **Taking a record's rows away.** Done (decision 232): `YooperGEDView\Tree\RecordRows::delete()`;
    `update_record_rows()` is the call.
-3. **Writing the rows that come from the text alone**: links, remote links, the main row of a family, a
-   source and any other record.
+3. **Writing the rows that come from the text alone.** Done (decision 233): `RecordRows::writeLinks()`,
+   `writeRemoteLinks()`, `writeFamily()`, `writeSource()` and `writeOther()`; `import_record()` is the
+   call. `update_links()` and `update_rlinks()` are gone.
 4. **Writing the rows that need the inherited classes**: names, dates, places, media, the person's main
    row, each handed what it needs as a value worked out in `app/`. The `static` statements and the
    globals go as each function moves; `IndexText` and `DateIndexRow` are called from the service.

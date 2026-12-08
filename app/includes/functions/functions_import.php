@@ -620,24 +620,15 @@ function reformat_record_import($rec) {
 function import_record($gedrec, $ged_id, $update) {
 	global $TBLPREFIX, $pgv_lang, $USE_RIN, $MAX_IDS, $fpnewged, $GENERATE_UIDS;
 
+	// YooperGEDView: the rows that are read from the text alone are written by YooperGEDView\Tree\RecordRows,
+	// which has the unit tests (decision 233): the links, and the row of a family, a source and any other record.
 	static $sql_insert_indi=null;
-	static $sql_insert_fam=null;
-	static $sql_insert_sour=null;
-	static $sql_insert_other=null;
 	if (!$sql_insert_indi) {
 		$sql_insert_indi=PGV_DB::prepare(
 			"INSERT INTO {$TBLPREFIX}individuals (i_id, i_file, i_rin, i_isdead, i_sex, i_gedcom) VALUES (?,?,?,?,?,?)"
 		);
-		$sql_insert_fam=PGV_DB::prepare(
-			"INSERT INTO {$TBLPREFIX}families (f_id, f_file, f_husb, f_wife, f_chil, f_gedcom, f_numchil) VALUES (?,?,?,?,?,?,?)"
-		);
-		$sql_insert_sour=PGV_DB::prepare(
-			"INSERT INTO {$TBLPREFIX}sources (s_id, s_file, s_name, s_gedcom, s_dbid) VALUES (?,?,?,?,?)"
-		);
-		$sql_insert_other=PGV_DB::prepare(
-			"INSERT INTO {$TBLPREFIX}other (o_id, o_file, o_type, o_gedcom) VALUES (?,?,?,?)"
-		);
 	}
+	$rows=new \YooperGEDView\Tree\RecordRows(PGV_DB::getPDO(), $TBLPREFIX);
 
 	// Escaped @ signs (only if importing from file)
 	if (!$update) {
@@ -718,8 +709,8 @@ function import_record($gedrec, $ged_id, $update) {
 	// Update the cross-reference/index tables.
 	update_places($xref, $ged_id, $gedrec);
 	update_dates ($xref, $ged_id, $gedrec);
-	update_links ($xref, $ged_id, $gedrec);
-	update_rlinks($xref, $ged_id, $gedrec);
+	$rows->writeLinks((int)$ged_id, $xref, $gedrec);
+	$rows->writeRemoteLinks((int)$ged_id, $xref, $gedrec);
 	update_names ($xref, $ged_id, $record);
 
 	switch ($type) {
@@ -732,40 +723,10 @@ function import_record($gedrec, $ged_id, $update) {
 		$sql_insert_indi->execute(array($xref, $ged_id, $rin, is_dead($gedrec, '', true), $record->getSex(), $gedrec));
 		break;
 	case 'FAM':
-		if (preg_match('/\n1 HUSB @('.PGV_REGEX_XREF.')@/', $gedrec, $match)) {
-			$husb=$match[1];
-		} else {
-			$husb='';
-		}
-		if (preg_match('/\n1 WIFE @('.PGV_REGEX_XREF.')@/', $gedrec, $match)) {
-			$wife=$match[1];
-		} else {
-			$wife='';
-		}
-		if ($nchi=preg_match_all('/\n1 CHIL @('.PGV_REGEX_XREF.')@/', $gedrec, $match)) {
-			$chil=implode(';', $match[1]).';';
-		} else {
-			$chil='';
-		}
-		if (preg_match('/\n1 NCHI (\d+)/', $gedrec, $match)) {
-			$nchi=max($nchi, $match[1]);
-		}
-		$sql_insert_fam->execute(array($xref, $ged_id, $husb, $wife, $chil, $gedrec, $nchi));
+		$rows->writeFamily((int)$ged_id, $xref, $gedrec);
 		break;
 	case 'SOUR':
-		if (preg_match('/\n1 TITL (.+)/', $gedrec, $match)) {
-			$name=$match[1];
-		} elseif (preg_match('/\n1 ABBR (.+)/', $gedrec, $match)) {
-			$name=$match[1];
-		} else {
-			$name=$xref;
-		}
-		if (strpos($gedrec, "\n1 _DBID")) {
-			$_dbid='Y';
-		} else {
-			$_dbid=null;
-		}
-		$sql_insert_sour->execute(array($xref, $ged_id, \YooperGEDView\Tree\IndexText::cut($name, \YooperGEDView\Tree\IndexText::TITLE), $gedrec, $_dbid));
+		$rows->writeSource((int)$ged_id, $xref, $gedrec);
 		break;
 	case 'OBJE':
 		// OBJE records are imported by update_media function
@@ -776,9 +737,7 @@ function import_record($gedrec, $ged_id, $update) {
 		}
 		// no break
 	default:
-		if (substr($type, 0, 1)!='_') {
-			$sql_insert_other->execute(array($xref, $ged_id, $type, $gedrec));
-		}
+		$rows->writeOther((int)$ged_id, $xref, $type, $gedrec);
 		break;
 	}
 
@@ -920,52 +879,6 @@ function update_dates($xref, $ged_id, $gedrec) {
 }
 
 // extract all the remote links from the given record and insert them into the database
-function update_rlinks($xref, $ged_id, $gedrec) {
-	global $TBLPREFIX;
-
-	static $sql_insert_rlink=null;
-	if (!$sql_insert_rlink) {
-		$sql_insert_rlink=PGV_DB::prepare("INSERT INTO {$TBLPREFIX}remotelinks (r_gid,r_linkid,r_file) VALUES (?,?,?)");
-	}
-
-	if (preg_match_all("/\n1 RFN (".PGV_REGEX_XREF.')/', $gedrec, $matches, PREG_SET_ORDER)) {
-		foreach ($matches as $match) {
-			// Ignore any errors, which may be caused by "duplicates" that differ on case/collation, e.g. "S1" and "s1"
-			try {
-				$sql_insert_rlink->execute(array($xref, $match[1], $ged_id));
-			} catch (PDOException $e) {
-				// We could display a warning here....
-			}
-		}
-	}
-}
-
-// extract all the links from the given record and insert them into the database
-function update_links($xref, $ged_id, $gedrec) {
-	global $TBLPREFIX;
-
-	static $sql_insert_link=null;
-	if (!$sql_insert_link) {
-		$sql_insert_link=PGV_DB::prepare("INSERT INTO {$TBLPREFIX}link (l_from,l_to,l_type,l_file) VALUES (?,?,?,?)");
-	}
-
-	if (preg_match_all('/^\d+ ('.PGV_REGEX_TAG.') @('.PGV_REGEX_XREF.')@/m', $gedrec, $matches, PREG_SET_ORDER)) {
-		$data=array();
-		foreach ($matches as $match) {
-			// Include each link once only.
-			if (!in_array($match[1].$match[2], $data)) {
-				$data[]=$match[1].$match[2];
-				// Ignore any errors, which may be caused by "duplicates" that differ on case/collation, e.g. "S1" and "s1"
-				try {
-					$sql_insert_link->execute(array($xref, $match[2], $match[1], $ged_id));
-				} catch (PDOException $e) {
-					// We could display a warning here....
-				}
-			}
-		}
-	}
-}
-
 // extract all the names from the given record and insert them into the database
 function update_names($xref, $ged_id, $record) {
 	global $TBLPREFIX;
