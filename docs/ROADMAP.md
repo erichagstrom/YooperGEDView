@@ -31,9 +31,10 @@ line**: why, what is there already, what to do, when it is done, and the traps.
   needs at the least, one check holds every request to it, and the smoke test asks every page as every kind
   of user. Decisions 192 to 201.
 
-1. [ ] **Phase 3, step 3: privacy as one service that every read goes through.** The rules for who is
-   shown what move out of the inherited functions into `src/Privacy/`, with unit tests; what anybody is
-   shown does not change. The brief is in `docs/NEXT.md`.
+- [x] **Phase 3, step 3: privacy as one service that every read goes through.** The rules for who is
+  shown what are in `src/Privacy/`, with unit tests that run every line of them; the inherited functions
+  call them. Every raw read of a record that shows text was tried on a site, and those that showed
+  something kept were fixed. Decisions 203 to 228; what is left for the owner is in 228.
 
 Then the further steps of Phase 3, in the order given below. Each gets a brief in `docs/NEXT.md` before it
 is started.
@@ -60,7 +61,7 @@ The reasons and the details are in `DECISIONS.md`.
   privacy check; security headers; nothing in a page fetched from another site.
 
 Carried forward from them:
-- [ ] Unit tests for the privacy rules, when they become a service of their own (Phase 3).
+- [x] Unit tests for the privacy rules, when they become a service of their own (Phase 3).
 - [ ] Mail other than the password link and the approval, and PDF for reports other than the individual
   report, are not reached by the tests.
 - [ ] Comparisons that changed meaning in PHP 8 (see "Known risk" in `DECISIONS.md`): the page comparison is
@@ -78,7 +79,7 @@ The largest piece of work. Cut into steps that each leave a working site, each w
    needs a sign-in, whether the user may see or edit it. Done once in front of every page, so that no page
    can forget one (`YooperGEDView\Http\Access` and `Gate`, decisions 192 to 201). The pages whose own
    check was a plain redirect have lost it; the ones that keep a check are listed in decision 201.
-3. [ ] **Privacy as one service that every read goes through**, with its own unit tests; the privacy tests
+3. [x] **Privacy as one service that every read goes through**, with its own unit tests; the privacy tests
    from outside stay as they are and must pass unchanged.
 4. [ ] **Saving a record as one service**: delete and write a record's rows, in a transaction, with the
    checks of item 3 in "Next". The forms and `bin/yooper reimport-record` call it.

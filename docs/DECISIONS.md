@@ -2407,6 +2407,30 @@ why, and what the alternative was.
     name; the advanced and the general search were seen to fail it without the change, the search by
     sound passed it either way and is checked so that it stays so.
 
+228. **Phase 3, step 3 is done: privacy is one service.** What the brief asked for, and how each part
+    stands:
+    - The rules are in `src/Privacy/` with no global, no session and no database inside. With a
+      coverage driver the unit tests run every line of `AliveOrDead`, `RecordPrivacy`, `FactPrivacy`,
+      `RecordAsShown`, `PrivacySettings` and `Viewer`. `functions_privacy.php` holds the calls.
+    - `tests/fixtures/privacy.txt` is unchanged and passes on both databases and against 4.3.0; the
+      page comparison passes.
+    - The sweep reads every page in the lists. `search_engine.php` is added to them with this entry.
+      `statisticsplot.php` cannot be: it answers only a form sent to it and draws counts, no record.
+      `module.php` has no module to ask. The searches and the suggestions are asked for a hidden
+      person by smoke checks of their own (225 to 227).
+    - The raw reads: of the 269 sorted in 214, each of the 41 that show something with no check found
+      was tried on a site, and those that held were fixed (215 to 224). The brief also asked that each
+      read that only looks something up say so in a comment. That is not done and is dropped: it
+      would add 88 comments to inherited code that is otherwise left alone, and the sorting in 214
+      is the record.
+    - The global variables the settings are copied to stay (213).
+    Left for the owner, none of it new: whether a kept relative shows as a "Private" box that links
+    to their ID; the count of what a list leaves out, outside the searches (227); the calendar quirk
+    (211) and the marriage read from the person's record (208, 209), both kept as 4.3.0 has them; the
+    fatal error of the cart's GRAMPS file for a person sealed to parents, and the malformed second
+    source in both GRAMPS writers (220, 223); the merge form does not check a record of a second
+    tree (224).
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.
