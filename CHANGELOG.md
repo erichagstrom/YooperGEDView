@@ -5,6 +5,8 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- **Reports and the GRAMPS file of a clippings cart no longer hold a shared note that a privacy rule
+  hides.** PhpGedView 4.3.0 does the same (decision 221).
 - **The GRAMPS file of a clippings cart no longer holds the title of a source or the file of a media item
   that a privacy rule hides from whoever the file is for.** PhpGedView 4.3.0 does the same (decision 220).
 - **The report of a person with all pictures no longer shows the picture of a media item that a privacy

@@ -132,8 +132,8 @@ this step: "Unit tests for the privacy rules, when they become a service of thei
        named in facts that were left out of the text.
      - *Held, and fixed (decision 216):* `functions_print_facts.php:1214,1215`, a shared note printed
        with the record that cites it. *Tried, nothing shown:* the same under a source citation
-       (`:1026`). *Not tried:* `functions.php:840` (`get_gedcom_value`), used by reports and the
-       GRAMPS writer.
+       (`:1026`). *Held, and fixed (decision 221):* `functions.php:840` (`get_gedcom_value`), through
+       which three reports and the GRAMPS file of a cart gave a note kept by a rule.
      - *Held, and fixed (decision 218):* `functions_print_facts.php:503`, a submitter's name and
        address, of whatever a fact points to.
      - Reports: `reportengine.php:94,102`, `class_reportbase.php:1887,1897,1903` make the raw record
