@@ -986,6 +986,8 @@ class PGVRTextBoxPDF extends PGVRTextBox {
 					$w = 0;
 				}
 				$lw = $this->elements[$i]->getWidth($pdf);
+				// A picture answers with a number, not a list: it counts for nothing here, as it always did
+				if (!is_array($lw)) $lw = array(0, 0, 0);
 				// Text is already gets the # LF
 				$cHT += $lw[2];
 				if ($lw[1] == 1) {

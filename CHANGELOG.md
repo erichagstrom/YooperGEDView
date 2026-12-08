@@ -5,6 +5,9 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- **The report of a person with all pictures no longer shows the picture of a media item that a privacy
+  rule hides.** PhpGedView 4.3.0 does the same (decision 219).
+- A report that shows pictures no longer writes four PHP warnings to the log each time (decision 219).
 - **The name and address of a submitter (or other record a fact points to) that a privacy rule hides are
   no longer printed on the page of a person who names it.** PhpGedView 4.3.0 does the same (decision 218).
 - **The date of a marriage marked confidential or private (`RESN`) is no longer printed on the family book

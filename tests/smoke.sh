@@ -1735,6 +1735,21 @@ else result other "a submitter that is kept from a visitor is not printed with a
 php "$here/sql.php" "$db" "UPDATE pgv_individuals SET i_gedcom = ? WHERE i_id = 'I11'" "$submitter_before"
 php "$here/sql.php" "$db" "DELETE FROM pgv_other WHERE o_id = 'U1'"
 
+# The report of a person, asked for with all their pictures, shows the file of each media item the person's
+# record names. It showed that of an item the tree's rules keep from the viewer, too; as a PDF the picture
+# itself is in the file. The picture of M1 is put there for this and a rule set on M1, and both taken back.
+echo "$picture" | base64 -d > "$work/site/app/media/not-there.jpg"
+photo_options="${report_options/pid\]=I1/pid]=I11}&vars[photos]=all&varnames[]=photos"
+curl -s -g -m 120 -o "$work/body" -A "$agent" "$base/reportengine.php?action=run&report=reports/individual.xml&$photo_options"
+if grep -a -q "not-there.jpg" "$work/body"; then
+  php "$here/privacy-rule.php" "$db" M1 0
+  curl -s -g -m 120 -o "$work/body" -A "$agent" "$base/reportengine.php?action=run&report=reports/individual.xml&$photo_options"
+  if ! grep -a -q "not-there.jpg" "$work/body" && grep -a -q "Individual Report" "$work/body" && no_errors; then result ok "a report does not show a visitor the picture of a media item that is kept from them"
+  else result other "a report does not show a visitor the picture of a media item that is kept from them"; fi
+  php "$here/privacy-rule.php" "$db" M1 --none
+else result other "a report does not show a visitor the picture of a media item that is kept from them (it is not shown to begin with)"; fi
+rm -f "$work/site/app/media/not-there.jpg"
+
 # Links from other sites. An address asked for changes nothing that is kept, so a signed-in visitor another site
 # sends here is shown the page, with no question first (decision 171; the question was decision 38).
 # from_elsewhere <cookie file> <header> <page>: fetch a page as a browser coming from another site would.
