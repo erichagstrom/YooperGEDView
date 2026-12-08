@@ -2524,6 +2524,18 @@ why, and what the alternative was.
     - The rows written down in 231 are unchanged on both databases.
     Nothing a user sees changes. Names, places, media and a person's own row are still to move.
 
+235. **A record's names are written in `src/`, handed their forms and a way to tell how one sounds.**
+    The second part of the fourth piece of Phase 3, step 4. `RecordRows::writeNames()` decides which
+    names are kept, cuts each form to its column (179) and writes the rows. Working a name out of a
+    record's text (surname prefixes, the forms for sorting and for lists) and the two soundex methods
+    stay with the inherited classes until step 5: `update_names()` hands them over.
+    - Pinned by unit tests as PhpGedView has it: a family has no names; how a name sounds is kept
+      between single quotes; whether a surname is unknown is asked of its plain form and what is
+      sounded is the surname as written; a sound is worked out from what is kept of a long name and
+      is cut itself, its closing quote with it.
+    - The rows written down in 231 are unchanged on both databases.
+    Nothing a user sees changes. Places, media and a person's own row are still to move.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.

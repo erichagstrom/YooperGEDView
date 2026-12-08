@@ -870,48 +870,16 @@ function update_dates($xref, $ged_id, $gedrec) {
 function update_names($xref, $ged_id, $record) {
 	global $TBLPREFIX;
 
-	static $sql_insert_name_indi=null;
-	static $sql_insert_name_other=null;
-	if (!$sql_insert_name_indi) {
-		$sql_insert_name_indi=PGV_DB::prepare("INSERT INTO {$TBLPREFIX}name (n_file,n_id,n_num,n_type,n_sort,n_full,n_list,n_surname,n_surn,n_givn,n_soundex_givn_std,n_soundex_surn_std,n_soundex_givn_dm,n_soundex_surn_dm) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
-		$sql_insert_name_other=PGV_DB::prepare("INSERT INTO {$TBLPREFIX}name (n_file,n_id,n_num,n_type,n_sort,n_full,n_list) VALUES (?,?,?,?,?,?,?)");
-	}
-
-	if ($record->getType()!='FAM' && $record->getXref()) {
-		foreach ($record->getAllNames() as $n=>$name) {
-			// YooperGEDView: the index gets what fits of each form of the name; a kind of name too long for its column is left out.
-			if (!\YooperGEDView\Tree\IndexText::fits($name['type'], \YooperGEDView\Tree\IndexText::TAG)) {
-				continue;
-			}
-			foreach (array('sort', 'full', 'list', 'fullNN', 'listNN', 'surname', 'surn', 'givn') as $form) {
-				if (isset($name[$form])) {
-					$name[$form]=\YooperGEDView\Tree\IndexText::cut($name[$form], \YooperGEDView\Tree\IndexText::NAME);
-				}
-			}
-			if ($record->getType()=='INDI') {
-				if ($name['givn']=='@P.N.') {
-					$soundex_givn_std=null;
-					$soundex_givn_dm=null;
-				} else {
-					$soundex_givn_std="'".soundex_std($name['givn'])."'";
-					$soundex_givn_dm="'".soundex_dm($name['givn'])."'";
-				}
-				if ($name['surn']=='@N.N.') {
-					$soundex_surn_std=null;
-					$soundex_surn_dm=null;
-				} else {
-					$soundex_surn_std="'".soundex_std($name['surname'])."'";
-					$soundex_surn_dm="'".soundex_dm($name['surname'])."'";
-				}
-				$soundex_givn_std=\YooperGEDView\Tree\IndexText::cut($soundex_givn_std, \YooperGEDView\Tree\IndexText::NAME);
-				$soundex_surn_std=\YooperGEDView\Tree\IndexText::cut($soundex_surn_std, \YooperGEDView\Tree\IndexText::NAME);
-				$soundex_givn_dm=\YooperGEDView\Tree\IndexText::cut($soundex_givn_dm, \YooperGEDView\Tree\IndexText::NAME);
-				$soundex_surn_dm=\YooperGEDView\Tree\IndexText::cut($soundex_surn_dm, \YooperGEDView\Tree\IndexText::NAME);
-				$sql_insert_name_indi->execute(array($ged_id, $xref, $n, $name['type'], $name['sort'], $name['fullNN'], $name['listNN'], $name['surname'], $name['surn'], $name['givn'], $soundex_givn_std, $soundex_surn_std, $soundex_givn_dm, $soundex_surn_dm));
-			} else {
-				$sql_insert_name_other->execute(array($ged_id, $xref, $n, $name['type'], $name['sort'], $name['full'], $name['list']));
-			}
-		}
+	// YooperGEDView: which names are kept, what of each fits its column and the rows themselves are
+	// YooperGEDView\Tree\RecordRows, which has the unit tests (decision 235).  What is left here is what it is
+	// handed: the forms of each name as the inherited classes work them out, and the two ways to tell how a
+	// name sounds.
+	if ($record->getXref()) {
+		(new \YooperGEDView\Tree\RecordRows(PGV_DB::getPDO(), $TBLPREFIX))->writeNames(
+			(int)$ged_id, $xref, (string)$record->getType(), $record->getAllNames(),
+			function ($name) { return (string)soundex_std($name); },
+			function ($name) { return (string)soundex_dm($name); }
+		);
 	}
 }
 /**
