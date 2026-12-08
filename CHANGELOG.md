@@ -5,6 +5,10 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- **A search no longer says how many hidden records matched.** The general, sound-alike and advanced
+  searches printed "Hidden : N" for matches the visitor may not see, which confirmed that a name, a
+  date or a place tried belongs to a living person. Records hidden from the reader are now left out
+  of what a search finds. PhpGedView 4.3.0 counts them (decision 227).
 - **A search that matches a single family no longer forwards the visitor to that family if it is hidden
   from them.** Searching for a living spouse's given name led straight to their family's address.
   PhpGedView 4.3.0 does the same (decision 226).
