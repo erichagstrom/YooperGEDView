@@ -5,6 +5,9 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- **A search that matches a single family no longer forwards the visitor to that family if it is hidden
+  from them.** Searching for a living spouse's given name led straight to their family's address.
+  PhpGedView 4.3.0 does the same (decision 226).
 - **The names suggested while typing in a form no longer include the given names and surnames of living
   people whose names are hidden from the visitor.** PhpGedView 4.3.0 does the same (decision 225).
 - **The form that merges two records no longer shows a record that a privacy rule hides from the user,

@@ -2376,6 +2376,22 @@ why, and what the alternative was.
     `statistics.php` and `statisticsplot.php`. Places are suggested and counted whoever lives there,
     as the tree's list of places shows them. No module is installed, so `module.php` has nothing to ask.
 
+226. **A search sends its reader on to the one family it found only if that family may be shown.** A
+    general search that finds a single record forwards to it. For a person it asks first whether they
+    may be named. For a family it asked the same of the family, and a family always has a name to
+    show, "Private + Private" at the least. So a visitor who searched people and families for the
+    given name of a living husband or wife was sent to their family's page: the page says "Private",
+    but the address says which family, and that the name was right. Found on asking the searches
+    again by POST: the trials for decision 225 had asked them by address, which searches nothing, and
+    their "nothing shown" for the searches was worth nothing. Asked properly, the general and the
+    sound-alike search list no living person, and this forward was the one thing shown. PhpGedView
+    4.3.0 does the same. The forward now also needs `canDisplayDetails()`. `tests/smoke.sh` holds it
+    and was seen to fail without the change. Only a family kept because someone in it is living was
+    forwarded to, and only when found by a name: one kept by a rule of its own, or found by its text,
+    was not. Left, and the owner's to decide: the page of results
+    says "Hidden : 1" where a family that is kept matched, as every list of the program counts what
+    it leaves out, so a name can still be tried against the tree, though not placed in it.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.
