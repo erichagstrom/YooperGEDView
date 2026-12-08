@@ -432,6 +432,16 @@ class SearchControllerRoot extends BaseController {
 				$this->mynotelist=array();
 			}
 
+			// YooperGEDView: what is kept from the reader is not found, so that nothing says it was (see foundFor)
+			$found = array();
+			foreach ($this->myindilist as $record) if ($this->foundFor($record, $query_terms)) $found[] = $record;
+			$this->myindilist = $found;
+			foreach (array('myfamlist', 'mysourcelist', 'mynotelist') as $list) {
+				$found = array();
+				foreach ($this->$list as $record) if ($this->foundFor($record, null)) $found[] = $record;
+				$this->$list = $found;
+			}
+
 			// If only 1 item is returned, automatically forward to that item
 			// If ID cannot be displayed, continue to the search page.
 			if (count($this->myindilist)==1 && !$this->myfamlist && !$this->mysourcelist && !$this->mynotelist) {
@@ -465,6 +475,24 @@ class SearchControllerRoot extends BaseController {
 				}
 			}
 		}
+	}
+
+	/**
+	 * YooperGEDView: whether a search may say it found a record.  The lists count what they leave out
+	 * ("Hidden : 1"), so a record that is kept from the reader and was still found told them that someone
+	 * kept has that date, that place or that name.  A record is found if its details may be shown; a person
+	 * whose details are kept is found by name alone, where their name may be shown.
+	 * @param GedcomRecord $record
+	 * @param array|null $nameTerms words that must all be in the person's name; null if more than names was searched
+	 */
+	function foundFor($record, $nameTerms) {
+		if ($record->canDisplayDetails()) return true;
+		if ($nameTerms===null || $record->getType()!='INDI' || !$record->canDisplayName()) return false;
+		$name = strip_tags($record->getFullName().' '.$record->getAddName());
+		foreach ($nameTerms as $term) {
+			if ($term!=='' && mb_stripos($name, (string)$term, 0, 'UTF-8')===false) return false;
+		}
+		return true;
 	}
 
 	/**
@@ -645,6 +673,10 @@ class SearchControllerRoot extends BaseController {
 			} else {
 				$this->myindilist=array();
 			}
+			// YooperGEDView: as in the general search; a place is a detail, a name is not
+			$found = array();
+			foreach ($this->myindilist as $record) if ($this->foundFor($record, empty($this->place) ? array() : null)) $found[] = $record;
+			$this->myindilist = $found;
 		}
 
 		// Now we have the final list of indi's to be printed.

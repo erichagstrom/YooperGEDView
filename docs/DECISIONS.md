@@ -2392,6 +2392,21 @@ why, and what the alternative was.
     says "Hidden : 1" where a family that is kept matched, as every list of the program counts what
     it leaves out, so a name can still be tried against the tree, though not placed in it.
 
+227. **A search does not find what its reader may not be shown.** The lists a search prints leave out
+    the records kept from the reader and say how many ("Hidden : 1"). For a list the reader chose, that
+    says little; for a search it answers the question asked: a visitor who tried a given name, a
+    surname, a year or a date of birth, or a place in the advanced search was told how many of the
+    living it belongs to, and could go on trying until the count was one. The general search and the
+    search by sound said the same of what they matched. All three now drop such a record before the
+    list is made, in `SearchControllerRoot::foundFor()`: a record is found if its details may be
+    shown; a person whose details are kept but whose name may be shown is found only by a search of
+    names alone, and in the general search only if every word asked is in the name, since that search
+    reads the whole record. A record whose name is kept is not found at all. A member or an
+    administrator finds what they found before. PhpGedView 4.3.0 counts them. The count stays in
+    every other list. A smoke check asks the three searches as a visitor for a living person's given
+    name; the advanced and the general search were seen to fail it without the change, the search by
+    sound passed it either way and is checked so that it stays so.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.

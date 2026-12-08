@@ -1865,6 +1865,25 @@ if [[ "$(found admin)" == "302 "*"family.php?famid=F3"* ]]; then
   if [ "$sent_to" = "200 " ] && ! grep -a -q "famid=F3" "$work/body" && no_errors; then result ok "a search does not send a visitor on to the one family it found if that family is kept from them"
   else result other "a search does not send a visitor on to the one family it found if that family is kept from them: $sent_to"; fi
 else result other "a search does not send a visitor on to the one family it found if that family is kept from them (it does not send an administrator on either)"; fi
+# The lists of what a search found say how many they hold back ("Hidden : 1"), which told a visitor that the
+# name, date or place they tried belongs to someone who is kept from them. A search no longer finds what the
+# reader may not be shown, so there is nothing to count. Asked of the same couple while they are living.
+# hidden <cookie file> <field>=<value>...: what a search says it holds back, after the page is left in the body
+hidden() { local jar=$1; shift; curl -s -g -m 120 -o "$work/body" -A "$agent" -b "$work/$jar" -c "$work/$jar" --data-urlencode "csrf=$(token "$work/$jar")" --data "isPostBack=true" "$@" "$base/$hidden_page"; sed 's/<[^>]*>/ /g' "$work/body" | grep -a -o -i 'Hidden *: *[0-9]*' | tr '\n' ' '; }
+hidden_page=search_advanced.php
+hidden admin --data "action=advanced" --data-urlencode "fields[0]=NAME:GIVN:EXACT" --data-urlencode "values[0]=Dale" > /dev/null
+if grep -a -q "pid=I7" "$work/body"; then
+  held_back=$(hidden search-visitor --data "action=advanced" --data-urlencode "fields[0]=NAME:GIVN:EXACT" --data-urlencode "values[0]=Dale")
+  if [ -z "$held_back" ] && ! grep -a -q "pid=I7" "$work/body" && no_errors; then result ok "an advanced search does not tell a visitor that it found someone who is kept from them"
+  else result other "an advanced search does not tell a visitor that it found someone who is kept from them: $held_back"; fi
+  hidden_page=search.php
+  held_back=$(hidden search-visitor --data "action=general&srindi=yes&srfams=yes&query=Dale")
+  if [ -z "$held_back" ] && ! grep -a -q "pid=I7" "$work/body" && no_errors; then result ok "nor does a general search"
+  else result other "nor does a general search: $held_back"; fi
+  held_back=$(hidden search-visitor --data "action=soundex&soundex=Russell&firstname=Dale&lastname=Peterson")
+  if [ -z "$held_back" ] && ! grep -a -q "pid=I7" "$work/body" && no_errors; then result ok "nor a search by the sound of a name"
+  else result other "nor a search by the sound of a name: $held_back"; fi
+else result other "an advanced search does not tell a visitor that it found someone who is kept from them (it does not find them for an administrator)"; fi
 php "$here/sql.php" "$db" "UPDATE pgv_families SET f_gedcom = ? WHERE f_id = 'F3'" "$found_family_before"
 for spouse in I6 I7; do
   php "$here/sql.php" "$db" "UPDATE pgv_individuals SET i_isdead = ?, i_gedcom = ? WHERE i_id = '$spouse'" "$(cat "$work/spouse-dead-$spouse")" "$(cat "$work/spouse-$spouse")"

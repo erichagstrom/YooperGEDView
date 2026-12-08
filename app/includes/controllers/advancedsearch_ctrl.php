@@ -193,6 +193,8 @@ class AdvancedSearchController extends SearchController {
 		$placesTable = false;
 		$famsTable = false;
 		$famcTable = false;
+		// YooperGEDView: whether anything but a person's own name is searched (see SearchControllerRoot::foundFor)
+		$beyondNames = false;
 
 		$sql = '';
 		if ($justSql) $sqlfields = "SELECT DISTINCT {$prefix}_id, {$prefix}_file";
@@ -207,6 +209,7 @@ class AdvancedSearchController extends SearchController {
 			if (isset($this->values[$i])) $value = $this->values[$i];
 			if (empty($value)) continue;
 			$parts = preg_split("/:/", $field);
+			if ($parts[0]!="NAME") $beyondNames = true;
 			//-- handle names seperately
 			if ($parts[0]=="NAME") {
 				// The pgv_name table contains both names and soundex values
@@ -446,6 +449,7 @@ class AdvancedSearchController extends SearchController {
 			$row['type'] = 'INDI';
 			$row['gedrec'] = $row['i_gedcom'];
 			$object = Person::getInstance($row);
+			if (!$this->foundFor($object, $beyondNames ? null : array())) continue;
 			$this->myindilist[$row['i_id']] = $object;
 		}
 		$this->fields = $keepfields;
