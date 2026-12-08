@@ -16,8 +16,8 @@ use YooperGEDView\Database\Transaction;
  * A save takes all of them away and writes them again from the record's text. This class takes them away
  * (decision 232) and writes the ones that are read from the text alone: the links, and the row with the text
  * of a family, a source and any record that is not a person or a media object (decision 233). It writes the
- * dates too, handed a way to read one (decision 234). The rest is still written by the inherited import
- * functions.
+ * dates too, handed a way to read one (decision 234), and the names, handed the forms of each and a way to
+ * tell how one sounds (decision 235). The rest is still written by the inherited import functions.
  *
  * What is written is what PhpGedView 4.3.0 writes, row for row; tests/fixtures/rows.txt holds the program to it.
  */
@@ -153,6 +153,61 @@ final class RecordRows
     }
 
     /**
+     * Writes a row for each name of a record, in the order given: a person's names, and for any other record
+     * what it is called in the lists (a source's title, a note's first line). A family has none: it is found
+     * by the names of its people.
+     *
+     * Each form of a name is cut to what its column holds; a name whose kind ("NAME", "_MARNM") is too long
+     * for its column is left out, since a cut kind is another kind.
+     *
+     * For a person, how the given names and the surname sound is kept in two ways, each between single
+     * quotes as PhpGedView keeps it; not for given names that are unknown ("@P.N.") nor for a surname that
+     * is ("@N.N.").
+     *
+     * @param array<int|string, array<string, string|null>> $names        the forms of each name: type, sort, and for a person fullNN,
+     *                                                                    listNN, surname, surn and givn, for any other record full and list
+     * @param callable(string): string                      $soundsLike   how a name sounds, by the plain method
+     * @param callable(string): string                      $soundsLikeDm how a name sounds, by Daitch and Mokotoff's
+     */
+    public function writeNames(int $tree, string $id, string $type, array $names, callable $soundsLike, callable $soundsLikeDm): void
+    {
+        if ($type === 'FAM') {
+            return;
+        }
+        foreach ($names as $number => $name) {
+            $kind = $name['type'] ?? '';
+            if (!IndexText::fits($kind, IndexText::TAG)) {
+                continue;
+            }
+            $form = static fn(string $which): ?string => IndexText::cut($name[$which] ?? null, IndexText::NAME);
+            if ($type !== 'INDI') {
+                $this->run(
+                    'INSERT INTO ' . $this->prefix . 'name (n_file, n_id, n_num, n_type, n_sort, n_full, n_list) VALUES (?, ?, ?, ?, ?, ?, ?)',
+                    [$tree, $id, $number, $kind, $form('sort'), $form('full'), $form('list')],
+                );
+                continue;
+            }
+            $given = $form('givn');
+            $surname = $form('surname');
+            $sounds = [null, null, null, null];
+            if ($given !== '@P.N.') {
+                $sounds[0] = "'" . $soundsLike((string) $given) . "'";
+                $sounds[2] = "'" . $soundsLikeDm((string) $given) . "'";
+            }
+            if ($form('surn') !== '@N.N.') {
+                $sounds[1] = "'" . $soundsLike((string) $surname) . "'";
+                $sounds[3] = "'" . $soundsLikeDm((string) $surname) . "'";
+            }
+            $sounds = array_map(static fn(?string $sound): ?string => IndexText::cut($sound, IndexText::NAME), $sounds);
+            $this->run(
+                'INSERT INTO ' . $this->prefix . 'name (n_file, n_id, n_num, n_type, n_sort, n_full, n_list, n_surname, n_surn, n_givn,'
+                . ' n_soundex_givn_std, n_soundex_surn_std, n_soundex_givn_dm, n_soundex_surn_dm) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                [$tree, $id, $number, $kind, $form('sort'), $form('fullNN'), $form('listNN'), $surname, $form('surn'), $given, ...$sounds],
+            );
+        }
+    }
+
+    /**
      * Writes the row with a family's text: its husband, its wife, its children in their order, each followed
      * by a semicolon, and how many children it has, which is the larger of those listed and "1 NCHI".
      */
@@ -210,7 +265,7 @@ final class RecordRows
     }
 
     /**
-     * @param list<int|string> $values
+     * @param list<int|string|null> $values
      */
     private function run(string $statement, array $values): void
     {
