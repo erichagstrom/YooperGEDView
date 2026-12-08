@@ -1,0 +1,218 @@
+individuals	I1	I1	F	0 @I1@ INDI | 1 NAME Aino /Kivela/ | 1 SEX F | 1 BIRT | 2 DATE 12 MAR 1890 | 2 PLAC Calumet, Houghton, Michigan, USA | 1 DEAT | 2 DATE 3 NOV 1961 | 2 PLAC Hancock, Houghton, Michigan, USA | 1 FAMS @F1@
+individuals	I10	I10	F	0 @I10@ INDI | 1 NAME Lumi /Peterson/ | 1 SEX F | 1 BIRT | 2 DATE 3 MAY 2001 | 2 PLAC Marquette, Marquette, Michigan, USA | 1 FAMC @F4@
+individuals	I11	I11	M	0 @I11@ INDI | 1 NAME Björn /Åkerström/ | 1 SEX M | 1 BIRT | 2 DATE ABT 1850 | 2 PLAC Luleå, Norrbotten, Sverige | 2 SOUR @S2@ | 3 PAGE Book 4, page 17 | 1 DEAT | 2 DATE BET 1920 AND 1925 | 2 PLAC Negaunee, Marquette, Michigan, USA | 1 OCCU Blacksmith | 1 NOTE A note that runs over more than one line of the file, joined without a break here, | 2 CONT and with a break here. | 1 OBJE @M1@ | 1 FAMS @F5@
+individuals	I12	I12	F	0 @I12@ INDI | 1 NAME Maria /Niemi/ | 1 SEX F | 1 DEAT | 2 DATE BEF 1930 | 1 NOTE @N1@ | 1 FAMS @F5@ | 1 FAMS @F6@
+individuals	I13	I13	U	0 @I13@ INDI | 1 NAME /Niemi/ | 1 FAMS @F6@
+individuals	I14	I14	M	0 @I14@ INDI | 1 NAME Karl /Åkerström/ | 1 SEX M | 1 BIRT | 2 DATE 4 JUL 1840 | 2 PLAC Luleå, Norrbotten, Sverige | 1 DEAT | 2 DATE 1900 | 1 FAMC @F5@
+individuals	I15	I15	F	0 @I15@ INDI | 1 NAME Leah /Niemi/ | 1 SEX F | 1 BIRT | 2 DATE @#DHEBREW@ 5 TSH 5660 | 1 DEAT | 2 DATE AFT 1960 | 1 FAMC @F6@ | 2 PEDI adopted
+individuals	I16	I16	F	0 @I16@ INDI | 1 NAME Anna /Åkerström/ | 1 SEX F | 1 FAMC @F5@
+individuals	I2	I2	M	0 @I2@ INDI | 1 NAME Eino /Maki/ | 1 SEX M | 1 BIRT | 2 DATE 30 JUN 1886 | 2 PLAC Oulu, Finland | 1 DEAT | 2 DATE 19 JAN 1950 | 2 PLAC Calumet, Houghton, Michigan, USA | 1 OCCU Copper miner | 1 FAMS @F1@
+individuals	I3	I3	F	0 @I3@ INDI | 1 NAME Helmi /Maki/ | 1 SEX F | 1 BIRT | 2 DATE 8 AUG 1915 | 2 PLAC Calumet, Houghton, Michigan, USA | 1 DEAT | 2 DATE 22 FEB 1999 | 2 PLAC Marquette, Marquette, Michigan, USA | 1 FAMC @F1@ | 1 FAMS @F2@
+individuals	I4	I4	M	0 @I4@ INDI | 1 NAME Toivo /Maki/ | 1 SEX M | 1 BIRT | 2 DATE 2 DEC 1918 | 2 PLAC Calumet, Houghton, Michigan, USA | 1 DEAT | 2 DATE 14 JUN 1944 | 2 PLAC France | 1 FAMC @F1@
+individuals	I5	I5	M	0 @I5@ INDI | 1 NAME Walter /Lindqvist/ | 1 SEX M | 1 BIRT | 2 DATE 17 APR 1912 | 2 PLAC Ishpeming, Marquette, Michigan, USA | 1 DEAT | 2 DATE 5 OCT 1988 | 2 PLAC Marquette, Marquette, Michigan, USA | 1 FAMS @F2@
+individuals	I6	I6	F	0 @I6@ INDI | 1 NAME Karen /Lindqvist/ | 1 SEX F | 1 BIRT | 2 DATE 9 SEP 1948 | 2 PLAC Marquette, Marquette, Michigan, USA | 1 FAMC @F2@ | 1 FAMS @F3@
+individuals	I7	I7	M	0 @I7@ INDI | 1 NAME Dale /Peterson/ | 1 SEX M | 1 BIRT | 2 DATE 21 MAY 1946 | 2 PLAC Escanaba, Delta, Michigan, USA | 1 FAMS @F3@
+individuals	I8	I8	M	0 @I8@ INDI | 1 NAME Erik /Peterson/ | 1 SEX M | 1 BIRT | 2 DATE 1 FEB 1975 | 2 PLAC Marquette, Marquette, Michigan, USA | 1 FAMC @F3@
+individuals	I9	I9	F	0 @I9@ INDI | 1 NAME Sara /Peterson/ | 1 SEX F | 1 BIRT | 2 DATE 15 JUL 1979 | 2 PLAC Marquette, Marquette, Michigan, USA | 1 FAMC @F3@ | 1 FAMS @F4@
+families	F1	I2	I1	I3;I4;	2	0 @F1@ FAM | 1 HUSB @I2@ | 1 WIFE @I1@ | 1 CHIL @I3@ | 1 CHIL @I4@ | 1 MARR | 2 DATE 6 JUN 1913 | 2 PLAC Calumet, Houghton, Michigan, USA | 1 SOUR @S1@
+families	F2	I5	I3	I6;	1	0 @F2@ FAM | 1 HUSB @I5@ | 1 WIFE @I3@ | 1 CHIL @I6@ | 1 MARR | 2 DATE 14 SEP 1940 | 2 PLAC Marquette, Marquette, Michigan, USA
+families	F3	I7	I6	I8;I9;	2	0 @F3@ FAM | 1 HUSB @I7@ | 1 WIFE @I6@ | 1 CHIL @I8@ | 1 CHIL @I9@ | 1 MARR | 2 DATE 20 JUN 1970 | 2 PLAC Marquette, Marquette, Michigan, USA
+families	F4		I9	I10;	1	0 @F4@ FAM | 1 WIFE @I9@ | 1 CHIL @I10@
+families	F5	I11	I12	I14;I16;	2	0 @F5@ FAM | 1 HUSB @I11@ | 1 WIFE @I12@ | 1 CHIL @I14@ | 1 CHIL @I16@ | 1 MARR | 2 DATE FROM 1875 TO 1876 | 2 PLAC Luleå, Norrbotten, Sverige | 1 DIV | 2 DATE 1888
+families	F6	I13	I12	I15;	1	0 @F6@ FAM | 1 HUSB @I13@ | 1 WIFE @I12@ | 1 CHIL @I15@ | 1 MARR | 2 DATE 1890
+sources	S1	Parish register (invented for tests)	(null)	0 @S1@ SOUR | 1 TITL Parish register (invented for tests) | 1 AUTH The clerk {${print(31337*31337)}}
+sources	S2	Church book (invented for tests)	(null)	0 @S2@ SOUR | 1 TITL Church book (invented for tests) | 1 REPO @R1@
+other	HEAD	HEAD	0 HEAD | 1 SOUR YooperGEDView-tests | 1 GEDC | 2 VERS 5.5.1 | 2 FORM LINEAGE-LINKED | 1 CHAR UTF-8 | 1 SUBM @SUB1@ | 1 DATE 8 Dec 2026
+other	N1	NOTE	0 @N1@ NOTE A note of its own, linked from a person. | 1 CONT Second line.
+other	R1	REPO	0 @R1@ REPO | 1 NAME Parish office (invented for tests)
+other	SUB1	SUBM	0 @SUB1@ SUBM | 1 NAME Test Fixture
+other	TRLR	TRLR	0 TRLR
+media	M1		A photograph whose file is missing	media/not-there.jpg	0 @M1@ OBJE | 1 FILE media/not-there.jpg | 2 FORM jpg | 2 TITL A photograph whose file is missing
+media_mapping	M1	I11	1	1 OBJE @M1@
+name	I1	0	NAME	KIVELA,AINO	Aino Kivela	Kivela, Aino	Kivela	KIVELA	Aino	'A500'	'K140'	'060000'	'578000'
+name	I10	0	NAME	PETERSON,LUMI	Lumi Peterson	Peterson, Lumi	Peterson	PETERSON	Lumi	'L500'	'P362'	'860000'	'734600:739460'
+name	I11	0	NAME	ÅKERSTRÖM,BJÖRN	Björn Åkerström	Åkerström, Björn	Åkerström	ÅKERSTRÖM	Björn	'B265'	'K623'	'749600:759600:796000'	'054396:059439'
+name	I12	0	NAME	NIEMI,MARIA	Maria Niemi	Niemi, Maria	Niemi	NIEMI	Maria	'M600'	'N500'	'690000'	'660000'
+name	I13	0	NAME	NIEMI,@P.N.	@P.N. Niemi	Niemi, @P.N.	Niemi	NIEMI	@P.N.	(null)	'N500'	(null)	'660000'
+name	I14	0	NAME	ÅKERSTRÖM,KARL	Karl Åkerström	Åkerström, Karl	Åkerström	ÅKERSTRÖM	Karl	'K640'	'K623'	'598000'	'054396:059439'
+name	I15	0	NAME	NIEMI,LEAH	Leah Niemi	Niemi, Leah	Niemi	NIEMI	Leah	'L000'	'N500'	'800000:850000'	'660000'
+name	I16	0	NAME	ÅKERSTRÖM,ANNA	Anna Åkerström	Åkerström, Anna	Åkerström	ÅKERSTRÖM	Anna	'A500'	'K623'	'060000'	'054396:059439'
+name	I2	0	NAME	MAKI,EINO	Eino Maki	Maki, Eino	Maki	MAKI	Eino	'E500'	'M200'	'060000'	'650000'
+name	I3	0	NAME	MAKI,HELMI	Helmi Maki	Maki, Helmi	Maki	MAKI	Helmi	'H450'	'M200'	'586000'	'650000'
+name	I4	0	NAME	MAKI,TOIVO	Toivo Maki	Maki, Toivo	Maki	MAKI	Toivo	'T100'	'M200'	'370000'	'650000'
+name	I5	0	NAME	LINDQVIST,WALTER	Walter Lindqvist	Lindqvist, Walter	Lindqvist	LINDQVIST	Walter	'W436'	'L532'	'783900'	'863574'
+name	I6	0	NAME	LINDQVIST,KAREN	Karen Lindqvist	Lindqvist, Karen	Lindqvist	LINDQVIST	Karen	'K650'	'L532'	'596000'	'863574'
+name	I7	0	NAME	PETERSON,DALE	Dale Peterson	Peterson, Dale	Peterson	PETERSON	Dale	'D400'	'P362'	'380000'	'734600:739460'
+name	I8	0	NAME	PETERSON,ERIK	Erik Peterson	Peterson, Erik	Peterson	PETERSON	Erik	'E620'	'P362'	'095000'	'734600:739460'
+name	I9	0	NAME	PETERSON,SARA	Sara Peterson	Peterson, Sara	Peterson	PETERSON	Sara	'S600'	'P362'	'490000'	'734600:739460'
+name	M1	0	TITL	A photograph whose file is missing	A photograph whose file is missing	A photograph whose file is missing	(null)	(null)	(null)	(null)	(null)	(null)	(null)
+name	N1	0	NOTE	N0000000001	N1	N1	(null)	(null)	(null)	(null)	(null)	(null)	(null)
+name	R1	0	NAME	Parish office (invented for tests)	Parish office (invented for tests)	Parish office (invented for tests)	(null)	(null)	(null)	(null)	(null)	(null)	(null)
+name	S1	0	TITL	Parish register (invented for tests)	Parish register (invented for tests)	Parish register (invented for tests)	(null)	(null)	(null)	(null)	(null)	(null)	(null)
+name	S2	0	TITL	Church book (invented for tests)	Church book (invented for tests)	Church book (invented for tests)	(null)	(null)	(null)	(null)	(null)	(null)	(null)
+name	SUB1	0	SUBM	SUB0000000001	SUB1	SUB1	(null)	(null)	(null)	(null)	(null)	(null)	(null)
+dates	F1	MARR	6	JUN	6	1913	2419925	2419925	@#DGREGORIAN@
+dates	F2	MARR	14	SEP	9	1940	2429887	2429887	@#DGREGORIAN@
+dates	F3	MARR	20	JUN	6	1970	2440758	2440758	@#DGREGORIAN@
+dates	F5	DIV	0		0	1888	2410638	2411003	@#DGREGORIAN@
+dates	F5	MARR	0		0	1875	2405890	2406254	@#DGREGORIAN@
+dates	F5	MARR	0		0	1876	2406255	2406620	@#DGREGORIAN@
+dates	F6	MARR	0		0	1890	2411369	2411733	@#DGREGORIAN@
+dates	I1	BIRT	12	MAR	3	1890	2411439	2411439	@#DGREGORIAN@
+dates	I1	DEAT	3	NOV	11	1961	2437607	2437607	@#DGREGORIAN@
+dates	I10	BIRT	3	MAY	5	2001	2452033	2452033	@#DGREGORIAN@
+dates	I11	BIRT	0		0	1850	2396759	2397123	@#DGREGORIAN@
+dates	I11	DEAT	0		0	1920	2422325	2422690	@#DGREGORIAN@
+dates	I11	DEAT	0		0	1925	2424152	2424516	@#DGREGORIAN@
+dates	I12	DEAT	0		0	1930	2425978	2426342	@#DGREGORIAN@
+dates	I14	BIRT	4	JUL	7	1840	2393291	2393291	@#DGREGORIAN@
+dates	I14	DEAT	0		0	1900	2415021	2415385	@#DGREGORIAN@
+dates	I15	BIRT	5	TSH	1	5660	2414907	2414907	@#DHEBREW@
+dates	I15	DEAT	0		0	1960	2436935	2437300	@#DGREGORIAN@
+dates	I2	BIRT	30	JUN	6	1886	2410088	2410088	@#DGREGORIAN@
+dates	I2	DEAT	19	JAN	1	1950	2433301	2433301	@#DGREGORIAN@
+dates	I3	BIRT	8	AUG	8	1915	2420718	2420718	@#DGREGORIAN@
+dates	I3	DEAT	22	FEB	2	1999	2451232	2451232	@#DGREGORIAN@
+dates	I4	BIRT	2	DEC	12	1918	2421930	2421930	@#DGREGORIAN@
+dates	I4	DEAT	14	JUN	6	1944	2431256	2431256	@#DGREGORIAN@
+dates	I5	BIRT	17	APR	4	1912	2419510	2419510	@#DGREGORIAN@
+dates	I5	DEAT	5	OCT	10	1988	2447440	2447440	@#DGREGORIAN@
+dates	I6	BIRT	9	SEP	9	1948	2432804	2432804	@#DGREGORIAN@
+dates	I7	BIRT	21	MAY	5	1946	2431962	2431962	@#DGREGORIAN@
+dates	I8	BIRT	1	FEB	2	1975	2442445	2442445	@#DGREGORIAN@
+dates	I9	BIRT	15	JUL	7	1979	2444070	2444070	@#DGREGORIAN@
+link	F1	CHIL	I3
+link	F1	CHIL	I4
+link	F1	HUSB	I2
+link	F1	SOUR	S1
+link	F1	WIFE	I1
+link	F2	CHIL	I6
+link	F2	HUSB	I5
+link	F2	WIFE	I3
+link	F3	CHIL	I8
+link	F3	CHIL	I9
+link	F3	HUSB	I7
+link	F3	WIFE	I6
+link	F4	CHIL	I10
+link	F4	WIFE	I9
+link	F5	CHIL	I14
+link	F5	CHIL	I16
+link	F5	HUSB	I11
+link	F5	WIFE	I12
+link	F6	CHIL	I15
+link	F6	HUSB	I13
+link	F6	WIFE	I12
+link	HEAD	SUBM	SUB1
+link	I1	FAMS	F1
+link	I10	FAMC	F4
+link	I11	FAMS	F5
+link	I11	OBJE	M1
+link	I11	SOUR	S2
+link	I12	FAMS	F5
+link	I12	FAMS	F6
+link	I12	NOTE	N1
+link	I13	FAMS	F6
+link	I14	FAMC	F5
+link	I15	FAMC	F6
+link	I16	FAMC	F5
+link	I2	FAMS	F1
+link	I3	FAMC	F1
+link	I3	FAMS	F2
+link	I4	FAMC	F1
+link	I5	FAMS	F2
+link	I6	FAMC	F2
+link	I6	FAMS	F3
+link	I7	FAMS	F3
+link	I8	FAMC	F3
+link	I9	FAMC	F3
+link	I9	FAMS	F4
+link	S2	REPO	R1
+places	Calumet, Houghton, Michigan, USA	3	C453	348630:586300
+places	Delta, Michigan, USA	2	D430	383000
+places	Escanaba, Delta, Michigan, USA	3	E251	046700
+places	Finland	0	F545	768630
+places	France	0	F652	796400:796500
+places	Hancock, Houghton, Michigan, USA	3	H522	564450:564500:565450:565500
+places	Houghton, Michigan, USA	2	H235	543600:545360:553600
+places	Ishpeming, Marquette, Michigan, USA	3	I215	047664:047665
+places	Luleå, Norrbotten, Sverige	2	L400	880000
+places	Marquette, Marquette, Michigan, USA	3	M623	695300
+places	Marquette, Michigan, USA	2	M623	695300
+places	Michigan, USA	1	M225	644600:645600:654600:655600
+places	Negaunee, Marquette, Michigan, USA	3	N250	646000:656000
+places	Norrbotten, Sverige	1	N613	697360
+places	Oulu, Finland	1	O400	080000
+places	Sverige	0	S162	479400:479500
+places	USA	0	U200	040000
+placelinks	F1	Calumet, Houghton, Michigan, USA
+placelinks	F1	Houghton, Michigan, USA
+placelinks	F1	Michigan, USA
+placelinks	F1	USA
+placelinks	F2	Marquette, Marquette, Michigan, USA
+placelinks	F2	Marquette, Michigan, USA
+placelinks	F2	Michigan, USA
+placelinks	F2	USA
+placelinks	F3	Marquette, Marquette, Michigan, USA
+placelinks	F3	Marquette, Michigan, USA
+placelinks	F3	Michigan, USA
+placelinks	F3	USA
+placelinks	F5	Luleå, Norrbotten, Sverige
+placelinks	F5	Norrbotten, Sverige
+placelinks	F5	Sverige
+placelinks	I1	Calumet, Houghton, Michigan, USA
+placelinks	I1	Hancock, Houghton, Michigan, USA
+placelinks	I1	Houghton, Michigan, USA
+placelinks	I1	Michigan, USA
+placelinks	I1	USA
+placelinks	I10	Marquette, Marquette, Michigan, USA
+placelinks	I10	Marquette, Michigan, USA
+placelinks	I10	Michigan, USA
+placelinks	I10	USA
+placelinks	I11	Luleå, Norrbotten, Sverige
+placelinks	I11	Marquette, Michigan, USA
+placelinks	I11	Michigan, USA
+placelinks	I11	Negaunee, Marquette, Michigan, USA
+placelinks	I11	Norrbotten, Sverige
+placelinks	I11	Sverige
+placelinks	I11	USA
+placelinks	I14	Luleå, Norrbotten, Sverige
+placelinks	I14	Norrbotten, Sverige
+placelinks	I14	Sverige
+placelinks	I2	Calumet, Houghton, Michigan, USA
+placelinks	I2	Finland
+placelinks	I2	Houghton, Michigan, USA
+placelinks	I2	Michigan, USA
+placelinks	I2	Oulu, Finland
+placelinks	I2	USA
+placelinks	I3	Calumet, Houghton, Michigan, USA
+placelinks	I3	Houghton, Michigan, USA
+placelinks	I3	Marquette, Marquette, Michigan, USA
+placelinks	I3	Marquette, Michigan, USA
+placelinks	I3	Michigan, USA
+placelinks	I3	USA
+placelinks	I4	Calumet, Houghton, Michigan, USA
+placelinks	I4	France
+placelinks	I4	Houghton, Michigan, USA
+placelinks	I4	Michigan, USA
+placelinks	I4	USA
+placelinks	I5	Ishpeming, Marquette, Michigan, USA
+placelinks	I5	Marquette, Marquette, Michigan, USA
+placelinks	I5	Marquette, Michigan, USA
+placelinks	I5	Michigan, USA
+placelinks	I5	USA
+placelinks	I6	Marquette, Marquette, Michigan, USA
+placelinks	I6	Marquette, Michigan, USA
+placelinks	I6	Michigan, USA
+placelinks	I6	USA
+placelinks	I7	Delta, Michigan, USA
+placelinks	I7	Escanaba, Delta, Michigan, USA
+placelinks	I7	Michigan, USA
+placelinks	I7	USA
+placelinks	I8	Marquette, Marquette, Michigan, USA
+placelinks	I8	Marquette, Michigan, USA
+placelinks	I8	Michigan, USA
+placelinks	I8	USA
+placelinks	I9	Marquette, Marquette, Michigan, USA
+placelinks	I9	Marquette, Michigan, USA
+placelinks	I9	Michigan, USA
+placelinks	I9	USA

@@ -58,6 +58,11 @@ fi
 # shellcheck source-path=SCRIPTDIR source=checks.sh
 source "$here/checks.sh"
 
+# What the import writes for the sample tree, row by row, is written down in fixtures/rows.txt (decision 231):
+# the tables a save takes a record's rows out of and writes again. Saving moves into a service of its own, and
+# what is saved must not change with it. Asked first, before any page has changed anything.
+if php "$here/rows.php" "$db" > "$work/rows" 2>&1 && diff "$here/fixtures/rows.txt" "$work/rows" > "$work/rows-differ"; then result ok "the import writes the rows that are written down for the sample tree"
+else result other "the import writes the rows that are written down for the sample tree"; report "$(head -n 20 "$work/rows-differ" | cut -c 1-300)"; fi
 
 for page in $(pages pages-visitor.txt); do check visitor "$page"; done
 sign_in "$work/admin" admin "test-admin-password"
@@ -1998,6 +2003,24 @@ if [ "$cites" = 1 ] && [ "$waiting" = 1 ]; then
   result ok "a source's deletion that fails halfway leaves the records that cite it as they were"
 else result other "a source's deletion that fails halfway leaves the records that cite it as they were (F1 cites S1: $cites, pending: $waiting; the page: $(sed -e 's/<[^>]*>//g' "$work/body" | tr -s ' \n' ' ' | tail -c 300))"; fi
 php "$here/sql.php" "$sweep_db" "DELETE FROM pgv_user_setting WHERE setting_name = 'auto_accept' AND user_id = (SELECT user_id FROM pgv_user WHERE user_name = 'admin')"
+# Saving a record again as it is leaves its rows as they were (decision 231). By now this site's tree has been
+# edited in many ways; what waits is accepted first, then every record is saved with its own text through the
+# raw-text form and accepted, and the rows are compared. Only the lines of the last change differ, which
+# rows.php leaves out.
+sweep_post --data "action=acceptall&ged=sample.ged" "$base/edit_changes.php"
+php "$here/rows.php" "$sweep_db" > "$work/rows-before"
+saved_again=0
+while read -r id; do
+  text=$(php "$here/sql.php" "$sweep_db" "SELECT i_gedcom FROM pgv_individuals WHERE i_id = ? UNION SELECT f_gedcom FROM pgv_families WHERE f_id = ? UNION SELECT s_gedcom FROM pgv_sources WHERE s_id = ? UNION SELECT o_gedcom FROM pgv_other WHERE o_id = ? UNION SELECT m_gedrec FROM pgv_media WHERE m_media = ?" "$id" "$id" "$id" "$id" "$id")
+  sweep_post --data "action=updateraw&pid=$id" --data-urlencode "newgedrec=$text" "$base/edit_interface.php"
+  saved_again=$((saved_again + 1))
+done < <(php "$here/sql.php" "$sweep_db" "SELECT i_id FROM pgv_individuals UNION SELECT f_id FROM pgv_families UNION SELECT s_id FROM pgv_sources UNION SELECT o_id FROM pgv_other UNION SELECT m_media FROM pgv_media")
+waiting=$(php "$here/pending-changes.php" "$sweep_db")
+sweep_post --data "action=acceptall&ged=sample.ged" "$base/edit_changes.php"
+php "$here/rows.php" "$sweep_db" > "$work/rows-after"
+if [ "$saved_again" -gt 20 ] && [ "$waiting" = "$saved_again" ] && [ "$(php "$here/pending-changes.php" "$sweep_db")" = 0 ] && [ -s "$work/rows-before" ] && diff "$work/rows-before" "$work/rows-after" > "$work/rows-differ"; then
+  result ok "saving every record again as it is leaves every row as it was ($saved_again records)"
+else result other "saving every record again as it is leaves every row as it was ($saved_again records, $waiting waited)"; report "$(head -n 20 "$work/rows-differ" | cut -c 1-300)"; fi
 # Importing a tree: a slice of the import is one transaction and a record one savepoint in it (decision 185).
 # F6 is the last family of the sample; its own row is refused after its dates and links were written. None of
 # its rows is left, the others are all imported, and the tree's file, written again by the import, keeps F6.

@@ -109,12 +109,12 @@ service that can be called without a browser (decision 188).
   check-tree` after the forms. `Tree\TreeCheck` knows which rows must fit together.
 
 **Find out first.**
-1. **What the rows are today.** There is no record of what `import_record()` writes. Make one before
-   anything moves: a script that prints every row of the twelve tables for the sample tree after its
-   import, in a fixed order, without the columns that are counters (`m_id`, `p_id` and what points to
-   them, by their text instead). Is the output the same on SQLite and MariaDB? The same after every
-   record has been saved again unchanged? What 4.3.0 writes will differ where decisions 177 to 180 cut or
-   leave out what does not fit; find out whether it differs anywhere else, and write down where.
+1. **What the rows are today.** Answered (decision 231): `tests/rows.php` prints them and
+   `tests/fixtures/rows.txt` holds them for the sample tree, 218 rows of twelve tables. Saving every
+   record again unchanged leaves them as they are, but for the last-change lines. `i_isdead` is not a
+   saved value: the import leaves it open (-1) and the first page that asks fills it in, so it is left
+   out. *Not found out:* where the rows of 4.3.0 differ; the reference site's database is not read by
+   any test yet.
 2. **What a row is made from.** For each table: which columns come from the text alone (links, the
    family's husband, wife and children, the source's title) and which from an inherited class (the forms
    of a name and their soundex, a date's day numbers, the place hierarchy, a media file's extension, dead
@@ -131,9 +131,9 @@ service that can be called without a browser (decision 188).
    `session.php`? If not, what is the least of `app/` it must start, and is that worth supporting?
 
 **Do.** In this order, each a pull request that leaves every check green.
-1. **The rows are written down** (from 1): the script, its fixture for the sample tree, and a check in
-   the smoke test on both databases that the rows after import, and after saving every record again, are
-   the fixture. Seen to fail with one `update_*` call taken out.
+1. **The rows are written down.** Done (decision 231): `tests/rows.php`, `tests/fixtures/rows.txt`, and
+   two checks in the smoke test on both databases: the rows after the import are the fixture, and
+   saving every record of an edited tree again leaves every row as it was.
 2. **Taking a record's rows away**: `YooperGEDView\Tree\RecordRows` (or a better name), handed a `PDO`
    and the table prefix, with the deletes of `update_record_rows()` and the places no record uses any
    more. Unit tests on SQLite in memory; `update_record_rows()` calls it.

@@ -3,6 +3,12 @@
 Every release of YooperGEDView, newest first. Versions follow [Semantic Versioning](https://semver.org/);
 a release is a tag `v<version>` on `main`. The reasons behind each change are in `docs/DECISIONS.md`.
 
+## Not yet released
+
+- The tests now hold the program to a written list of every database row it keeps for the sample tree, and
+  to leaving a record's rows as they are when it is saved again unchanged; nothing in the program changes
+  with it (decision 231).
+
 ## 5.0.0-alpha.4 (2026-12-08)
 
 Privacy is one service with its own tests, and every place that read a record without asking it was tried
