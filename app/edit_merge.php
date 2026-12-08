@@ -70,6 +70,10 @@ if ($action!="choose") {
 			$gedrec2 = find_updated_record($gid2, get_id_from_gedcom($ged2));
 		}
 
+		// YooperGEDView: a record of this tree that is kept from this user is not theirs to read here or to merge
+		if (preg_match('/^0 @[^@]+@ (\w+)/', (string)$gedrec1, $match) && !displayDetailsById($gid1, $match[1])) $gedrec1 = "";
+		if ($ged2==$GEDCOM && preg_match('/^0 @[^@]+@ (\w+)/', (string)$gedrec2, $match) && !displayDetailsById($gid2, $match[1])) $gedrec2 = "";
+
 		// Fetch the original XREF - may differ in case from the supplied value
 		$tmp=new Person($gedrec1); $gid1=$tmp->getXref();
 		$tmp=new Person($gedrec2); $gid2=$tmp->getXref();

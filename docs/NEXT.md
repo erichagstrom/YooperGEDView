@@ -166,9 +166,10 @@ this step: "Unit tests for the privacy rules, when they become a service of thei
    - *Administrators and editors only:* *Held, and fixed (decision 223):* the GRAMPS file of a
      whole tree made "as a visitor" held a cited source as it is kept
      (`class_gedownloadgedcom.php:190`). *Tried, nothing shown:* its families (`:249`); `:424`
-     cannot be reached. *Not tried:* the merge form
-     (`edit_merge.php:63-70`); a parent's name prefilled in the add-child form
-     (`functions_edit.php:459,460`).
+     cannot be reached. *Held, and fixed (decision 224):* the merge form
+     (`edit_merge.php:63-70`), which listed for a user who may accept changes the facts of a record
+     kept from them. *Tried, nothing shown:* a parent's name prefilled in the add-child form
+     (`functions_edit.php:459,460`): the form is refused first.
    - *Cannot be reached today:* `individual_ctrl.php:1200`, `functions.php:715`.
    - *No person in it:* six reads of the tree's header (software, place form).
    - *Not finished:* the report handlers and templates; what each `create_*` of the GRAMPS writers

@@ -2348,6 +2348,19 @@ why, and what the alternative was.
     file gets a second, malformed `<source>` for every source, the record and the ID handed over in
     each other's place (`functions_export.php:449`).
 
+224. **The merge form does not read a record that is kept from its user.** `edit_merge.php` is for users
+    who may accept changes. It fetched the two records as they are kept and listed their facts, and
+    then merged them. A tree's rules can keep a record from such a user who is not an administrator.
+    Tried on a site first: with a rule that keeps a source for administrators, its own page and the
+    form for editing it showed that user nothing, and the merge form listed its facts. PhpGedView 4.3.0
+    does the same. The form now asks `displayDetailsById()` about each record of the tree it is in and
+    answers, for one that is kept, as it does for one that is not there. A record named from another
+    tree is not asked about: the rules in hand are this tree's. `tests/smoke.sh` holds it, with an
+    administrator still shown the same form, and was seen to fail without the change. Tried while
+    here, with nothing shown: the form that adds a child, which fills in a surname from the parents'
+    records as they are kept (`functions_edit.php:459,460`); an editor from whom the family is kept is
+    refused the form before that, and a family is kept whenever a parent is.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.

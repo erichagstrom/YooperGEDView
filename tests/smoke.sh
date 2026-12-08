@@ -1814,6 +1814,23 @@ if grep -a -q "<stitle>Church book" "$work/body"; then
   php "$here/privacy-rule.php" "$db" S2 --none
 else result other "a tree's GRAMPS file made for a visitor holds no source that is kept from a visitor (it does not hold the source to begin with)"; fi
 
+# The form that merges two records, for a user who may accept changes but does not administer the tree. It
+# fetched both records as they are kept and showed their facts, so such a user read there a record that the
+# tree's rules keep from them, which the form for editing it refuses them. A rule is set on S2 for this, and
+# taken back.
+merge_form() { as accepter --data-urlencode "csrf=$(token "$work/accepter")" --data "action=select&gid1=S1&gid2=S2&ged=sample.ged&ged2=sample.ged" "$base/edit_merge.php"; }
+merge_form
+if grep -a -q "Church book" "$work/body"; then
+  php "$here/privacy-rule.php" "$db" S2 0
+  merge_form
+  if ! grep -a -q "Church book" "$work/body" && ! grep -a -q "Parish register" "$work/body" && grep -a -q 'name="gid1"' "$work/body" && no_errors; then result ok "the merge form does not show a user a record that is kept from them"
+  else result other "the merge form does not show a user a record that is kept from them"; fi
+  as admin --data-urlencode "csrf=$(token "$work/admin")" --data "action=select&gid1=S1&gid2=S2&ged=sample.ged&ged2=sample.ged" "$base/edit_merge.php"
+  if grep -a -q "Church book" "$work/body" && no_errors; then result ok "and shows it to an administrator"
+  else result other "and shows it to an administrator"; fi
+  php "$here/privacy-rule.php" "$db" S2 --none
+else result other "the merge form does not show a user a record that is kept from them (it is not shown to begin with)"; fi
+
 # Links from other sites. An address asked for changes nothing that is kept, so a signed-in visitor another site
 # sends here is shown the page, with no question first (decision 171; the question was decision 38).
 # from_elsewhere <cookie file> <header> <page>: fetch a page as a browser coming from another site would.
