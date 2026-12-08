@@ -102,6 +102,10 @@ return [
     ['side' => 'new', 'page' => '~^admin\.php~', 'line' => '~^Your config\.php file is still writable\.~',
         'why' => 'The moved site runs from a throw-away copy that the test may write to; the reference site\'s files belong to root.'],
     // From its first release the program goes by its own name, number and address (decision 156).
+    ['side' => 'old', 'page' => '~^search_engine\.php~', 'line' => '~^PhpGedView automatically provides search engines with smaller data files~',
+        'why' => 'The page a search engine is sent to names the program, and the program has another name.'],
+    ['side' => 'new', 'page' => '~^search_engine\.php~', 'line' => '~^YooperGEDView automatically provides search engines with smaller data files~',
+        'why' => 'The other half of the same.'],
     ['side' => 'old', 'page' => '~^admin\.php~', 'line' => '~^(PhpGedView 4\.3\.0|Version 4\.3\.0 changes)$~',
         'why' => 'The name and the number the administration page gives the program.'],
     ['side' => 'new', 'page' => '~^admin\.php~', 'line' => '~^(YooperGEDView 5\.0\.0 alpha\.\d+|Changes up to PhpGedView 4\.3\.0)$~',
