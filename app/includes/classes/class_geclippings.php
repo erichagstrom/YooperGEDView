@@ -435,7 +435,7 @@ class GEClippings extends GrampsExport {
 				if (($sourceHlink = $this->query_dom("./sources/source[@id = \"$sourceID\"]/@handle")) == null)
 					// YooperGEDView: the tree's ID belongs to the lookup.  It was handed to create_source() as
 					// the line's level instead, and the lookup, one argument short, ends the page on PHP 8.
-					$this->create_source($sourceID, find_source_record($sourceID, PGV_GED_ID));
+					$this->create_source($sourceID, privatize_gedcom(find_source_record($sourceID, PGV_GED_ID)));
 
 				$eSourceRef->setAttribute("hlink", $this->query_dom("./sources/source[@id = \"$sourceID\"]/@handle"));
 

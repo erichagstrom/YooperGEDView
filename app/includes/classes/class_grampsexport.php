@@ -426,6 +426,8 @@ class GrampsExport {
   */
 	function create_mediaref($eParent, $sourcerefRec, $level,$done=1) {
 		$mediaId = get_gedcom_value("OBJE", $level, $sourcerefRec);
+		// YooperGEDView: a media item that is kept from whoever the file is for is left out, file and all
+		if (!displayDetailsById($mediaId, "OBJE")) return;
 		$eMediaRef = $this->dom->createElement("objref");
 		$eMediaRef = $eParent->appendChild($eMediaRef);
 
