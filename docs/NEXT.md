@@ -5,7 +5,7 @@ without having been there when it was planned. When a brief is done, tick its li
 the brief here in the same pull request. The briefs for the eight steps that made saving safe (release
 `5.0.0-alpha.3`) are done and gone; what they found is in `DECISIONS.md`, entries 174 to 190. So is the
 brief for Phase 3, step 2 (the checks in front of every page), entries 192 to 201, and the brief for
-Phase 3, step 3 (privacy as one service), entries 203 to 228. No brief is open: the next step of Phase 3
+Phase 3, step 3 (privacy as one service), entries 203 to 228; both are in release `5.0.0-alpha.4`. No brief is open: the next step of Phase 3
 needs one first.
 
 A brief says what is known. Where it says **find out first**, that is not known yet: look before building, and

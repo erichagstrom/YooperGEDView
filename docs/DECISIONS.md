@@ -2431,6 +2431,14 @@ why, and what the alternative was.
     source in both GRAMPS writers (220, 223); the merge form does not check a record of a second
     tree (224).
 
+229. **The fourth release, `5.0.0-alpha.4`, closes steps 2 and 3 of Phase 3.** The checks every page
+    needs, run in front of every page (192 to 201), and privacy as one service (203 to 228), with the
+    fifteen places mended where a record was shown to someone it is kept from. The tag
+    `v5.0.0-alpha.4` goes on the commit that carries this entry, and is the owner's to make. The
+    database and the settings are as in `5.0.0-alpha.3`: nothing is converted on the first page after
+    the update and nothing has to be done by hand. A GRAMPS file of a clippings cart that was made
+    "as a visitor" or "as a member" before this release may hold more than was meant (204).
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.

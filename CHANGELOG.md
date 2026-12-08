@@ -3,7 +3,12 @@
 Every release of YooperGEDView, newest first. Versions follow [Semantic Versioning](https://semver.org/);
 a release is a tag `v<version>` on `main`. The reasons behind each change are in `docs/DECISIONS.md`.
 
-## Not yet released
+## 5.0.0-alpha.4 (2026-12-08)
+
+Privacy is one service with its own tests, and every place that read a record without asking it was tried
+on a site: fifteen showed a visitor or a member something kept from them, and are mended. Who may ask for a
+page is checked once, in front of every page. No change to the database or the settings; nothing to do by
+hand after updating, but for the one note to site keepers below (decision 204).
 
 - **A search no longer says how many hidden records matched.** The general, sound-alike and advanced
   searches printed "Hidden : N" for matches the visitor may not see, which confirmed that a name, a
