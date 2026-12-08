@@ -2439,6 +2439,16 @@ why, and what the alternative was.
     the update and nothing has to be done by hand. A GRAMPS file of a clippings cart that was made
     "as a visitor" or "as a member" before this release may hold more than was meant (204).
 
+230. **Phase 3 goes on with its fourth step, and the step has its brief.** Saving a record as one
+    service. `docs/NEXT.md` holds the brief, written from a look at the code: every edit ends in
+    `update_record()`, which has one caller (accepting a pending edit) and with `import_record()` and
+    its helpers writes twelve tables in some 650 inherited lines; the whole-tree import uses the same
+    lines. The step moves the save and does not change what is saved, so its first piece is a written
+    record of the rows the program writes today, on both databases, which later pieces must leave as
+    it is. Name and date parsing stay in the inherited classes until step 5; the service is handed
+    what they work out. `bin/yooper reimport-record` (188) is the step's last piece. Nothing in the
+    program changes with this entry.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.
