@@ -319,7 +319,7 @@ function print_fact(&$eventObj, $noedit=false) {
 							echo '<a href="', encode_url($gedrec->getLinkUrl()), '">', $gedrec->getFullName(), '</a><br />';
 						} elseif ($fact=='REPO') {
 							print_repository_record($match[1]);
-						} else {
+						} elseif (displayDetailsById($match[1], $gedrec->getType())) {
 							print_submitter_info($match[1]);
 						}
 					}

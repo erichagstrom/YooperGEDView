@@ -1718,6 +1718,23 @@ for page in "familybook.php?pid=I3&show_spouse=1" "ancestry.php?rootid=I6&chart_
   else result other "a visitor is not shown the date of a marriage marked confidential on ${page%%\?*} (it is not shown there to begin with)"; fi
 done
 
+# A fact may point to a record of another kind, such as who submitted the tree, and the person's page prints
+# that record's name and address. It printed them of a record the tree's rules keep from the viewer, too. A
+# made-up submitter is put in the database for this, the long dead I11 made to point to it, and both taken back.
+submitter_before=$(php "$here/sql.php" "$db" "SELECT i_gedcom FROM pgv_individuals WHERE i_id = 'I11'")
+php "$here/sql.php" "$db" "INSERT INTO pgv_other (o_id, o_file, o_type, o_gedcom) SELECT 'U1', o_file, 'SUBM', ? FROM pgv_other LIMIT 1" $'0 @U1@ SUBM\n1 NAME Made-up Submitter\n1 ADDR 1 Made-up Lane\n2 CITY Made-up Town'
+php "$here/sql.php" "$db" "UPDATE pgv_individuals SET i_gedcom = ? WHERE i_id = 'I11'" "$submitter_before"$'\n1 SUBM @U1@'
+curl -s -g -o "$work/body" -A "$agent" "$base/individual.php?pid=I11"
+if grep -a -q "Made-up Submitter" "$work/body" && grep -a -q "Made-up Town" "$work/body"; then
+  php "$here/privacy-rule.php" "$db" U1 0
+  curl -s -g -o "$work/body" -A "$agent" "$base/individual.php?pid=I11"
+  if ! grep -a -q -E "Made-up (Submitter|Town)" "$work/body" && grep -a -q "I11" "$work/body" && no_errors; then result ok "a submitter that is kept from a visitor is not printed with a person who names it"
+  else result other "a submitter that is kept from a visitor is not printed with a person who names it"; fi
+  php "$here/privacy-rule.php" "$db" U1 --none
+else result other "a submitter that is kept from a visitor is not printed with a person who names it (it is not printed there to begin with)"; fi
+php "$here/sql.php" "$db" "UPDATE pgv_individuals SET i_gedcom = ? WHERE i_id = 'I11'" "$submitter_before"
+php "$here/sql.php" "$db" "DELETE FROM pgv_other WHERE o_id = 'U1'"
+
 # Links from other sites. An address asked for changes nothing that is kept, so a signed-in visitor another site
 # sends here is shown the page, with no question first (decision 171; the question was decision 38).
 # from_elsewhere <cookie file> <header> <page>: fetch a page as a browser coming from another site would.
