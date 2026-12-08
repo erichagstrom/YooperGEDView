@@ -131,14 +131,18 @@ this step: "Unit tests for the privacy rules, when they become a service of thei
        with the record that cites it. *Tried, nothing shown:* the same under a source citation
        (`:1026`). *Not tried:* `functions.php:840` (`get_gedcom_value`), used by reports and the
        GRAMPS writer.
-     - `functions_print_facts.php:503`: a submitter's name and address, of whatever a fact points to.
+     - *Held, and fixed (decision 218):* `functions_print_facts.php:503`, a submitter's name and
+       address, of whatever a fact points to.
      - Reports: `reportengine.php:94,102`, `class_reportbase.php:1887,1897,1903` make the raw record
        the report's current one. Most handlers check; `PGVRSetVar` and `PGVRif` read it unchecked,
        and the image handler (3061) shows a media item's file unchecked. Whether a shipped report
        prints such a value was not established.
-     - Text of an edit not yet approved, read with no check that the viewer may edit:
-       `fanchart.php:211`, `media_ctrl.php:383`, `functions_print_facts.php:1376,1439`,
-       `functions_charts.php:442`. (`gedrecord.php:60` needs `$fromfile`, which nothing sets.)
+     - *Tried, nothing shown:* text of an edit not yet approved, read with no check that the viewer
+       may edit: `fanchart.php:211`, `media_ctrl.php:383`, `functions_print_facts.php:1376,1439`,
+       `functions_charts.php:442`. An administrator's unapproved edits to a media item's title and a
+       family's facts; a visitor read none of it on thirteen pages (a person's five tabs, the media
+       viewer and list, the family, the descendancy chart in both forms, the raw record).
+       (`gedrecord.php:60` needs `$fromfile`, which nothing sets.)
      - *Held, and fixed (decision 217):* `familybook.php:136`, `functions_charts.php:388`, the date of
        a restricted marriage.
      - Small: "never married" and "childless" labels and the LDS "S" flag from an unchecked family

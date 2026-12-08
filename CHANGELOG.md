@@ -5,6 +5,8 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- **The name and address of a submitter (or other record a fact points to) that a privacy rule hides are
+  no longer printed on the page of a person who names it.** PhpGedView 4.3.0 does the same (decision 218).
 - **The date of a marriage marked confidential or private (`RESN`) is no longer printed on the family book
   and the booklet form of the ancestry and descendancy charts.** PhpGedView 4.3.0 does the same
   (decision 217).

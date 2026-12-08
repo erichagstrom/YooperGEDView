@@ -2267,6 +2267,18 @@ why, and what the alternative was.
        page no longer shows that marriage by the time the test gets there.
      - A visitor could read the date. Nothing else of the fact was printed there.
 
+218. **A record a fact points to is printed with it only if the viewer may be shown that record.** A fact
+    of a person may point to a record that is neither a person nor a repository, such as who submitted the
+    tree (`1 SUBM @U1@`), and `print_fact()` then prints that record's name, address and media links
+    through `print_submitter_info()`, which read the record raw and asked nothing. Tried on a site first:
+    a made-up submitter with a rule that keeps it for administrators was not shown on its own page, and
+    its name and address were still read by a visitor on the page of the person who names it. PhpGedView
+    4.3.0 does the same. The caller now asks `displayDetailsById()` with the record's own kind, as the
+    branch beside it does for a repository; a record with no rule and no restriction is shown as before.
+    `tests/smoke.sh` holds it and was seen to fail without the change. Also tried while here, with nothing
+    shown, so nothing changed: the text of edits an administrator made and nobody approved (a media
+    item's title, a family's facts), which a visitor read on none of thirteen pages (`docs/NEXT.md`).
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.
