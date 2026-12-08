@@ -1692,6 +1692,18 @@ else result other "the ZIP of a visitor's cart holds no picture of a fact that i
 php "$here/sql.php" "$db" "UPDATE pgv_individuals SET i_gedcom = ? WHERE i_id = 'I11'" "$person_before"
 rm -f "$work/site/app/media/made-up-kept.jpg" "$work/site/app/media/made-up-shown.jpg"
 
+# A shared note is kept from a visitor if any record that points to it is. The note's own page said so, but the
+# notes of a person who is shown printed it all the same. The living I8 is made to point to the note of the
+# long dead I12 in the database for this, and that is taken back.
+curl -s -g -o "$work/body" -A "$agent" "$base/individual.php?pid=I12&tab=1"
+if grep -a -q "A note of its own" "$work/body"; then
+  php "$here/sql.php" "$db" "INSERT INTO pgv_link (l_from, l_to, l_type, l_file) SELECT 'I8', 'N1', 'NOTE', l_file FROM pgv_link WHERE l_to = 'N1' AND l_from = 'I12'"
+  curl -s -g -o "$work/body" -A "$agent" "$base/individual.php?pid=I12&tab=1"
+  if ! grep -a -q "A note of its own" "$work/body" && grep -a -q "I12" "$work/body" && no_errors; then result ok "a shared note that is kept from a visitor is not printed with a person who cites it"
+  else result other "a shared note that is kept from a visitor is not printed with a person who cites it"; fi
+  php "$here/sql.php" "$db" "DELETE FROM pgv_link WHERE l_from = 'I8' AND l_to = 'N1'"
+else result other "a shared note that is kept from a visitor is not printed with a person who cites it (it is not printed there to begin with)"; fi
+
 # Links from other sites. An address asked for changes nothing that is kept, so a signed-in visitor another site
 # sends here is shown the page, with no question first (decision 171; the question was decision 38).
 # from_elsewhere <cookie file> <header> <page>: fetch a page as a browser coming from another site would.

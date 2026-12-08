@@ -127,9 +127,10 @@ this step: "Unit tests for the privacy rules, when they become a service of thei
    - *A visitor can reach it:*
      - *Held, and fixed (decision 215):* `clippings_ctrl.php:273`, the cart's ZIP packed media files
        named in facts that were left out of the text.
-     - Shared notes printed by the record that cites them, with no check on the note:
-       `functions.php:840` (`get_gedcom_value`), `functions_print_facts.php:1026,1214,1215`.
-       `print_fact_notes()` does check.
+     - *Held, and fixed (decision 216):* `functions_print_facts.php:1214,1215`, a shared note printed
+       with the record that cites it. *Tried, nothing shown:* the same under a source citation
+       (`:1026`). *Not tried:* `functions.php:840` (`get_gedcom_value`), used by reports and the
+       GRAMPS writer.
      - `functions_print_facts.php:503`: a submitter's name and address, of whatever a fact points to.
      - Reports: `reportengine.php:94,102`, `class_reportbase.php:1887,1897,1903` make the raw record
        the report's current one. Most handlers check; `PGVRSetVar` and `PGVRif` read it unchecked,

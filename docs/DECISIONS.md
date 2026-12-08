@@ -2234,6 +2234,21 @@ why, and what the alternative was.
        for a visitor cannot put it in the cart. A file made "as a visitor" by an administrator now
        leaves its pictures out too.
 
+216. **A shared note that is kept from the viewer is not printed with a record that cites it.** The second
+     entry of the list in 214 that held when tried. A shared note is hidden if any record that points
+     to it is (209). Its own page said so, and so did `print_fact_notes()`; `print_main_notes()`, which
+     prints the notes of a person, a family or a source on its page, printed the note's text whenever
+     the citing record was shown. So a note shared by a dead person and a living one was read on the
+     dead person's page.
+     - `print_main_notes()` now asks about the note, as `print_fact_notes()` does. Three lines.
+     - PhpGedView 4.3.0 does the same; the sample tree has one shared note, cited by one person.
+     - A check in `tests/smoke.sh`: a living person is made to point to the note, and a visitor no
+       longer reads it on the notes of the dead person who cites it. Seen to fail without the fix.
+     - Tried and not changed: a shared note under a source citation (`printSourceStructure()`,
+       `functions_print_facts.php:1026`). With the same setup it was not shown on any tab of the
+       person's page, before or after the fix. `get_gedcom_value()` (`functions.php:840`), which
+       reports and the GRAMPS writer use, was not tried.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.

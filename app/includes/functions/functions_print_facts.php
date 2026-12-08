@@ -1213,6 +1213,9 @@ function print_main_notes($factrec, $level, $pid, $linenum, $noedit=false) {
 			//-- print linked note records
 			if (isset($pgv_changes[$nid."_".$GEDCOM]) && $styleadd=="change_new") $noterec = find_updated_record($nid, $ged_id);
 			else $noterec = find_gedcom_record($nid, $ged_id);
+			// YooperGEDView: a shared note that is kept from the viewer says nothing here either,
+			// as in print_fact_notes().  It was printed whenever the record that cites it was shown.
+			if (!displayDetailsById($nid, "NOTE")) $noterec = "";
 			$nt = preg_match("/0 @$nid@ NOTE (.*)/", $noterec, $n1match);
 			$text ="";
 			if ($nt>0) {

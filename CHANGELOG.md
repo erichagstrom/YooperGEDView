@@ -5,6 +5,8 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- **A shared note that is hidden because a living person cites it is no longer printed on the page of
+  another person who cites it.** PhpGedView 4.3.0 does the same (decision 216).
 - **A ZIP of the clippings cart no longer packs a picture from a fact the viewer is not shown.** The text
   in the ZIP left the fact out, but the picture file was packed, also for a visitor. PhpGedView 4.3.0
   does the same (decision 215).
