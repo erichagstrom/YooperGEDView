@@ -1784,6 +1784,23 @@ if note_in_report && note_in_cart; then
   php "$here/privacy-rule.php" "$db" N1 --none
 else result other "a report does not show a visitor a shared note that is kept from them (it is not shown to begin with)"; fi
 
+# Where the tree shows LDS ordinances at a glance, a person's page has four letters for them, the third an "S"
+# if a family of theirs is sealed. It was read from the family as it is kept, so it showed for a family that is
+# kept from the viewer. The setting is switched on, F2 given a sealing and then a rule, and all of it taken back.
+php "$here/tree-setting.php" "$db" SHOW_LDS_AT_GLANCE true
+sealed_before=$(php "$here/sql.php" "$db" "SELECT f_gedcom FROM pgv_families WHERE f_id = 'F2'")
+php "$here/sql.php" "$db" "UPDATE pgv_families SET f_gedcom = ? WHERE f_id = 'F2'" "$sealed_before"$'\n1 SLGS\n2 DATE 3 MAR 1941'
+curl -s -g -o "$work/body" -A "$agent" "$base/individual.php?pid=I3"
+if grep -a -q "<b>__S_</b>" "$work/body"; then
+  php "$here/privacy-rule.php" "$db" F2 0
+  curl -s -g -o "$work/body" -A "$agent" "$base/individual.php?pid=I3"
+  if grep -a -q "<b>____</b>" "$work/body" && ! grep -a -q "<b>__S_</b>" "$work/body" && no_errors; then result ok "a visitor is not shown that a family kept from them is sealed"
+  else result other "a visitor is not shown that a family kept from them is sealed"; fi
+  php "$here/privacy-rule.php" "$db" F2 --none
+else result other "a visitor is not shown that a family kept from them is sealed (it is not shown to begin with)"; fi
+php "$here/sql.php" "$db" "UPDATE pgv_families SET f_gedcom = ? WHERE f_id = 'F2'" "$sealed_before"
+php "$here/tree-setting.php" "$db" SHOW_LDS_AT_GLANCE false
+
 # Links from other sites. An address asked for changes nothing that is kept, so a signed-in visitor another site
 # sends here is shown the page, with no question first (decision 171; the question was decision 38).
 # from_elsewhere <cookie file> <header> <page>: fetch a page as a browser coming from another site would.

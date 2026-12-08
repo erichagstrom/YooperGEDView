@@ -2695,7 +2695,7 @@ function get_lds_glance($indirec) {
 	$ct = preg_match_all("/1 FAMS @(.*)@/", $indirec, $match, PREG_SET_ORDER);
 	for($i=0; $i<$ct; $i++) {
 		$famrec = find_family_record($match[$i][1], $ged_id);
-		if ($famrec) {
+		if ($famrec && displayDetailsById($match[$i][1], "FAM")) {
 			$ord = get_sub_record(1, "1 SLGS", $famrec);
 			if ($ord) {
 				$found = true;
