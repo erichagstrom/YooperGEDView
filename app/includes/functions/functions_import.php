@@ -1623,48 +1623,9 @@ function update_record_rows($gedrec, $ged_id, $delete) {
 		return false;
 	}
 
-	// TODO deleting unlinked places can be done more efficiently in a single query
-	$placeids=
-		PGV_DB::prepare("SELECT pl_p_id FROM {$TBLPREFIX}placelinks WHERE pl_gid=? AND pl_file=?")
-		->execute(array($gid, $ged_id))
-		->fetchOneColumn();
-
-	PGV_DB::prepare("DELETE FROM {$TBLPREFIX}placelinks WHERE pl_gid=? AND pl_file=?")->execute(array($gid, $ged_id));
-	PGV_DB::prepare("DELETE FROM {$TBLPREFIX}dates      WHERE d_gid =? AND d_file =?")->execute(array($gid, $ged_id));
-
-	//-- delete any unlinked places
-	foreach ($placeids as $p_id) {
-		$num=
-			PGV_DB::prepare("SELECT count(pl_p_id) FROM {$TBLPREFIX}placelinks WHERE pl_p_id=? AND pl_file=?")
-			->execute(array($p_id, $ged_id))
-			->fetchOne();
-		if ($num==0) {
-			PGV_DB::prepare("DELETE FROM {$TBLPREFIX}places WHERE p_id=? AND p_file=?")->execute(array($p_id, $ged_id));
-		}
-	}
-
-	PGV_DB::prepare("DELETE FROM {$TBLPREFIX}media_mapping WHERE mm_gid=? AND mm_gedfile=?")->execute(array($gid, $ged_id));
-	PGV_DB::prepare("DELETE FROM {$TBLPREFIX}remotelinks WHERE r_gid=? AND r_file=?")->execute(array($gid, $ged_id));
-	PGV_DB::prepare("DELETE FROM {$TBLPREFIX}name WHERE n_id=? AND n_file=?")->execute(array($gid, $ged_id));
-	PGV_DB::prepare("DELETE FROM {$TBLPREFIX}link WHERE l_from=? AND l_file=?")->execute(array($gid, $ged_id));
-
-	switch ($type) {
-	case 'INDI':
-		PGV_DB::prepare("DELETE FROM {$TBLPREFIX}individuals WHERE i_id=? AND i_file=?")->execute(array($gid, $ged_id));
-		break;
-	case 'FAM':
-		PGV_DB::prepare("DELETE FROM {$TBLPREFIX}families WHERE f_id=? AND f_file=?")->execute(array($gid, $ged_id));
-		break;
-	case 'SOUR':
-		PGV_DB::prepare("DELETE FROM {$TBLPREFIX}sources WHERE s_id=? AND s_file=?")->execute(array($gid, $ged_id));
-		break;
-	case 'OBJE':
-		PGV_DB::prepare("DELETE FROM {$TBLPREFIX}media WHERE m_media=? AND m_gedfile=?")->execute(array($gid, $ged_id));
-		break;
-	default:
-		PGV_DB::prepare("DELETE FROM {$TBLPREFIX}other WHERE o_id=? AND o_file=?")->execute(array($gid, $ged_id));
-		break;
-	}
+	// YooperGEDView: taking the record's rows away is YooperGEDView\Tree\RecordRows, which has the unit
+	// tests (decision 232).  The statements are the ones that stood here, in their order.
+	(new \YooperGEDView\Tree\RecordRows(PGV_DB::getPDO(), $TBLPREFIX))->delete((int)$ged_id, $gid, $type);
 
 	if (!$delete) {
 		import_record($gedrec, $ged_id, true);

@@ -123,10 +123,11 @@ service that can be called without a browser (decision 188).
    or alive). That list decides the service's interface, as it did for privacy: the service is handed
    ways to ask for what the inherited classes work out, and does not rewrite name or date parsing. Those
    move with step 5 (domain classes).
-3. **Who else writes these tables.** `grep` for `INSERT INTO`, `UPDATE` and `DELETE FROM` on the twelve
-   tables outside `functions_import.php`: `delete_gedcom()`, `empty_database()`, `update_isdead()`,
-   `reset_isdead()`, the media pages, the batch updates, the admin tools. Sort them: part of saving one
-   record, part of a whole tree, a cache, or a write the service should own.
+3. **Who else writes these tables.** Answered (decision 232): outside `functions_import.php` only
+   three places do. `delete_gedcom()` empties them for a whole tree (`functions_db.php:1822`).
+   `update_isdead()` and `reset_isdead()` (`:1035`, `:1045`) keep whether a person is dead, which is a
+   cache (decision 231). No page writes a row of these tables by itself: the media pages and the
+   batch updates save a record's text as a pending edit like every form.
 4. **What `reimport-record` can start.** Decision 188 says the program's own save needs `app/` started,
    which from the command line takes a browser's variables set by hand. Once 2 is known: can the command
    start only what the handed-in ways need (the classes, `GedcomDate`, the tree's settings) without
@@ -136,9 +137,8 @@ service that can be called without a browser (decision 188).
 1. **The rows are written down.** Done (decision 231): `tests/rows.php`, `tests/fixtures/rows.txt`, and
    two checks in the smoke test on both databases: the rows after the import are the fixture, and
    saving every record of an edited tree again leaves every row as it was.
-2. **Taking a record's rows away**: `YooperGEDView\Tree\RecordRows` (or a better name), handed a `PDO`
-   and the table prefix, with the deletes of `update_record_rows()` and the places no record uses any
-   more. Unit tests on SQLite in memory; `update_record_rows()` calls it.
+2. **Taking a record's rows away.** Done (decision 232): `YooperGEDView\Tree\RecordRows::delete()`;
+   `update_record_rows()` is the call.
 3. **Writing the rows that come from the text alone**: links, remote links, the main row of a family, a
    source and any other record.
 4. **Writing the rows that need the inherited classes**: names, dates, places, media, the person's main

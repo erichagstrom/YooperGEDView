@@ -2475,6 +2475,24 @@ why, and what the alternative was.
     - Not done: the same rows read from PhpGedView 4.3.0's database, to know where the two differ.
     Nothing in the program changes with this entry.
 
+232. **Taking a record's rows away is the first part of the save in `src/`.** The second piece of
+    Phase 3, step 4. `YooperGEDView\Tree\RecordRows::delete()` holds the deletes that stood in
+    `update_record_rows()`, the same statements in the same order: the record's links to places,
+    its dates, each of those places that no record of the tree is linked to any more, the media it
+    shows, its links to other sites, its names, its links to other records, and the row with its
+    text from the table of its kind. `update_record_rows()` calls it and then, as before, has the
+    record written again by `import_record()`.
+    - It joins a transaction that is open and is one of its own otherwise, so it is all or nothing
+      also where nobody wrapped it.
+    - Unit tests on SQLite in memory: every kind of record, other records and other trees left
+      alone, links that point at the record left alone, shared places, a failing delete, an open
+      transaction.
+    - The rows written down in 231 are unchanged, and saving every record again still leaves every
+      row as it was, on both databases.
+    - Who else writes these tables was looked for: only the emptying of a whole tree and the cache
+      of who is dead. No page writes a row of them by itself.
+    Nothing a user sees changes.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.
