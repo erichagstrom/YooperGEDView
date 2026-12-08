@@ -177,9 +177,15 @@ this step: "Unit tests for the privacy rules, when they become a service of thei
      neither on the wife's form, nor the marriage. Search and replace (`search_ctrl.php:297`) is for
      users who may accept changes (decision 170) and works on what the search
      found for them: a record kept from such a user was neither listed nor changed.
-   - *Not finished:* what each `create_*` of the GRAMPS writers emits beyond the reads tried above
-     (decisions 220, 221, 223). The report handlers were tried through every shipped report
-     (decision 219), not read one by one.
+   - *Read one by one, nothing more shown:* the `create_*` of the three GRAMPS writers. Beyond the
+     reads fixed in decisions 220, 221 and 223 they read another record in two places: a family a
+     person belongs to (`class_geclippings.php:54`, `class_gedownloadgedcom.php:250`) and a family's
+     parents (`class_geclippings.php:110,132`). Tried with a rule that keeps a family from visitors,
+     in a tree's file and a cart's file made for a visitor: the family is written with the links to
+     its members that are in the file and the "private" note, and no event, date or place. The rest
+     work on the record they are handed, which the callers hand over as the reader is given it.
+     `create_lds_event()` of the cart still ends in a fatal error for a person sealed to parents.
+     The report handlers were tried through every shipped report (decision 219), not read one by one.
    The pages the sweep does not ask (decision 205) were asked by hand as a visitor for the living of
    the sample tree (decision 225). *Held, and fixed:* the suggestions of given names and surnames
    (`autocomplete.php`), and the forward of a search to the one family it found (decision 226; the
@@ -195,8 +201,10 @@ this step: "Unit tests for the privacy rules, when they become a service of thei
    constant, every call that reaches the database, by line. That list is the service's interface; it
    decides whether one `Records` interface (the text of a record, a family's parents, what links to a
    media object or a note, whether two people are related within a path length) is enough.
-4. **Which rules the sample tree never meets.** Run the privacy tests with coverage of
-   `functions_privacy.php` (or put a counter in a scratch copy): which branches run under none of the six
+4. **Which rules the sample tree never meets.** Answered for the rules as they are now: with a
+   coverage driver (`pcov`, not part of the checks) the unit tests run every line of `AliveOrDead`,
+   `RecordPrivacy`, `FactPrivacy`, `RecordAsShown`, `PrivacySettings` and `Viewer`. The question
+   was: run the privacy tests with coverage of `functions_privacy.php` (or put a counter in a scratch copy): which branches run under none of the six
    settings? Those need a unit test written from reading 4.3.0, and a person in `tests/fixtures/sample.ged`
    only if the answer can be held against 4.3.0 as well.
 
@@ -230,6 +238,11 @@ unit tests; `functions_privacy.php` holds calls to them and nothing that decides
 record is in the privacy sweep; `tests/fixtures/privacy.txt` is unchanged and passes on both databases and
 against 4.3.0; the page comparison passes unchanged. Tick step 3 in the roadmap and the line "Unit tests
 for the privacy rules" in its hardening list.
+
+**Not yet so.** `statisticsplot.php` and `search_engine.php` are in no list the sweep reads, and the
+searches and suggestions are asked for a hidden person by smoke checks of their own (decisions 225 to
+227), not by the sweep. Whether each raw read that only looks something up says so in a comment (item 7)
+has not been gone through. Until those are settled the step is not ticked.
 
 **Traps.**
 - This step moves rules; it does not change what anybody is shown. `privacy.txt` is what 4.3.0 decides, on
