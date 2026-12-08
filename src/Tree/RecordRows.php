@@ -17,7 +17,8 @@ use YooperGEDView\Database\Transaction;
  * (decision 232) and writes the ones that are read from the text alone: the links, and the row with the text
  * of a family, a source and any record that is not a person or a media object (decision 233). It writes the
  * dates too, handed a way to read one (decision 234), and the names, handed the forms of each and a way to
- * tell how one sounds (decision 235). The rest is still written by the inherited import functions.
+ * tell how one sounds (decision 235), and the places (decision 236). The rest is still written by the
+ * inherited import functions.
  *
  * What is written is what PhpGedView 4.3.0 writes, row for row; tests/fixtures/rows.txt holds the program to it.
  */
@@ -204,6 +205,60 @@ final class RecordRows
                 . ' n_soundex_givn_std, n_soundex_surn_std, n_soundex_givn_dm, n_soundex_surn_dm) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
                 [$tree, $id, $number, $kind, $form('sort'), $form('fullNN'), $form('listNN'), $surname, $form('surn'), $given, ...$sounds],
             );
+        }
+    }
+
+    /**
+     * Writes the places of a record's facts ("2 PLAC" and deeper; not the first level, which is the file's
+     * own form of a place). A place is its parts from the largest to the smallest, "Calumet, Houghton,
+     * Michigan, USA" being four, each a row under the one before it and shared by every record of the tree
+     * that names it. The record is linked to every part, once.
+     *
+     * A part is looked for among those the tree has, under the same parent, without regard to upper and
+     * lower case; once a part is new, everything below it is. A part is kept without `\"`, `<` and `>`, and
+     * cut to what its column holds.
+     *
+     * @param callable(string): string $soundsLike   how a name sounds, by the plain method
+     * @param callable(string): string $soundsLikeDm how a name sounds, by Daitch and Mokotoff's
+     */
+    public function writePlaces(int $tree, string $id, string $text, callable $soundsLike, callable $soundsLikeDm): void
+    {
+        if (preg_match_all('/^[2-9] PLAC (.+)/m', $text, $lines, PREG_SET_ORDER) < 1) {
+            return;
+        }
+        /** @var array<string, int> $linked the parts this record is linked to already, by name, level and parent */
+        $linked = [];
+        foreach ($lines as $line) {
+            $parent = 0;
+            $known = true;
+            foreach (array_reverse(explode(',', trim($line[1]))) as $level => $part) {
+                $part = (string) IndexText::cut(str_replace(['\\"', '<', '>'], '', trim($part)), IndexText::PLACE);
+                $key = strtolower($part . '_' . $level . '_' . $parent);
+                if (isset($linked[$key])) {
+                    $parent = $linked[$key];
+                    continue;
+                }
+                $place = 0;
+                if ($known) {
+                    $found = $this->column(
+                        'SELECT p_id FROM ' . $this->prefix . 'places WHERE p_level = ? AND p_file = ? AND p_parent_id = ? AND p_place LIKE ?',
+                        [$level, $tree, $parent, $part],
+                    );
+                    $place = (int) ($found[0] ?? 0);
+                    $known = $place !== 0;
+                }
+                if (!$known) {
+                    $highest = $this->column('SELECT MAX(p_id) FROM ' . $this->prefix . 'places', []);
+                    $place = (int) ($highest[0] ?? 0) + 1;
+                    $this->run(
+                        'INSERT INTO ' . $this->prefix . 'places (p_id, p_place, p_level, p_parent_id, p_file, p_std_soundex, p_dm_soundex) VALUES (?, ?, ?, ?, ?, ?, ?)',
+                        [$place, $part, $level, $parent, $tree, $soundsLike($part), $soundsLikeDm($part)],
+                    );
+                }
+                $this->run('INSERT INTO ' . $this->prefix . 'placelinks (pl_p_id, pl_gid, pl_file) VALUES (?, ?, ?)', [$place, $id, $tree]);
+                $linked[$key] = $place;
+                $parent = $place;
+            }
         }
     }
 

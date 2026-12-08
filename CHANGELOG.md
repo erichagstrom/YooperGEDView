@@ -5,6 +5,9 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- The part of a save that indexes a record's places has moved into new code with tests of its own; nothing
+  a user sees changes. Site keepers: importing a whole large tree may take somewhat longer, because each
+  place is now looked up in the database where a list was kept in memory (decision 236).
 - The part of a save that indexes a record's names has moved into new code with tests of its own; nothing
   a user sees changes (decision 235).
 - The part of a save that indexes a record's dates has moved into new code with tests of its own; nothing

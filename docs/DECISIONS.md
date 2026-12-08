@@ -2536,6 +2536,26 @@ why, and what the alternative was.
     - The rows written down in 231 are unchanged on both databases.
     Nothing a user sees changes. Places, media and a person's own row are still to move.
 
+236. **A record's places are written in `src/`, and the list of places seen on the page is gone.** The
+    third part of the fourth piece of Phase 3, step 4. `RecordRows::writePlaces()` finds the places
+    in a record's text, looks each part up among the tree's, writes the parts that are new and links
+    the record to every part once. `update_places()` hands it the two soundex functions.
+    - The inherited function kept every place it had seen in a global list for the rest of the page
+      and did not ask the database for those again. The list was not cleared when a save took a
+      place away, and its keys did not name the tree. Saving one record twice on one page would
+      link it to a place that is gone; no way to do that was found (two pending edits of one record
+      are accepted as one save), so nothing is known to have gone wrong. The service keeps no such
+      list and asks the database for each part.
+    - That costs a query for each part of each place of each record in a whole-tree import. The
+      sample tree shows no difference; a large tree has not been timed.
+    - A new place takes the number after the highest in the table, asked each time, where a count
+      was kept for the page.
+    - Pinned by unit tests as PhpGedView has it: a place of the first level is not the record's;
+      once a part is new, everything below it is written without looking; a part is looked for as
+      a pattern, so `%` in a name finds any; an empty part is a place without a name.
+    - The rows written down in 231 are unchanged on both databases.
+    Nothing a user sees changes. Media and a person's own row are still to move.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.
