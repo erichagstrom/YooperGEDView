@@ -5,6 +5,9 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- **The date of a marriage marked confidential or private (`RESN`) is no longer printed on the family book
+  and the booklet form of the ancestry and descendancy charts.** PhpGedView 4.3.0 does the same
+  (decision 217).
 - **A shared note that is hidden because a living person cites it is no longer printed on the page of
   another person who cites it.** PhpGedView 4.3.0 does the same (decision 216).
 - **A ZIP of the clippings cart no longer packs a picture from a fact the viewer is not shown.** The text

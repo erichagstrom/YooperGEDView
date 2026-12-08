@@ -139,8 +139,8 @@ this step: "Unit tests for the privacy rules, when they become a service of thei
      - Text of an edit not yet approved, read with no check that the viewer may edit:
        `fanchart.php:211`, `media_ctrl.php:383`, `functions_print_facts.php:1376,1439`,
        `functions_charts.php:442`. (`gedrecord.php:60` needs `$fromfile`, which nothing sets.)
-     - A restriction on a marriage fact not honoured where the date is printed from the raw family:
-       `familybook.php:136`, `functions_charts.php:388`.
+     - *Held, and fixed (decision 217):* `familybook.php:136`, `functions_charts.php:388`, the date of
+       a restricted marriage.
      - Small: "never married" and "childless" labels and the LDS "S" flag from an unchecked family
        (`individual_ctrl.php:1231,1239`, `functions_charts.php:443,447`, `functions_print.php:2697`).
      - Charts and the cart read relatives' IDs from raw text, so that a link to a hidden record

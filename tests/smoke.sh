@@ -1704,6 +1704,20 @@ if grep -a -q "A note of its own" "$work/body"; then
   php "$here/sql.php" "$db" "DELETE FROM pgv_link WHERE l_from = 'I8' AND l_to = 'N1'"
 else result other "a shared note that is kept from a visitor is not printed with a person who cites it (it is not printed there to begin with)"; fi
 
+# A fact with a restriction written in it ("2 RESN confidential") is for administrators. The family's own page
+# left a marriage marked so out; the family book and the booklet form of the ancestry chart printed its date from the
+# family's record as it is kept. The family is changed in the database for this, and put back.
+marriage_shown() { curl -s -g -o "$work/body" -A "$agent" "$base/$1"; grep -a -q -E 'class="date">1940|Sep(tember)? 1940' "$work/body"; }
+restricted_before=$(php "$here/sql.php" "$db" "SELECT f_gedcom FROM pgv_families WHERE f_id = 'F2'")
+for page in "familybook.php?pid=I3&show_spouse=1" "ancestry.php?rootid=I6&chart_style=1"; do
+  if marriage_shown "$page"; then
+    php "$here/sql.php" "$db" "UPDATE pgv_families SET f_gedcom = ? WHERE f_id = 'F2'" "${restricted_before/2 DATE 14 SEP 1940/2 DATE 14 SEP 1940$'\n'2 RESN confidential}"
+    if ! marriage_shown "$page" && no_errors; then result ok "a visitor is not shown the date of a marriage marked confidential on ${page%%\?*}"
+    else result other "a visitor is not shown the date of a marriage marked confidential on ${page%%\?*}"; fi
+    php "$here/sql.php" "$db" "UPDATE pgv_families SET f_gedcom = ? WHERE f_id = 'F2'" "$restricted_before"
+  else result other "a visitor is not shown the date of a marriage marked confidential on ${page%%\?*} (it is not shown there to begin with)"; fi
+done
+
 # Links from other sites. An address asked for changes nothing that is kept, so a signed-in visitor another site
 # sends here is shown the page, with no question first (decision 171; the question was decision 38).
 # from_elsewhere <cookie file> <header> <page>: fetch a page as a browser coming from another site would.

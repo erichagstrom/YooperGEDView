@@ -2249,6 +2249,24 @@ why, and what the alternative was.
        person's page, before or after the fix. `get_gedcom_value()` (`functions.php:840`), which
        reports and the GRAMPS writer use, was not tried.
 
+217. **A marriage with a restriction written in it is not dated on the family book or the booklet charts.**
+     The third entry of the list in 214 that held when tried. A fact marked `2 RESN confidential` is for
+     administrators, `privacy` for the family. The family's own page, the person's page and the
+     plain charts left such a marriage out. Two places printed its date from the family's record as
+     it is kept:
+     - `familybook.php` printed the whole marriage beside each spouse, with no check on the fact at
+       all. It now asks the rules for a fact of a family (`showFact`, `showFactDetails`,
+       `FactViewRestricted`).
+     - `print_family_children()` in `functions_charts.php`, which the booklet form of the ancestry
+       and descendancy charts uses, printed the years of marriage and divorce after asking only
+       whether marriages are shown. It now asks about the restriction too.
+     - PhpGedView 4.3.0 does the same; the sample tree has no restricted fact.
+     - Two checks in `tests/smoke.sh`, on a family changed in the database and put back: the family
+       book and the ancestry booklet. Seen to fail without the fix. The descendancy booklet runs
+       the same lines; it was seen fixed on a trial site, and is not in the smoke test because the
+       page no longer shows that marriage by the time the test gets there.
+     - A visitor could read the date. Nothing else of the fact was printed there.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.
