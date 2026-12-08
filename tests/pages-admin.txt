@@ -163,3 +163,4 @@ auditlog.php
 twofactor.php
 checks.php
 siteconfig.php
+search_engine.php
