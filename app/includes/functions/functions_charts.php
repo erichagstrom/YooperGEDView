@@ -386,11 +386,13 @@ function print_family_children($famid, $childid = "", $sosa = 0, $label="", $per
 						if (showFact("MARR", $famid)) {
 							// marriage date
 							$famrec = find_family_record($famid, $ged_id);
-							$ct = preg_match("/2 DATE.*(\d\d\d\d)/", get_sub_record(1, "1 MARR", $famrec), $match);
+							// YooperGEDView: neither year is printed where a restriction in the fact keeps it from the viewer
+							$marrec = get_sub_record(1, "1 MARR", $famrec);
+							$ct = FactViewRestricted($famid, $marrec) ? 0 : preg_match("/2 DATE.*(\d\d\d\d)/", $marrec, $match);
 							if ($ct>0) print "<span class=\"date\">".trim($match[1])."</span>";
 							// divorce date
 							$divrec = get_sub_record(1, "1 DIV", $famrec);
-							$ct = preg_match("/2 DATE.*(\d\d\d\d)/", $divrec, $match);
+							$ct = FactViewRestricted($famid, $divrec) ? 0 : preg_match("/2 DATE.*(\d\d\d\d)/", $divrec, $match);
 							if ($ct>0) print "-<span class=\"date\">".trim($match[1])."</span>";
 						}
 						print "<br /><img width=\"100%\" height=\"3\" src=\"".$PGV_IMAGE_DIR."/".$PGV_IMAGES["hline"]["other"]."\" alt=\"\" />";

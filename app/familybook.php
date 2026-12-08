@@ -137,7 +137,9 @@ function print_descendency($pid, $count) {
 			if (!empty($famrec)) {
 				$parents = find_parents_in_record($famrec);
 				$marrec = get_sub_record(1, "1 MARR", $famrec);
-				if (!empty($marrec)) {
+				// YooperGEDView: the marriage is a fact of the family, shown by the rules for one.  It was
+				// printed from the family's record as it is kept, whatever a restriction in the fact said.
+				if (!empty($marrec) && showFact("MARR", $famid, "FAM") && showFactDetails("MARR", $famid) && !FactViewRestricted($famid, $marrec)) {
 					print "<br />";
 					$marriage = new Event($marrec);
 					$marriage->print_simple_fact();
