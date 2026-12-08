@@ -142,7 +142,7 @@ service that can be called without a browser (decision 188).
 3. **Writing the rows that come from the text alone.** Done (decision 233): `RecordRows::writeLinks()`,
    `writeRemoteLinks()`, `writeFamily()`, `writeSource()` and `writeOther()`; `import_record()` is the
    call. `update_links()` and `update_rlinks()` are gone.
-4. **Writing the rows that need the inherited classes**: names, dates, places, media, the person's main
+4. **Writing the rows that need the inherited classes** (dates done, decision 234): names, dates, places, media, the person's main
    row, each handed what it needs as a value worked out in `app/`. The `static` statements and the
    globals go as each function moves; `IndexText` and `DateIndexRow` are called from the service.
 5. **One save.** The service's `save(tree, text)` and `delete(tree, id)` are the transaction and the

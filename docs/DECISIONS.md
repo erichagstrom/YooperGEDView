@@ -2511,6 +2511,19 @@ why, and what the alternative was.
     - The rows written down in 231 are unchanged on both databases.
     Nothing a user sees changes.
 
+234. **A record's dates are written in `src/`, handed a way to read a date.** The first part of the
+    fourth piece of Phase 3, step 4. `RecordRows::writeDates()` finds the dated facts in a record's
+    text, leaves out what the table cannot hold (178, 179) and writes the rows. Reading a date's text
+    (calendars, months, day numbers) stays with the inherited `GedcomDate` until step 5:
+    `update_dates()` hands the service a function that reads one and gives back one or two
+    `YooperGEDView\Tree\IndexedDate`, and a function that says which tags are facts the program
+    knows.
+    - Pinned by unit tests as PhpGedView has it: of two dates under one fact the last counts; a date
+      below the second level is not the fact's; `1 EVEN` or `1 FACT` with a known `2 TYPE` is kept
+      under that name; a date of two is two rows, or none when either part does not fit.
+    - The rows written down in 231 are unchanged on both databases.
+    Nothing a user sees changes. Names, places, media and a person's own row are still to move.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.

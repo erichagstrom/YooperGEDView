@@ -5,6 +5,8 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- The part of a save that indexes a record's dates has moved into new code with tests of its own; nothing
+  a user sees changes (decision 234).
 - The part of a save that writes a record's links and the row of a family, a source or a note has moved
   into new code with tests of its own; nothing a user sees changes (decision 233).
 - The part of a save that takes a record's old rows out of the database has moved into new code with

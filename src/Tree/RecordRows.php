@@ -15,8 +15,9 @@ use YooperGEDView\Database\Transaction;
  *
  * A save takes all of them away and writes them again from the record's text. This class takes them away
  * (decision 232) and writes the ones that are read from the text alone: the links, and the row with the text
- * of a family, a source and any record that is not a person or a media object (decision 233). The rest is
- * still written by the inherited import functions.
+ * of a family, a source and any record that is not a person or a media object (decision 233). It writes the
+ * dates too, handed a way to read one (decision 234). The rest is still written by the inherited import
+ * functions.
  *
  * What is written is what PhpGedView 4.3.0 writes, row for row; tests/fixtures/rows.txt holds the program to it.
  */
@@ -114,6 +115,40 @@ final class RecordRows
         }
         foreach ($lines as $line) {
             $this->runUnlessRefused('INSERT INTO ' . $this->prefix . 'remotelinks (r_gid, r_linkid, r_file) VALUES (?, ?, ?)', [$id, $line[1], $tree]);
+        }
+    }
+
+    /**
+     * Writes a row for each date of a fact of the record: the "2 DATE" under each line of the first level,
+     * the last one where a fact has two. A date of two, "FROM 1875 TO 1876", is two rows. A fact written as "1 EVEN" or "1 FACT" with a
+     * "2 TYPE" that is a fact the program knows is kept under that name.
+     *
+     * Left out, the record's text keeping it as typed: a date of which either part does not fit the table,
+     * and a date of a fact whose tag is too long for its column, since a cut tag is another tag.
+     *
+     * @param callable(string): list<IndexedDate> $read        reads the text of a date: one for a plain date, two for a date of two
+     * @param callable(string): bool              $isKnownFact whether a tag is a fact the program knows
+     */
+    public function writeDates(int $tree, string $id, string $text, callable $read, callable $isKnownFact): void
+    {
+        if (!str_contains($text, '2 DATE ') || preg_match_all('/\n1 (\w+).*(?:\n[2-9].*)*(?:\n2 DATE (.+))(?:\n[2-9].*)*/', $text, $facts, PREG_SET_ORDER) < 1) {
+            return;
+        }
+        foreach ($facts as $found) {
+            $fact = $found[1];
+            if (($fact === 'FACT' || $fact === 'EVEN') && preg_match('/\n2 TYPE (\w+)/', $found[0], $type) === 1 && $isKnownFact($type[1])) {
+                $fact = $type[1];
+            }
+            $dates = $read($found[2]);
+            if (!IndexText::fits($fact, IndexText::TAG) || array_filter($dates, static fn(IndexedDate $date): bool => !$date->fits()) !== []) {
+                continue;
+            }
+            foreach ($dates as $date) {
+                $this->run(
+                    'INSERT INTO ' . $this->prefix . 'dates (d_day, d_month, d_mon, d_year, d_julianday1, d_julianday2, d_fact, d_gid, d_file, d_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                    [$date->day, $date->month, $date->monthNumber, $date->year, $date->firstDayNumber, $date->lastDayNumber, $fact, $id, $tree, $date->calendar],
+                );
+            }
         }
     }
 

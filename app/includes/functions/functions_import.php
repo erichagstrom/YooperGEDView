@@ -844,38 +844,25 @@ function update_places($gid, $ged_id, $gedrec) {
 function update_dates($xref, $ged_id, $gedrec) {
 	global $TBLPREFIX, $factarray;
 
-	static $sql_insert_date=null;
-	if (!$sql_insert_date) {
-		$sql_insert_date=PGV_DB::prepare(
-			"INSERT INTO {$TBLPREFIX}dates (d_day,d_month,d_mon,d_year,d_julianday1,d_julianday2,d_fact,d_gid,d_file,d_type) VALUES (?,?,?,?,?,?,?,?,?,?)"
-		);
-	}
-
-	if (strpos($gedrec, '2 DATE ') && preg_match_all("/\n1 (\w+).*(?:\n[2-9].*)*(?:\n2 DATE (.+))(?:\n[2-9].*)*/", $gedrec, $matches, PREG_SET_ORDER)) {
-		foreach ($matches as $match) {
-			$fact=$match[1];
-			if (($fact=='FACT' || $fact=='EVEN') && preg_match("/\n2 TYPE (\w+)/", $match[0], $tmatch) && array_key_exists($tmatch[1], $factarray)) {
-				$fact=$tmatch[1];
+	// YooperGEDView: which lines are dated facts, what does not fit the table and the rows themselves are
+	// YooperGEDView\Tree\RecordRows, which has the unit tests (decision 234).  What is left here is what it is
+	// handed: the inherited reading of a date's text, and the list of the facts the program knows.
+	(new \YooperGEDView\Tree\RecordRows(PGV_DB::getPDO(), $TBLPREFIX))->writeDates(
+		(int)$ged_id, $xref, $gedrec,
+		function ($text) {
+			$date=new GedcomDate($text);
+			$read=array();
+			foreach (array($date->date1, $date->date2) as $part) {
+				if ($part) {
+					// TODO: we cast JDs to (int) for the benefit of Postgres.  It may (or may not) give
+					// better overall performance if we change the code that generates them to force integer values.
+					$read[]=new \YooperGEDView\Tree\IndexedDate((int)$part->d, (string)$part->Format('O'), (int)$part->m, (int)$part->y, (int)$part->minJD, (int)$part->maxJD, (string)$part->CALENDAR_ESCAPE());
+				}
 			}
-			$date=new GedcomDate($match[2]);
-			// TODO: we cast JDs to (int) for the benefit of Postgres.  It may (or may not) give
-			// better overall performance if we change the code that generates them to force integer values.
-			// YooperGEDView: a date the table cannot hold ("20250612" is that year) is not indexed.  It stopped
-			// the save halfway, with the record's own row already deleted.
-			if (!\YooperGEDView\Tree\DateIndexRow::fits((int)$date->date1->y, (int)$date->date1->d, (int)$date->date1->minJD, (int)$date->date1->maxJD) || $date->date2 && !\YooperGEDView\Tree\DateIndexRow::fits((int)$date->date2->y, (int)$date->date2->d, (int)$date->date2->minJD, (int)$date->date2->maxJD)) {
-				continue;
-			}
-			// YooperGEDView: nor is a date of a fact whose tag is too long for its column (a cut tag is another tag).
-			if (!\YooperGEDView\Tree\IndexText::fits($fact, \YooperGEDView\Tree\IndexText::TAG)) {
-				continue;
-			}
-			$sql_insert_date->execute(array($date->date1->d, $date->date1->Format('O'), $date->date1->m, $date->date1->y, (int)$date->date1->minJD, (int)$date->date1->maxJD, $fact, $xref, $ged_id, $date->date1->CALENDAR_ESCAPE()));
-			if ($date->date2) {
-				$sql_insert_date->execute(array($date->date2->d, $date->date2->Format('O'), $date->date2->m, $date->date2->y, (int)$date->date2->minJD, (int)$date->date2->maxJD, $fact, $xref, $ged_id, $date->date2->CALENDAR_ESCAPE()));
-			}
-		}
-	}
-	return;
+			return $read;
+		},
+		function ($tag) use ($factarray) { return array_key_exists($tag, $factarray); }
+	);
 }
 
 // extract all the remote links from the given record and insert them into the database
