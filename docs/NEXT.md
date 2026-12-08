@@ -163,8 +163,10 @@ this step: "Unit tests for the privacy rules, when they become a service of thei
        "Private" box that links to the child's ID, and none the name. Only the raw record view
        leaves the link out. Whether a kept relative should show as a box at all is the owner's to
        decide, for all of those pages at once.
-   - *Administrators and editors only:* the GRAMPS file of a whole tree made "as a visitor" holds
-     families and sources as they are (`class_gedownloadgedcom.php:190,249,424`); the merge form
+   - *Administrators and editors only:* *Held, and fixed (decision 223):* the GRAMPS file of a
+     whole tree made "as a visitor" held a cited source as it is kept
+     (`class_gedownloadgedcom.php:190`). *Tried, nothing shown:* its families (`:249`); `:424`
+     cannot be reached. *Not tried:* the merge form
      (`edit_merge.php:63-70`); a parent's name prefilled in the add-child form
      (`functions_edit.php:459,460`).
    - *Cannot be reached today:* `individual_ctrl.php:1200`, `functions.php:715`.

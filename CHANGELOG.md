@@ -5,6 +5,8 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- **A whole tree downloaded as a GRAMPS file "as a visitor" no longer holds the title of a source that a
+  privacy rule hides from visitors.** PhpGedView 4.3.0 does the same (decision 223).
 - **The LDS ordinance letters of a person no longer show an "S" for the sealing of a family that is hidden
   from the viewer.** PhpGedView 4.3.0 does the same (decision 222).
 - **Reports and the GRAMPS file of a clippings cart no longer hold a shared note that a privacy rule
