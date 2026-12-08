@@ -113,7 +113,9 @@ service that can be called without a browser (decision 188).
    `tests/fixtures/rows.txt` holds them for the sample tree, 218 rows of twelve tables. Saving every
    record again unchanged leaves them as they are, but for the last-change lines. `i_isdead` is not a
    saved value: the import leaves it open (-1) and the first page that asks fills it in, so it is left
-   out. *Not found out:* where the rows of 4.3.0 differ; the reference site's database is not read by
+   out. A media object made from a picture written inside a person's record has no name row until
+   it is saved itself (decision 231); item 4 of "Do" decides what the service writes for it.
+   *Not found out:* where the rows of 4.3.0 differ; the reference site's database is not read by
    any test yet.
 2. **What a row is made from.** For each table: which columns come from the text alone (links, the
    family's husband, wife and children, the source's title) and which from an inherited class (the forms

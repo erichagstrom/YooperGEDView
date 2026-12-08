@@ -2462,8 +2462,16 @@ why, and what the alternative was.
     - Left out of the rows: a record's last-change lines, which a save writes with the day's date, and
       whether a person is dead, which the import leaves open and the first page that asks works out
       and keeps. That makes `i_isdead` a cache, not part of a save.
-    - Seen to fail: with the dates left out of the import and the links left out of a save, in a
-      copy, both checks fail.
+    - Found by the second check, and left as it is: a picture written inside a person's record
+      (`1 OBJE` with its file and title under it) is made a media object of its own when the person
+      is saved, with a row among the media and none among the names. Saved again by itself, the
+      media object gets its name row. So the same record has other rows by the way it came to be.
+      The check leaves such media objects out and says so; what the service should write for them
+      is a question for the piece that moves the media rows, and the owner's if the answer changes
+      what a list of media shows.
+    - The head and the end of a tree's file are kept as records too; no form saves them.
+    - Seen to fail: in a copy with the dates left out of the import and the links left out of a
+      save, the first check fails; the second is told below.
     - Not done: the same rows read from PhpGedView 4.3.0's database, to know where the two differ.
     Nothing in the program changes with this entry.
 

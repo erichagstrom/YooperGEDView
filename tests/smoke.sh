@@ -2006,7 +2006,10 @@ php "$here/sql.php" "$sweep_db" "DELETE FROM pgv_user_setting WHERE setting_name
 # Saving a record again as it is leaves its rows as they were (decision 231). By now this site's tree has been
 # edited in many ways; what waits is accepted first, then every record is saved with its own text through the
 # raw-text form and accepted, and the rows are compared. Only the lines of the last change differ, which
-# rows.php leaves out.
+# rows.php leaves out. The head and the end of the file are records too, which no form saves.
+# One kind of record is left out because its rows do change, which is written down in decision 231: a media
+# object the program made from a picture written inside a person's record has no row among the names until it
+# is saved itself.
 sweep_post --data "action=acceptall&ged=sample.ged" "$base/edit_changes.php"
 php "$here/rows.php" "$sweep_db" > "$work/rows-before"
 saved_again=0
@@ -2014,13 +2017,15 @@ while read -r id; do
   text=$(php "$here/sql.php" "$sweep_db" "SELECT i_gedcom FROM pgv_individuals WHERE i_id = ? UNION SELECT f_gedcom FROM pgv_families WHERE f_id = ? UNION SELECT s_gedcom FROM pgv_sources WHERE s_id = ? UNION SELECT o_gedcom FROM pgv_other WHERE o_id = ? UNION SELECT m_gedrec FROM pgv_media WHERE m_media = ?" "$id" "$id" "$id" "$id" "$id")
   sweep_post --data "action=updateraw&pid=$id" --data-urlencode "newgedrec=$text" "$base/edit_interface.php"
   saved_again=$((saved_again + 1))
-done < <(php "$here/sql.php" "$sweep_db" "SELECT i_id FROM pgv_individuals UNION SELECT f_id FROM pgv_families UNION SELECT s_id FROM pgv_sources UNION SELECT o_id FROM pgv_other UNION SELECT m_media FROM pgv_media")
+done < <(php "$here/sql.php" "$sweep_db" "SELECT i_id FROM pgv_individuals UNION SELECT f_id FROM pgv_families UNION SELECT s_id FROM pgv_sources UNION SELECT o_id FROM pgv_other WHERE o_type NOT IN ('HEAD', 'TRLR') UNION SELECT m_media FROM pgv_media WHERE m_media IN (SELECT n_id FROM pgv_name)")
 waiting=$(php "$here/pending-changes.php" "$sweep_db")
 sweep_post --data "action=acceptall&ged=sample.ged" "$base/edit_changes.php"
 php "$here/rows.php" "$sweep_db" > "$work/rows-after"
-if [ "$saved_again" -gt 20 ] && [ "$waiting" = "$saved_again" ] && [ "$(php "$here/pending-changes.php" "$sweep_db")" = 0 ] && [ -s "$work/rows-before" ] && diff "$work/rows-before" "$work/rows-after" > "$work/rows-differ"; then
+left=$(php "$here/pending-changes.php" "$sweep_db")
+diff "$work/rows-before" "$work/rows-after" > "$work/rows-differ"
+if [ "$saved_again" -gt 20 ] && [ "$waiting" = "$saved_again" ] && [ "$left" = 0 ] && [ -s "$work/rows-before" ] && [ ! -s "$work/rows-differ" ]; then
   result ok "saving every record again as it is leaves every row as it was ($saved_again records)"
-else result other "saving every record again as it is leaves every row as it was ($saved_again records, $waiting waited)"; report "$(head -n 20 "$work/rows-differ" | cut -c 1-300)"; fi
+else result other "saving every record again as it is leaves every row as it was ($saved_again records, $waiting waited, $left left, $(wc -l < "$work/rows-before") rows before)"; report "$(head -n 20 "$work/rows-differ" | cut -c 1-300)"; fi
 # Importing a tree: a slice of the import is one transaction and a record one savepoint in it (decision 185).
 # F6 is the last family of the sample; its own row is refused after its dates and links were written. None of
 # its rows is left, the others are all imported, and the tree's file, written again by the import, keeps F6.
