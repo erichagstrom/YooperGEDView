@@ -2449,6 +2449,32 @@ why, and what the alternative was.
     what they work out. `bin/yooper reimport-record` (188) is the step's last piece. Nothing in the
     program changes with this entry.
 
+231. **The rows a save writes are written down before the save moves.** The first piece of Phase 3,
+    step 4 (230). Nothing recorded what the program keeps for a record: the tests read a count here
+    and a text there. `tests/rows.php` prints every row of the twelve tables a save rewrites (people,
+    families, sources, media, other records, names, dates, places and their links, links between
+    records and to other sites, media shown by a record), in a fixed order and without the counters
+    (the numbers of a place, a media row and a media link). `tests/fixtures/rows.txt` is its answer
+    for the sample tree: 218 rows.
+    - The smoke test holds the import to it, on SQLite and on MariaDB, before any page is asked.
+    - It also saves every record of its second site again, with its own text, after that tree has
+      been edited by all the other checks, and the rows must be the same before and after.
+    - Left out of the rows: a record's last-change lines, which a save writes with the day's date, and
+      whether a person is dead, which the import leaves open and the first page that asks works out
+      and keeps. That makes `i_isdead` a cache, not part of a save.
+    - Found by the second check, and left as it is: a picture written inside a person's record
+      (`1 OBJE` with its file and title under it) is made a media object of its own when the person
+      is saved, with a row among the media and none among the names. Saved again by itself, the
+      media object gets its name row. So the same record has other rows by the way it came to be.
+      The check leaves such media objects out and says so; what the service should write for them
+      is a question for the piece that moves the media rows, and the owner's if the answer changes
+      what a list of media shows.
+    - The head and the end of a tree's file are kept as records too; no form saves them.
+    - Seen to fail, each in a copy: with the dates left out of the import the first check fails and
+      lists the missing rows; with the links left out of a save the second does.
+    - Not done: the same rows read from PhpGedView 4.3.0's database, to know where the two differ.
+    Nothing in the program changes with this entry.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.
