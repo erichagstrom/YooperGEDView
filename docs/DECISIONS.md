@@ -2756,6 +2756,28 @@ why, and what the alternative was.
       ID is held twice, and the picture's record is in the file the import writes. Seen to fail
       without the fix (the picture was M1, one ID held twice), on a copy with its own `vendor`.
 
+246. **The other four picture faults of decision 241 are closed.** The owner asked for the rest
+    after the three of decisions 243 to 245.
+    - **A title is compared as it is written.** Whether the tree has a media object with a
+      picture's file and title was asked with `LIKE`, so "%" in a title was any text and "_" any
+      letter, and a picture could be taken for another. The signs now stand for themselves
+      (`LIKE ... ESCAPE`). Capitals and small letters are still the same, as the database has it.
+    - **A picture line inside a picture is one of its lines.** PhpGedView started a new picture
+      there and lost the outer one's file. The inner lines now go into the outer picture's record
+      as they are; nothing is made of them.
+    - **A picture written inside a record that names no file stays as it is.** PhpGedView gave it
+      an empty media object and a line in the record pointing at it. There is nothing to show, so
+      no media object is made and the lines stay in the record. An ID is still used up for it. A
+      media object with an ID of its own that names no file is kept, once for its ID.
+    - **A picture given a record of its own gets every row a media object has**: its name, its
+      links, as if it had been saved itself (the open point of decision 231). `update_media()`
+      hands the new record to `RecordRows::write()`. The smoke test's check that saving every
+      record again changes no row left such media objects out; it no longer does.
+    - Not changed: media objects that earlier versions made this way have no name row until they
+      are saved once, by an edit or a new import. Nothing looks for them.
+    - Not changed: a line inside a picture that is no line of a record still stays in the record.
+    - The rows fixture is unchanged: the sample tree has no picture written inside a record.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.

@@ -157,22 +157,59 @@ final class RecordPicturesTest extends TestCase
         self::assertCount(2, $this->media());
     }
 
-    public function testATitleIsComparedAsAPatternAsPhpGedViewDoes(): void
+    public function testASignInATitleStandsForItself(): void
     {
+        // PhpGedView compared titles as patterns: "%" was any text and "_" any letter (decision 246).
         $this->pictures->write(1, 'M1', "0 @M1@ OBJE\n1 FILE made-up/house.jpg\n1 TITL 100 percent madeXup", $this->reading);
 
         $written = $this->pictures->write(1, 'I1', "0 @I1@ INDI\n1 OBJE\n2 FILE made-up/house.jpg\n2 TITL 100% made_up", $this->reading);
 
-        self::assertSame("0 @I1@ INDI\n1 OBJE @M1@", $written->text);
-        self::assertSame([], $written->made);
+        self::assertSame("0 @I1@ INDI\n1 OBJE @X1@", $written->text);
+        self::assertCount(1, $written->made);
+
+        $again = $this->pictures->write(1, 'I2', "0 @I2@ INDI\n1 OBJE\n2 FILE made-up/house.jpg\n2 TITL 100% made_up", $this->reading);
+        self::assertSame("0 @I2@ INDI\n1 OBJE @X1@", $again->text);
     }
 
-    public function testAMediaObjectThatNamesNoFileIsTheSameAsNone(): void
+    public function testATitleWithTheSignThatGuardsTheOthersIsComparedAsItIs(): void
+    {
+        $this->pictures->write(1, 'M1', "0 @M1@ OBJE\n1 FILE made-up/house.jpg\n1 TITL Front|back", $this->reading);
+
+        $written = $this->pictures->write(1, 'I1', "0 @I1@ INDI\n1 OBJE\n2 FILE made-up/house.jpg\n2 TITL Front|back", $this->reading);
+
+        self::assertSame("0 @I1@ INDI\n1 OBJE @M1@", $written->text);
+    }
+
+    public function testCapitalsAndSmallLettersAreTheSameInATitle(): void
+    {
+        $this->pictures->write(1, 'M1', "0 @M1@ OBJE\n1 FILE made-up/house.jpg\n1 TITL The house", $this->reading);
+
+        $written = $this->pictures->write(1, 'I1', "0 @I1@ INDI\n1 OBJE\n2 FILE made-up/house.jpg\n2 TITL the HOUSE", $this->reading);
+
+        self::assertSame("0 @I1@ INDI\n1 OBJE @M1@", $written->text);
+    }
+
+    public function testAMediaObjectThatNamesNoFileIsKeptOnceForItsId(): void
     {
         $this->pictures->write(1, 'M1', '0 @M1@ OBJE', $this->reading);
         $this->pictures->write(1, 'M2', '0 @M2@ OBJE', $this->reading);
+        $this->pictures->write(1, 'M2', '0 @M2@ OBJE', $this->reading);
 
         self::assertSame([['M1', '', ''], ['M2', '', '']], $this->media());
+    }
+
+    public function testAPictureInsideARecordThatNamesNoFileStaysAsItIs(): void
+    {
+        // PhpGedView made an empty media object of it (decision 246).
+        $text = "0 @I1@ INDI\n1 OBJE\n2 TITL Nothing to show\n1 OBJE\n1 OBJE @M1@\n1 SEX F";
+
+        $written = $this->pictures->write(1, 'I1', $text, $this->reading);
+
+        self::assertSame($text, $written->text);
+        self::assertSame([], $written->made);
+        self::assertSame([], $this->media());
+        // The one picture there is to show is the first.
+        self::assertSame([['M1', 'I1', 1, "1 OBJE @M1@\n"]], $this->shown());
     }
 
     public function testARecordWithNoPictureIsKeptAsItIsButForSpaceAroundIt(): void
@@ -253,13 +290,22 @@ final class RecordPicturesTest extends TestCase
         self::assertSame("0 @I2@ INDI\n1 OBJE @X3@", $next->text);
     }
 
-    public function testAPictureInsideAPictureTakesItsPlace(): void
+    public function testAPictureLineInsideAPictureIsOneOfItsLines(): void
     {
-        // As PhpGedView: the outer picture's file is lost.
-        $written = $this->pictures->write(1, 'I1', "0 @I1@ INDI\n1 OBJE\n2 FILE made-up/outer.jpg\n2 OBJE\n3 FILE made-up/inner.jpg", $this->reading);
+        // PhpGedView started a new picture there and lost the outer one's file (decision 246).
+        $written = $this->pictures->write(1, 'I1', "0 @I1@ INDI\n1 OBJE\n2 FILE made-up/outer.jpg\n2 OBJE\n3 FILE made-up/inner.jpg\n1 SEX F", $this->reading);
 
-        self::assertSame("0 @I1@ INDI\n2 OBJE @X1@", $written->text);
-        self::assertSame([['X1', 'made-up/inner.jpg', 'made-up/inner.jpg']], $this->media());
+        self::assertSame("0 @I1@ INDI\n1 OBJE @X1@\n1 SEX F", $written->text);
+        self::assertSame(["0 @X1@ OBJE\n1 FILE made-up/outer.jpg\n1 OBJE\n2 FILE made-up/inner.jpg\n"], $written->made);
+        self::assertSame([['X1', 'made-up/outer.jpg', 'made-up/outer.jpg']], $this->media());
+    }
+
+    public function testAPictureAfterAPictureOfTheSameLevelIsAnotherPicture(): void
+    {
+        $written = $this->pictures->write(1, 'I1', "0 @I1@ INDI\n1 OBJE\n2 FILE made-up/a.jpg\n1 OBJE\n2 FILE made-up/b.jpg", $this->reading);
+
+        self::assertSame("0 @I1@ INDI\n1 OBJE @X1@\n1 OBJE @X2@", $written->text);
+        self::assertSame([['X1', 'I1', 1, "1 OBJE @X1@\n"], ['X2', 'I1', 2, "1 OBJE @X2@\n"]], $this->shown());
     }
 
     public function testALineThatOnlyMentionsAPictureIsNoPicture(): void

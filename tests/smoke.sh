@@ -2013,6 +2013,11 @@ sweep_post --data "action=updateraw&pid=I7" --data-urlencode "newgedrec=$(sweep_
 2 TITL A barn" "$base/edit_interface.php"
 sweep_post --data "action=acceptall&ged=sample.ged" "$base/edit_changes.php"
 barn=$(php "$here/sql.php" "$sweep_db" "SELECT m_media FROM pgv_media WHERE m_file = ?" media/made-up-barn.jpg)
+# The picture's new record has the rows any media object has, its name among them, before it is ever saved
+# itself (decision 246); it had only its row among the media.
+named=$(php "$here/sql.php" "$sweep_db" "SELECT n_full FROM pgv_name WHERE n_id = ?" "$barn")
+if [ -n "$barn" ] && [ "$named" = "A barn" ]; then result ok "a picture written inside a record gets a record with a name of its own"
+else result other "a picture written inside a record gets a record with a name of its own (the record: '$barn', its name: '$named')"; fi
 sweep_post --data "action=updateraw&pid=$barn" --data-urlencode "newgedrec=0 @$barn@ OBJE
 1 FILE media/not-there.jpg
 2 FORM jpg
@@ -2038,9 +2043,8 @@ else result other "a note that mentions a picture stays a note and makes no medi
 # edited in many ways; what waits is accepted first, then every record is saved with its own text through the
 # raw-text form and accepted, and the rows are compared. Only the lines of the last change differ, which
 # rows.php leaves out. The head and the end of the file are records too, which no form saves.
-# One kind of record is left out because its rows do change, which is written down in decision 231: a media
-# object the program made from a picture written inside a person's record has no row among the names until it
-# is saved itself.
+# No kind of record is left out any more: a media object the program made from a picture written inside a
+# person's record had no row among the names until it was saved itself (decision 231), and now has (246).
 sweep_post --data "action=acceptall&ged=sample.ged" "$base/edit_changes.php"
 php "$here/rows.php" "$sweep_db" > "$work/rows-before"
 saved_again=0
@@ -2048,7 +2052,7 @@ while read -r id; do
   text=$(php "$here/sql.php" "$sweep_db" "SELECT i_gedcom FROM pgv_individuals WHERE i_id = ? UNION SELECT f_gedcom FROM pgv_families WHERE f_id = ? UNION SELECT s_gedcom FROM pgv_sources WHERE s_id = ? UNION SELECT o_gedcom FROM pgv_other WHERE o_id = ? UNION SELECT m_gedrec FROM pgv_media WHERE m_media = ?" "$id" "$id" "$id" "$id" "$id")
   sweep_post --data "action=updateraw&pid=$id" --data-urlencode "newgedrec=$text" "$base/edit_interface.php"
   saved_again=$((saved_again + 1))
-done < <(php "$here/sql.php" "$sweep_db" "SELECT i_id FROM pgv_individuals UNION SELECT f_id FROM pgv_families UNION SELECT s_id FROM pgv_sources UNION SELECT o_id FROM pgv_other WHERE o_type NOT IN ('HEAD', 'TRLR') UNION SELECT m_media FROM pgv_media WHERE m_media IN (SELECT n_id FROM pgv_name)")
+done < <(php "$here/sql.php" "$sweep_db" "SELECT i_id FROM pgv_individuals UNION SELECT f_id FROM pgv_families UNION SELECT s_id FROM pgv_sources UNION SELECT o_id FROM pgv_other WHERE o_type NOT IN ('HEAD', 'TRLR') UNION SELECT m_media FROM pgv_media")
 waiting=$(php "$here/pending-changes.php" "$sweep_db")
 sweep_post --data "action=acceptall&ged=sample.ged" "$base/edit_changes.php"
 php "$here/rows.php" "$sweep_db" > "$work/rows-after"
