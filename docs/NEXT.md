@@ -83,7 +83,7 @@ service that can be called without a browser (decision 188).
 
 **What is there.**
 - `update_record()` (`app/includes/functions/functions_import.php:1594`) opens a transaction unless one is
-  open and calls `update_record_rows()` (`:1616`). That deletes the record's rows from `placelinks`,
+  open and calls `RecordRows::save()` or `remove()` (decision 238; it was `update_record_rows()`). That deletes the record's rows from `placelinks`,
   `dates`, `places` (those no other record uses), `media_mapping`, `remotelinks`, `name`, `link`, and from
   one of `individuals`, `families`, `sources`, `media`, `other` by the record's kind; then, unless the
   record is being deleted, it calls `import_record()` (`:620`).
@@ -138,7 +138,7 @@ service that can be called without a browser (decision 188).
    two checks in the smoke test on both databases: the rows after the import are the fixture, and
    saving every record of an edited tree again leaves every row as it was.
 2. **Taking a record's rows away.** Done (decision 232): `YooperGEDView\Tree\RecordRows::delete()`;
-   `update_record_rows()` is the call.
+   `update_record()` is the call since decision 238.
 3. **Writing the rows that come from the text alone.** Done (decision 233): `RecordRows::writeLinks()`,
    `writeRemoteLinks()`, `writeFamily()`, `writeSource()` and `writeOther()`; `import_record()` is the
    call. `update_links()` and `update_rlinks()` are gone.
@@ -146,7 +146,8 @@ service that can be called without a browser (decision 188).
    media and the person's row, 237; what rewrites a record's picture lines is left for 5): names, dates, places, media, the person's main
    row, each handed what it needs as a value worked out in `app/`. The `static` statements and the
    globals go as each function moves; `IndexText` and `DateIndexRow` are called from the service.
-5. **One save.** What `update_media()` and `insert_media()` do to the text (an ID and a record for a
+5. **One save** (the way in is done, decision 238: `save()` and `remove()` with the transaction and the
+   check that the text is a record; left: the order of the writes, and the picture lines). What `update_media()` and `insert_media()` do to the text (an ID and a record for a
    picture written inside a record, with `$found_ids`, `$media_count`, `$zero_level_media`, `$keepmedia`
    and `$MAX_IDS`) moves first. The service's `save(tree, text)` and `delete(tree, id)` are the transaction and the
    checks; `update_record()` is the call. A record the service refuses is refused with a message the
