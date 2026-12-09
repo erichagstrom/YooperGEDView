@@ -811,6 +811,14 @@ function update_media($gid, $ged_id, $gedrec, $update = false) {
 	}
 	foreach ($written->made as $objrec) {
 		$media_count++;
+		// YooperGEDView: a picture that was given a record of its own gets the rows any media object has, its
+		// name among them; it had only its row among the media until it was saved itself (decision 246).
+		if (preg_match('/^0 @('.PGV_REGEX_XREF.')@ OBJE/', $objrec, $match)) {
+			$made=new Media($objrec);
+			$made->disp=true;
+			$made->dispname=true;
+			(new \YooperGEDView\Tree\RecordRows(PGV_DB::getPDO(), $TBLPREFIX))->write((int)$ged_id, $match[1], 'OBJE', $objrec, record_reading($match[1], $made, $objrec));
+		}
 		//-- if this is not an update then write it to the new gedcom file
 		if (!$update && !empty ($fpnewged)) {
 			fwrite($fpnewged, reformat_record_export($objrec));

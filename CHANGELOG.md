@@ -5,6 +5,10 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- Fixed, four more faults with pictures written inside a record (decision 246): a "%" or "_" in a title made
+  it match other titles; a picture inside a picture lost the outer one's file; a picture that named no file
+  became an empty media object; and a picture given a record of its own was not indexed by its name until it
+  was saved again.
 - Fixed: importing a tree whose file has a picture written inside a person's record could give that picture
   the ID of a media object further down the file, leaving two media objects with one ID (decision 245).
 - Fixed: a note or any other line that mentioned "1 OBJE" was taken out of the record and turned into a

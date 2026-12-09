@@ -86,8 +86,8 @@ final class RecordPictures
      *
      * A picture starts at a line that is "level OBJE", with or without more after it; a line that only
      * mentions one does not (decision 244). As PhpGedView: the level is the line's first character, whatever
-     * it is; a picture that starts inside another takes its place; and a line inside a picture
-     * that is no line of a record ("level tag ...") is kept in the record and not in the picture.
+     * it is; and a line inside a picture that is no line of a record ("level tag ...") is kept in the record
+     * and not in the picture. A picture line inside a picture is one of that picture's lines (decision 246).
      *
      * @param list<string> $made
      */
@@ -97,7 +97,7 @@ final class RecordPictures
         $picture = '';
         $pictureLevel = '0';
         $inPicture = false;
-        $order = 1;
+        $order = 0;
         foreach (explode("\n", $text) as $line) {
             if ($line === '' || $line === '0') {
                 continue;
@@ -105,11 +105,10 @@ final class RecordPictures
             $level = $line[0];
             if (self::above('0', $pictureLevel) && !self::above($pictureLevel, $level)) {
                 $kept .= $this->link($tree, $id, $picture, (int) $pictureLevel, $order, $reading, $made);
-                ++$order;
                 $pictureLevel = '0';
                 $inPicture = false;
             }
-            if (preg_match(self::STARTS, $line) === 1) {
+            if (!$inPicture && preg_match(self::STARTS, $line) === 1) {
                 $pictureLevel = $level;
                 $inPicture = true;
                 $picture = $line . "\n";
@@ -139,11 +138,13 @@ final class RecordPictures
      * Notes that a record shows a media object, and gives back the lines the record keeps for it.
      *
      * A picture that names no record is given one: an ID, its lines moved up to start at level 0, and a row,
-     * unless the tree has a media object with the same file and title, which is then the one shown.
+     * unless the tree has a media object with the same file and title, which is then the one shown. A
+     * picture that names neither a record nor a file is nothing to show: its lines stay as they are.
      *
+     * @param int          $order the place among the record's media of the last one noted; counted up here
      * @param list<string> $made
      */
-    private function link(int $tree, string $id, string $picture, int $level, int $order, PictureReading $reading, array &$made): string
+    private function link(int $tree, string $id, string $picture, int $level, int &$order, PictureReading $reading, array &$made): string
     {
         if (preg_match('/^\d+ OBJE @([^@\n]+)@/', $picture, $match) === 1) {
             $media = $match[1];
@@ -157,6 +158,9 @@ final class RecordPictures
                 (string) preg_replace('/^(\d+) OBJE/', '$1 @' . $media . '@ OBJE', $picture, 1),
             );
             $said = $reading->describe($object);
+            if ($said['file'] === null) {
+                return $picture;
+            }
             $same = $this->sameAs($tree, $said);
             if ($same === null) {
                 $this->writeObject($tree, $media, $object, $said);
@@ -166,7 +170,7 @@ final class RecordPictures
                 $media = $same;
             }
         }
-        $this->rows->writeMediaLink($tree, $this->nextNumber('media_mapping', 'mm_id'), $media, $id, $order, $lines);
+        $this->rows->writeMediaLink($tree, $this->nextNumber('media_mapping', 'mm_id'), $media, $id, ++$order, $lines);
 
         return $lines;
     }
@@ -180,22 +184,24 @@ final class RecordPictures
     }
 
     /**
-     * The ID of a media object of the tree with this file and title, if there is one. The title is compared as
-     * PhpGedView compares it, with LIKE: a "%" or "_" in it stands for any text or letter. A media object that
-     * names no file is the same as none, not even as another that names none.
+     * The ID of a media object of the tree with this file and title, if there is one. Capitals and small
+     * letters are the same in a title, as the database has it; "%" and "_" stand for themselves (decision
+     * 246). A picture that names no file is the same as none.
      *
      * @param array{title: string, file: string|null, ending: string} $said
      * @param string|null                                             $id   to ask only whether the media object
-     *                                                                      with this ID is such a one
+     *                                                                      with this ID is such a one; one that
+     *                                                                      names no file is then one with none
      */
     private function sameAs(int $tree, array $said, ?string $id = null): ?string
     {
-        if ($said['file'] === null) {
+        if ($said['file'] === null && $id === null) {
             return null;
         }
+        $title = strtr($said['title'], ['|' => '||', '%' => '|%', '_' => '|_']);
         $found = $this->strings(
-            'SELECT m_media FROM ' . $this->prefix . 'media WHERE m_file = ? AND m_titl LIKE ? AND m_gedfile = ?' . ($id === null ? '' : ' AND m_media = ?'),
-            $id === null ? [$said['file'], $said['title'], $tree] : [$said['file'], $said['title'], $tree, $id],
+            'SELECT m_media FROM ' . $this->prefix . "media WHERE m_file = ? AND m_titl LIKE ? ESCAPE '|' AND m_gedfile = ?" . ($id === null ? '' : ' AND m_media = ?'),
+            $id === null ? [$said['file'] ?? '', $title, $tree] : [$said['file'] ?? '', $title, $tree, $id],
         )[0] ?? '';
 
         return $found === '' || $found === '0' ? null : $found;
