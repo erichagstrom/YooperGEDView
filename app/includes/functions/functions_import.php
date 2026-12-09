@@ -782,91 +782,23 @@ function record_reading($xref, $record, $gedrec) {
 }
 
 /**
-* Insert media items into the database
-* This method is used in conjuction with the gedcom import/update routines
-* @param string $objrec The OBJE subrecord
-* @param int $objlevel The original level of this OBJE
-* @param boolean $update Whether or not this is an update or an import
-* @param string $gid The XREF ID of the record this OBJE is related to
-* @param int $count The count of OBJE records in the parent record
-*/
-function insert_media($objrec, $objlevel, $update, $gid, $ged_id, $count) {
-	global $TBLPREFIX, $media_count, $found_ids, $fpnewged;
-	global $tempGlobal;
-	$tempGlobal = $objlevel;	// We have to pass this to a preg_replace_callback function.  These functions only accept one argument.
-
-	// YooperGEDView: the two rows are written by YooperGEDView\Tree\RecordRows, which has the unit tests
-	// (decision 237).  What is left here is finding the lines and giving a picture without a record one.
-	$rows=new \YooperGEDView\Tree\RecordRows(PGV_DB::getPDO(), $TBLPREFIX);
-
-	//-- check for linked OBJE records
-	//-- linked records don't need to insert to media table
-	$ct = preg_match("/OBJE @(.*)@/", $objrec, $match);
-	if ($ct>0) {
-		//-- get the old id
-		$old_m_media = $match[1];
-		$objref = $objrec;
-		$new_m_media = $old_m_media;
-		$m_media = $new_m_media;
-		if ($m_media != $old_m_media) {
-			$objref = str_replace("@$old_m_media@", "@$m_media@", $objref);
-		}
-	}
-	//-- handle embedded OBJE records
-	else {
-		$m_media = get_new_xref("OBJE", $ged_id, true);
-		$objref = subrecord_createobjectref($objrec, $objlevel, $m_media);
-
-		//-- restructure the record to be a linked record
-		$objrec = str_replace(" OBJE", " @" . $m_media . "@ OBJE", $objrec);
-		//-- renumber the lines
-		$objrec = preg_replace_callback('/^(\d+) /m',
-		                                function ($match) { global $tempGlobal; return $match[1]-$tempGlobal.' '; },
-		                                $objrec);
-
-		//-- check if another picture with the same file and title was previously imported
-		$media = new Media($objrec);
-		$new_media = Media::in_obje_list($media);
-		if (!$new_media) {
-			//-- add it to the media database table
-			$rows->writeMedia((int)$ged_id, (int)get_next_id('media', 'm_id'), $m_media, (string)$media->ext, (string)$media->title, (string)$media->file, $objrec);
-			$media_count++;
-			//-- if this is not an update then write it to the new gedcom file
-			if (!$update && !empty ($fpnewged)) {
-				fwrite($fpnewged, reformat_record_export($objrec));
-			}
-		} else {
-			//-- already added so update the local id
-			$objref = str_replace("@$m_media@", "@$new_media@", $objref);
-			$m_media = $new_media;
-		}
-	}
-	if (isset($m_media)) {
-		//-- add the entry to the media_mapping table
-		$rows->writeMediaLink((int)$ged_id, (int)get_next_id('media_mapping', 'mm_id'), $m_media, $gid, (int)$count, $objref);
-		return $objref;
-	} else {
-		print "Media reference error ".$objrec;
-		return "";
-	}
-}
-/**
 * import media items from record
-* @todo Decide whether or not to update the original gedcom file
 * @return string an updated record
 */
 function update_media($gid, $ged_id, $gedrec, $update = false) {
-	global $TBLPREFIX, $media_count, $found_ids, $zero_level_media, $fpnewged, $MAX_IDS, $keepmedia;
+	global $TBLPREFIX, $media_count, $found_ids, $fpnewged, $MAX_IDS, $keepmedia;
 
-
+	// YooperGEDView: finding the picture lines in a record, giving a picture written inside a record one of
+	// its own, leaving out a picture the tree has already and the rows themselves are
+	// YooperGEDView\Tree\RecordPictures, which has the unit tests (decision 241).  What is left here is what
+	// it is handed (record_picture_reading(), below), the count of IDs an import keeps, and writing a picture's
+	// new record to the file an import makes.  insert_media() is gone.
 	if (!isset ($media_count)) {
 		$media_count = 0;
 	}
 	if (!isset ($found_ids)) {
+		// Nothing is put in this list any more; the import page still keeps it between its steps.
 		$found_ids = array ();
-	}
-	if (!isset ($zero_level_media)) {
-		$zero_level_media = false;
 	}
 	if (!$update && !isset ($MAX_IDS["OBJE"])) {
 		if (!$keepmedia) {
@@ -879,134 +811,46 @@ function update_media($gid, $ged_id, $gedrec, $update = false) {
 		}
 	}
 
-	//-- handle level 0 media OBJE seperately
-	$ct = preg_match("/0 @(.*)@ OBJE/", $gedrec, $match);
-	if ($ct > 0) {
-		$old_m_media = $match[1];
-		$m_id = get_next_id("media", "m_id");
-		/**
-		* Hiding some code in order to fix a very annoying bug
-		* [ 1579889 ] Upgrading breaks Media links
-		*
-		* Don't understand the logic of renumbering media objects ??
-		*
-		if ($update) {
-			$new_m_media = $old_m_media;
-		} else {
-			if (isset ($found_ids[$old_m_media])) {
-				$new_m_media = $found_ids[$old_m_media]["new_id"];
-			} else {
-				$new_m_media = get_new_xref("OBJE");
-				$found_ids[$old_m_media]["old_id"] = $old_m_media;
-				$found_ids[$old_m_media]["new_id"] = $new_m_media;
-			}
-		}
-		**/
-		$new_m_media = $old_m_media;
-		//print "RECORD: old $old_m_media new $new_m_media<br />";
-		$gedrec = str_replace("@" . $old_m_media . "@", "@" . $new_m_media . "@", $gedrec);
-		$media = new Media($gedrec);
-		//--check if we already have a similar object
-		$new_media = Media::in_obje_list($media);
-		if (!$new_media) {
-			// YooperGEDView: the row is written by YooperGEDView\Tree\RecordRows (decision 237).
-			(new \YooperGEDView\Tree\RecordRows(PGV_DB::getPDO(), $TBLPREFIX))->writeMedia((int)$ged_id, (int)$m_id, $new_m_media, (string)$media->ext, (string)$media->title, (string)$media->file, $gedrec);
-			$media_count++;
-		} else {
-			$new_m_media = $new_media;
-			$found_ids[$old_m_media]["old_id"] = $old_m_media;
-			$found_ids[$old_m_media]["new_id"] = $new_media;
-			//$gedrec = preg_replace("/0 @(.*)@ OBJE/", "0 @$new_media@ OBJE", $gedrec);
-			//-- record was replaced by a duplicate record so leave it out.
-			return '';
-		}
-		return $gedrec;
+	$written=(new \YooperGEDView\Tree\RecordPictures(PGV_DB::getPDO(), $TBLPREFIX))->write(
+		(int)$ged_id, (string)$gid, (string)$gedrec, record_picture_reading($ged_id), (bool)$keepmedia
+	);
+	if ($written->text!=='' && preg_match('/0 @(.*)@ OBJE/', (string)$gedrec)) {
+		$media_count++;
 	}
-
-	if ($keepmedia) {
-		$old_linked_media=
-			PGV_DB::prepare("SELECT mm_media, mm_gedrec FROM {$TBLPREFIX}media_mapping WHERE mm_gid=? AND mm_gedfile=?")
-			->execute(array($gid, $ged_id))
-			->fetchAll(PDO::FETCH_NUM);
-	}
-
-	//-- check to see if there are any media records
-	//-- if there aren't any media records then don't look for them just return
-	$pt = preg_match("/\d OBJE/", $gedrec, $match);
-	if ($pt > 0) {
-	//-- go through all of the lines and replace any local
-	//--- OBJE to referenced OBJEs
-	$newrec = "";
-	$lines = explode("\n", $gedrec);
-	$ct_lines = count($lines);
-	$inobj = false;
-	$processed = false;
-	$objlevel = 0;
-	$objrec = "";
-	$count = 1;
-	foreach ($lines as $key => $line) {
-		if (!empty ($line)) {
-			// NOTE: Match lines that resemble n OBJE @0000@
-			// NOTE: Renumber the old ID to a new ID and save the old ID
-			// NOTE: in case there are more references to it
-			$level = $line[0];
-			//-- putting this code back since $objlevel, $objrec, etc vars will be
-			//-- reset in sections after this
-			if ($objlevel>0 && ($level<=$objlevel)) {
-				$objref = insert_media($objrec, $objlevel, $update, $gid, $ged_id, $count);
-				$count++;
-				// NOTE: Add the new media object to the record
-				$newrec .= $objref;
-
-				// NOTE: Set the details for the next media record
-				$objlevel = 0;
-				$inobj = false;
-			}
-			if (preg_match("/[1-9] OBJE @(.*)@/", $line, $match) != 0) {
-					// NOTE: Set object level
-					$objlevel = $level;
-					$inobj = true;
-						$objrec = $line . "\n";
-			} elseif (preg_match("/[1-9] OBJE/", $line, $match)) {
-				// NOTE: Set the details for the next media record
-				$objlevel = $level;
-				$inobj = true;
-					$objrec = $line . "\n";
-			} else {
-				$ct = preg_match("/(\d+) (\w+)(.*)/", $line, $match);
-				if ($ct > 0) {
-					if ($inobj) {
-						$objrec .= $line . "\n";
-					} else {
-						$newrec .= $line . "\n";
-					}
-				} else {
-					$newrec .= $line . "\n";
-				}
-			}
+	foreach ($written->made as $objrec) {
+		$media_count++;
+		//-- if this is not an update then write it to the new gedcom file
+		if (!$update && !empty ($fpnewged)) {
+			fwrite($fpnewged, reformat_record_export($objrec));
 		}
 	}
-	//-- make sure the last line gets handled
-	if ($inobj) {
-		$objref = insert_media($objrec, $objlevel, $update, $gid, $ged_id, $count);
-		$count++;
-		$newrec .= $objref;
+	return $written->text;
+}
 
-		// NOTE: Set the details for the next media record
-		$objlevel = 0;
-		$inobj = false;
-	}
-	}
-	else $newrec = $gedrec;
+// YooperGEDView: what YooperGEDView\Tree\RecordPictures is told by the inherited code: what a media object's
+// text says of itself, an ID for a new one, and the lines a record keeps for a picture that was written inside
+// it (decision 241).
+function record_picture_reading($ged_id) {
+	return new class($ged_id) implements \YooperGEDView\Tree\PictureReading {
+		private $ged_id;
 
-	if ($keepmedia) {
-		$newrec = trim($newrec)."\n";
-		foreach ($old_linked_media as $i=>$row) {
-			$newrec .= trim($row[1])."\n";
+		public function __construct($ged_id) {
+			$this->ged_id=$ged_id;
 		}
-	}
 
-	return trim($newrec);
+		public function describe(string $text): array {
+			$media=new Media($text);
+			return array('title'=>(string)$media->title, 'file'=>$media->file===null ? null : (string)$media->file, 'ending'=>(string)$media->ext);
+		}
+
+		public function newId(): string {
+			return (string)get_new_xref("OBJE", $this->ged_id, true);
+		}
+
+		public function linkLines(string $lines, int $level, string $id): string {
+			return (string)subrecord_createobjectref($lines, $level, $id);
+		}
+	};
 }
 
 /**
