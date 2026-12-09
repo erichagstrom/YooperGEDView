@@ -2796,6 +2796,18 @@ why, and what the alternative was.
       by hand on a trial site: the object is given a new ID without its links, and the other
       object is left alone.
 
+248. **Phase 3 goes on with its fifth step, and the step has its brief.** Domain classes, starting
+    with the person. `docs/NEXT.md` holds the brief, written from a look at the code: what a record
+    is gets worked out by some 5,600 inherited lines that also ask the database, read settings, decide
+    privacy and print HTML, and saving needs only a small part of it, which `RecordReading` and
+    `PictureReading` already name. Of the ten forms `Person::_addName()` gives a name, the seven the
+    index takes depend on the record's text alone; the two for display depend on the reader's
+    language and stay where they are for now. So the step reads names, sounds-like codes and dates
+    for the index in `src/` first, each held against the rows fixture, then delivers
+    `bin/yooper reimport-record` (188, 240, 242), then moves the classes one kind at a time with the
+    inherited class asking the new one. How far the last piece goes before the step is called done
+    is the owner's to say. Nothing in the program changes with this entry.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.

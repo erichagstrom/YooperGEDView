@@ -41,9 +41,8 @@ line**: why, what is there already, what to do, when it is done, and the traps.
   are in `src/` with unit tests and a fixture of the rows that must not change. Decisions 230 to 242;
   `bin/yooper reimport-record` moved to step 5.
 
-1. [ ] **Phase 3, step 5: domain classes, starting with the person.** Its brief is not written yet;
-   `bin/yooper reimport-record` is the first thing it delivers. What carries over is at the end of
-   `docs/NEXT.md`.
+1. [ ] **Phase 3, step 5: domain classes, starting with the person.** Its brief is in `docs/NEXT.md`:
+   names, sounds-like codes and dates read in `src/`, then `bin/yooper reimport-record`, then the classes.
 
 Then the further steps of Phase 3, in the order given below. Each gets a brief in `docs/NEXT.md` before it
 is started.
