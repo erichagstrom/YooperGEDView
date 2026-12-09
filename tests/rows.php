@@ -14,6 +14,7 @@ declare(strict_types=1);
 // A record's last-change lines (1 CHAN and what is under it) are left out of its text, and a date indexed for
 // that line with them: a save adds them with the day's date and the name of whoever saved. Whether a person is
 // dead is left out too: the import leaves it open, and the first page that asks works it out and keeps it.
+// And the date in the head of the file ("0 HEAD", "1 DATE"): the import gives a head that has none the day's date.
 
 require __DIR__ . '/database.php';
 
@@ -44,6 +45,9 @@ function textOf(string $record): string
 {
     $record = str_replace("\r", '', $record);
     $record = (string) preg_replace('/\n1 CHAN(\n[2-9] [^\n]*)*/', '', "\n" . trim($record));
+    if (str_starts_with($record, "\n0 HEAD")) {
+        $record = (string) preg_replace('/\n1 DATE [^\n]*(\n[2-9] [^\n]*)*/', '', $record);
+    }
 
     return str_replace("\n", ' | ', trim($record));
 }
