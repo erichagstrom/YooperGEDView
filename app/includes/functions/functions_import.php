@@ -701,40 +701,13 @@ function import_record($gedrec, $ged_id, $update) {
 	$record->disp=true;
 	$record->dispname=true;
 
-	// Update the cross-reference/index tables.
-	update_places($xref, $ged_id, $gedrec);
-	update_dates ($xref, $ged_id, $gedrec);
-	$rows->writeLinks((int)$ged_id, $xref, $gedrec);
-	$rows->writeRemoteLinks((int)$ged_id, $xref, $gedrec);
-	update_names ($xref, $ged_id, $record);
-
-	switch ($type) {
-	case 'INDI':
-		if ($USE_RIN && preg_match('/\n1 RIN (.+)/', $gedrec, $match)) {
-			$rin=$match[1];
-		} else {
-			$rin=$xref;
-		}
-		$rows->writePerson((int)$ged_id, $xref, (string)$rin, (int)is_dead($gedrec, '', true), $record->getSex(), $gedrec);
-		break;
-	case 'FAM':
-		$rows->writeFamily((int)$ged_id, $xref, $gedrec);
-		break;
-	case 'SOUR':
-		$rows->writeSource((int)$ged_id, $xref, $gedrec);
-		break;
-	case 'OBJE':
-		// OBJE records are imported by update_media function
-		break;
-	case 'HEAD':
-		if (!strpos($gedrec, "\n1 DATE ")) {
-			$gedrec.="\n1 DATE ".date('j M Y');
-		}
-		// no break
-	default:
-		$rows->writeOther((int)$ged_id, $xref, $type, $gedrec);
-		break;
+	// YooperGEDView: the rows, and the order they are written in, are YooperGEDView\Tree\RecordRows, which
+	// has the unit tests (decision 239).  What is left here is the date a file's head is given, and handing
+	// over what the inherited classes read (record_reading(), below).
+	if ($type=='HEAD' && !strpos($gedrec, "\n1 DATE ")) {
+		$gedrec.="\n1 DATE ".date('j M Y');
 	}
+	$rows->write((int)$ged_id, $xref, $type, $gedrec, record_reading($xref, $record, $gedrec));
 
 	// if this is not an update then write it to the new gedcom file
 	if (!$update && !empty($fpnewged)) {
@@ -744,35 +717,27 @@ function import_record($gedrec, $ged_id, $update) {
 	return $type; // uploadgedcom.php needs this for the statistics
 }
 
-/**
-* extract all places from the given record and insert them
-* into the places table
-* @param string $gedrec
-*/
-function update_places($gid, $ged_id, $gedrec) {
-	global $TBLPREFIX;
+// YooperGEDView: what YooperGEDView\Tree\RecordRows is told by the inherited classes, for one record: the
+// forms of its names, the reading of a date's text, the list of the facts the program knows, the two ways to
+// tell how a name sounds and, for a person, the sex, whether they are taken to be dead and the number
+// another program gave the record (decisions 234 to 237 and 239).
+function record_reading($xref, $record, $gedrec) {
+	return new class($xref, $record, $gedrec) implements \YooperGEDView\Tree\RecordReading {
+		private $xref;
+		private $record;
+		private $gedrec;
 
-	// YooperGEDView: finding the places in a record, looking each part up among the tree's and the rows
-	// themselves are YooperGEDView\Tree\RecordRows, which has the unit tests (decision 236).  What is left
-	// here is what it is handed: the two ways to tell how a name sounds.  The list of places seen earlier on
-	// the same page ($placecache) is gone: it was kept across the taking away of places, and for all trees.
-	(new \YooperGEDView\Tree\RecordRows(PGV_DB::getPDO(), $TBLPREFIX))->writePlaces(
-		(int)$ged_id, $gid, $gedrec,
-		function ($name) { return (string)soundex_std($name); },
-		function ($name) { return (string)soundex_dm($name); }
-	);
-}
+		public function __construct($xref, $record, $gedrec) {
+			$this->xref=$xref;
+			$this->record=$record;
+			$this->gedrec=$gedrec;
+		}
 
-// extract all the dates from the given record and insert them into the database
-function update_dates($xref, $ged_id, $gedrec) {
-	global $TBLPREFIX, $factarray;
+		public function names(): array {
+			return $this->record->getXref() ? $this->record->getAllNames() : array();
+		}
 
-	// YooperGEDView: which lines are dated facts, what does not fit the table and the rows themselves are
-	// YooperGEDView\Tree\RecordRows, which has the unit tests (decision 234).  What is left here is what it is
-	// handed: the inherited reading of a date's text, and the list of the facts the program knows.
-	(new \YooperGEDView\Tree\RecordRows(PGV_DB::getPDO(), $TBLPREFIX))->writeDates(
-		(int)$ged_id, $xref, $gedrec,
-		function ($text) {
+		public function dates(string $text): array {
 			$date=new GedcomDate($text);
 			$read=array();
 			foreach (array($date->date1, $date->date2) as $part) {
@@ -783,28 +748,39 @@ function update_dates($xref, $ged_id, $gedrec) {
 				}
 			}
 			return $read;
-		},
-		function ($tag) use ($factarray) { return array_key_exists($tag, $factarray); }
-	);
+		}
+
+		public function isKnownFact(string $tag): bool {
+			global $factarray;
+			return array_key_exists($tag, $factarray);
+		}
+
+		public function soundsLike(string $name): string {
+			return (string)soundex_std($name);
+		}
+
+		public function soundsLikeDm(string $name): string {
+			return (string)soundex_dm($name);
+		}
+
+		public function sex(): string {
+			return (string)$this->record->getSex();
+		}
+
+		public function dead(): int {
+			return (int)is_dead($this->gedrec, '', true);
+		}
+
+		public function otherNumber(): string {
+			global $USE_RIN;
+			if ($USE_RIN && preg_match('/\n1 RIN (.+)/', $this->gedrec, $match)) {
+				return $match[1];
+			}
+			return (string)$this->xref;
+		}
+	};
 }
 
-// extract all the remote links from the given record and insert them into the database
-// extract all the names from the given record and insert them into the database
-function update_names($xref, $ged_id, $record) {
-	global $TBLPREFIX;
-
-	// YooperGEDView: which names are kept, what of each fits its column and the rows themselves are
-	// YooperGEDView\Tree\RecordRows, which has the unit tests (decision 235).  What is left here is what it is
-	// handed: the forms of each name as the inherited classes work them out, and the two ways to tell how a
-	// name sounds.
-	if ($record->getXref()) {
-		(new \YooperGEDView\Tree\RecordRows(PGV_DB::getPDO(), $TBLPREFIX))->writeNames(
-			(int)$ged_id, $xref, (string)$record->getType(), $record->getAllNames(),
-			function ($name) { return (string)soundex_std($name); },
-			function ($name) { return (string)soundex_dm($name); }
-		);
-	}
-}
 /**
 * Insert media items into the database
 * This method is used in conjuction with the gedcom import/update routines

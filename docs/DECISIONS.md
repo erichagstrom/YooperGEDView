@@ -2596,6 +2596,25 @@ why, and what the alternative was.
     - `import_record()` still prints a message of its own for a text it cannot read; a save never
       gets there, the import of a whole file can.
 
+239. **The order a record's rows are written in is in `src/`, and what the inherited classes read is
+    handed over as one thing.** The second part of the fifth piece of Phase 3, step 4.
+    `RecordRows::write(tree, id, kind, text, reading)` writes the places, the dates, the links, the
+    names and then the row with the text, as `import_record()` did line by line. A save and the
+    import of a whole tree both get there through `import_record()`, so they share the writer.
+    - `RecordReading` is the interface for what the service cannot tell from the text: the forms of
+      the names, the reading of a date, whether a tag is a known fact, the two soundex methods, and
+      for a person the sex, dead or alive and the number another program gave. `record_reading()`
+      in `functions_import.php` answers it with the inherited classes; step 5 answers it from
+      `src/`. `update_places()`, `update_dates()` and `update_names()` are gone.
+    - A person is asked for sex, death and number only when the person's row is written, last, as
+      before: asking whether someone is dead also tries to note the answer on a row that is not
+      there yet.
+    - The date a file's head is given is now added before the head's rows are written, where it was
+      added between its links and its row. A date on the first level is no dated fact, place or
+      link, so the rows are the same; the fixture says so.
+    - Still in `app/`: `update_media()` and `insert_media()` rewrite the picture lines of the text
+      before any row is written, with their globals, and write the media rows from there.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.

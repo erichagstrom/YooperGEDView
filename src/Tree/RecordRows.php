@@ -86,6 +86,30 @@ final class RecordRows
     }
 
     /**
+     * Writes every row of a record but a media object's own, in the order PhpGedView writes them: places,
+     * dates, links to other records and other sites, names, and then the row with the text by the record's
+     * kind. A media object's row is written where its file is read, before this.
+     *
+     * @param string $type the record's kind: INDI, FAM, SOUR, OBJE or any other
+     */
+    public function write(int $tree, string $id, string $type, string $text, RecordReading $reading): void
+    {
+        $this->writePlaces($tree, $id, $text, $reading->soundsLike(...), $reading->soundsLikeDm(...));
+        $this->writeDates($tree, $id, $text, $reading->dates(...), $reading->isKnownFact(...));
+        $this->writeLinks($tree, $id, $text);
+        $this->writeRemoteLinks($tree, $id, $text);
+        $this->writeNames($tree, $id, $type, $reading->names(), $reading->soundsLike(...), $reading->soundsLikeDm(...));
+
+        match ($type) {
+            'INDI' => $this->writePerson($tree, $id, $reading->otherNumber(), $reading->dead(), $reading->sex(), $text),
+            'FAM' => $this->writeFamily($tree, $id, $text),
+            'SOUR' => $this->writeSource($tree, $id, $text),
+            'OBJE' => null,
+            default => $this->writeOther($tree, $id, $type, $text),
+        };
+    }
+
+    /**
      * Takes away every row kept for a record, and each place that no record of the tree is linked to any
      * more. All or nothing: it joins a transaction that is open, or is one of its own.
      *

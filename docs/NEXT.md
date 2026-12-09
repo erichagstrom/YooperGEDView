@@ -87,8 +87,8 @@ service that can be called without a browser (decision 188).
   `dates`, `places` (those no other record uses), `media_mapping`, `remotelinks`, `name`, `link`, and from
   one of `individuals`, `families`, `sources`, `media`, `other` by the record's kind; then, unless the
   record is being deleted, it calls `import_record()` (`:620`).
-- `import_record()` writes the main row and calls `update_places()`, `update_dates()`, `update_links()`,
-  `update_rlinks()`, `update_names()` and `update_media()` / `insert_media()` (`:798` to `:1262`). It is
+- `import_record()` calls `update_media()` / `insert_media()` and then `RecordRows::write()` (decision 239;
+  it called `update_places()`, `update_dates()`, `update_links()`, `update_rlinks()` and `update_names()`). It is
   also what a whole tree is imported with (`uploadgedcom.php:1031`, with `$update` false, inside
   `YooperGEDView\Tree\ImportSlice`), and then also writes each record to a file (`$fpnewged`).
 - What it needs from the inherited code: `Person`, `Family`, `Source`, `Repository`, `Media` and
@@ -147,7 +147,8 @@ service that can be called without a browser (decision 188).
    row, each handed what it needs as a value worked out in `app/`. The `static` statements and the
    globals go as each function moves; `IndexText` and `DateIndexRow` are called from the service.
 5. **One save** (the way in is done, decision 238: `save()` and `remove()` with the transaction and the
-   check that the text is a record; left: the order of the writes, and the picture lines). What `update_media()` and `insert_media()` do to the text (an ID and a record for a
+   check that the text is a record; the order of the writes is done, decision 239: `write()` and
+   `RecordReading`; left: the picture lines). What `update_media()` and `insert_media()` do to the text (an ID and a record for a
    picture written inside a record, with `$found_ids`, `$media_count`, `$zero_level_media`, `$keepmedia`
    and `$MAX_IDS`) moves first. The service's `save(tree, text)` and `delete(tree, id)` are the transaction and the
    checks; `update_record()` is the call. A record the service refuses is refused with a message the
