@@ -5,6 +5,8 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- Fixed: importing a tree whose file has a picture written inside a person's record could give that picture
+  the ID of a media object further down the file, leaving two media objects with one ID (decision 245).
 - Fixed: a note or any other line that mentioned "1 OBJE" was taken out of the record and turned into a
   media object (decision 244).
 - Fixed: a media object saved with the same file and title as another was taken out of the tree, and the

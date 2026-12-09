@@ -995,6 +995,13 @@ if ($stage == 1) {
 		$TOTAL_BYTES = 0;
 		$media_count = 0;
 		$MAX_IDS = array();
+		// YooperGEDView: a picture written inside a record is given an ID while the file is read.  The count
+		// starts after the highest media ID in the whole file, and after the tree's own count when its media
+		// are kept; it started at 1, and the picture took the ID of a media object further down (decision 245).
+		$MAX_IDS["OBJE"] = 1 + \YooperGEDView\Tree\HighestIdNumber::inFile((string)$GEDCOM_FILE, 'OBJE');
+		if ($keepmedia) {
+			$MAX_IDS["OBJE"] = max($MAX_IDS["OBJE"], (int)PGV_DB::prepare("SELECT ni_id FROM {$TBLPREFIX}nextid WHERE ni_type=? AND ni_gedfile=?")->execute(array('OBJE', $ged_id))->fetchOne());
+		}
 		$_SESSION["resumed"] = 1;
 		$import_stats=array();
 		$start_time=microtime(true);

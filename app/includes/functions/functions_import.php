@@ -800,16 +800,8 @@ function update_media($gid, $ged_id, $gedrec, $update = false) {
 		// Nothing is put in this list any more; the import page still keeps it between its steps.
 		$found_ids = array ();
 	}
-	if (!$update && !isset ($MAX_IDS["OBJE"])) {
-		if (!$keepmedia) {
-			$MAX_IDS["OBJE"] = 1;
-		} else {
-			$MAX_IDS["OBJE"]=
-				PGV_DB::prepare("SELECT ni_id FROM {$TBLPREFIX}nextid WHERE ni_type=? AND ni_gedfile=?")
-				->execute(array('OBJE', $ged_id))
-				->fetchOne();
-		}
-	}
+	// YooperGEDView: where an import starts counting media IDs is set by uploadgedcom.php before the first
+	// record, from the whole file (decision 245); it was set here, to 1 or the tree's own count.
 
 	$written=(new \YooperGEDView\Tree\RecordPictures(PGV_DB::getPDO(), $TBLPREFIX))->write(
 		(int)$ged_id, (string)$gid, (string)$gedrec, record_picture_reading($ged_id), (bool)$keepmedia

@@ -2737,6 +2737,25 @@ why, and what the alternative was.
       media object. Seen to fail without the fix (seven media objects before, eight after), on a
       copy with its own `vendor` folder.
 
+245. **An import counts new media IDs from after the highest in the file.** The third of the three
+    picture faults the owner asked to have fixed. An import that did not keep the tree's media
+    counted from 1, and looked only among the records already imported for an ID in use. A picture
+    written inside a person's record became M1; the file's own M1, further down, was imported
+    beside it, and the tree had two media objects with one ID.
+    - `YooperGEDView\Tree\HighestIdNumber::inFile()` reads the file once before the import, in
+      pieces of a megabyte, and gives the highest number among the IDs of its media objects, read
+      from an ID as the import reads it. `uploadgedcom.php` starts the count one after it, and
+      after the tree's own count as well when the tree's media are kept. `update_media()` no
+      longer sets the count.
+    - A file the function cannot read (one named by an address, not a path) gives 0, and the count
+      starts at 1 as before.
+    - Not changed: the count kept for the tree after an import is one higher than it need be when
+      two pictures in the file were the same; an ID is skipped.
+    - Only an import was at fault. A save asks for an ID among all the tree's records.
+    - The smoke test gives the first person of a tree's file a picture and imports the file: no
+      ID is held twice, and the picture's record is in the file the import writes. Seen to fail
+      without the fix (the picture was M1, one ID held twice), on a copy with its own `vendor`.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.
