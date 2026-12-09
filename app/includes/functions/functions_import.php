@@ -755,89 +755,17 @@ function import_record($gedrec, $ged_id, $update) {
 * @param string $gedrec
 */
 function update_places($gid, $ged_id, $gedrec) {
-	global $placecache, $TBLPREFIX;
+	global $TBLPREFIX;
 
-	static $sql_insert_placelinks=null;
-	static $sql_insert_places=null;
-	static $sql_select_places=null;
-	if (!$sql_insert_placelinks) {
-		$sql_insert_placelinks=PGV_DB::prepare(
-			"INSERT INTO {$TBLPREFIX}placelinks (pl_p_id, pl_gid, pl_file) VALUES (?,?,?)"
-		);
-		$sql_insert_places=PGV_DB::prepare(
-			"INSERT INTO {$TBLPREFIX}places (p_id, p_place, p_level, p_parent_id, p_file, p_std_soundex, p_dm_soundex) VALUES (?,?,?,?,?,?,?)"
-		);
-		$sql_select_places=PGV_DB::prepare(
-			"SELECT p_id FROM {$TBLPREFIX}places WHERE p_level=? AND p_file=? AND p_parent_id=? AND p_place ".PGV_DB::$LIKE." ?"
-		);
-	}
-
-	if (!isset($placecache)) {
-		$placecache = array();
-	}
-	$personplace = array();
-	// import all place locations, but not control info such as
-	// 0 HEAD/1 PLAC or 0 _EVDEF/1 PLAC
-	$pt = preg_match_all("/^[2-9] PLAC (.+)/m", $gedrec, $match, PREG_SET_ORDER);
-	for ($i = 0; $i < $pt; $i++) {
-		$place = trim($match[$i][1]);
-		$lowplace = UTF8_strtolower($place);
-		//-- if we have already visited this place for this person then we don't need to again
-		if (isset($personplace[$lowplace])) {
-			continue;
-		}
-		$personplace[$lowplace] = 1;
-		$places = explode(',', $place);
-		//-- reverse the array to start at the highest level
-		$secalp = array_reverse($places);
-		$parent_id = 0;
-		$level = 0;
-		$search = true;
-
-		foreach ($secalp as $indexval => $place) {
-			$place = trim($place);
-			$place=preg_replace('/\\\"/', "", $place);
-			$place=preg_replace("/[\><]/", "", $place);
-			$place=\YooperGEDView\Tree\IndexText::cut($place, \YooperGEDView\Tree\IndexText::PLACE); // YooperGEDView: what fits the index
-			$key = strtolower($place."_".$level."_".$parent_id);
-			//-- if this place has already been added then we don't need to add it again
-			if (isset($placecache[$key])) {
-				$parent_id = $placecache[$key];
-				if (!isset($personplace[$key])) {
-					$personplace[$key]=1;
-					$sql_insert_placelinks->execute(array($parent_id, $gid, $ged_id));
-				}
-				$level++;
-				continue;
-			}
-
-			//-- only search the database while we are finding places in it
-			if ($search) {
-				//-- check if this place and level has already been added
-				$tmp=$sql_select_places->execute(array($level, $ged_id, $parent_id, $place))->fetchOne();
-				if ($tmp) {
-					$p_id = $tmp;
-				} else {
-					$search = false;
-				}
-			}
-
-			//-- if we are not searching then we have to insert the place into the db
-			if (!$search) {
-				$std_soundex = soundex_std($place);
-				$dm_soundex = soundex_dm($place);
-				$p_id = get_next_id("places", "p_id");
-				$sql_insert_places->execute(array($p_id, $place, $level, $parent_id, $ged_id, $std_soundex, $dm_soundex));
-			}
-
-			$sql_insert_placelinks->execute(array($p_id, $gid, $ged_id));
-			//-- increment the level and assign the parent id for the next place level
-			$parent_id = $p_id;
-			$placecache[$key] = $p_id;
-			$personplace[$key]=1;
-			$level++;
-		}
-	}
+	// YooperGEDView: finding the places in a record, looking each part up among the tree's and the rows
+	// themselves are YooperGEDView\Tree\RecordRows, which has the unit tests (decision 236).  What is left
+	// here is what it is handed: the two ways to tell how a name sounds.  The list of places seen earlier on
+	// the same page ($placecache) is gone: it was kept across the taking away of places, and for all trees.
+	(new \YooperGEDView\Tree\RecordRows(PGV_DB::getPDO(), $TBLPREFIX))->writePlaces(
+		(int)$ged_id, $gid, $gedrec,
+		function ($name) { return (string)soundex_std($name); },
+		function ($name) { return (string)soundex_dm($name); }
+	);
 }
 
 // extract all the dates from the given record and insert them into the database
