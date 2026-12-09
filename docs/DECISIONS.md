@@ -2615,6 +2615,27 @@ why, and what the alternative was.
     - Still in `app/`: `update_media()` and `insert_media()` rewrite the picture lines of the text
       before any row is written, with their globals, and write the media rows from there.
 
+240. **`reimport-record` cannot be built on the inherited reading of names and dates; it waits for
+    step 5.** The fourth thing to find out for Phase 3, step 4. The writer is in `src/` now
+    (decision 239) and the command line could call it, but it must be handed a `RecordReading`, and
+    the only one there is asks the inherited classes.
+    - What those need, read from the code: a person's names come from `Person::_addName()`, which
+      reads four settings of the tree (`$UNDERLINE_NAME_QUOTES`, `$NAME_REVERSE`, `$unknownNN`,
+      `$unknownPN`), the language arrays and `whatLanguage()`; `_getAllNames()` asks the privacy
+      rules whether the name may be shown; `GedcomDate` reads the language and the calendar
+      settings; `class_gedcomrecord.php` loads every other record class and the client for other
+      sites. That is `session.php`, which from the command line takes a browser's variables set by
+      hand (decision 188).
+    - Writing only the rows that come from the text alone (links, a family's row, a source's row)
+      would put back a person without names or dates and say nothing of it. Not done.
+    - So the command is the first use of step 5: when names and dates are read in `src/`, a
+      `RecordReading` that needs no `app/` is what it is handed. Until then a record whose rows are
+      lost is put back as before: from a backup, or by saving it again in the browser, which
+      writes every row.
+    - For the owner: step 4's "done when" names this command. Everything else in it holds but the
+      picture lines (decision 239). Whether step 4 is ticked with the command moved to step 5, or
+      stays open until it exists, is not decided here.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.

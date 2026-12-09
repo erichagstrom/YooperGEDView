@@ -128,7 +128,8 @@ service that can be called without a browser (decision 188).
    `update_isdead()` and `reset_isdead()` (`:1035`, `:1045`) keep whether a person is dead, which is a
    cache (decision 231). No page writes a row of these tables by itself: the media pages and the
    batch updates save a record's text as a pending edit like every form.
-4. **What `reimport-record` can start.** Decision 188 says the program's own save needs `app/` started,
+4. **What `reimport-record` can start.** Answered (decision 240): not without `session.php`, so the
+   command waits for step 5 unless the owner wants `app/` started from the command line. Decision 188 says the program's own save needs `app/` started,
    which from the command line takes a browser's variables set by hand. Once 2 is known: can the command
    start only what the handed-in ways need (the classes, `GedcomDate`, the tree's settings) without
    `session.php`? If not, what is the least of `app/` it must start, and is that worth supporting?
@@ -153,7 +154,8 @@ service that can be called without a browser (decision 188).
    and `$MAX_IDS`) moves first. The service's `save(tree, text)` and `delete(tree, id)` are the transaction and the
    checks; `update_record()` is the call. A record the service refuses is refused with a message the
    page shows, not printed from inside. The whole-tree import calls the same writer.
-6. **`bin/yooper reimport-record <tree> <record ID> [--from=<file>] [--apply]`** (from 4): without
+6. **`bin/yooper reimport-record <tree> <record ID> [--from=<file>] [--apply]`** (from 4; waits, decision
+   240: the names and dates of a record cannot be read from the command line yet): without
    `--apply` it says what it would write, by ID and table and count only, never a name or the record's
    text (decision 188). The smoke test takes a person's rows away, as it does for `check-tree`, puts
    them back with it, and `check-tree` finds nothing.
