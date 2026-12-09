@@ -68,6 +68,13 @@ whose text is not its own, pending edits for a tree that is gone. It changes not
 record IDs and tree numbers only (never names, so that it can be passed on), and ends with status 1 when it
 found anything. Run it after a restore or an import, or when a page shows a person who is not there.
 
+`bin/yooper reimport-record <tree number> <record ID> [--from=<file>] [--apply]` mends one record that
+`check-tree` reports, or whose lists and searches do not fit what its page shows: it takes every row kept for
+the record away and writes them again from the record's text, as a save does. Without `--apply` it changes
+nothing and says how many rows each table would have. When the tree has lost the record's own row, `--from`
+names a GEDCOM file in UTF-8 that has the record. It prints record IDs, table names and counts only. It does not
+do media objects yet. Take a copy of the database before the first `--apply`.
+
 ## Two-step sign-in
 Each user can turn on one-time codes for their own account (the link is on their account page): signing in
 then takes the password and a six-digit code from an authenticator app (TOTP). The page shows the key as a

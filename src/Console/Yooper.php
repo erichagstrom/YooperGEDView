@@ -10,12 +10,19 @@ use YooperGEDView\Database\ConnectionFactory;
 use YooperGEDView\Feedback\ReportBucket;
 use YooperGEDView\Log\AuditLogRepository;
 use YooperGEDView\Log\SiteLog;
+use YooperGEDView\Privacy\PrivacySettings;
+use YooperGEDView\Privacy\PrivacySettingsRepository;
+use YooperGEDView\Privacy\UnreadableSettings;
 use YooperGEDView\Security\PasswordHasher;
 use YooperGEDView\Security\PasswordPolicy;
 use YooperGEDView\Security\PasswordReset;
 use YooperGEDView\Security\PasswordResetRepository;
+use YooperGEDView\Tree\CannotReimport;
+use YooperGEDView\Tree\RecordReimport;
 use YooperGEDView\Tree\TreeCheck;
 use YooperGEDView\Tree\TreeProblem;
+use YooperGEDView\Tree\TreeSettingsRepository;
+use YooperGEDView\Tree\UnreadableTreeSettings;
 use YooperGEDView\Upgrade\CharacterSetConverter;
 use YooperGEDView\Upgrade\LegacySiteRepository;
 use YooperGEDView\Upgrade\UpgradeFromPgv;
@@ -29,7 +36,8 @@ use YooperGEDView\User\UserRepository;
  * when the link by mail cannot be used: no mail set up, or an account carried over without a usable password.
  * "password-link" prints the same kind of link the site would mail, for the administrator to pass on.
  * "upgrade-from-pgv" prepares a copy of a PhpGedView site for this program. "reports" and "report-done" read
- * and tick off the problems users have reported. "check-tree" looks for rows of a tree that do not fit together.
+ * and tick off the problems users have reported. "check-tree" looks for rows of a tree that do not fit together,
+ * and "reimport-record" writes the rows of one record again.
  */
 final readonly class Yooper
 {
@@ -49,6 +57,7 @@ final readonly class Yooper
                bin/yooper reports [--all] [--technical] [--json]
                bin/yooper report-done <number> [<note>]
                bin/yooper check-tree [<tree number>]
+               bin/yooper reimport-record <tree number> <record ID> [--from=<file>] [--apply]
 
         install            Creates the site's first administrator.
         set-password       Gives an existing user a new password and signs them out everywhere.
@@ -78,6 +87,14 @@ final readonly class Yooper
                            is gone, a record whose text is not its own, pending edits for a tree that is gone.
                            Changes nothing. Says what it found with record IDs and tree numbers only, never
                            names, so that it may be passed on. Ends with status 1 when it found anything.
+
+        reimport-record    Writes the rows of one record again from the record's text, as a save does: for a
+                           record that check-tree reports, or whose lists and searches do not fit what its
+                           page shows. The text is the one the tree has; when the tree has lost it, --from
+                           names a GEDCOM file (UTF-8) that has the record. Without --apply it changes
+                           nothing and says how many rows each table would have. Says so with the record's ID,
+                           table names and counts only, never a name. Not yet for a media object, nor for a
+                           record with a picture written inside it.
 
         The password is read from standard input, one line, so that it does not show up in the list of
         running programs or in the shell's history:
@@ -144,6 +161,7 @@ final readonly class Yooper
                 'reports' => $this->reports(array_slice($arguments, 1)),
                 'report-done' => $this->reportDone(array_slice($arguments, 1)),
                 'check-tree' => $this->checkTree(array_slice($arguments, 1), $environment),
+                'reimport-record' => $this->reimportRecord(array_slice($arguments, 1), $environment),
                 default => throw new InvalidArgumentException('Unknown command "' . $arguments[0] . '".'),
             };
         } catch (InvalidArgumentException $exception) {
@@ -445,6 +463,73 @@ final readonly class Yooper
         }
 
         throw new ProblemsFound(implode("\n", $lines));
+    }
+
+    /**
+     * @param list<string> $arguments
+     * @param array<string, string> $environment
+     */
+    private function reimportRecord(array $arguments, array $environment): string
+    {
+        $apply = false;
+        $from = null;
+        $named = [];
+        foreach ($arguments as $argument) {
+            if ($argument === '--apply') {
+                $apply = true;
+            } elseif (str_starts_with($argument, '--from=') && strlen($argument) > 7) {
+                $from = substr($argument, 7);
+            } else {
+                $named[] = $argument;
+            }
+        }
+        if (count($named) !== 2 || preg_match('/^[1-9][0-9]*$/', $named[0]) !== 1 || preg_match('/^[A-Za-z0-9:_-]+$/', $named[1]) !== 1) {
+            throw new InvalidArgumentException('reimport-record takes the number of a tree and the ID of one record, and may take --from=<file> and --apply.');
+        }
+        $tree = (int) $named[0];
+        $id = $named[1];
+        $database = $this->database($environment);
+        $prefix = $this->tablePrefix($environment);
+        $trees = array_keys((new TreeCheck($database, $prefix))->trees());
+        if (!in_array($tree, $trees, true)) {
+            throw new CommandFailed($trees === [] ? 'The site has no trees.' : 'There is no tree ' . $tree . '. The trees are ' . implode(', ', $trees) . '.');
+        }
+
+        $reimport = new RecordReimport($database, $prefix);
+        if ($from === null) {
+            $text = $reimport->stored($tree, $id) ?? throw new CommandFailed('Tree ' . $tree . ' has no text for record ' . $id . '. Name a GEDCOM file that has the record with --from=<file>.');
+        } else {
+            $contents = is_file($from) ? file_get_contents($from) : false;
+            if ($contents === false) {
+                throw new CommandFailed('The file named with --from cannot be read.');
+            }
+            if (!mb_check_encoding($contents, 'UTF-8')) {
+                throw new CommandFailed('The file named with --from is not in UTF-8.');
+            }
+            $text = RecordReimport::inFile($contents, $id) ?? throw new CommandFailed('The file named with --from has no record ' . $id . '.');
+        }
+
+        try {
+            $numberIsRin = (new TreeSettingsRepository($database, $prefix))->find($tree, ['USE_RIN' => false])?->toArray()['USE_RIN'] ?? false;
+            $oldestAge = ((new PrivacySettingsRepository($database, $prefix))->find($tree) ?? PrivacySettings::defaults())->maxAliveAge();
+        } catch (UnreadableTreeSettings|UnreadableSettings $exception) {
+            throw new CommandFailed($exception->getMessage(), 0, $exception);
+        }
+        try {
+            $done = $reimport->run($tree, $id, $text, $apply, $numberIsRin === true, $oldestAge, (int) gmdate('Y', $this->now));
+        } catch (CannotReimport $exception) {
+            throw new CommandFailed($exception->getMessage(), 0, $exception);
+        }
+
+        $lines = ['Tree ' . $tree . ', record ' . $id . ' (' . $done['type'] . ')' . ($apply ? ': its rows were written again.' : ': nothing was changed. With --apply its rows would be:')];
+        foreach ($done['after'] as $table => $rows) {
+            $lines[] = '  ' . $table . ': ' . $rows . ($rows === $done['before'][$table] ? '' : ' (was ' . $done['before'][$table] . ')');
+        }
+        if (!$apply) {
+            return implode("\n", $lines);
+        }
+
+        return implode("\n", $lines) . $this->logged('The rows of record ' . $id . ' of tree ' . $tree . ' were written again on the command line (reimport-record)', $database, $prefix);
     }
 
     /**

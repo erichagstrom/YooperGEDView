@@ -1562,6 +1562,40 @@ php "$here/sql.php" "$db" "DROP TABLE smoke_kept_row"
 if out=$(yooper check-tree 1 2>&1) && [ "$out" = "Tree 1: nothing found." ]; then result ok "and with the row back, nothing"
 else result other "and with the row back, nothing ($(head -c 300 <<<"$out"))"; fi
 
+# bin/yooper reimport-record: the repair for what check-tree finds. A person's name and links are taken away
+# by hand; without --apply the command says what it would write, by table and count and with no name, and
+# changes nothing; with --apply the rows are back. Then every row of the person is taken away, and the rows
+# are written again from the tree's own GEDCOM file (decision 253).
+php "$here/sql.php" "$db" "DELETE FROM pgv_name WHERE n_id = ? AND n_file = 1" I13
+php "$here/sql.php" "$db" "DELETE FROM pgv_link WHERE l_from = ? AND l_file = 1" I13
+out=$(yooper reimport-record 1 I13 2>&1); status=$?
+if [ "$status" = 0 ] && grep -q "^Tree 1, record I13 (INDI): nothing was changed" <<<"$out" && grep -q "^  name: 1 (was 0)$" <<<"$out" \
+  && grep -q "^  link: [1-9][0-9]* (was 0)$" <<<"$out" && ! grep -q "sample\|Niemi" <<<"$out" \
+  && [ "$(php "$here/sql.php" "$db" "SELECT COUNT(*) FROM pgv_name WHERE n_id = ? AND n_file = 1" I13)" = 0 ]; then
+  result ok "reimport-record says what it would write, with counts only, and changes nothing"
+else result other "reimport-record says what it would write, with counts only, and changes nothing (status $status: $(head -c 600 <<<"$out"))"; fi
+out=$(yooper reimport-record 1 I13 --apply 2>&1); status=$?
+if [ "$status" = 0 ] && grep -q "^Tree 1, record I13 (INDI): its rows were written again" <<<"$out" \
+  && [ "$(php "$here/sql.php" "$db" "SELECT COUNT(*) FROM pgv_name WHERE n_id = ? AND n_file = 1" I13)" = 1 ] \
+  && check=$(yooper check-tree 1 2>&1) && [ "$check" = "Tree 1: nothing found." ]; then
+  result ok "with --apply the rows are back, and check-tree finds nothing"
+else result other "with --apply the rows are back, and check-tree finds nothing (status $status: $(head -c 600 <<<"$out"))"; fi
+reimport_text=$(php "$here/sql.php" "$db" "SELECT i_gedcom FROM pgv_individuals WHERE i_id = ? AND i_file = 1" I13)
+printf '0 HEAD\n1 CHAR UTF-8\n%s\n0 TRLR\n' "$reimport_text" > "$work/reimport.ged"
+for table_and_column in "individuals i_id i_file" "name n_id n_file" "link l_from l_file" "dates d_gid d_file" "placelinks pl_gid pl_file"; do
+  read -r table id_column tree_column <<<"$table_and_column"
+  php "$here/sql.php" "$db" "DELETE FROM pgv_$table WHERE $id_column = ? AND $tree_column = 1" I13
+done
+out=$(yooper reimport-record 1 I13 --apply 2>&1); status=$?
+if [ "$status" = 1 ] && grep -q "^Tree 1 has no text for record I13" <<<"$out"; then result ok "a record the tree has lost needs a file to be written from"
+else result other "a record the tree has lost needs a file to be written from (status $status: $(head -c 300 <<<"$out"))"; fi
+out=$(yooper reimport-record 1 I13 "--from=$work/reimport.ged" --apply 2>&1); status=$?
+if [ "$status" = 0 ] && [ "$(php "$here/sql.php" "$db" "SELECT i_gedcom FROM pgv_individuals WHERE i_id = ? AND i_file = 1" I13)" = "$reimport_text" ] \
+  && check=$(yooper check-tree 1 2>&1) && [ "$check" = "Tree 1: nothing found." ]; then
+  result ok "and from a file every row of the person is back, and check-tree finds nothing"
+else result other "and from a file every row of the person is back, and check-tree finds nothing (status $status: $(head -c 600 <<<"$out"))"; fi
+shown "and the person's page is there again" "individual.php?pid=I13&ged=sample.ged" "Niemi"
+
 # Who may ask for a page is decided in front of every page, from one table (YooperGEDView\Http\Access). Someone
 # who has not what a page needs is sent where that page always sent them: a member who is no editor here, and a
 # visitor for the pages that need no more than a sign-in.

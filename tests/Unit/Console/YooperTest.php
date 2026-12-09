@@ -17,6 +17,7 @@ use YooperGEDView\Security\PasswordHasher;
 use YooperGEDView\Security\PasswordPolicy;
 use YooperGEDView\Security\PasswordReset;
 use YooperGEDView\Security\PasswordResetRepository;
+use YooperGEDView\Tests\Tree\RecordReimportTest;
 use YooperGEDView\Tree\TreeCheck;
 use YooperGEDView\Tree\TreeProblem;
 use YooperGEDView\User\Administrator;
@@ -720,5 +721,103 @@ final class YooperTest extends TestCase
 
         self::assertSame(Yooper::FAILED, $this->yooper(['check-tree']));
         self::assertSame("The site has no trees.\n", $this->errors);
+    }
+
+    /** A tree with every table a save writes, and one person whose index rows are gone. */
+    private function treeToMend(): PDO
+    {
+        $database = $this->database();
+        foreach (RecordReimportTest::TABLES as $table) {
+            $database->exec('CREATE TABLE pgv_' . $table);
+        }
+        $database->exec('CREATE TABLE pgv_gedcom (gedcom_id INTEGER NOT NULL, gedcom_name TEXT NOT NULL)');
+        $database->exec('CREATE TABLE pgv_tree_settings (gedcom_id INTEGER NOT NULL, settings TEXT NOT NULL)');
+        $database->exec('CREATE TABLE pgv_privacy_settings (gedcom_id INTEGER NOT NULL, settings TEXT NOT NULL)');
+        $database->exec("INSERT INTO pgv_gedcom VALUES (1, 'kivela-family.ged')");
+        $database->exec("INSERT INTO pgv_individuals VALUES ('I1', 1, 'I1', -1, 'U', '0 @I1@ INDI
+1 NAME Aino /Kivela/
+1 SEX F
+1 RIN 77
+1 BIRT
+2 DATE 12 MAR 1990
+1 FAMS @F1@')");
+
+        return $database;
+    }
+
+    public function testReimportRecordSaysWhatItWouldWriteAndChangesNothing(): void
+    {
+        $database = $this->treeToMend();
+
+        self::assertSame(Yooper::OK, $this->yooper(['reimport-record', '1', 'I1']), $this->errors);
+        self::assertSame(
+            "Tree 1, record I1 (INDI): nothing was changed. With --apply its rows would be:\n  individuals: 1\n  name: 1 (was 0)\n  dates: 1 (was 0)\n"
+            . "  placelinks: 0\n  link: 1 (was 0)\n  remotelinks: 0\n  media_mapping: 0\n",
+            $this->output,
+        );
+        self::assertStringNotContainsString('Kivela', $this->output . $this->errors);
+        self::assertSame(0, (int) $database->query('SELECT COUNT(*) FROM pgv_name')->fetchColumn());
+    }
+
+    public function testReimportRecordWithApplyWritesTheRowsAndNotesIt(): void
+    {
+        $database = $this->treeToMend();
+        $this->indexFolder = sys_get_temp_dir() . '/yooper-index-' . bin2hex(random_bytes(4));
+        mkdir($this->indexFolder);
+
+        self::assertSame(Yooper::OK, $this->yooper(['reimport-record', '1', 'I1', '--apply']), $this->errors);
+        self::assertStringStartsWith("Tree 1, record I1 (INDI): its rows were written again.\n  individuals: 1\n  name: 1 (was 0)\n", $this->output);
+        self::assertSame('KIVELA,AINO', $database->query('SELECT n_sort FROM pgv_name')->fetchColumn());
+        self::assertSame(['I1', 'F'], $database->query('SELECT i_rin, i_sex FROM pgv_individuals')->fetch(PDO::FETCH_NUM));
+        $log = (string) file_get_contents((glob($this->indexFolder . '/pgv-*.log') ?: [''])[0]);
+        self::assertStringContainsString('The rows of record I1 of tree 1 were written again on the command line (reimport-record)', $log);
+        self::assertStringNotContainsString('Kivela', $log);
+    }
+
+    public function testReimportRecordGoesByTheTreesOwnSettings(): void
+    {
+        $database = $this->treeToMend();
+        $database->exec("INSERT INTO pgv_tree_settings VALUES (1, '{\"USE_RIN\":true}')");
+        $database->exec("INSERT INTO pgv_privacy_settings VALUES (1, '{\"MAX_ALIVE_AGE\":30}')");
+
+        self::assertSame(Yooper::OK, $this->yooper(['reimport-record', '1', 'I1', '--apply']), $this->errors);
+        // The number another program gave the person, and dead: born more than 30 years before the test's year.
+        self::assertSame(['77', 1], $database->query('SELECT i_rin, i_isdead FROM pgv_individuals')->fetch(PDO::FETCH_NUM));
+    }
+
+    public function testReimportRecordTakesTheTextFromAFileWhenTheTreeHasLostIt(): void
+    {
+        $database = $this->treeToMend();
+        $database->exec('DELETE FROM pgv_individuals');
+        $file = $this->file . '.ged';
+        file_put_contents($file, "0 HEAD\r\n0 @I1@ INDI\r\n1 NAME Aino /Kivela/\r\n1 SEX F\r\n0 TRLR\r\n");
+
+        try {
+            self::assertSame(Yooper::FAILED, $this->yooper(['reimport-record', '1', 'I1', '--apply']));
+            self::assertSame("Tree 1 has no text for record I1. Name a GEDCOM file that has the record with --from=<file>.\n", $this->errors);
+            self::assertSame(Yooper::FAILED, $this->yooper(['reimport-record', '1', 'I9', '--from=' . $file]));
+            self::assertSame("The file named with --from has no record I9.\n", $this->errors);
+            self::assertSame(Yooper::OK, $this->yooper(['reimport-record', '1', 'I1', '--from=' . $file, '--apply']), $this->errors);
+        } finally {
+            unlink($file);
+        }
+
+        self::assertSame("0 @I1@ INDI\n1 NAME Aino /Kivela/\n1 SEX F", $database->query('SELECT i_gedcom FROM pgv_individuals')->fetchColumn());
+    }
+
+    public function testReimportRecordRefusesWhatItCannotDo(): void
+    {
+        $database = $this->treeToMend();
+        $database->exec("INSERT INTO pgv_other VALUES ('X1', 1, 'SUBM', '0 @I1@ INDI')");
+
+        self::assertSame(Yooper::FAILED, $this->yooper(['reimport-record', '2', 'I1']));
+        self::assertSame("There is no tree 2. The trees are 1.\n", $this->errors);
+        self::assertSame(Yooper::FAILED, $this->yooper(['reimport-record', '1', 'X1']));
+        self::assertStringContainsString('The text is not that of record X1', $this->errors);
+        self::assertSame(Yooper::FAILED, $this->yooper(['reimport-record', '1', 'I1', '--from=' . $this->file . '.missing']));
+        self::assertSame("The file named with --from cannot be read.\n", $this->errors);
+        foreach ([[], ['1'], ['kivela-family.ged', 'I1'], ['1', 'I 1'], ['1', 'I1', 'I2'], ['1', 'I1', '--from=']] as $arguments) {
+            self::assertSame(Yooper::WRONG_USE, $this->yooper(['reimport-record', ...$arguments]));
+        }
     }
 }
