@@ -2546,8 +2546,9 @@ why, and what the alternative was.
       link it to a place that is gone; no way to do that was found (two pending edits of one record
       are accepted as one save), so nothing is known to have gone wrong. The service keeps no such
       list and asks the database for each part.
-    - That costs a query for each part of each place of each record in a whole-tree import. The
-      sample tree shows no difference; a large tree has not been timed.
+    - That costs a query for each part of each place of each record in a whole-tree import. Timed
+      on SQLite with a made-up tree of 2,000 people, two places each, 349 places in all: 1.4 seconds
+      where it was 1.0. Not timed on MariaDB.
     - A new place takes the number after the highest in the table, asked each time, where a count
       was kept for the page.
     - Pinned by unit tests as PhpGedView has it: a place of the first level is not the record's;
