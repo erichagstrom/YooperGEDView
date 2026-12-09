@@ -72,8 +72,6 @@ say and has cost time before.
 
 ---
 
----
-
 ## After this
 
 Before starting the next step of Phase 3, write its brief here in the same form (why, what is there, find
