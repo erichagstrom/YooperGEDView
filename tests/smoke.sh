@@ -2057,6 +2057,17 @@ diff "$work/rows-before" "$work/rows-after" > "$work/rows-differ"
 if [ "$saved_again" -gt 20 ] && [ "$waiting" = "$saved_again" ] && [ "$left" = 0 ] && [ -s "$work/rows-before" ] && [ ! -s "$work/rows-differ" ]; then
   result ok "saving every record again as it is leaves every row as it was ($saved_again records)"
 else result other "saving every record again as it is leaves every row as it was ($saved_again records, $waiting waited, $left left, $(wc -l < "$work/rows-before") rows before)"; report "$(head -n 20 "$work/rows-differ" | cut -c 1-300)"; fi
+# An import gives a picture written inside a record an ID that no media object of the file has (decision 245).
+# The first person of the tree's file is given such a picture; the file's media objects come after the people.
+# PhpGedView counted from 1, the picture became M1, and the tree had two media objects with that ID.
+sed -i -e '0,/^0 @[^@]*@ INDI/s//&\n1 OBJE\n2 FILE media\/made-up-well.jpg\n2 TITL A well/' "$work/sweep/site/app/index/sample.ged"
+php "$here/import-tree.php" "$base" "$work/body"
+well=$(php "$here/sql.php" "$sweep_db" "SELECT m_media FROM pgv_media WHERE m_file = ?" media/made-up-well.jpg)
+twice=$(php "$here/sql.php" "$sweep_db" "SELECT COUNT(*) - COUNT(DISTINCT m_media) FROM pgv_media")
+if grep -a -q "Import Statistics" "$work/body" && [ -n "$well" ] && [ "$twice" = 0 ] && [ "$(grep -c "^0 @$well@ OBJE" "$work/sweep/site/app/index/sample.ged")" = 1 ] \
+  && [ "$(php "$here/sql.php" "$sweep_db" "SELECT COUNT(*) FROM pgv_media WHERE m_media = ?" M1)" = 1 ]; then
+  result ok "an import gives a picture written inside a record an ID no media object of the file has"
+else result other "an import gives a picture written inside a record an ID no media object of the file has (the picture: '$well', IDs held twice: $twice)"; fi
 # Importing a tree: a slice of the import is one transaction and a record one savepoint in it (decision 185).
 # F6 is the last family of the sample; its own row is refused after its dates and links were written. None of
 # its rows is left, the others are all imported, and the tree's file, written again by the import, keeps F6.
