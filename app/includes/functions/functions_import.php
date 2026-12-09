@@ -763,12 +763,14 @@ function record_reading($xref, $record, $gedrec) {
 			return array_key_exists($tag, $factarray);
 		}
 
+		// YooperGEDView: the two sounds-like codes are YooperGEDView\Text\SoundsLike, which has the unit
+		// tests (decision 250).  The searches by sound still ask soundex_std() and soundex_dm().
 		public function soundsLike(string $name): string {
-			return (string)soundex_std($name);
+			return \YooperGEDView\Text\SoundsLike::plain($name);
 		}
 
 		public function soundsLikeDm(string $name): string {
-			return (string)soundex_dm($name);
+			return \YooperGEDView\Text\SoundsLike::daitchMokotoff($name);
 		}
 
 		public function sex(): string {
