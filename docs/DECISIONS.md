@@ -2858,6 +2858,31 @@ why, and what the alternative was.
       down here.
     Not done: the searches by sound still use the old functions; they move with the pages.
 
+251. **A date is read for the index in `src/`.** The third piece of step 5 (248).
+    `Tree\IndexedDates::inText()` gives what `GedcomDate` gave `record_reading()`: for each date in
+    a text its day, month, year, first and last day number and calendar. `GedcomDate` and the
+    calendar classes are not edited and still print and compare dates on the pages. What was found
+    out first:
+    - Six calendars are read: Gregorian, Julian, Hebrew, French republican, Hijri and Roman. The
+      Roman one is a name only: its day numbers are 0, and a Roman year alone ends the day before
+      it starts (0 to -1). A calendar the program does not know gives no date, unless the month's
+      letters belong to one calendar only; then that calendar is used whatever was named.
+    - Text that is no GEDCOM date is still read: a year of three or four digits and a month from
+      anywhere in it ("summer of 1885" is 1885, "6/12/2025" is 2025). Nothing at all is a date with
+      no year in the Gregorian calendar. Kept; whether such a date is told to the person saving is
+      `Tree\DateText` (189).
+    - The site's language chooses between two classes for a Hebrew and for a Hijri date, which
+      differ in what they print and not in their numbers. So the index needs no language.
+    - Hebrew day numbers came from PHP's calendar extension, and were 0 without it. They are now
+      worked out in `Tree\HebrewCalendar`, which gives what the extension gives for every year,
+      month and day from year -2 to 10000 (4.8 million compared, invalid ones included). A host
+      without the extension now gets Hebrew dates indexed rightly. Above year 32767 the extension
+      wraps round and the new code does not; such a year is not indexed either way.
+    - 60,030 made-up date texts (every calendar and month, words before, double dates, years before
+      Christ, double years, marks, remarks, nonsense) were read by old and new: the same, but for
+      that wrap.
+    Not done: `GedcomDate` on the pages; the fourth piece (a reading that needs no `app/`).
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.
