@@ -2678,6 +2678,29 @@ why, and what the alternative was.
       are still set, because the import page keeps both between its steps.
     - With this, step 4's "done when" holds but for `reimport-record` (decision 240).
 
+242. **Phase 3, step 4 is done: saving a record is one service.** What the brief asked for, and how
+    each part stands:
+    - Every delete and insert of a record's rows is in `src/Tree/` (`RecordRows`, `RecordPictures`)
+      with unit tests and no global. `functions_import.php` holds the calls and what the inherited
+      classes read, behind two interfaces (`RecordReading`, `PictureReading`).
+    - A save is `RecordRows::save()`, all or nothing, and refuses a text that is no record without
+      printing; a save and a whole-tree import share one writer.
+    - `tests/fixtures/rows.txt` is unchanged since it was written down, but for the day of the
+      import that should never have been in it (decision 231), and passes on both databases. The
+      forms' checks and the page comparison pass unchanged.
+    - **Not done, and moved by the owner:** `bin/yooper reimport-record`. It needs names and dates
+      read outside `app/` (decision 240), so it is the first thing step 5 delivers. The owner
+      chose to tick step 4 without it.
+    - Left in `app/` on purpose: `import_record()` still makes the text ready (the standard form,
+      a `_UID`, the date of a file's head), keeps the highest ID seen, and writes each record to
+      the file an import makes; `update_media()` still keeps the import page's counters.
+    - Open for the owner, from decision 241: the things PhpGedView gets wrong with pictures. The
+      owner asked for three to be fixed, each in a pull request of its own: a media object taken
+      out of the tree when its file and title match another's, a note that mentions "1 OBJE" taken
+      for a picture, and two media objects given one ID by an import.
+    - Not found out: where the rows of 4.3.0 differ from these; the reference site's database is
+      still read by no test.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.
