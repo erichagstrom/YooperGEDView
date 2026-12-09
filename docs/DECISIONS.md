@@ -2833,6 +2833,31 @@ why, and what the alternative was.
     Not done: the names of a family, a source and a picture (piece 4), the sounds-like codes
     (piece 2).
 
+250. **The two sounds-like codes of a name are made in `src/`.** The second piece of step 5 (248).
+    `Text\SoundsLike::plain()` and `::daitchMokotoff()` give what `soundex_std()` and `soundex_dm()`
+    give; `record_reading()` uses them when a record is saved. The Daitch-Mokotoff table (507 runs
+    of letters, and the fifteen replacements made first) is `Text\DaitchMokotoffSounds`, made from
+    PhpGedView's file and not changed. The searches by sound still call the old functions, so both
+    must give the same codes: 20,193 made-up words (the hard names of 249, and random runs of the
+    table's own letters with spaces, marks and five more alphabets) were put through both, and no
+    code differed. What was found out first:
+    - The tables load outside `app/` with nothing but a constant defined; nothing in them depends on
+      a setting or a language.
+    - `Character_Substitute()`, called first by both old functions, changes nothing: it works on a
+      copy and throws the result away. So "ae" is not read as "ä", and the new code does not either.
+    - Nor does the old code take the spaces out before it codes a name of several words as a whole
+      (`strtr()` with nothing to put in their place changes nothing). The codes are as if it had,
+      since a space has no sound.
+    - The limits (51 plain codes, 36 Daitch-Mokotoff codes) are applied before doubles are taken
+      out, so a long name of the same words over and over keeps few codes. Kept as it is.
+    - The Daitch-Mokotoff method asks which alphabet a word is in (Hebrew and Arabic count a sound
+      said twice). That is `Text\Alphabet`, PhpGedView's `whatLanguage()`. The old code works out
+      the number of a letter of three or four bytes wrongly (it takes the second byte twice), so
+      Chinese, Thai and Vietnamese letters are told by a number that is not theirs; the answers
+      happen to be right for the letters tried. Kept, because the codes depend on it, and written
+      down here.
+    Not done: the searches by sound still use the old functions; they move with the pages.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.
