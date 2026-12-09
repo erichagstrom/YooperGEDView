@@ -17,8 +17,9 @@ use YooperGEDView\Database\Transaction;
  * (decision 232) and writes the ones that are read from the text alone: the links, and the row with the text
  * of a family, a source and any record that is not a person or a media object (decision 233). It writes the
  * dates too, handed a way to read one (decision 234), and the names, handed the forms of each and a way to
- * tell how one sounds (decision 235), and the places (decision 236). The rest is still written by the
- * inherited import functions.
+ * tell how one sounds (decision 235), and the places (decision 236), and a person's row and the media rows,
+ * handed what the inherited classes work out (decision 237). save() and remove() are the one way in for a
+ * record that changes: the taking away and the writing are one piece of work, all or nothing (decision 238).
  *
  * What is written is what PhpGedView 4.3.0 writes, row for row; tests/fixtures/rows.txt holds the program to it.
  */
@@ -51,6 +52,37 @@ final class RecordRows
             throw new InvalidArgumentException('A table prefix may hold only letters, digits and underscores.');
         }
         $this->prefix = $tablePrefix;
+    }
+
+    /**
+     * Saves a record that is new or has changed: every row kept for it is taken away and the rows are written
+     * again, all or nothing. It joins a transaction that is open, or is one of its own.
+     *
+     * @param int                              $tree  the tree's number
+     * @param string                           $text  the record's text
+     * @param callable(string, string): mixed  $write writes the rows, handed the record's ID and kind; what it
+     *                                                throws undoes the taking away as well
+     *
+     * @throws NotARecord when the text does not start as a record; nothing is taken away
+     */
+    public function save(int $tree, string $text, callable $write): void
+    {
+        [$id, $type] = self::idAndType($text);
+        Transaction::run($this->database, function () use ($tree, $id, $type, $write): void {
+            $this->delete($tree, $id, $type);
+            $write($id, $type);
+        });
+    }
+
+    /**
+     * Takes a record out of the tree: every row kept for it, by the ID and kind its text starts with.
+     *
+     * @throws NotARecord when the text does not start as a record; nothing is taken away
+     */
+    public function remove(int $tree, string $text): void
+    {
+        [$id, $type] = self::idAndType($text);
+        $this->delete($tree, $id, $type);
     }
 
     /**
@@ -340,6 +372,20 @@ final class RecordRows
             return;
         }
         $this->run('INSERT INTO ' . $this->prefix . 'other (o_id, o_file, o_type, o_gedcom) VALUES (?, ?, ?, ?)', [$id, $tree, $type, $text]);
+    }
+
+    /**
+     * @return array{string, string} the ID and the kind a record's text starts with
+     *
+     * @throws NotARecord
+     */
+    private static function idAndType(string $text): array
+    {
+        if (preg_match('/^0 @(' . self::ID . ')@ (' . self::TAG . ')/', $text, $match) !== 1) {
+            throw new NotARecord('The text does not start as a record: with 0, an ID between @ signs and a tag.');
+        }
+
+        return [$match[1], $match[2]];
     }
 
     /**

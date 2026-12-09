@@ -1371,43 +1371,24 @@ function find_newline_string($haystack, $needle, $offset=0) {
 * @param string $gedrec
 */
 function update_record($gedrec, $ged_id, $delete) {
+	global $TBLPREFIX;
+
 	// YooperGEDView: all or nothing.  The record's rows are deleted and written again; an error between the
-	// two left the record out of the database, and the page said it could not be found.
-	$pdo=PGV_DB::getPDO();
-	$own=!$pdo->inTransaction();
-	if ($own) {
-		$pdo->beginTransaction();
-	}
+	// two left the record out of the database, and the page said it could not be found.  That, and telling
+	// whether the text is a record at all, is YooperGEDView\Tree\RecordRows, which has the unit tests
+	// (decision 238).  What is left here is what writes the rows, and the message for a text that is none.
+	$rows=new \YooperGEDView\Tree\RecordRows(PGV_DB::getPDO(), $TBLPREFIX);
 	try {
-		$done=update_record_rows($gedrec, $ged_id, $delete);
-	} catch (\Throwable $error) {
-		if ($own) {
-			$pdo->rollBack();
+		if ($delete) {
+			$rows->remove((int)$ged_id, $gedrec);
+		} else {
+			$rows->save((int)$ged_id, $gedrec, function () use ($gedrec, $ged_id) {
+				import_record($gedrec, $ged_id, true);
+			});
 		}
-		throw $error;
-	}
-	if ($own) {
-		$pdo->commit();
-	}
-	return $done;
-}
-
-function update_record_rows($gedrec, $ged_id, $delete) {
-	global $TBLPREFIX, $GEDCOM;
-
-	if (preg_match('/^0 @('.PGV_REGEX_XREF.')@ ('.PGV_REGEX_TAG.')/', $gedrec, $match)) {
-		list(,$gid, $type)=$match;
-	} else {
+	} catch (\YooperGEDView\Tree\NotARecord $problem) {
 		print "ERROR: Invalid gedcom record.";
 		return false;
-	}
-
-	// YooperGEDView: taking the record's rows away is YooperGEDView\Tree\RecordRows, which has the unit
-	// tests (decision 232).  The statements are the ones that stood here, in their order.
-	(new \YooperGEDView\Tree\RecordRows(PGV_DB::getPDO(), $TBLPREFIX))->delete((int)$ged_id, $gid, $type);
-
-	if (!$delete) {
-		import_record($gedrec, $ged_id, true);
 	}
 }
 

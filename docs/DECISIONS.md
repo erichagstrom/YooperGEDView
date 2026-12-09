@@ -2578,6 +2578,24 @@ why, and what the alternative was.
     - `IndexText`'s rules for the ending and the title (decision 30) are now applied inside the
       service; the three calls in `app/` that applied them are gone.
 
+238. **A record that changes goes through one `save()` or `remove()` in `src/`.** The first part of
+    the fifth piece of Phase 3, step 4. `RecordRows::save(tree, text, write)` reads the ID and the
+    kind from the text, takes the record's rows away and has them written again as one piece of
+    work; `remove(tree, text)` takes them away. `update_record()` is the call, and
+    `update_record_rows()` is gone.
+    - A text that does not start as a record is refused with `NotARecord` before anything is taken
+      away. The message the page shows ("ERROR: Invalid gedcom record.") is printed by
+      `update_record()`, not from inside the service.
+    - The transaction is `Transaction::run()`, as the rest of `src/` has it, where `update_record()`
+      opened and closed one by hand (decision 59). Nothing changes in what is undone: a failure
+      while writing leaves the old rows, and a save inside a larger piece of work is left to it.
+    - What writes the rows is still handed in as a function, and is `import_record()`: it rewrites
+      the picture lines, builds the inherited record classes and calls the `write…()` methods one
+      by one. Moving that order into the service, so that the whole-tree import and a save call
+      the same writer, is the rest of piece 5.
+    - `import_record()` still prints a message of its own for a text it cannot read; a save never
+      gets there, the import of a whole file can.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.
