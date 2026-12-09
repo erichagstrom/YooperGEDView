@@ -5,6 +5,9 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- Fixed: a media object saved with the same file and title as another was taken out of the tree, and the
+  people who showed it were left pointing at nothing. An import left the second of two such objects out and
+  printed "Invalid GEDCOM format" (decision 243).
 - Saving a record is now one piece of new code with tests of its own (roadmap, Phase 3, step 4). The command
   that rebuilds one record's rows, `bin/yooper reimport-record`, is not part of it and comes with the next
   step (decision 242).

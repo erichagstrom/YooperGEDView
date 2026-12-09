@@ -115,14 +115,28 @@ final class RecordPicturesTest extends TestCase
         self::assertSame([], $this->shown());
     }
 
-    public function testAMediaObjectWithTheFileAndTitleOfAnotherIsLeftOut(): void
+    public function testAMediaObjectWithTheFileAndTitleOfAnotherIsKeptAllTheSame(): void
     {
+        // PhpGedView left the second out, and the records that showed it pointed at nothing (decision 243).
         $this->pictures->write(1, 'M1', "0 @M1@ OBJE\n1 FILE made-up/house.jpg\n1 TITL The house", $this->reading);
+        $text = "0 @M2@ OBJE\n1 FILE made-up/house.jpg\n1 TITL The house";
 
-        $written = $this->pictures->write(1, 'M2', "0 @M2@ OBJE\n1 FILE made-up/house.jpg\n1 TITL the HOUSE", $this->reading);
+        $written = $this->pictures->write(1, 'M2', $text, $this->reading);
 
-        self::assertSame('', $written->text);
-        self::assertSame([['M1', 'The house', 'made-up/house.jpg']], $this->media());
+        self::assertSame($text, $written->text);
+        self::assertSame([['M1', 'The house', 'made-up/house.jpg'], ['M2', 'The house', 'made-up/house.jpg']], $this->media());
+    }
+
+    public function testAMediaObjectTheTreeHasAlreadyIsKeptAndItsRowIsNotWrittenTwice(): void
+    {
+        // As after an import that keeps the tree's media: the row is there before the record comes.
+        $text = "0 @M1@ OBJE\n1 FILE made-up/house.jpg\n1 TITL The house";
+        $this->pictures->write(1, 'M1', $text, $this->reading);
+
+        $written = $this->pictures->write(1, 'M1', $text, $this->reading);
+
+        self::assertSame($text, $written->text);
+        self::assertCount(1, $this->media());
     }
 
     public function testTheSameFileAndTitleInAnotherTreeIsAnotherMediaObject(): void
@@ -147,9 +161,10 @@ final class RecordPicturesTest extends TestCase
     {
         $this->pictures->write(1, 'M1', "0 @M1@ OBJE\n1 FILE made-up/house.jpg\n1 TITL 100 percent madeXup", $this->reading);
 
-        $written = $this->pictures->write(1, 'M2', "0 @M2@ OBJE\n1 FILE made-up/house.jpg\n1 TITL 100% made_up", $this->reading);
+        $written = $this->pictures->write(1, 'I1', "0 @I1@ INDI\n1 OBJE\n2 FILE made-up/house.jpg\n2 TITL 100% made_up", $this->reading);
 
-        self::assertSame('', $written->text);
+        self::assertSame("0 @I1@ INDI\n1 OBJE @M1@", $written->text);
+        self::assertSame([], $written->made);
     }
 
     public function testAMediaObjectThatNamesNoFileIsTheSameAsNone(): void

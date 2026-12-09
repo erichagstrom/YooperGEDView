@@ -2003,6 +2003,27 @@ if [ "$cites" = 1 ] && [ "$waiting" = 1 ]; then
   result ok "a source's deletion that fails halfway leaves the records that cite it as they were"
 else result other "a source's deletion that fails halfway leaves the records that cite it as they were (F1 cites S1: $cites, pending: $waiting; the page: $(sed -e 's/<[^>]*>//g' "$work/body" | tr -s ' \n' ' ' | tail -c 300))"; fi
 php "$here/sql.php" "$sweep_db" "DELETE FROM pgv_user_setting WHERE setting_name = 'auto_accept' AND user_id = (SELECT user_id FROM pgv_user WHERE user_name = 'admin')"
+# A media object saved so that its file and title are another's stays in the tree (decision 243). PhpGedView
+# left it out, and the person who showed it pointed at nothing. I7 is given a picture of its own, which gets a
+# record; that record is then saved with the file and title of M1.
+sweep_text() { php "$here/sql.php" "$sweep_db" "SELECT i_gedcom FROM pgv_individuals WHERE i_id = ? UNION SELECT m_gedrec FROM pgv_media WHERE m_media = ?" "$1" "$1"; }
+sweep_post --data "action=updateraw&pid=I7" --data-urlencode "newgedrec=$(sweep_text I7)
+1 OBJE
+2 FILE media/made-up-barn.jpg
+2 TITL A barn" "$base/edit_interface.php"
+sweep_post --data "action=acceptall&ged=sample.ged" "$base/edit_changes.php"
+barn=$(php "$here/sql.php" "$sweep_db" "SELECT m_media FROM pgv_media WHERE m_file = ?" media/made-up-barn.jpg)
+sweep_post --data "action=updateraw&pid=$barn" --data-urlencode "newgedrec=0 @$barn@ OBJE
+1 FILE media/not-there.jpg
+2 FORM jpg
+2 TITL A photograph whose file is missing" "$base/edit_interface.php"
+sweep_post --data "action=acceptall&ged=sample.ged" "$base/edit_changes.php"
+kept=$(php "$here/sql.php" "$sweep_db" "SELECT COUNT(*) FROM pgv_media WHERE m_media = ? AND m_file = ?" "$barn" media/not-there.jpg)
+first=$(php "$here/sql.php" "$sweep_db" "SELECT COUNT(*) FROM pgv_media WHERE m_media = ?" M1)
+shows=$(php "$here/sql.php" "$sweep_db" "SELECT COUNT(*) FROM pgv_media_mapping WHERE mm_gid = ? AND mm_media = ?" I7 "$barn")
+if [ -n "$barn" ] && [ "$barn" != M1 ] && [ "$kept" = 1 ] && [ "$first" = 1 ] && [ "$shows" = 1 ] && ! grep -a -q "Invalid GEDCOM" "$work/body"; then
+  result ok "a media object saved with the file and title of another stays in the tree"
+else result other "a media object saved with the file and title of another stays in the tree (the object: '$barn', its rows: $kept, M1's: $first, shown by I7: $shows)"; fi
 # Saving a record again as it is leaves its rows as they were (decision 231). By now this site's tree has been
 # edited in many ways; what waits is accepted first, then every record is saved with its own text through the
 # raw-text form and accepted, and the rows are compared. Only the lines of the last change differ, which
