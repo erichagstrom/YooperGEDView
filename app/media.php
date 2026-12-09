@@ -644,8 +644,10 @@ if (check_media_structure()) {
 				if ($k>$MEDIA_DIRECTORY_LEVELS) break;
 			}
 			if ($match) {
+				// YooperGEDView: only when the file itself is deleted do the other media objects that name it go
+				// too.  "Remove object" and "Remove links" took every object with the same file (decision 247).
 				if ($row["m_gedfile"]!=PGV_GED_ID) $onegedcom = false;
-				else $xrefs[] = $row["m_media"];
+				elseif ($allowDelete) $xrefs[] = $row["m_media"];
 			}
 		}
 		$statement->closeCursor();

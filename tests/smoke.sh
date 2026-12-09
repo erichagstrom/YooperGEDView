@@ -2029,6 +2029,20 @@ shows=$(php "$here/sql.php" "$sweep_db" "SELECT COUNT(*) FROM pgv_media_mapping 
 if [ -n "$barn" ] && [ "$barn" != M1 ] && [ "$kept" = 1 ] && [ "$first" = 1 ] && [ "$shows" = 1 ] && ! grep -a -q "Invalid GEDCOM" "$work/body"; then
   result ok "a media object saved with the file and title of another stays in the tree"
 else result other "a media object saved with the file and title of another stays in the tree (the object: '$barn', its rows: $kept, M1's: $first, shown by I7: $shows)"; fi
+# "Remove object" on the media page removes the object it was asked for (decision 247). PhpGedView removed
+# every media object that names the same file: here M1 went with it, and the people who showed M1 lost it.
+shows_first=$(php "$here/sql.php" "$sweep_db" "SELECT COUNT(*) FROM pgv_media_mapping WHERE mm_media = ?" M1)
+curl -s -o "$work/body" -A "$agent" -b "$work/sweep-admin" -c "$work/sweep-admin" "$base/media.php?subclick=all"
+remove=$(grep -a -o "post_action('media.php?[^']*xref=$barn&[^']*', 'removeobject')" "$work/body" | head -n 1 | cut -d"'" -f2 | sed 's/&amp;/\&/g')
+sweep_post --data "action=removeobject" "$base/$remove"
+sweep_post --data "action=acceptall&ged=sample.ged" "$base/edit_changes.php"
+gone=$(php "$here/sql.php" "$sweep_db" "SELECT COUNT(*) FROM pgv_media WHERE m_media = ?" "$barn")
+first=$(php "$here/sql.php" "$sweep_db" "SELECT COUNT(*) FROM pgv_media WHERE m_media = ?" M1)
+if [ -n "$remove" ] && [ "$gone" = 0 ] && [ "$first" = 1 ] && [ "$shows_first" -gt 0 ] \
+  && [ "$(php "$here/sql.php" "$sweep_db" "SELECT COUNT(*) FROM pgv_media_mapping WHERE mm_media = ?" M1)" = "$shows_first" ] \
+  && [ "$(php "$here/sql.php" "$sweep_db" "SELECT COUNT(*) FROM pgv_media_mapping WHERE mm_media = ?" "$barn")" = 0 ]; then
+  result ok "removing a media object leaves another one that names the same file"
+else result other "removing a media object leaves another one that names the same file (the object's rows: $gone, M1's: $first, records that showed M1: $shows_first)"; fi
 # A note that mentions a picture is a note (decision 244). PhpGedView took "1 OBJE" anywhere in a line for the
 # start of a picture and made a media object of the note.
 media_before=$(php "$here/sql.php" "$sweep_db" "SELECT COUNT(*) FROM pgv_media")

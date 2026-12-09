@@ -5,6 +5,8 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- Fixed: on the media page, "Remove object" and "Remove links" for one media object also took every other
+  media object that names the same file (decision 247).
 - Fixed, four more faults with pictures written inside a record (decision 246): a "%" or "_" in a title made
   it match other titles; a picture inside a picture lost the outer one's file; a picture that named no file
   became an empty media object; and a picture given a record of its own was not indexed by its name until it
