@@ -734,7 +734,15 @@ function record_reading($xref, $record, $gedrec) {
 		}
 
 		public function names(): array {
-			return $this->record->getXref() ? $this->record->getAllNames() : array();
+			if (!$this->record->getXref()) {
+				return array();
+			}
+			// YooperGEDView: a person's names for the index are read from the record's text by
+			// YooperGEDView\Tree\PersonNames, which has the unit tests (decision 249).
+			if ($this->record instanceof Person) {
+				return \YooperGEDView\Tree\PersonNames::inRecord((string)$this->gedrec);
+			}
+			return $this->record->getAllNames();
 		}
 
 		public function dates(string $text): array {

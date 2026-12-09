@@ -2808,6 +2808,31 @@ why, and what the alternative was.
     inherited class asking the new one. How far the last piece goes before the step is called done
     is the owner's to say. Nothing in the program changes with this entry.
 
+249. **A person's names for the index are read in `src/`.** The first piece of step 5 (248).
+    `Tree\PersonNames::inRecord()` is handed a person's record and gives, for every name and every
+    other spelling under it, the seven forms the table of names takes; `record_reading()` uses it
+    for a person. `Person::_addName()` is not edited and still makes what pages show. What was found
+    out first:
+    - The seven forms need the record's text and nothing else. Settings and the reader's language
+      touch only the two display forms, which stay in `app/`.
+    - PhpGedView's upper-casing is a table of 264 letters and PHP's own is not the same: PHP changes
+      732 more letters below U+2D00 ("š", "ť", "ß" to "SS") and turns a dotless "ı" into "I" where
+      the table gives "İ". A tree's rows were written with the table, so the table came along as
+      `Text\IndexUpperCase`. A surname "Šťastný" therefore still sorts as "ŠťASTNÝ"; that is a fault
+      of the old table, written down here and not changed in this piece.
+    - Side by side on a test site, 54 made-up people with hard names (no surname, only a surname,
+      words before a surname, titles, endings, nicknames, several surnames, "Mc", parts typed as
+      "??", other spellings, four alphabets) got the same 63 rows from the old reading and from the
+      new, sounds-like codes included. Those rows are the unit tests' expected values.
+    - Odd results that are what PhpGedView writes and are kept: a name with `SURN` and no `GIVN`
+      gets no given names at all, though the name line has them; "John/Smith" is kept as
+      "JohnSmith" given names first; a title with no given name ("Sir /Lancelot/") is kept as
+      "Sir @P.N. Lancelot".
+    - The import tidies spaces in a line before a record is read, so a name with spaces to spare
+      was not a case of its own.
+    Not done: the names of a family, a source and a picture (piece 4), the sounds-like codes
+    (piece 2).
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.
