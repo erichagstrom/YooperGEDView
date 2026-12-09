@@ -2470,6 +2470,9 @@ why, and what the alternative was.
       is a question for the piece that moves the media rows, and the owner's if the answer changes
       what a list of media shows.
     - The head and the end of a tree's file are kept as records too; no form saves them.
+    - Corrected a day later: the rows as first written down held the date the import gives the head
+      of a file that has none, which is the day of the import, so the check failed from the next
+      day on. `tests/rows.php` leaves that line out, as it leaves out the last-change lines.
     - Seen to fail, each in a copy: with the dates left out of the import the first check fails and
       lists the missing rows; with the links left out of a save the second does.
     - Not done: the same rows read from PhpGedView 4.3.0's database, to know where the two differ.
