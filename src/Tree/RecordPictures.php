@@ -21,6 +21,9 @@ use PDO;
  */
 final class RecordPictures
 {
+    /** The line a picture starts with: a level from 1 up, OBJE, and then nothing or a space and more. */
+    private const string STARTS = '/^[1-9]\d* OBJE(?: |$)/';
+
     private readonly string $prefix;
 
     private readonly RecordRows $rows;
@@ -46,7 +49,7 @@ final class RecordPictures
      */
     public function write(int $tree, string $id, string $text, PictureReading $reading, bool $keepShown = false): PicturesWritten
     {
-        if (preg_match('/0 @(.*)@ OBJE/', $text, $match) === 1) {
+        if (preg_match('/^0 @([^@\n]+)@ OBJE/', $text, $match) === 1) {
             // A media object with an ID of its own is always kept (decision 243). Its row is not written a
             // second time when the tree has it already, as after an import that keeps the tree's media.
             $said = $reading->describe($text);
@@ -63,7 +66,7 @@ final class RecordPictures
 
         $made = [];
         $kept = $text;
-        if (preg_match('/\d OBJE/', $text) === 1) {
+        if (preg_match(self::STARTS . 'm', $text) === 1) {
             $kept = $this->rewrite($tree, $id, $text, $reading, $made);
         }
         if ($keepShown) {
@@ -81,8 +84,9 @@ final class RecordPictures
      * picture ends (at a line of the same level or a higher one, or the record's end), and what link() gives
      * back is put in their place.
      *
-     * As PhpGedView: the level is the line's first character, whatever it is; a line that has " OBJE" after a digit anywhere
-     * starts a picture; a picture that starts inside another takes its place; and a line inside a picture
+     * A picture starts at a line that is "level OBJE", with or without more after it; a line that only
+     * mentions one does not (decision 244). As PhpGedView: the level is the line's first character, whatever
+     * it is; a picture that starts inside another takes its place; and a line inside a picture
      * that is no line of a record ("level tag ...") is kept in the record and not in the picture.
      *
      * @param list<string> $made
@@ -105,7 +109,7 @@ final class RecordPictures
                 $pictureLevel = '0';
                 $inPicture = false;
             }
-            if (preg_match('/[1-9] OBJE/', $line) === 1) {
+            if (preg_match(self::STARTS, $line) === 1) {
                 $pictureLevel = $level;
                 $inPicture = true;
                 $picture = $line . "\n";
@@ -141,7 +145,7 @@ final class RecordPictures
      */
     private function link(int $tree, string $id, string $picture, int $level, int $order, PictureReading $reading, array &$made): string
     {
-        if (preg_match('/OBJE @(.*)@/', $picture, $match) === 1) {
+        if (preg_match('/^\d+ OBJE @([^@\n]+)@/', $picture, $match) === 1) {
             $media = $match[1];
             $lines = $picture;
         } else {
@@ -150,7 +154,7 @@ final class RecordPictures
             $object = (string) preg_replace_callback(
                 '/^(\d+) /m',
                 static fn(array $found): string => ((int) $found[1] - $level) . ' ',
-                str_replace(' OBJE', ' @' . $media . '@ OBJE', $picture),
+                (string) preg_replace('/^(\d+) OBJE/', '$1 @' . $media . '@ OBJE', $picture, 1),
             );
             $said = $reading->describe($object);
             $same = $this->sameAs($tree, $said);

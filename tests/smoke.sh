@@ -2024,6 +2024,16 @@ shows=$(php "$here/sql.php" "$sweep_db" "SELECT COUNT(*) FROM pgv_media_mapping 
 if [ -n "$barn" ] && [ "$barn" != M1 ] && [ "$kept" = 1 ] && [ "$first" = 1 ] && [ "$shows" = 1 ] && ! grep -a -q "Invalid GEDCOM" "$work/body"; then
   result ok "a media object saved with the file and title of another stays in the tree"
 else result other "a media object saved with the file and title of another stays in the tree (the object: '$barn', its rows: $kept, M1's: $first, shown by I7: $shows)"; fi
+# A note that mentions a picture is a note (decision 244). PhpGedView took "1 OBJE" anywhere in a line for the
+# start of a picture and made a media object of the note.
+media_before=$(php "$here/sql.php" "$sweep_db" "SELECT COUNT(*) FROM pgv_media")
+sweep_post --data "action=updateraw&pid=I7" --data-urlencode "newgedrec=$(sweep_text I7)
+1 NOTE see 1 OBJE in the made-up box" "$base/edit_interface.php"
+sweep_post --data "action=acceptall&ged=sample.ged" "$base/edit_changes.php"
+media_after=$(php "$here/sql.php" "$sweep_db" "SELECT COUNT(*) FROM pgv_media")
+if [ "$media_before" -gt 0 ] && [ "$media_after" = "$media_before" ] && sweep_text I7 | grep -q "^1 NOTE see 1 OBJE in the made-up box$"; then
+  result ok "a note that mentions a picture stays a note and makes no media object"
+else result other "a note that mentions a picture stays a note and makes no media object (media objects before: $media_before, after: $media_after)"; fi
 # Saving a record again as it is leaves its rows as they were (decision 231). By now this site's tree has been
 # edited in many ways; what waits is accepted first, then every record is saved with its own text through the
 # raw-text form and accepted, and the rows are compared. Only the lines of the last change differ, which

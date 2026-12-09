@@ -262,13 +262,47 @@ final class RecordPicturesTest extends TestCase
         self::assertSame([['X1', 'made-up/inner.jpg', 'made-up/inner.jpg']], $this->media());
     }
 
-    public function testALineThatOnlyMentionsAPictureIsTakenForOne(): void
+    public function testALineThatOnlyMentionsAPictureIsNoPicture(): void
     {
-        // As PhpGedView: a digit, a space and OBJE anywhere in a line start a picture.
-        $written = $this->pictures->write(1, 'I1', "0 @I1@ INDI\n1 NOTE see 1 OBJE in the box\n2 CONT and more\n1 SEX F", $this->reading);
+        // PhpGedView took a digit, a space and OBJE anywhere in a line for the start of a picture, and made a
+        // media object of the note (decision 244).
+        $text = "0 @I1@ INDI\n1 NOTE see 1 OBJE in the box\n2 CONT and 2 OBJE more\n1 SEX F";
 
-        self::assertSame("0 @I1@ INDI\n1 OBJE @X1@\n1 SEX F", $written->text);
-        self::assertSame(["0 NOTE see 1 @X1@ OBJE in the box\n1 CONT and more\n"], $written->made);
+        $written = $this->pictures->write(1, 'I1', $text, $this->reading);
+
+        self::assertSame($text, $written->text);
+        self::assertSame([], $written->made);
+        self::assertSame([], $this->media());
+        self::assertSame([], $this->shown());
+    }
+
+    public function testATagThatOnlyStartsLikeAPictureIsNoPicture(): void
+    {
+        $text = "0 @I1@ INDI\n1 OBJECT made-up\n1 _OBJE made-up";
+
+        self::assertSame($text, $this->pictures->write(1, 'I1', $text, $this->reading)->text);
+        self::assertSame([], $this->shown());
+    }
+
+    public function testARecordThatMentionsAMediaObjectsFirstLineIsNoMediaObject(): void
+    {
+        $text = "0 @I1@ INDI\n1 NOTE its record starts 0 @M1@ OBJE";
+
+        $written = $this->pictures->write(1, 'I1', $text, $this->reading);
+
+        self::assertSame($text, $written->text);
+        self::assertSame([], $this->media());
+    }
+
+    public function testWhatAPictureSaysOfItselfMayMentionAPicture(): void
+    {
+        $text = "0 @I1@ INDI\n1 OBJE\n2 FILE made-up/house.jpg\n2 TITL My OBJE of the house\n2 NOTE like OBJE @M9@";
+
+        $written = $this->pictures->write(1, 'I1', $text, $this->reading);
+
+        // The picture gets a record of its own, is not taken to point at M9, and its title is left alone.
+        self::assertSame(["0 @X1@ OBJE\n1 FILE made-up/house.jpg\n1 TITL My OBJE of the house\n1 NOTE like OBJE @M9@\n"], $written->made);
+        self::assertSame([['X1', 'I1', 1, "1 OBJE @X1@\n2 NOTE like OBJE @M9@\n"]], $this->shown());
     }
 
     public function testALineInsideAPictureThatIsNoLineOfARecordStaysInTheRecord(): void

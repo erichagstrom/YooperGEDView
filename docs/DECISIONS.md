@@ -2721,6 +2721,22 @@ why, and what the alternative was.
     - The smoke test saves a media object with the file and title of M1 and finds it, M1 and the
       line of the person who shows it in place. Seen to fail without the fix.
 
+244. **A picture starts at a line that is one, not at a line that mentions one.** The second of the
+    three picture faults the owner asked to have fixed. PhpGedView looked for a digit, a space and
+    "OBJE" anywhere in a line, so "1 NOTE see 1 OBJE in the box" was taken out of the record and
+    made into a media object whose record started "0 NOTE".
+    - A picture now starts at a line that is a level from 1 up, `OBJE`, and then nothing or a
+      space and more. `1 OBJECT` and `1 _OBJE` are not pictures either.
+    - The same looseness in three more places, fixed with it: a record is a media object when its
+      first line says so, not when any line holds "0 @...@ OBJE"; a picture points at a record
+      when its first line does, not when a note below it holds "OBJE @...@"; and the ID a picture
+      written inside a record is given is put into its first line only, where it was put after
+      every " OBJE" in the picture, a title's too.
+    - Not changed: a picture written inside another still takes its place (decision 241).
+    - The smoke test saves a person with such a note and finds the note in the record and no new
+      media object. Seen to fail without the fix (seven media objects before, eight after), on a
+      copy with its own `vendor` folder.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.
