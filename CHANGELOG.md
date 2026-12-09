@@ -5,6 +5,8 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- The order in which a save writes a record's rows has moved into new code with tests of its own; nothing a
+  user sees changes (decision 239).
 - Saving a record and taking one out of a tree go through one piece of new code that is all or nothing and
   has tests of its own; nothing a user sees changes (decision 238).
 - The last inserts of a save (a person's row, a media object's row and which media a record shows) have
