@@ -2914,6 +2914,31 @@ why, and what the alternative was.
     inside a record; it is the rest of this piece. `Person` and the others are untouched and still
     serve every page.
 
+253. **`bin/yooper reimport-record` writes one record's rows again.** The fifth piece of step 5
+    (248), the command decisions 188, 240 and 242 put off until a record could be read outside
+    `app/`. `reimport-record <tree number> <record ID> [--from=<file>] [--apply]` takes every row
+    kept for the record away and writes them from the record's text, as a save does, in one
+    transaction: `Tree\RecordReimport`, with `RecordRows`, `RecordPictures` and
+    `TextRecordReading`. It loads nothing of `app/`.
+    - The text is the one the tree has. When the tree has lost the record's own row, `--from` names
+      a GEDCOM file in UTF-8 that has the record; its text is taken as the file has it, with plain
+      line ends. What an import tidies in a line is not tidied.
+    - Without `--apply` the rows are written, counted and undone, so the command says what it
+      would do by doing it. It prints the tree's number, the record's ID and kind, and for each
+      table the count of rows and what it was: never a name, a date or the text (188). With
+      `--apply` it is noted in the site's log, by ID.
+    - Whether the tree goes by `RIN` and the oldest age come from the tree's stored settings; the
+      year is the day's.
+    - Refused for now, with nothing changed: a media object (its own row is written where its
+      file is read) and a record with a picture written inside it (it would be given a record of
+      its own, which needs a new ID from the inherited code). A record the tree has never holds
+      such a picture; one from a file may.
+    - The smoke test takes a person's name and links away, has the command say what it would
+      write, then write it; then takes every row of the person away and has them written from a
+      file; `check-tree` finds nothing after each, on SQLite and on MariaDB.
+    Not done: media objects; the picture reading in `src/` (the rest of the fourth piece); many
+    records at once (a tree is imported again for that).
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.
