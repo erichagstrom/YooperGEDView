@@ -263,6 +263,41 @@ final class RecordRows
     }
 
     /**
+     * The row of a person. Whether the person is taken to be dead (-1 for not asked yet) and the number another
+     * program gave the record are worked out by the caller, who has the tree's settings.
+     */
+    public function writePerson(int $tree, string $id, string $otherNumber, int $dead, string $sex, string $text): void
+    {
+        $this->run(
+            'INSERT INTO ' . $this->prefix . 'individuals (i_id, i_file, i_rin, i_isdead, i_sex, i_gedcom) VALUES (?, ?, ?, ?, ?, ?)',
+            [$id, $tree, $otherNumber, $dead, $sex, $text],
+        );
+    }
+
+    /**
+     * The row of a media object. An ending that does not fit the column is left empty and a title is cut, as
+     * decision 30 has it. The row's own number is counted by the caller.
+     */
+    public function writeMedia(int $tree, int $number, string $id, string $ending, string $title, string $file, string $text): void
+    {
+        $this->run(
+            'INSERT INTO ' . $this->prefix . 'media (m_id, m_media, m_ext, m_titl, m_file, m_gedfile, m_gedrec) VALUES (?, ?, ?, ?, ?, ?, ?)',
+            [$number, $id, IndexText::fits($ending, IndexText::EXTENSION) ? $ending : null, IndexText::cut($title, IndexText::TITLE), $file, $tree, $text],
+        );
+    }
+
+    /**
+     * That a record shows a media object: which one, where in the record's order, and the lines that say so.
+     */
+    public function writeMediaLink(int $tree, int $number, string $media, string $record, int $order, string $lines): void
+    {
+        $this->run(
+            'INSERT INTO ' . $this->prefix . 'media_mapping (mm_id, mm_media, mm_gid, mm_order, mm_gedfile, mm_gedrec) VALUES (?, ?, ?, ?, ?, ?)',
+            [$number, $media, $record, $order, $tree, $lines],
+        );
+    }
+
+    /**
      * Writes the row with a family's text: its husband, its wife, its children in their order, each followed
      * by a semicolon, and how many children it has, which is the larger of those listed and "1 NCHI".
      */

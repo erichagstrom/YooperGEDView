@@ -31,6 +31,9 @@ final class RecordRowsWriteTest extends TestCase
         $this->database->exec('CREATE TABLE pgv_families (f_id TEXT NOT NULL, f_file INTEGER NOT NULL, f_husb TEXT, f_wife TEXT, f_chil TEXT, f_gedcom TEXT, f_numchil INTEGER, PRIMARY KEY (f_id, f_file))');
         $this->database->exec('CREATE TABLE pgv_sources (s_id TEXT NOT NULL, s_file INTEGER NOT NULL, s_name TEXT, s_gedcom TEXT, s_dbid TEXT, PRIMARY KEY (s_id, s_file))');
         $this->database->exec('CREATE TABLE pgv_other (o_id TEXT NOT NULL, o_file INTEGER NOT NULL, o_type TEXT, o_gedcom TEXT, PRIMARY KEY (o_id, o_file))');
+        $this->database->exec('CREATE TABLE pgv_individuals (i_id TEXT NOT NULL, i_file INTEGER NOT NULL, i_rin TEXT NOT NULL, i_isdead INTEGER NOT NULL, i_sex TEXT NOT NULL, i_gedcom TEXT, PRIMARY KEY (i_id, i_file))');
+        $this->database->exec('CREATE TABLE pgv_media (m_id INTEGER NOT NULL PRIMARY KEY, m_media TEXT, m_ext TEXT, m_titl TEXT, m_file TEXT, m_gedfile INTEGER, m_gedrec TEXT)');
+        $this->database->exec('CREATE TABLE pgv_media_mapping (mm_id INTEGER NOT NULL PRIMARY KEY, mm_media TEXT NOT NULL, mm_gid TEXT NOT NULL, mm_order INTEGER NOT NULL, mm_gedfile INTEGER, mm_gedrec TEXT)');
         $this->rows = new RecordRows($this->database, 'pgv_');
     }
 
@@ -194,5 +197,70 @@ final class RecordRowsWriteTest extends TestCase
         $this->rows->writeOther(1, 'X1', '_XYZ', '0 @X1@ _XYZ');
 
         self::assertSame([], $this->found('SELECT * FROM pgv_other'));
+    }
+
+    public function testAPersonIsKeptWithWhatTheCallerWorkedOut(): void
+    {
+        $text = "0 @I1@ INDI\n1 NAME Made /Up/\n1 SEX F";
+        $this->rows->writePerson(2, 'I1', '77', -1, 'F', $text);
+
+        self::assertSame([['I1', 2, '77', -1, 'F', $text]], $this->found('SELECT i_id, i_file, i_rin, i_isdead, i_sex, i_gedcom FROM pgv_individuals'));
+    }
+
+    public function testThePersonOfOneTreeMayHaveTheIdOfAPersonOfAnother(): void
+    {
+        $this->rows->writePerson(1, 'I1', 'I1', 0, 'M', '0 @I1@ INDI');
+        $this->rows->writePerson(2, 'I1', 'I1', 1, 'U', '0 @I1@ INDI');
+
+        self::assertSame([[1, 0, 'M'], [2, 1, 'U']], $this->found('SELECT i_file, i_isdead, i_sex FROM pgv_individuals ORDER BY i_file'));
+    }
+
+    public function testAPersonWrittenTwiceIsRefused(): void
+    {
+        $this->rows->writePerson(1, 'I1', 'I1', 0, 'M', '0 @I1@ INDI');
+
+        $this->expectException(PDOException::class);
+        $this->rows->writePerson(1, 'I1', 'I1', 0, 'M', '0 @I1@ INDI');
+    }
+
+    public function testAMediaObjectIsKeptWithItsFileTitleAndEnding(): void
+    {
+        $text = "0 @M1@ OBJE\n1 FILE made-up/house.jpg\n1 TITL The house";
+        $this->rows->writeMedia(3, 12, 'M1', 'JPG', 'The house', 'made-up/house.jpg', $text);
+
+        self::assertSame(
+            [[12, 'M1', 'JPG', 'The house', 'made-up/house.jpg', 3, $text]],
+            $this->found('SELECT m_id, m_media, m_ext, m_titl, m_file, m_gedfile, m_gedrec FROM pgv_media'),
+        );
+    }
+
+    public function testAnEndingThatDoesNotFitIsLeftEmptyAndALongTitleIsCut(): void
+    {
+        $this->rows->writeMedia(1, 1, 'M1', 'TORRENT', str_repeat('é', 300), 'made-up/file.torrent', '0 @M1@ OBJE');
+        $this->rows->writeMedia(1, 2, 'M2', 'SQLITE', 'Short', 'made-up/file.sqlite', '0 @M2@ OBJE');
+
+        self::assertSame(
+            [[null, str_repeat('é', 255)], ['SQLITE', 'Short']],
+            $this->found('SELECT m_ext, m_titl FROM pgv_media ORDER BY m_id'),
+        );
+    }
+
+    public function testThatARecordShowsAMediaObjectIsKeptWithItsPlaceInTheOrder(): void
+    {
+        $this->rows->writeMediaLink(3, 5, 'M1', 'I1', 1, "1 OBJE @M1@\n");
+        $this->rows->writeMediaLink(3, 6, 'M2', 'I1', 2, "2 OBJE @M2@\n");
+
+        self::assertSame(
+            [[5, 'M1', 'I1', 1, 3, "1 OBJE @M1@\n"], [6, 'M2', 'I1', 2, 3, "2 OBJE @M2@\n"]],
+            $this->found('SELECT mm_id, mm_media, mm_gid, mm_order, mm_gedfile, mm_gedrec FROM pgv_media_mapping ORDER BY mm_id'),
+        );
+    }
+
+    public function testARowNumberThatIsTakenIsRefused(): void
+    {
+        $this->rows->writeMediaLink(1, 5, 'M1', 'I1', 1, '1 OBJE @M1@');
+
+        $this->expectException(PDOException::class);
+        $this->rows->writeMediaLink(1, 5, 'M2', 'I2', 1, '1 OBJE @M2@');
     }
 }

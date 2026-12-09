@@ -2560,6 +2560,24 @@ why, and what the alternative was.
     - The rows written down in 231 are unchanged on both databases.
     Nothing a user sees changes. Media and a person's own row are still to move.
 
+237. **A person's row, a media object's row and a record's media links are written in `src/`.** The
+    last part of the fourth piece of Phase 3, step 4: `RecordRows::writePerson()`, `writeMedia()`
+    and `writeMediaLink()`. With it every insert and delete of a record's rows is in `RecordRows`,
+    and `functions_import.php` prepares no statement for them.
+    - What stays in `app/`, handed in as values: whether a person is taken to be dead, the number
+      another program gave the record (`$USE_RIN`), the sex, a media file's ending and title as the
+      `Media` class reads them, and the two row numbers from `get_next_id()`, which counts them for
+      the page.
+    - What also stays, and is not a row: `update_media()` and `insert_media()` still find the
+      picture lines in a record, give a picture written inside a record an ID and a record of its
+      own, and leave out a picture that is already there with the same file and title. That
+      rewrites the text being saved, with five globals. It moves with the one save (piece 5).
+    - The picture made from lines inside a person's record still has no name row until it is saved
+      itself (decision 231). Not changed here: the fix is to send the new record through the same
+      save as any other, which is piece 5.
+    - `IndexText`'s rules for the ending and the title (decision 30) are now applied inside the
+      service; the three calls in `app/` that applied them are gone.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.

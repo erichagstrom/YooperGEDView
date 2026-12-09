@@ -114,7 +114,7 @@ service that can be called without a browser (decision 188).
    record again unchanged leaves them as they are, but for the last-change lines. `i_isdead` is not a
    saved value: the import leaves it open (-1) and the first page that asks fills it in, so it is left
    out. A media object made from a picture written inside a person's record has no name row until
-   it is saved itself (decision 231); item 4 of "Do" decides what the service writes for it.
+   it is saved itself (decision 231); item 5 of "Do" sends it through the same save (decision 237).
    *Not found out:* where the rows of 4.3.0 differ; the reference site's database is not read by
    any test yet.
 2. **What a row is made from.** For each table: which columns come from the text alone (links, the
@@ -142,10 +142,13 @@ service that can be called without a browser (decision 188).
 3. **Writing the rows that come from the text alone.** Done (decision 233): `RecordRows::writeLinks()`,
    `writeRemoteLinks()`, `writeFamily()`, `writeSource()` and `writeOther()`; `import_record()` is the
    call. `update_links()` and `update_rlinks()` are gone.
-4. **Writing the rows that need the inherited classes** (dates done, decision 234; names, 235; places, 236): names, dates, places, media, the person's main
+4. **Writing the rows that need the inherited classes** (done: dates, decision 234; names, 235; places, 236;
+   media and the person's row, 237; what rewrites a record's picture lines is left for 5): names, dates, places, media, the person's main
    row, each handed what it needs as a value worked out in `app/`. The `static` statements and the
    globals go as each function moves; `IndexText` and `DateIndexRow` are called from the service.
-5. **One save.** The service's `save(tree, text)` and `delete(tree, id)` are the transaction and the
+5. **One save.** What `update_media()` and `insert_media()` do to the text (an ID and a record for a
+   picture written inside a record, with `$found_ids`, `$media_count`, `$zero_level_media`, `$keepmedia`
+   and `$MAX_IDS`) moves first. The service's `save(tree, text)` and `delete(tree, id)` are the transaction and the
    checks; `update_record()` is the call. A record the service refuses is refused with a message the
    page shows, not printed from inside. The whole-tree import calls the same writer.
 6. **`bin/yooper reimport-record <tree> <record ID> [--from=<file>] [--apply]`** (from 4): without

@@ -621,13 +621,8 @@ function import_record($gedrec, $ged_id, $update) {
 	global $TBLPREFIX, $pgv_lang, $USE_RIN, $MAX_IDS, $fpnewged, $GENERATE_UIDS;
 
 	// YooperGEDView: the rows that are read from the text alone are written by YooperGEDView\Tree\RecordRows,
-	// which has the unit tests (decision 233): the links, and the row of a family, a source and any other record.
-	static $sql_insert_indi=null;
-	if (!$sql_insert_indi) {
-		$sql_insert_indi=PGV_DB::prepare(
-			"INSERT INTO {$TBLPREFIX}individuals (i_id, i_file, i_rin, i_isdead, i_sex, i_gedcom) VALUES (?,?,?,?,?,?)"
-		);
-	}
+	// which has the unit tests (decisions 233 and 237): the links, and the row of a person, a family, a source and
+	// any other record.
 	$rows=new \YooperGEDView\Tree\RecordRows(PGV_DB::getPDO(), $TBLPREFIX);
 
 	// Escaped @ signs (only if importing from file)
@@ -720,7 +715,7 @@ function import_record($gedrec, $ged_id, $update) {
 		} else {
 			$rin=$xref;
 		}
-		$sql_insert_indi->execute(array($xref, $ged_id, $rin, is_dead($gedrec, '', true), $record->getSex(), $gedrec));
+		$rows->writePerson((int)$ged_id, $xref, (string)$rin, (int)is_dead($gedrec, '', true), $record->getSex(), $gedrec);
 		break;
 	case 'FAM':
 		$rows->writeFamily((int)$ged_id, $xref, $gedrec);
@@ -824,16 +819,9 @@ function insert_media($objrec, $objlevel, $update, $gid, $ged_id, $count) {
 	global $tempGlobal;
 	$tempGlobal = $objlevel;	// We have to pass this to a preg_replace_callback function.  These functions only accept one argument.
 
-	static $sql_insert_media=null;
-	static $sql_insert_media_mapping=null;
-	if (!$sql_insert_media) {
-		$sql_insert_media=PGV_DB::prepare(
-			"INSERT INTO {$TBLPREFIX}media (m_id, m_media, m_ext, m_titl, m_file, m_gedfile, m_gedrec) VALUES (?, ?, ?, ?, ?, ?, ?)"
-		);
-		$sql_insert_media_mapping=PGV_DB::prepare(
-			"INSERT INTO {$TBLPREFIX}media_mapping (mm_id, mm_media, mm_gid, mm_order, mm_gedfile, mm_gedrec) VALUES (?, ?, ?, ?, ?, ?)"
-		);
-	}
+	// YooperGEDView: the two rows are written by YooperGEDView\Tree\RecordRows, which has the unit tests
+	// (decision 237).  What is left here is finding the lines and giving a picture without a record one.
+	$rows=new \YooperGEDView\Tree\RecordRows(PGV_DB::getPDO(), $TBLPREFIX);
 
 	//-- check for linked OBJE records
 	//-- linked records don't need to insert to media table
@@ -865,7 +853,7 @@ function insert_media($objrec, $objlevel, $update, $gid, $ged_id, $count) {
 		$new_media = Media::in_obje_list($media);
 		if (!$new_media) {
 			//-- add it to the media database table
-			$sql_insert_media->execute(array(get_next_id('media', 'm_id'), $m_media, \YooperGEDView\Tree\IndexText::fits((string)$media->ext, \YooperGEDView\Tree\IndexText::EXTENSION) ? $media->ext : null, \YooperGEDView\Tree\IndexText::cut($media->title, \YooperGEDView\Tree\IndexText::TITLE), $media->file, $ged_id, $objrec));
+			$rows->writeMedia((int)$ged_id, (int)get_next_id('media', 'm_id'), $m_media, (string)$media->ext, (string)$media->title, (string)$media->file, $objrec);
 			$media_count++;
 			//-- if this is not an update then write it to the new gedcom file
 			if (!$update && !empty ($fpnewged)) {
@@ -879,7 +867,7 @@ function insert_media($objrec, $objlevel, $update, $gid, $ged_id, $count) {
 	}
 	if (isset($m_media)) {
 		//-- add the entry to the media_mapping table
-		$sql_insert_media_mapping->execute(array(get_next_id('media_mapping', 'mm_id'), $m_media, $gid, $count, $ged_id, $objref));
+		$rows->writeMediaLink((int)$ged_id, (int)get_next_id('media_mapping', 'mm_id'), $m_media, $gid, (int)$count, $objref);
 		return $objref;
 	} else {
 		print "Media reference error ".$objrec;
@@ -894,12 +882,6 @@ function insert_media($objrec, $objlevel, $update, $gid, $ged_id, $count) {
 function update_media($gid, $ged_id, $gedrec, $update = false) {
 	global $TBLPREFIX, $media_count, $found_ids, $zero_level_media, $fpnewged, $MAX_IDS, $keepmedia;
 
-	static $sql_insert_media=null;
-	if (!$sql_insert_media) {
-		$sql_insert_media=PGV_DB::prepare(
-			"INSERT INTO {$TBLPREFIX}media (m_id, m_media, m_ext, m_titl, m_file, m_gedfile, m_gedrec) VALUES (?, ?, ?, ?, ?, ?, ?)"
-		);
-	}
 
 	if (!isset ($media_count)) {
 		$media_count = 0;
@@ -951,7 +933,8 @@ function update_media($gid, $ged_id, $gedrec, $update = false) {
 		//--check if we already have a similar object
 		$new_media = Media::in_obje_list($media);
 		if (!$new_media) {
-			$sql_insert_media->execute(array($m_id, $new_m_media, \YooperGEDView\Tree\IndexText::fits((string)$media->ext, \YooperGEDView\Tree\IndexText::EXTENSION) ? $media->ext : null, \YooperGEDView\Tree\IndexText::cut($media->title, \YooperGEDView\Tree\IndexText::TITLE), $media->file, $ged_id, $gedrec));
+			// YooperGEDView: the row is written by YooperGEDView\Tree\RecordRows (decision 237).
+			(new \YooperGEDView\Tree\RecordRows(PGV_DB::getPDO(), $TBLPREFIX))->writeMedia((int)$ged_id, (int)$m_id, $new_m_media, (string)$media->ext, (string)$media->title, (string)$media->file, $gedrec);
 			$media_count++;
 		} else {
 			$new_m_media = $new_media;

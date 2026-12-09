@@ -5,6 +5,8 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- The last inserts of a save (a person's row, a media object's row and which media a record shows) have
+  moved into new code with tests of its own; nothing a user sees changes (decision 237).
 - The part of a save that indexes a record's places has moved into new code with tests of its own; nothing
   a user sees changes. Importing a whole tree takes somewhat longer (1.4 seconds where it was 1.0 for
   2,000 made-up people), because each place is looked up in the database where a list was kept in memory
