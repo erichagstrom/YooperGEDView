@@ -745,17 +745,10 @@ function record_reading($xref, $record, $gedrec) {
 			return $this->record->getAllNames();
 		}
 
+		// YooperGEDView: a date is read for the index by YooperGEDView\Tree\IndexedDates, which has the unit
+		// tests (decision 251).  The pages still ask GedcomDate.
 		public function dates(string $text): array {
-			$date=new GedcomDate($text);
-			$read=array();
-			foreach (array($date->date1, $date->date2) as $part) {
-				if ($part) {
-					// TODO: we cast JDs to (int) for the benefit of Postgres.  It may (or may not) give
-					// better overall performance if we change the code that generates them to force integer values.
-					$read[]=new \YooperGEDView\Tree\IndexedDate((int)$part->d, (string)$part->Format('O'), (int)$part->m, (int)$part->y, (int)$part->minJD, (int)$part->maxJD, (string)$part->CALENDAR_ESCAPE());
-				}
-			}
-			return $read;
+			return \YooperGEDView\Tree\IndexedDates::inText($text);
 		}
 
 		public function isKnownFact(string $tag): bool {
