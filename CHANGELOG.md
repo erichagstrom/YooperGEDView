@@ -5,6 +5,8 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- Fixed: a note or any other line that mentioned "1 OBJE" was taken out of the record and turned into a
+  media object (decision 244).
 - Fixed: a media object saved with the same file and title as another was taken out of the tree, and the
   people who showed it were left pointing at nothing. An import left the second of two such objects out and
   printed "Invalid GEDCOM format" (decision 243).
