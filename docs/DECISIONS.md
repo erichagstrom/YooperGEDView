@@ -2778,6 +2778,24 @@ why, and what the alternative was.
     - Not changed: a line inside a picture that is no line of a record still stays in the record.
     - The rows fixture is unchanged: the sample tree has no picture written inside a record.
 
+247. **"Remove object" and "Remove links" on the media page act on the one object asked for.**
+    Found on the site's trial copy after decision 243 and reported by its keeper. The three
+    actions "Delete file", "Remove object" and "Remove links" share one piece of `media.php`,
+    which gathers every media object of the tree that names the same file. That is right when
+    the file is deleted. For the other two it took the other objects as well: their records were
+    removed and the people who showed them lost the line.
+    - Reproduced on a trial site with two media objects that name one file under different
+      titles, so it could be reached before decision 243 too; that decision made it easier, since
+      two objects may now also share a title.
+    - Now the other objects are gathered only when the file itself is deleted. One line of
+      `media.php`.
+    - "Delete file" still removes every media object of the tree that names the file, and still
+      refuses when another tree names it.
+    - The smoke test removes one of two objects that name a file and finds the other, and the
+      records that show it, as they were. Seen to fail without the fix. "Remove links" was tried
+      by hand on a trial site: the object is given a new ID without its links, and the other
+      object is left alone.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.
