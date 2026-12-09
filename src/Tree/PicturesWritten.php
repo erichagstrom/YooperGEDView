@@ -10,8 +10,7 @@ namespace YooperGEDView\Tree;
 final readonly class PicturesWritten
 {
     /**
-     * @param string       $text the record's text as it is to be kept; empty for a media object that was left
-     *                           out because the tree has one with the same file and title
+     * @param string       $text the record's text as it is to be kept
      * @param list<string> $made the text of each media object that was given a record of its own, in order
      */
     public function __construct(public string $text, public array $made) {}

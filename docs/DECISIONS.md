@@ -2701,6 +2701,26 @@ why, and what the alternative was.
     - Not found out: where the rows of 4.3.0 differ from these; the reference site's database is
       still read by no test.
 
+243. **A media object with an ID of its own is always kept.** The first of the three picture faults
+    the owner asked to have fixed (decisions 241 and 242). PhpGedView left a media object out when
+    the tree had another with the same file and title: saving one so that it matched another took
+    it out of the tree while the records that showed it kept their line, and an import printed
+    "Invalid GEDCOM format" for the second of two such objects and left it out of the tree's file.
+    - Now the row is written whatever other media objects say. Only when the tree has a row with
+      this very ID, file and title is it not written a second time: that is an import that keeps
+      the tree's media, where the row is there before the record comes. Such a record now gets
+      its names and links written and stays in the tree's file, where it was left out of both.
+    - Not changed: a picture written inside a record with the file and title of a media object
+      the tree has is still that media object, and gets no record of its own. That is the use the
+      comparison was made for.
+    - Not changed either: on an import that keeps the tree's media, a media object whose ID the
+      tree has with another file or title is written beside it, two rows with one ID; and a media
+      object that names no file is written again each time.
+    - `PicturesWritten::$text` is never empty now, so `import_record()` no longer gets to its
+      message for a media object; the lines are left as they are.
+    - The smoke test saves a media object with the file and title of M1 and finds it, M1 and the
+      line of the person who shows it in place. Seen to fail without the fix.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.

@@ -13,7 +13,8 @@ use PDO;
  *
  * A picture written inside a record ("1 OBJE" with its file below it) is given a record of its own, and the
  * lines are replaced by a line that points at it; a picture that points at a record ("1 OBJE @M1@") is kept
- * as it is. A media object with the file and title of one the tree has is not kept twice.
+ * as it is. A picture written inside a record with the file and title of a media object the tree has is not
+ * given a record: it is that media object. A media object with an ID of its own is always kept.
  *
  * This is PhpGedView 4.3.0's update_media() and insert_media(), line for line in what they keep and where
  * they are odd (decision 241); tests/fixtures/rows.txt holds the program to it.
@@ -46,11 +47,12 @@ final class RecordPictures
     public function write(int $tree, string $id, string $text, PictureReading $reading, bool $keepShown = false): PicturesWritten
     {
         if (preg_match('/0 @(.*)@ OBJE/', $text, $match) === 1) {
+            // A media object with an ID of its own is always kept (decision 243). Its row is not written a
+            // second time when the tree has it already, as after an import that keeps the tree's media.
             $said = $reading->describe($text);
-            if ($this->sameAs($tree, $said) !== null) {
-                return new PicturesWritten('', []);
+            if ($this->sameAs($tree, $said, $match[1]) === null) {
+                $this->writeObject($tree, $match[1], $text, $said);
             }
-            $this->writeObject($tree, $match[1], $text, $said);
 
             return new PicturesWritten($text, []);
         }
@@ -179,15 +181,17 @@ final class RecordPictures
      * names no file is the same as none, not even as another that names none.
      *
      * @param array{title: string, file: string|null, ending: string} $said
+     * @param string|null                                             $id   to ask only whether the media object
+     *                                                                      with this ID is such a one
      */
-    private function sameAs(int $tree, array $said): ?string
+    private function sameAs(int $tree, array $said, ?string $id = null): ?string
     {
         if ($said['file'] === null) {
             return null;
         }
         $found = $this->strings(
-            'SELECT m_media FROM ' . $this->prefix . 'media WHERE m_file = ? AND m_titl LIKE ? AND m_gedfile = ?',
-            [$said['file'], $said['title'], $tree],
+            'SELECT m_media FROM ' . $this->prefix . 'media WHERE m_file = ? AND m_titl LIKE ? AND m_gedfile = ?' . ($id === null ? '' : ' AND m_media = ?'),
+            $id === null ? [$said['file'], $said['title'], $tree] : [$said['file'], $said['title'], $tree, $id],
         )[0] ?? '';
 
         return $found === '' || $found === '0' ? null : $found;
