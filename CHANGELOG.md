@@ -5,6 +5,8 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- Internal: a person's names for the index of names are read by new code with unit tests; the rows written
+  are the same (decision 249). Nothing to do on a site.
 - Fixed: on the media page, "Remove object" and "Remove links" for one media object also took every other
   media object that names the same file (decision 247).
 - Fixed, four more faults with pictures written inside a record (decision 246): a "%" or "_" in a title made
