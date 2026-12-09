@@ -5,6 +5,9 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- The part of a save and of an import that reads a record's picture lines has moved into new code with tests
+  of its own; nothing a user sees changes. Seven things PhpGedView does wrong with pictures were found and are
+  written down, not changed (decision 241).
 - The order in which a save writes a record's rows has moved into new code with tests of its own; nothing a
   user sees changes (decision 239).
 - Saving a record and taking one out of a tree go through one piece of new code that is all or nothing and

@@ -2636,6 +2636,48 @@ why, and what the alternative was.
       picture lines (decision 239). Whether step 4 is ticked with the command moved to step 5, or
       stays open until it exists, is not decided here.
 
+241. **A record's picture lines are read in `src/`.** The last part of the fifth piece of Phase 3,
+    step 4. `RecordPictures::write()` is `update_media()` and `insert_media()`: it writes a media
+    object's row, notes which media any other record shows and in what order, and gives a picture
+    written inside a record an ID and a record of its own. `update_media()` is the call;
+    `insert_media()` is gone.
+    - `PictureReading` is what it asks the inherited code: what a media object's text says of
+      itself (`Media`), an ID for a new one (`get_new_xref()`), and the lines a record keeps for a
+      picture that moved out (`subrecord_createobjectref()`). `PicturesWritten` is what it gives
+      back: the record's text as it is to be kept, and the new media records, which
+      `update_media()` writes to the file an import makes.
+    - Shown to write what the old code wrote: a made-up tree with pictures of every kind below was
+      imported, and five people were saved with such pictures through the raw-text form, once with
+      `main` and once with this; the rows (`tests/rows.php`), the tree's file and the ID counters
+      were the same. The first run differed in one row, which is how the rule about a picture
+      with no file (below) was found.
+    - Kept as PhpGedView has it, pinned by unit tests, and **wrong in ways the owner should know**:
+      - A media object with the file and title of another in the tree is left out. Saving a media
+        object so that it matches another therefore takes it out of the tree, and the records that
+        showed it keep a line that points at nothing. On an import the page prints "Invalid GEDCOM
+        format" for it.
+      - The title is compared with `LIKE`, so "100% made_up" is the same as "100 percent madeXup".
+      - A media object that names no file is the same as none.
+      - Any line with a digit, a space and "OBJE" in it starts a picture: "1 NOTE see 1 OBJE in the
+        box" becomes a media object whose record starts "0 NOTE".
+      - A picture written inside another takes its place; the outer one's file is lost.
+      - An import that does not keep the tree's media counts new media IDs from 1, so a picture
+        written inside a record can be given the ID of a media object further down the file; the
+        tree then has two with one ID.
+      - A picture given a record of its own gets a row among the media and nothing else: no name
+        row, no links (decision 231). Sending it through `RecordRows::save()` would be the fix.
+      None of these is changed here: this pull request moves the code and the fixture is the proof.
+    - Changed, and not reachable as far as was found: the tree in which a media object with the
+      same file and title is looked for is the tree being written, where it was the tree the page
+      was opened for (`PGV_GED_ID`).
+    - A row's number is the one after the highest in its table, asked when the row is written,
+      where `get_next_id()` kept a count for the page (as for places, decision 236). Nothing else
+      writes these two tables.
+    - Gone with `insert_media()`: `$zero_level_media`, which nothing read, `$tempGlobal`, and the
+      filling of `$found_ids`, which nothing read either. `$media_count` and an empty `$found_ids`
+      are still set, because the import page keeps both between its steps.
+    - With this, step 4's "done when" holds but for `reimport-record` (decision 240).
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.
