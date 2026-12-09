@@ -87,4 +87,34 @@ final class IndexedDatesTest extends TestCase
             ['@#DGREGORIAN@ 5 TSH 5660', [[5, 'TSH', 1, 5660, 2414907, 2414907, '@#DHEBREW@']]],
         ];
     }
+
+    #[DataProvider('years')]
+    public function testADateHasTheGregorianYearItHadBefore(string $text, ?int $year): void
+    {
+        self::assertSame($year, IndexedDates::gregorianYear($text));
+    }
+
+    /**
+     * @return list<array{string, int|null}>
+     */
+    public static function years(): array
+    {
+        return [
+            ['12 MAR 1890', 1890],
+            ['ABT 1850', 1850],
+            ['BET 1900 AND 1910', 1905],
+            ['FROM DEC 1899 TO JAN 1900', 1899],
+            ['@#DHEBREW@ 5 TSH 5760', 1999],
+            ['@#DJULIAN@ 44 B.C.', -44],
+            ['@#DJULIAN@ 25 DEC 1700', 1701],
+            ['3 MAY', null],
+            ['', null],
+            ['unknown', null],
+            ['@#DUNKNOWN@ 5 JAN 1900', null],
+            ['@#DROMAN@ 700', null],
+            ['BET @#DUNKNOWN@ 1 JAN 1900 AND 1910', null],
+            ['BET 1900 AND @#DUNKNOWN@ 1 JAN 1910', 1900],
+            ['18 BRUM 8', 1799],
+        ];
+    }
 }

@@ -618,7 +618,7 @@ function reformat_record_import($rec) {
 * @param boolean $update whether or not this is an updated record that has been accepted
 */
 function import_record($gedrec, $ged_id, $update) {
-	global $TBLPREFIX, $pgv_lang, $USE_RIN, $MAX_IDS, $fpnewged, $GENERATE_UIDS;
+	global $TBLPREFIX, $pgv_lang, $USE_RIN, $MAX_IDS, $fpnewged, $GENERATE_UIDS, $MAX_ALIVE_AGE;
 
 	// YooperGEDView: the rows that are read from the text alone are written by YooperGEDView\Tree\RecordRows,
 	// which has the unit tests (decisions 233 and 237): the links, and the row of a person, a family, a source and
@@ -675,39 +675,14 @@ function import_record($gedrec, $ged_id, $update) {
 		}
 	}
 
-	switch ($type) {
-	case 'INDI':
-		$record=new Person($gedrec);
-		break;
-	case 'FAM':
-		$record=new Family($gedrec);
-		break;
-	case 'SOUR':
-		$record=new Source($gedrec);
-		break;
-	case 'REPO':
-		$record=new Repository($gedrec);
-		break;
-	case 'OBJE':
-		$record=new Media($gedrec);
-		break;
-	default:
-		$record=new GedcomRecord($gedrec);
-		$type=$record->getType();
-		break;
-	}
-
-	// Just in case the admin has blocked themself from seeing names!
-	$record->disp=true;
-	$record->dispname=true;
-
 	// YooperGEDView: the rows, and the order they are written in, are YooperGEDView\Tree\RecordRows, which
-	// has the unit tests (decision 239).  What is left here is the date a file's head is given, and handing
-	// over what the inherited classes read (record_reading(), below).
+	// has the unit tests (decision 239).  What a record's names, dates and the like are is read from its text
+	// by YooperGEDView\Tree\TextRecordReading (decision 252); the inherited record classes are not asked.
+	// What is left here is the date a file's head is given.
 	if ($type=='HEAD' && !strpos($gedrec, "\n1 DATE ")) {
 		$gedrec.="\n1 DATE ".date('j M Y');
 	}
-	$rows->write((int)$ged_id, $xref, $type, $gedrec, record_reading($xref, $record, $gedrec));
+	$rows->write((int)$ged_id, $xref, $type, $gedrec, new \YooperGEDView\Tree\TextRecordReading((string)$xref, (string)$type, (string)$gedrec, (bool)$USE_RIN, (int)$MAX_ALIVE_AGE, (int)date('Y')));
 
 	// if this is not an update then write it to the new gedcom file
 	if (!$update && !empty($fpnewged)) {
@@ -715,73 +690,6 @@ function import_record($gedrec, $ged_id, $update) {
 	}
 
 	return $type; // uploadgedcom.php needs this for the statistics
-}
-
-// YooperGEDView: what YooperGEDView\Tree\RecordRows is told by the inherited classes, for one record: the
-// forms of its names, the reading of a date's text, the list of the facts the program knows, the two ways to
-// tell how a name sounds and, for a person, the sex, whether they are taken to be dead and the number
-// another program gave the record (decisions 234 to 237 and 239).
-function record_reading($xref, $record, $gedrec) {
-	return new class($xref, $record, $gedrec) implements \YooperGEDView\Tree\RecordReading {
-		private $xref;
-		private $record;
-		private $gedrec;
-
-		public function __construct($xref, $record, $gedrec) {
-			$this->xref=$xref;
-			$this->record=$record;
-			$this->gedrec=$gedrec;
-		}
-
-		public function names(): array {
-			if (!$this->record->getXref()) {
-				return array();
-			}
-			// YooperGEDView: a person's names for the index are read from the record's text by
-			// YooperGEDView\Tree\PersonNames, which has the unit tests (decision 249).
-			if ($this->record instanceof Person) {
-				return \YooperGEDView\Tree\PersonNames::inRecord((string)$this->gedrec);
-			}
-			return $this->record->getAllNames();
-		}
-
-		// YooperGEDView: a date is read for the index by YooperGEDView\Tree\IndexedDates, which has the unit
-		// tests (decision 251).  The pages still ask GedcomDate.
-		public function dates(string $text): array {
-			return \YooperGEDView\Tree\IndexedDates::inText($text);
-		}
-
-		public function isKnownFact(string $tag): bool {
-			global $factarray;
-			return array_key_exists($tag, $factarray);
-		}
-
-		// YooperGEDView: the two sounds-like codes are YooperGEDView\Text\SoundsLike, which has the unit
-		// tests (decision 250).  The searches by sound still ask soundex_std() and soundex_dm().
-		public function soundsLike(string $name): string {
-			return \YooperGEDView\Text\SoundsLike::plain($name);
-		}
-
-		public function soundsLikeDm(string $name): string {
-			return \YooperGEDView\Text\SoundsLike::daitchMokotoff($name);
-		}
-
-		public function sex(): string {
-			return (string)$this->record->getSex();
-		}
-
-		public function dead(): int {
-			return (int)is_dead($this->gedrec, '', true);
-		}
-
-		public function otherNumber(): string {
-			global $USE_RIN;
-			if ($USE_RIN && preg_match('/\n1 RIN (.+)/', $this->gedrec, $match)) {
-				return $match[1];
-			}
-			return (string)$this->xref;
-		}
-	};
 }
 
 /**
@@ -817,10 +725,7 @@ function update_media($gid, $ged_id, $gedrec, $update = false) {
 		// YooperGEDView: a picture that was given a record of its own gets the rows any media object has, its
 		// name among them; it had only its row among the media until it was saved itself (decision 246).
 		if (preg_match('/^0 @('.PGV_REGEX_XREF.')@ OBJE/', $objrec, $match)) {
-			$made=new Media($objrec);
-			$made->disp=true;
-			$made->dispname=true;
-			(new \YooperGEDView\Tree\RecordRows(PGV_DB::getPDO(), $TBLPREFIX))->write((int)$ged_id, $match[1], 'OBJE', $objrec, record_reading($match[1], $made, $objrec));
+			(new \YooperGEDView\Tree\RecordRows(PGV_DB::getPDO(), $TBLPREFIX))->write((int)$ged_id, $match[1], 'OBJE', $objrec, new \YooperGEDView\Tree\TextRecordReading($match[1], 'OBJE', $objrec, false, 0, (int)date('Y')));
 		}
 		//-- if this is not an update then write it to the new gedcom file
 		if (!$update && !empty ($fpnewged)) {

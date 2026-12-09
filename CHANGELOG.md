@@ -5,6 +5,9 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- Internal: saving a record and importing a tree read a record's names, dates, sex and the like from its text
+  by new code with unit tests; the rows are the same (decision 252). Changed: what is indexed no longer
+  depends on what the person who accepts a change is allowed to see. Nothing to do on a site.
 - Internal: the dates kept in the index of dates are read by new code with unit tests; the rows are the same
   (decision 251). Changed: a Hebrew date is indexed with its day numbers on a host whose PHP has no calendar
   extension, where it was indexed without them. Nothing to do on a site.

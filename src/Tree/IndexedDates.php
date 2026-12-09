@@ -51,6 +51,40 @@ final class IndexedDates
      */
     public static function inText(string $text): array
     {
+        return array_values(array_filter(self::both($text)));
+    }
+
+    /**
+     * The year of a date in the Gregorian calendar, whatever calendar it is written in: of a date of two and
+     * of a month or a year alone, the year of the day in the middle. Nothing for a date with no year, and
+     * for one whose first half cannot be read.
+     */
+    public static function gregorianYear(string $text): ?int
+    {
+        [$first, $second] = self::both($text);
+        $from = $first->firstDayNumber ?? 0;
+        $to = ($second ?? $first)->lastDayNumber ?? 0;
+        if ($from === 0 || $to === 0) {
+            return null;
+        }
+        // The day number back to a year of the Gregorian calendar; the year before year 1 is -1.
+        $day = (int) floor(($from + $to) / 2) + 32044;
+        $centuries = (int) floor((4 * $day + 3) / 146097);
+        $inCentury = $day - (int) floor($centuries * 146097 / 4);
+        $years = (int) floor((4 * $inCentury + 3) / 1461);
+        $inYear = $inCentury - (int) floor(1461 * $years / 4);
+        $month = (int) floor((5 * $inYear + 2) / 153);
+        $year = $centuries * 100 + $years - 4800 + (int) floor($month / 10);
+
+        return $year < 1 ? $year - 1 : $year;
+    }
+
+    /**
+     * @return array{IndexedDate|null, IndexedDate|null} the first or only date and the second, each nothing where
+     *                                                   it is not there or its calendar is not known
+     */
+    private static function both(string $text): array
+    {
         // A remark in brackets after the date is not part of it.
         if (preg_match('/^(.*)( ?\(.*)$/', $text, $match) === 1) {
             $text = $match[1];
@@ -58,21 +92,13 @@ final class IndexedDates
         // Letters in any case; ".", ",", "-", ":" and ";" count as spaces; a number stands by itself.
         $text = (string) preg_replace(['/(\d+|@#[^@]+@)/', '/[\s;:.,-]+/', '/^ /', '/ $/'], [' $1 ', ' ', '', ''], strtolower($text));
         if (preg_match('/^(from|bet) (.+) (and|to) (.+)/', $text, $match) === 1) {
-            $parts = [$match[2], $match[4]];
-        } elseif (preg_match('/^(from|bet|to|and|bef|aft|cal|est|int|abt) (.+)/', $text, $match) === 1) {
-            $parts = [$match[2]];
-        } else {
-            $parts = [$text];
+            return [self::one($match[2]), self::one($match[4])];
         }
-        $dates = [];
-        foreach ($parts as $part) {
-            $date = self::one($part);
-            if ($date !== null) {
-                $dates[] = $date;
-            }
+        if (preg_match('/^(from|bet|to|and|bef|aft|cal|est|int|abt) (.+)/', $text, $match) === 1) {
+            return [self::one($match[2]), null];
         }
 
-        return $dates;
+        return [self::one($text), null];
     }
 
     private static function one(string $text): ?IndexedDate

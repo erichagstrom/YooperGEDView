@@ -2883,6 +2883,37 @@ why, and what the alternative was.
       that wrap.
     Not done: `GedcomDate` on the pages; the fourth piece (a reading that needs no `app/`).
 
+252. **Saving a record reads it from its text alone.** The fourth piece of step 5 (248), all but
+    the pictures. `Tree\TextRecordReading` answers `RecordReading` for every kind of record and is
+    handed the record's ID, kind and text, whether the tree goes by `RIN`, the oldest age and the
+    year. `record_reading()` and the lines of `import_record()` that built a `Person`, `Family`,
+    `Source`, `Repository`, `Media` or `GedcomRecord` for every record saved are gone; the import
+    and the save make no inherited record object. What was found out first:
+    - The index of names keeps none for a family, so a family's names (made from its partners'
+      records) are not needed to save one.
+    - A source goes by its titles, a repository by its names, a media object by its title at the
+      first level or else under its file, each with the other spellings under it. A note and any
+      other kind go by their ID, because the import built them as plain records; a record with no
+      such line goes by its ID too, and a media object by its file's name in upper case.
+    - The facts the program knows are the 395 tags of the English file; no language adds one. They
+      are `Tree\KnownFacts`. A site that added a fact in a file of its own would no longer have
+      it indexed under an `EVEN` of that type; none is known to.
+    - Whether a person is dead is asked of the person's own record only when saving (rules 1 to 3
+      of `Privacy\AliveOrDead`), which needs the year of a date in the Gregorian calendar:
+      `IndexedDates::gregorianYear()`, the same as the old code for 40,000 made-up dates.
+    - The inherited classes did two things to a record before they read it, which the new reading
+      does not: they blanked what whoever was saving may not see, and they merged in the record of
+      another site where the record has an `RFN` line. So a name in the index could depend on who
+      accepted the change. Now it never does; the index holds what the record says, and privacy is
+      asked when a row is shown. This has been so for a person's names since 249.
+    - Side by side on a test site, a made-up file of every kind (the 54 hard names, seven people
+      for dead-or-alive, sources, repositories, media, a note, a submitter, a family) got the same
+      326 rows from old and new: names, dates, people with sex, other number and dead-or-alive,
+      and all that `tests/rows.php` prints.
+    Not done: `record_picture_reading()` still asks `Media` and the database for a picture written
+    inside a record; it is the rest of this piece. `Person` and the others are untouched and still
+    serve every page.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.
