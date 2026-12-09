@@ -5,6 +5,9 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- Saving a record is now one piece of new code with tests of its own (roadmap, Phase 3, step 4). The command
+  that rebuilds one record's rows, `bin/yooper reimport-record`, is not part of it and comes with the next
+  step (decision 242).
 - The part of a save and of an import that reads a record's picture lines has moved into new code with tests
   of its own; nothing a user sees changes. Seven things PhpGedView does wrong with pictures were found and are
   written down, not changed (decision 241).

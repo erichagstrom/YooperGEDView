@@ -37,9 +37,13 @@ line**: why, what is there already, what to do, when it is done, and the traps.
   something kept were fixed. Decisions 203 to 228; what is left for the owner is in 228.
 - [x] **Release `5.0.0-alpha.4`**: Phase 3, steps 2 and 3. Decision 229.
 
-1. [ ] **Phase 3, step 4: saving a record as one service.** The deletes and inserts of a record's rows
-   move out of the inherited import functions into `src/`, with unit tests and a fixture of the rows
-   that must not change; `bin/yooper reimport-record` comes with it. The brief is in `docs/NEXT.md`.
+- [x] **Phase 3, step 4: saving a record as one service.** The deletes and inserts of a record's rows
+  are in `src/` with unit tests and a fixture of the rows that must not change. Decisions 230 to 242;
+  `bin/yooper reimport-record` moved to step 5.
+
+1. [ ] **Phase 3, step 5: domain classes, starting with the person.** Its brief is not written yet;
+   `bin/yooper reimport-record` is the first thing it delivers. What carries over is at the end of
+   `docs/NEXT.md`.
 
 Then the further steps of Phase 3, in the order given below. Each gets a brief in `docs/NEXT.md` before it
 is started.
@@ -86,13 +90,13 @@ The largest piece of work. Cut into steps that each leave a working site, each w
    check was a plain redirect have lost it; the ones that keep a check are listed in decision 201.
 3. [x] **Privacy as one service that every read goes through**, with its own unit tests; the privacy tests
    from outside stay as they are and must pass unchanged.
-4. [ ] **Saving a record as one service**: delete and write a record's rows, in a transaction, with the
-   checks of item 3 in "Next". The forms and `bin/yooper reimport-record` call it.
-   `bin/yooper reimport-record <tree> <record ID> [--from=<file>] [--apply]` comes with it: rebuilds one
-   record's rows from its text, or from a file when the row is gone; the second half of brief 6 in
-   `NEXT.md` (decision 188).
+4. [x] **Saving a record as one service**: delete and write a record's rows, in a transaction, with the
+   checks of item 3 in "Next". The forms and the import call it (decisions 230 to 242).
 5. [ ] **Domain classes** (`Person`, `Family`, `Source`, `Media`) with no database or HTML inside, and
    repositories that own the SQL, one record type at a time, starting with the person.
+   `bin/yooper reimport-record <tree> <record ID> [--from=<file>] [--apply]` comes first: it rebuilds one
+   record's rows from its text, or from a file when the row is gone, and needs a person's names and dates
+   read outside `app/` (decisions 188 and 240; moved here from step 4 by the owner, decision 242).
 6. [ ] **A small service container** in place of `global`, file by file as each is touched; the PHPStan level
    for `app/` goes up as the globals go.
 7. [ ] **Schema changes as numbered migrations** that run on start-up; the `db_schema_N_M.php` chain is the
