@@ -43,7 +43,7 @@ final readonly class TextRecordReading implements RecordReading
         }
 
         return match ($this->type) {
-            'INDI' => PersonNames::inRecord($this->text),
+            'INDI' => (new Person($this->text))->names(),
             'FAM' => [],
             'SOUR' => $this->namesAt('TITL', 1),
             'REPO' => $this->namesAt('NAME', 1),

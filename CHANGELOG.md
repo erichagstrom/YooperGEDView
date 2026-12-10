@@ -5,6 +5,9 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- Internal: the dates of a person's birth and death on lists, charts and pages are read from the record's text
+  by a class outside the inherited code. For an editor looking at a person with a change waiting to be
+  accepted, those dates are now always the ones of the record as it is (decision 258).
 - Internal: the pages read a person's names with the same code the index of names is written from; there were
   two copies of the rules. Nothing changes in what is shown (decision 257).
 - Fixed: a note below a picture that is written inside a record (not a media object of its own) was stored
