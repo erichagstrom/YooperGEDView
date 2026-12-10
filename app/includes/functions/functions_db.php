@@ -775,82 +775,42 @@ function fetch_all_links($xref, $ged_id) {
 // To simplify common processing, the xref, gedcom id and gedcom record are
 // renamed consistently.  The other columns are fetched as they are.
 ////////////////////////////////////////////////////////////////////////////////
-function fetch_person_record($xref, $ged_id) {
+// YooperGEDView: the SQL that fetches a record's row is YooperGEDView\Tree\RecordRepository, which has the
+// unit tests (decision 263).  These functions ask it.  One object for the whole request, so that its
+// statements are prepared once; it remembers no record.
+function record_repository() {
 	global $TBLPREFIX;
-	static $statement=null;
+	static $repository=null;
 
-	if (is_null($statement)) {
-		$statement=PGV_DB::prepare(
-			"SELECT 'INDI' AS type, i_id AS xref, i_file AS ged_id, i_gedcom AS gedrec, i_isdead, i_sex ".
-			"FROM {$TBLPREFIX}individuals WHERE i_id=? AND i_file=?"
-		);
+	if ($repository===null) {
+		$repository=new \YooperGEDView\Tree\RecordRepository(PGV_DB::getPDO(), $TBLPREFIX, function ($query, $seconds) {
+			// The page's count of queries and the query log still hold these.
+			PGV_DB::logQuery($query, 1, $seconds, array());
+		});
 	}
-	return $statement->execute(array($xref, $ged_id))->fetchOneRow(PDO::FETCH_ASSOC);
+	return $repository;
+}
+function fetch_person_record($xref, $ged_id) {
+	return record_repository()->row('INDI', (string)$xref, (int)$ged_id);
 }
 function fetch_family_record($xref, $ged_id) {
-	global $TBLPREFIX;
-	static $statement=null;
-
-	if (is_null($statement)) {
-		$statement=PGV_DB::prepare(
-			"SELECT 'FAM' AS type, f_id AS xref, f_file AS ged_id, f_gedcom AS gedrec, f_husb, f_wife, f_chil, f_numchil ".
-			"FROM {$TBLPREFIX}families WHERE f_id=? AND f_file=?"
-		);
-	}
-	return $statement->execute(array($xref, $ged_id))->fetchOneRow(PDO::FETCH_ASSOC);
+	return record_repository()->row('FAM', (string)$xref, (int)$ged_id);
 }
 function fetch_source_record($xref, $ged_id) {
-	global $TBLPREFIX;
-	static $statement=null;
-
-	if (is_null($statement)) {
-		$statement=PGV_DB::prepare(
-			"SELECT 'SOUR' AS type, s_id AS xref, s_file AS ged_id, s_gedcom AS gedrec ".
-			"FROM {$TBLPREFIX}sources WHERE s_id=? AND s_file=?"
-		);
-	}
-	return $statement->execute(array($xref, $ged_id))->fetchOneRow(PDO::FETCH_ASSOC);
+	return record_repository()->row('SOUR', (string)$xref, (int)$ged_id);
 }
 function fetch_note_record($xref, $ged_id) {
 	// Notes are (currently) stored in the other table
 	return fetch_other_record($xref, $ged_id);
 }
 function fetch_media_record($xref, $ged_id) {
-	global $TBLPREFIX;
-	static $statement=null;
-
-	if (is_null($statement)) {
-		$statement=PGV_DB::prepare(
-			"SELECT 'OBJE' AS type, m_media AS xref, m_gedfile AS ged_id, m_gedrec AS gedrec, m_titl, m_file ".
-			"FROM {$TBLPREFIX}media WHERE m_media=? AND m_gedfile=?"
-		);
-	}
-	return $statement->execute(array($xref, $ged_id))->fetchOneRow(PDO::FETCH_ASSOC);
+	return record_repository()->row('OBJE', (string)$xref, (int)$ged_id);
 }
 function fetch_other_record($xref, $ged_id) {
-	global $TBLPREFIX;
-	static $statement=null;
-
-	if (is_null($statement)) {
-		$statement=PGV_DB::prepare(
-			"SELECT o_type AS type, o_id AS xref, o_file AS ged_id, o_gedcom AS gedrec ".
-			"FROM {$TBLPREFIX}other WHERE o_id=? AND o_file=?"
-		);
-	}
-	return $statement->execute(array($xref, $ged_id))->fetchOneRow(PDO::FETCH_ASSOC);
+	return record_repository()->row('other', (string)$xref, (int)$ged_id);
 }
 function fetch_gedcom_record($xref, $ged_id) {
-	if ($row=fetch_person_record($xref, $ged_id)) {
-		return $row;
-	} elseif ($row=fetch_family_record($xref, $ged_id)) {
-		return $row;
-	} elseif ($row=fetch_source_record($xref, $ged_id)) {
-		return $row;
-	} elseif ($row=fetch_media_record($xref, $ged_id)) {
-		return $row;
-	} else {
-		return fetch_other_record($xref, $ged_id);
-	}
+	return record_repository()->rowOfAnyKind((string)$xref, (int)$ged_id);
 }
 
 /**

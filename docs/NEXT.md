@@ -131,6 +131,8 @@ side by side on made-up records before the old lines go, as 254, 257 and 258 did
    **Done** (decision 262).
 4. *The repository.* `Tree\RecordRepository` owns the SQL that fetches a record's row by ID and kind, with
    unit tests on SQLite. `fetch_*_record()` ask it. No cache in it.
+   **Done** (decision 263, which also holds what find-out 3 found). `record_repository()` in
+   `functions_db.php` gives the one object of a request.
 5. *The text of a record.* `find_*_record()` ask the repository too, as far as find-out 4 allows.
 
 **Done when.** Every method found by find-out 1 to answer from the text alone asks a class in `src/`; no SQL

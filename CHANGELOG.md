@@ -5,6 +5,8 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- Internal: the database queries that fetch a record for a page are in one class outside the inherited code,
+  with tests of its own. Nothing changes in what is shown (decision 263).
 - Internal: the titles of a source and a media object, the name of a repository, the first line of a shared
   note, a source's author and a media object's file are read from the record's text by classes outside the
   inherited code, the same ones that write the rows when a record is saved. Nothing changes in what is shown

@@ -3133,6 +3133,26 @@ why, and what the alternative was.
     read without the space the tree's setting may put between the pieces of a line that goes
     on, which no `PEDI` line has. Not done: pieces 4 and 5 of the brief.
 
+263. **Fetching a record's row is a repository.** The fourth piece of step 5b.
+    `Tree\RecordRepository` owns the SQL that fetches one record by its ID from the table of
+    its kind, and from every table in turn when the kind is not known; it has unit tests on
+    SQLite. The six `fetch_*_record()` functions and `fetch_gedcom_record()` in
+    `functions_db.php` are one line each now and ask it. It remembers no record, only its
+    prepared statements, and it tells each query to whoever counts them, so the page's count of
+    queries and the query log hold them as before. What was found first (find-out 3 of the
+    brief): a row has the kind, the ID, the tree and the text under the same four names for
+    every kind, plus `i_isdead` and `i_sex` for a person, `f_husb`, `f_wife`, `f_chil` and
+    `f_numchil` for a family, `m_titl` and `m_file` for a media object; a record that is not in
+    the database is then looked for on another site (an ID with a colon) and, for an editor,
+    among the changes waiting to be accepted, and that stays in `getInstance()`; the cache in
+    `$gedcom_record_cache` is read only there, by the advanced search and by three functions
+    in `functions_db.php`, and stays. Forty-four pages (charts, lists, the pages of each kind
+    of record, as an administrator and as a visitor) were fetched from a trial site with the
+    old and the new code: the same, apart from the random numbers a page makes. On the test
+    tree of 16 people a chart takes about a hundredth of a second either way; the difference
+    is within what two runs differ by, and a large tree was not measured. Not done: piece 5,
+    the `find_*_record()` functions.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.
