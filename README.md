@@ -72,8 +72,9 @@ found anything. Run it after a restore or an import, or when a page shows a pers
 `check-tree` reports, or whose lists and searches do not fit what its page shows: it takes every row kept for
 the record away and writes them again from the record's text, as a save does. Without `--apply` it changes
 nothing and says how many rows each table would have. When the tree has lost the record's own row, `--from`
-names a GEDCOM file in UTF-8 that has the record. It prints record IDs, table names and counts only. It does not
-do media objects yet. Take a copy of the database before the first `--apply`.
+names a GEDCOM file in UTF-8 that has the record. It prints record IDs, table names and counts only. A picture
+written inside a record in such a file becomes the tree's media object with that file and title, or is given a
+record of its own. Take a copy of the database before the first `--apply`.
 
 ## Two-step sign-in
 Each user can turn on one-time codes for their own account (the link is on their account page): signing in

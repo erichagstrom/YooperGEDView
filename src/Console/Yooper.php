@@ -18,7 +18,10 @@ use YooperGEDView\Security\PasswordPolicy;
 use YooperGEDView\Security\PasswordReset;
 use YooperGEDView\Security\PasswordResetRepository;
 use YooperGEDView\Tree\CannotReimport;
+use YooperGEDView\Tree\NewMediaIds;
+use YooperGEDView\Tree\PendingChangesRepository;
 use YooperGEDView\Tree\RecordReimport;
+use YooperGEDView\Tree\TextPictureReading;
 use YooperGEDView\Tree\TreeCheck;
 use YooperGEDView\Tree\TreeProblem;
 use YooperGEDView\Tree\TreeSettingsRepository;
@@ -93,8 +96,8 @@ final readonly class Yooper
                            page shows. The text is the one the tree has; when the tree has lost it, --from
                            names a GEDCOM file (UTF-8) that has the record. Without --apply it changes
                            nothing and says how many rows each table would have. Says so with the record's ID,
-                           table names and counts only, never a name. Not yet for a media object, nor for a
-                           record with a picture written inside it.
+                           table names and counts only, never a name. A picture written inside a record
+                           from a file becomes the tree's media object with that file and title, or a new one.
 
         The password is read from standard input, one line, so that it does not show up in the list of
         running programs or in the shell's history:
@@ -490,10 +493,12 @@ final readonly class Yooper
         $id = $named[1];
         $database = $this->database($environment);
         $prefix = $this->tablePrefix($environment);
-        $trees = array_keys((new TreeCheck($database, $prefix))->trees());
+        $names = (new TreeCheck($database, $prefix))->trees();
+        $trees = array_keys($names);
         if (!in_array($tree, $trees, true)) {
             throw new CommandFailed($trees === [] ? 'The site has no trees.' : 'There is no tree ' . $tree . '. The trees are ' . implode(', ', $trees) . '.');
         }
+        $treeName = $names[$tree];
 
         $reimport = new RecordReimport($database, $prefix);
         if ($from === null) {
@@ -510,13 +515,26 @@ final readonly class Yooper
         }
 
         try {
-            $numberIsRin = (new TreeSettingsRepository($database, $prefix))->find($tree, ['USE_RIN' => false])?->toArray()['USE_RIN'] ?? false;
+            $settings = (new TreeSettingsRepository($database, $prefix))->find($tree, ['USE_RIN' => false, 'MEDIA_ID_PREFIX' => 'M', 'WORD_WRAPPED_NOTES' => false])?->toArray() ?? [];
+            $numberIsRin = $settings['USE_RIN'] ?? false;
+            $mediaPrefix = $settings['MEDIA_ID_PREFIX'] ?? 'M';
             $oldestAge = ((new PrivacySettingsRepository($database, $prefix))->find($tree) ?? PrivacySettings::defaults())->maxAliveAge();
         } catch (UnreadableTreeSettings|UnreadableSettings $exception) {
             throw new CommandFailed($exception->getMessage(), 0, $exception);
         }
         try {
-            $done = $reimport->run($tree, $id, $text, $apply, $numberIsRin === true, $oldestAge, (int) gmdate('Y', $this->now));
+            // An ID for a picture written inside the record: none that a record waiting to be accepted has.
+            $waiting = static function (string $id) use ($database, $prefix, $treeName): bool {
+                $changes = (new PendingChangesRepository($database, $prefix))->load()[$id . '_' . $treeName] ?? [];
+                $last = $changes === [] ? [] : $changes[count($changes) - 1];
+
+                return (bool) ($last['undo'] ?? false);
+            };
+            $reading = new TextPictureReading(
+                new NewMediaIds($database, $prefix, $tree, is_string($mediaPrefix) ? $mediaPrefix : 'M', null, $waiting),
+                ($settings['WORD_WRAPPED_NOTES'] ?? false) === true,
+            );
+            $done = $reimport->run($tree, $id, $text, $apply, $numberIsRin === true, $oldestAge, (int) gmdate('Y', $this->now), $reading);
         } catch (CannotReimport $exception) {
             throw new CommandFailed($exception->getMessage(), 0, $exception);
         }
@@ -524,6 +542,9 @@ final readonly class Yooper
         $lines = ['Tree ' . $tree . ', record ' . $id . ' (' . $done['type'] . ')' . ($apply ? ': its rows were written again.' : ': nothing was changed. With --apply its rows would be:')];
         foreach ($done['after'] as $table => $rows) {
             $lines[] = '  ' . $table . ': ' . $rows . ($rows === $done['before'][$table] ? '' : ' (was ' . $done['before'][$table] . ')');
+        }
+        if ($done['made'] > 0) {
+            $lines[] = '  media objects ' . ($apply ? 'made' : 'that would be made') . ' for pictures written inside it: ' . $done['made'];
         }
         if (!$apply) {
             return implode("\n", $lines);

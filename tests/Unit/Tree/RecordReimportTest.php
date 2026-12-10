@@ -8,11 +8,11 @@ use PDO;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use YooperGEDView\Tree\CannotReimport;
-use YooperGEDView\Tree\NoPictureReading;
+use YooperGEDView\Tree\NewMediaIds;
 use YooperGEDView\Tree\RecordReimport;
+use YooperGEDView\Tree\TextPictureReading;
 
 #[CoversClass(RecordReimport::class)]
-#[CoversClass(NoPictureReading::class)]
 #[CoversClass(CannotReimport::class)]
 final class RecordReimportTest extends TestCase
 {
@@ -32,6 +32,7 @@ final class RecordReimportTest extends TestCase
         . ' n_surname TEXT, n_surn TEXT, n_givn TEXT, n_soundex_givn_std TEXT, n_soundex_surn_std TEXT, n_soundex_givn_dm TEXT, n_soundex_surn_dm TEXT)',
         'dates (d_day INTEGER NOT NULL, d_month TEXT, d_mon INTEGER NOT NULL, d_year INTEGER NOT NULL, d_julianday1 INTEGER NOT NULL,'
         . ' d_julianday2 INTEGER NOT NULL, d_fact TEXT NOT NULL, d_gid TEXT NOT NULL, d_file INTEGER NOT NULL, d_type TEXT NOT NULL)',
+        'nextid (ni_id INTEGER NOT NULL, ni_type TEXT NOT NULL, ni_gedfile INTEGER NOT NULL)',
     ];
 
     private const string PERSON = "0 @I1@ INDI\n1 NAME Aino /Kivela/\n1 SEX F\n1 BIRT\n2 DATE 12 MAR 1890\n2 PLAC Calumet, Michigan\n1 FAMS @F1@\n1 OBJE @M1@";
@@ -39,6 +40,8 @@ final class RecordReimportTest extends TestCase
     private PDO $database;
 
     private RecordReimport $reimport;
+
+    private TextPictureReading $reading;
 
     protected function setUp(): void
     {
@@ -48,6 +51,7 @@ final class RecordReimportTest extends TestCase
         }
         $this->database->exec("INSERT INTO pgv_media (m_media, m_gedfile, m_gedrec) VALUES ('M1', 1, '0 @M1@ OBJE')");
         $this->reimport = new RecordReimport($this->database, 'pgv_');
+        $this->reading = new TextPictureReading(new NewMediaIds($this->database, 'pgv_', 1, 'M', null, static fn(string $id): bool => false), false);
     }
 
     /**
@@ -66,7 +70,7 @@ final class RecordReimportTest extends TestCase
 
     public function testEveryRowOfARecordIsWrittenFromItsText(): void
     {
-        $done = $this->reimport->run(1, 'I1', self::PERSON, true, false, 120, 2026);
+        $done = $this->reimport->run(1, 'I1', self::PERSON, true, false, 120, 2026, $this->reading);
 
         self::assertSame('INDI', $done['type']);
         self::assertSame(['individuals' => 0, 'name' => 0, 'dates' => 0, 'placelinks' => 0, 'link' => 0, 'remotelinks' => 0, 'media_mapping' => 0], $done['before']);
@@ -79,11 +83,11 @@ final class RecordReimportTest extends TestCase
 
     public function testRowsThatDoNotFitTheTextAreReplaced(): void
     {
-        $this->reimport->run(1, 'I1', self::PERSON, true, false, 120, 2026);
+        $this->reimport->run(1, 'I1', self::PERSON, true, false, 120, 2026, $this->reading);
         $this->database->exec("DELETE FROM pgv_name; INSERT INTO pgv_name (n_file, n_id, n_num, n_type, n_sort) VALUES (1, 'I1', 0, 'NAME', 'WRONG'), (1, 'I1', 1, 'NAME', 'ALSO WRONG')");
         $this->database->exec('DELETE FROM pgv_dates');
 
-        $done = $this->reimport->run(1, 'I1', self::PERSON, true, false, 120, 2026);
+        $done = $this->reimport->run(1, 'I1', self::PERSON, true, false, 120, 2026, $this->reading);
 
         self::assertSame(2, $done['before']['name']);
         self::assertSame(1, $done['after']['name']);
@@ -94,7 +98,7 @@ final class RecordReimportTest extends TestCase
 
     public function testWithoutApplyTheRowsAreCountedAndNothingIsChanged(): void
     {
-        $done = $this->reimport->run(1, 'I1', self::PERSON, false, false, 120, 2026);
+        $done = $this->reimport->run(1, 'I1', self::PERSON, false, false, 120, 2026, $this->reading);
 
         self::assertSame(1, $done['after']['individuals']);
         self::assertSame(2, $done['after']['link']);
@@ -106,26 +110,26 @@ final class RecordReimportTest extends TestCase
 
     public function testTheRecordsOfAnotherTreeAreLeftAlone(): void
     {
-        $this->reimport->run(2, 'I1', "0 @I1@ INDI\n1 NAME Other /Tree/", true, false, 120, 2026);
+        $this->reimport->run(2, 'I1', "0 @I1@ INDI\n1 NAME Other /Tree/", true, false, 120, 2026, $this->reading);
 
-        $this->reimport->run(1, 'I1', self::PERSON, true, false, 120, 2026);
+        $this->reimport->run(1, 'I1', self::PERSON, true, false, 120, 2026, $this->reading);
 
         self::assertSame([[1, 'KIVELA,AINO'], [2, 'TREE,OTHER']], $this->found('SELECT n_file, n_sort FROM pgv_name ORDER BY n_file'));
     }
 
     public function testAFamilyASourceAndAnyOtherRecordAreWrittenToo(): void
     {
-        self::assertSame(1, $this->reimport->run(1, 'F1', "0 @F1@ FAM\n1 HUSB @I1@\n1 CHIL @I2@", true, false, 120, 2026)['after']['families']);
-        self::assertSame(1, $this->reimport->run(1, 'S1', "0 @S1@ SOUR\n1 TITL Census 1900", true, false, 120, 2026)['after']['sources']);
-        self::assertSame(1, $this->reimport->run(1, 'N1', "0 @N1@ NOTE A shared note", true, false, 120, 2026)['after']['other']);
+        self::assertSame(1, $this->reimport->run(1, 'F1', "0 @F1@ FAM\n1 HUSB @I1@\n1 CHIL @I2@", true, false, 120, 2026, $this->reading)['after']['families']);
+        self::assertSame(1, $this->reimport->run(1, 'S1', "0 @S1@ SOUR\n1 TITL Census 1900", true, false, 120, 2026, $this->reading)['after']['sources']);
+        self::assertSame(1, $this->reimport->run(1, 'N1', "0 @N1@ NOTE A shared note", true, false, 120, 2026, $this->reading)['after']['other']);
         self::assertSame([['S1', 'TITL'], ['N1', 'NOTE']], $this->found('SELECT n_id, n_type FROM pgv_name ORDER BY n_type DESC'));
     }
 
     public function testTheTreesTextOfARecordIsFoundWhateverItsKind(): void
     {
-        $this->reimport->run(1, 'I1', self::PERSON, true, false, 120, 2026);
-        $this->reimport->run(1, 'S1', "0 @S1@ SOUR\n1 TITL Census 1900", true, false, 120, 2026);
-        $this->reimport->run(1, 'N1', "0 @N1@ NOTE A shared note", true, false, 120, 2026);
+        $this->reimport->run(1, 'I1', self::PERSON, true, false, 120, 2026, $this->reading);
+        $this->reimport->run(1, 'S1', "0 @S1@ SOUR\n1 TITL Census 1900", true, false, 120, 2026, $this->reading);
+        $this->reimport->run(1, 'N1', "0 @N1@ NOTE A shared note", true, false, 120, 2026, $this->reading);
 
         self::assertSame(self::PERSON, $this->reimport->stored(1, 'I1'));
         self::assertSame("0 @S1@ SOUR\n1 TITL Census 1900", $this->reimport->stored(1, 'S1'));
@@ -149,39 +153,69 @@ final class RecordReimportTest extends TestCase
         $this->expectException(CannotReimport::class);
         $this->expectExceptionMessage('record I2');
 
-        $this->reimport->run(1, 'I2', self::PERSON, true, false, 120, 2026);
+        $this->reimport->run(1, 'I2', self::PERSON, true, false, 120, 2026, $this->reading);
     }
 
-    public function testAMediaObjectIsRefused(): void
+    public function testAMediaObjectIsWrittenAgain(): void
     {
-        $this->expectException(CannotReimport::class);
-        $this->expectExceptionMessage('media object');
+        $this->database->exec("UPDATE pgv_media SET m_titl = 'Old', m_file = 'media/old.jpg', m_gedrec = '0 @M1@ OBJE' || char(10) || '1 FILE media/old.jpg' WHERE m_media = 'M1'");
+        $this->database->exec("INSERT INTO pgv_media_mapping (mm_media, mm_gid, mm_order, mm_gedfile, mm_gedrec) VALUES ('M1', 'I1', 1, 1, '1 OBJE @M1@')");
+        self::assertSame("0 @M1@ OBJE\n1 FILE media/old.jpg", $this->reimport->stored(1, 'M1'));
 
-        $this->reimport->run(1, 'M1', "0 @M1@ OBJE\n1 FILE media/one.jpg", true, false, 120, 2026);
+        $done = $this->reimport->run(1, 'M1', "0 @M1@ OBJE\n1 FILE media/one.jpg\n1 TITL The barn\n1 SOUR @S1@", true, false, 120, 2026, $this->reading);
+
+        self::assertSame('OBJE', $done['type']);
+        self::assertSame(0, $done['made']);
+        self::assertSame(['media' => 1, 'name' => 0, 'dates' => 0, 'placelinks' => 0, 'link' => 0, 'remotelinks' => 0, 'media_mapping' => 0], $done['before']);
+        self::assertSame(['media' => 1, 'name' => 1, 'dates' => 0, 'placelinks' => 0, 'link' => 1, 'remotelinks' => 0, 'media_mapping' => 0], $done['after']);
+        self::assertSame([['M1', '', 'The barn', 'media/one.jpg', 1]], $this->found('SELECT m_media, m_ext, m_titl, m_file, m_gedfile FROM pgv_media'));
+        self::assertSame([['M1', 'The barn']], $this->found('SELECT n_id, n_full FROM pgv_name'));
+        // Which records show the media object is theirs to say.
+        self::assertSame([['M1', 'I1']], $this->found('SELECT mm_media, mm_gid FROM pgv_media_mapping'));
     }
 
-    public function testARecordWithAPictureWrittenInsideItIsRefusedAndNothingIsChanged(): void
+    public function testAPictureWrittenInsideARecordIsGivenARecordOfItsOwn(): void
     {
-        $this->reimport->run(1, 'I1', self::PERSON, true, false, 120, 2026);
+        $done = $this->reimport->run(1, 'I1', "0 @I1@ INDI\n1 NAME Aino /Kivela/\n1 OBJE\n2 FILE media/two.jpg\n2 TITL The well\n2 NOTE By the road", true, false, 120, 2026, $this->reading);
 
-        try {
-            $this->reimport->run(1, 'I1', "0 @I1@ INDI\n1 NAME Aino /Kivela/\n1 OBJE\n2 FILE media/one.jpg", true, false, 120, 2026);
-            self::fail('The record was not refused.');
-        } catch (CannotReimport $refused) {
-            self::assertStringContainsString('picture written inside', $refused->getMessage());
-        }
+        self::assertSame(1, $done['made']);
+        self::assertSame(1, $done['after']['media_mapping']);
+        self::assertSame("0 @I1@ INDI\n1 NAME Aino /Kivela/\n1 OBJE @M2@\n2 NOTE By the road", $this->reimport->stored(1, 'I1'));
+        self::assertSame("0 @M2@ OBJE\n1 FILE media/two.jpg\n1 TITL The well\n1 NOTE By the road", rtrim((string) $this->reimport->stored(1, 'M2')));
+        self::assertSame([['I1', 'Aino Kivela'], ['M2', 'The well']], $this->found('SELECT n_id, n_full FROM pgv_name ORDER BY n_id'));
+        self::assertSame([[3, 'OBJE', 1]], $this->found('SELECT ni_id, ni_type, ni_gedfile FROM pgv_nextid'));
+    }
 
+    public function testAPictureTheTreeHasIsNotMadeASecondTime(): void
+    {
+        $this->reimport->run(1, 'M1', "0 @M1@ OBJE\n1 FILE media/one.jpg\n1 TITL The barn", true, false, 120, 2026, $this->reading);
+
+        $done = $this->reimport->run(1, 'I1', "0 @I1@ INDI\n1 NAME Aino /Kivela/\n1 OBJE\n2 FILE media/one.jpg\n2 TITL The barn", true, false, 120, 2026, $this->reading);
+
+        self::assertSame(0, $done['made']);
+        self::assertSame("0 @I1@ INDI\n1 NAME Aino /Kivela/\n1 OBJE @M1@", $this->reimport->stored(1, 'I1'));
+        self::assertCount(1, $this->found('SELECT 1 FROM pgv_media'));
+    }
+
+    public function testWithoutApplyNoMediaObjectIsMadeAndNoIdIsUsedUp(): void
+    {
+        $this->reimport->run(1, 'I1', self::PERSON, true, false, 120, 2026, $this->reading);
+
+        $done = $this->reimport->run(1, 'I1', "0 @I1@ INDI\n1 NAME Aino /Kivela/\n1 OBJE\n2 FILE media/two.jpg", false, false, 120, 2026, $this->reading);
+
+        self::assertSame(1, $done['made']);
         self::assertSame(self::PERSON, $this->reimport->stored(1, 'I1'));
-        self::assertFalse($this->database->inTransaction());
+        self::assertCount(1, $this->found('SELECT 1 FROM pgv_media'));
+        self::assertSame([], $this->found('SELECT 1 FROM pgv_nextid'));
     }
 
     public function testWhatFailsHalfwayIsUndone(): void
     {
-        $this->reimport->run(1, 'I1', self::PERSON, true, false, 120, 2026);
+        $this->reimport->run(1, 'I1', self::PERSON, true, false, 120, 2026, $this->reading);
         $this->database->exec('DROP TABLE pgv_dates');
 
         try {
-            $this->reimport->run(1, 'I1', self::PERSON, true, false, 120, 2026);
+            $this->reimport->run(1, 'I1', self::PERSON, true, false, 120, 2026, $this->reading);
             self::fail('The save did not fail.');
         } catch (\PDOException) {
             self::assertFalse($this->database->inTransaction());
@@ -189,20 +223,5 @@ final class RecordReimportTest extends TestCase
 
         self::assertCount(1, $this->found('SELECT 1 FROM pgv_individuals'));
         self::assertCount(1, $this->found('SELECT 1 FROM pgv_name'));
-    }
-
-    public function testNoPictureReadingAnswersNothing(): void
-    {
-        $reading = new NoPictureReading();
-        $refused = 0;
-        foreach ([static fn() => $reading->describe('0 @M1@ OBJE'), static fn() => $reading->newId(), static fn() => $reading->linkLines('1 OBJE', 1, 'M1')] as $ask) {
-            try {
-                $ask();
-            } catch (CannotReimport) {
-                $refused++;
-            }
-        }
-
-        self::assertSame(3, $refused);
     }
 }

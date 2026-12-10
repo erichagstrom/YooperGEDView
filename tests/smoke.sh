@@ -1596,6 +1596,35 @@ if [ "$status" = 0 ] && [ "$(php "$here/sql.php" "$db" "SELECT i_gedcom FROM pgv
 else result other "and from a file every row of the person is back, and check-tree finds nothing (status $status: $(head -c 600 <<<"$out"))"; fi
 shown "and the person's page is there again" "individual.php?pid=I13&ged=sample.ged" "Niemi"
 
+# A media object is written again like any other record: its title in the row and its name are spoiled by hand,
+# and are back from its text. A picture written inside a record in a file is given a record of its own, as a
+# save gives it one, and the person is then put back as they were (decision 255).
+picture_title=$(php "$here/sql.php" "$db" "SELECT m_titl FROM pgv_media WHERE m_media = ? AND m_gedfile = 1" "$picture")
+php "$here/sql.php" "$db" "UPDATE pgv_media SET m_titl = 'spoiled' WHERE m_media = ? AND m_gedfile = 1" "$picture"
+php "$here/sql.php" "$db" "DELETE FROM pgv_name WHERE n_id = ? AND n_file = 1" "$picture"
+shows_before=$(php "$here/sql.php" "$db" "SELECT COUNT(*) FROM pgv_media_mapping WHERE mm_media = ? AND mm_gedfile = 1" "$picture")
+out=$(yooper reimport-record 1 "$picture" --apply 2>&1); status=$?
+if [ "$status" = 0 ] && [ -n "$picture_title" ] && grep -q "^Tree 1, record $picture (OBJE): its rows were written again" <<<"$out" && grep -q "^  name: 1 (was 0)$" <<<"$out" \
+  && [ "$(php "$here/sql.php" "$db" "SELECT m_titl FROM pgv_media WHERE m_media = ? AND m_gedfile = 1" "$picture")" = "$picture_title" ] \
+  && [ "$shows_before" -gt 0 ] && [ "$(php "$here/sql.php" "$db" "SELECT COUNT(*) FROM pgv_media_mapping WHERE mm_media = ? AND mm_gedfile = 1" "$picture")" = "$shows_before" ] \
+  && check=$(yooper check-tree 1 2>&1) && [ "$check" = "Tree 1: nothing found." ]; then
+  result ok "reimport-record writes a media object's row and name again, and who shows it stays"
+else result other "reimport-record writes a media object's row and name again, and who shows it stays (status $status: $(head -c 600 <<<"$out"))"; fi
+printf '0 HEAD\n1 CHAR UTF-8\n%s\n1 OBJE\n2 FILE media/made-up-gate.jpg\n2 TITL A made-up gate\n0 TRLR\n' "$reimport_text" > "$work/reimport-picture.ged"
+media_count=$(php "$here/sql.php" "$db" "SELECT COUNT(*) FROM pgv_media WHERE m_gedfile = 1")
+out=$(yooper reimport-record 1 I13 "--from=$work/reimport-picture.ged" 2>&1); status=$?
+dry_count=$(php "$here/sql.php" "$db" "SELECT COUNT(*) FROM pgv_media WHERE m_gedfile = 1")
+out2=$(yooper reimport-record 1 I13 "--from=$work/reimport-picture.ged" --apply 2>&1); status2=$?
+gate=$(php "$here/sql.php" "$db" "SELECT m_media FROM pgv_media WHERE m_titl = 'A made-up gate' AND m_gedfile = 1")
+if [ "$status" = 0 ] && grep -q "media objects that would be made for pictures written inside it: 1$" <<<"$out" && [ "$dry_count" = "$media_count" ] \
+  && [ "$status2" = 0 ] && grep -q "media objects made for pictures written inside it: 1$" <<<"$out2" && [ -n "$gate" ] \
+  && php "$here/sql.php" "$db" "SELECT i_gedcom FROM pgv_individuals WHERE i_id = ? AND i_file = 1" I13 | grep -q "^1 OBJE @$gate@$" \
+  && [ "$(php "$here/sql.php" "$db" "SELECT COUNT(*) FROM pgv_name WHERE n_id = ? AND n_file = 1" "$gate")" = 1 ] \
+  && check=$(yooper check-tree 1 2>&1) && [ "$check" = "Tree 1: nothing found." ]; then
+  result ok "a picture written inside a record in a file is given a record of its own, and only with --apply"
+else result other "a picture written inside a record in a file is given a record of its own, and only with --apply (status $status, $status2: $(head -c 400 <<<"$out") $(head -c 400 <<<"$out2"))"; fi
+yooper reimport-record 1 I13 "--from=$work/reimport.ged" --apply >/dev/null 2>&1
+
 # Who may ask for a page is decided in front of every page, from one table (YooperGEDView\Http\Access). Someone
 # who has not what a page needs is sent where that page always sent them: a member who is no editor here, and a
 # visitor for the pages that need no more than a sign-in.
