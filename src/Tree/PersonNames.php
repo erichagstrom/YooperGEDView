@@ -38,14 +38,14 @@ final class PersonNames
     public static function inRecord(string $text): array
     {
         if (preg_match_all('/^1 (NAME) (.+)((\n[2-9].+)*)/m', $text, $found, PREG_SET_ORDER) < 1) {
-            return self::forms('INDI', self::NOBODY, '');
+            return self::ofName('INDI', self::NOBODY, '');
         }
         $names = [];
         foreach ($found as $name) {
-            $names[] = self::forms($name[1], self::said($name[2]) ? $name[2] : self::NOBODY, $name[0]);
+            $names[] = self::ofName($name[1], self::said($name[2]) ? $name[2] : self::NOBODY, $name[0]);
             preg_match_all('/^2 (ROMN|FONE|_\w+) (.+)((\n[3-9].+)*)/m', $name[3], $spellings, PREG_SET_ORDER);
             foreach ($spellings as $spelling) {
-                $names[] = self::forms($spelling[1], self::said($spelling[2]) ? $spelling[2] : self::NOBODY, $spelling[0]);
+                $names[] = self::ofName($spelling[1], self::said($spelling[2]) ? $spelling[2] : self::NOBODY, $spelling[0]);
             }
         }
 
@@ -53,13 +53,16 @@ final class PersonNames
     }
 
     /**
-     * One name, or one for each surname of several.
+     * One name, or one for each surname of several. The pages ask this for each name they show, and work out
+     * from it what a visitor sees (decision 257).
      *
+     * @param string $type  the tag the name stands under: NAME, ROMN, _MARNM, ...
+     * @param string $full  the name as its line has it
      * @param string $lines the name's line and the lines under it; none for a person with no name
      *
      * @return list<array{type: string, sort: string, fullNN: string, listNN: string, surname: string, surn: string, givn: string}>
      */
-    private static function forms(string $type, string $full, string $lines): array
+    public static function ofName(string $type, string $full, string $lines): array
     {
         $under = 1 + (int) substr($lines, 0, 1);
         // "John/Smith" is taken as "John/Smith/".

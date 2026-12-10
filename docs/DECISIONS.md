@@ -3014,6 +3014,30 @@ why, and what the alternative was.
       picture inside a person now has a note with both kinds of quote, and looks for it, as
       written, in the person's text, the row and the file.
 
+257. **The inherited `Person` asks `src/` what a name's text says.** The start of the sixth piece of
+    step 5 (248). `Person::_addName()` read every name a second time, with the same rules as
+    `Tree\PersonNames` (249): two copies of 120 lines that had to stay alike. It now asks
+    `PersonNames::ofName()` for the given names, the surname, the name with what is not known
+    marked, and the forms to list and sort by, and keeps only what a page shows of them: the
+    surname-first order of some languages, the starred name, and the words for a part that is not
+    known in the name's own alphabet.
+    - Compared before the old copy was let go: the 54 hard names and 60,000 made-up ones, under
+      each of the four settings of `NAME_REVERSE` and `UNDERLINE_NAME_QUOTES`, 457,680 names in
+      all; every form of every name is the same.
+    - Dropped: the `spfx` form of a name, which nothing in the program reads.
+    - Find-out 5 of the brief, roughly, by calls from outside the class (method names shared with
+      other record classes are counted with them): the link to the person's page (129 calls), sex
+      and its picture (64 and 62), dead or alive (40), the families as a spouse and as a child (34
+      and 17), the label on a chart (34), the birth date (26) with its estimate (15), names (18
+      direct, and every `getFullName()` behind them), the death date (9) with its estimate (8),
+      places of birth and death (7 each). The order this gives for the rest of the piece: names
+      (here), then sex and dead or alive, then the dates of birth and death, then the families.
+      The facts shown on a person's page (`parseFacts()` and the `add_*_facts()` methods) are HTML
+      and privacy together and come last, if at all.
+    - Not here: a `Person` class of its own in `src/` and its repository. Nothing would ask them
+      yet; they come with the first thing that needs a person without the inherited class.
+    Not done: the rest of the sixth piece.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.

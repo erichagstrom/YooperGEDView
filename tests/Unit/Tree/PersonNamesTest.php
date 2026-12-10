@@ -382,4 +382,24 @@ final class PersonNamesTest extends TestCase
 
         self::assertCount(1, $read);
     }
+
+    public function testOneNameIsReadAsThePagesAskForIt(): void
+    {
+        // What the inherited Person class hands over: the tag, the name on the line, the line and what is under it.
+        self::assertSame(
+            [['type' => 'NAME', 'sort' => 'GOGH,VINCENT', 'fullNN' => 'Vincent van Gogh', 'listNN' => 'van Gogh, Vincent', 'surname' => 'van Gogh', 'surn' => 'GOGH', 'givn' => 'Vincent']],
+            PersonNames::ofName('NAME', 'Vincent /van Gogh/', "1 NAME Vincent /van Gogh/\n2 GIVN Vincent\n2 SPFX van\n2 SURN Gogh"),
+        );
+        // Another spelling stands one level down, and so do its own lines.
+        self::assertSame(
+            [['type' => '_MARNM', 'sort' => 'SALO,AINO', 'fullNN' => 'Aino Salo', 'listNN' => 'Salo, Aino', 'surname' => 'Salo', 'surn' => 'SALO', 'givn' => 'Aino']],
+            PersonNames::ofName('_MARNM', 'Aino /Salo/', "2 _MARNM Aino /Salo/\n3 SURN Salo\n3 GIVN Aino"),
+        );
+        // A name that may not be shown, and a person with no name, come as a word with no lines.
+        self::assertSame(
+            [['type' => 'INDI', 'sort' => ',PRIVATE', 'fullNN' => 'Private', 'listNN' => 'Private', 'surname' => '', 'surn' => '', 'givn' => 'Private']],
+            PersonNames::ofName('INDI', 'Private', ''),
+        );
+        self::assertCount(2, PersonNames::ofName('NAME', 'Luz /Garcia Lopez/', "1 NAME Luz /Garcia Lopez/\n2 GIVN Luz\n2 SURN Garcia, Lopez"));
+    }
 }
