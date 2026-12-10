@@ -325,6 +325,13 @@ class Person extends GedcomRecord {
 		}
 		return $dates;
 	}
+	// YooperGEDView: and so are the places of those events.
+	function getAllEventPlaces($event) {
+		if (!$this->canDisplayDetails()) {
+			return array();
+		}
+		return (new \YooperGEDView\Tree\Person((string)$this->gedrec))->placeTexts((string)$event);
+	}
 	function getAllBirthPlaces() {
 		if (is_null($this->_getAllBirthPlaces)) {
 			if ($this->canDisplayDetails()) {
@@ -477,11 +484,8 @@ class Person extends GedcomRecord {
 	*/
 	function getSex() {
 		if (is_null($this->sex)) {
-			if (preg_match('/\n1 SEX ([MF])/', $this->gedrec, $match)) {
-				$this->sex=$match[1];
-			} else {
-				$this->sex='U';
-			}
+			// YooperGEDView: what the record's text says of the person is YooperGEDView\Tree\Person (decision 260).
+			$this->sex=(new \YooperGEDView\Tree\Person((string)$this->gedrec))->sex();
 		}
 		return $this->sex;
 	}
@@ -585,8 +589,7 @@ class Person extends GedcomRecord {
 	*/
 	function getSpouseFamilyIds() {
 		if (is_null($this->fams)) {
-			preg_match_all('/\n1 FAMS @('.PGV_REGEX_XREF.')@/', $this->gedrec, $match);
-			$this->fams=$match[1];
+			$this->fams=(new \YooperGEDView\Tree\Person((string)$this->gedrec))->spouseFamilyIds();
 		}
 		return $this->fams;
 	}
@@ -641,8 +644,7 @@ class Person extends GedcomRecord {
 	*/
 	function getChildFamilyIds() {
 		if (is_null($this->famc)) {
-			preg_match_all('/\n1 FAMC @('.PGV_REGEX_XREF.')@/', $this->gedrec, $match);
-			$this->famc=$match[1];
+			$this->famc=(new \YooperGEDView\Tree\Person((string)$this->gedrec))->childFamilyIds();
 		}
 		return $this->famc;
 	}
@@ -675,44 +677,18 @@ class Person extends GedcomRecord {
 	*/
 	function getPrimaryChildFamily() {
 		$families=$this->getChildFamilies();
-		switch (count($families)) {
-		case 0:
-			return null;
-		case 1:
-			return reset($families);
-		default:
-			// If there is more than one FAMC record, choose the preferred parents:
-			// a) records with '2 _PRIMARY'
-			foreach ($families as $famid=>$fam) {
-				if (preg_match("/\n1 FAMC @{$famid}@\n(?:[2-9].*\n)*(?:2 _PRIMARY Y)/", $this->gedrec)) {
-					return $fam;
-				}
-			}
-			// b) records with '2 PEDI birt'
-			foreach ($families as $famid=>$fam) {
-				if (preg_match("/\n1 FAMC @{$famid}@\n(?:[2-9].*\n)*(?:2 PEDI birth)/", $this->gedrec)) {
-					return $fam;
-				}
-			}
-			// c) records with no '2 PEDI'
-			foreach ($families as $famid=>$fam) {
-				if (!preg_match("/\n1 FAMC @{$famid}@\n(?:[2-9].*\n)*(?:2 PEDI)/", $this->gedrec)) {
-					return $fam;
-				}
-			}
-			// d) any record
-			return reset($families);
-		}
+		// YooperGEDView: which of them counts as the first is YooperGEDView\Tree\Person::primaryChildFamilyId()
+		// (decision 260): one marked as primary, else one by birth, else one that says nothing, else the first.
+		$famid=(new \YooperGEDView\Tree\Person((string)$this->gedrec))->primaryChildFamilyId(array_map('strval', array_keys($families)));
+		return $famid===null ? null : $families[$famid];
 	}
 	/**
 	* get family with child pedigree
 	* @return string FAMC:PEDI value [ adopted | birth | foster | sealing ]
 	*/
 	function getChildFamilyPedigree($famid) {
-		$subrec = get_sub_record(1, '1 FAMC @'.$famid.'@', $this->gedrec);
-		$pedi = get_gedcom_value('PEDI', 2, $subrec, '', false);
 		// birth=default => return an empty string
-		return ($pedi=='birth') ? '' : $pedi;
+		return (new \YooperGEDView\Tree\Person((string)$this->gedrec))->childFamilyPedigree((string)$famid);
 	}
 	/**
 	* get the step families from the parents

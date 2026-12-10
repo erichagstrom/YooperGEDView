@@ -75,7 +75,7 @@ final readonly class TextRecordReading implements RecordReading
 
     public function sex(): string
     {
-        return preg_match('/\n1 SEX ([MF])/', $this->text, $match) === 1 ? $match[1] : 'U';
+        return (new Person($this->text))->sex();
     }
 
     /**
