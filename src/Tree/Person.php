@@ -99,12 +99,7 @@ final readonly class Person
     }
 
     /**
-     * The date, as written, of every fact of one kind, in the record's order; an empty text for a fact that
-     * has none. Whether a date can be read is not asked here.
-     *
-     * As PhpGedView reads a record's facts: a fact is a line of level 1 and the lines under it; an event of
-     * the file's own kind ("1 EVEN" or "1 FACT" with "2 TYPE BIRT") is one of that kind when the program
-     * knows the kind; and of several "2 DATE" lines under one fact the last counts.
+     * The date, as written, of every fact of one kind: see Facts.
      *
      * @param string $kind the fact's tag: BIRT, DEAT, ...
      *
@@ -112,85 +107,16 @@ final readonly class Person
      */
     public function dateTexts(string $kind): array
     {
-        return array_map(self::dateOf(...), $this->facts($kind));
+        return Facts::dateTexts($this->text, $kind);
     }
 
     /**
-     * The places, as written, of the facts of one kind, in the record's order: the place itself and its
-     * other spellings ("3 ROMN", "3 FONE", "3 _HEB").
+     * The places, as written, of the facts of one kind: see Facts.
      *
      * @return list<string>
      */
     public function placeTexts(string $kind): array
     {
-        $places = [];
-        foreach ($this->facts($kind) as $fact) {
-            if (preg_match_all('/\n(?:2 PLAC|3 (?:ROMN|FONE|_HEB)) +(.+)/', $fact, $found) > 0) {
-                $places = [...$places, ...$found[1]];
-            }
-        }
-
-        return $places;
-    }
-
-    /**
-     * The facts of one kind, each the line of level 1 and the lines under it.
-     *
-     * @return list<string>
-     */
-    private function facts(string $kind): array
-    {
-        $facts = [];
-        $lines = explode("\n", trim($this->text));
-        $count = count($lines);
-        $fact = '';
-        for ($number = 1; $number <= $count; $number++) {
-            $line = $number < $count ? $lines[$number] : ' ';
-            if ($line === '' || $line === '0') {
-                $line = ' ';
-            }
-            if ($number < $count && !self::startsAFact($line)) {
-                $fact .= "\n" . $line;
-
-                continue;
-            }
-            if ($number > 1 && self::kindOf($fact) === $kind) {
-                $facts[] = $fact;
-            }
-            $fact = $line;
-        }
-
-        return $facts;
-    }
-
-    /**
-     * PhpGedView asks whether the line's first character is 1 as a number, so "1" alone is.
-     */
-    private static function startsAFact(string $line): bool
-    {
-        return $line[0] === '1';
-    }
-
-    private static function kindOf(string $fact): ?string
-    {
-        if (preg_match('/^1 ([_A-Z][_A-Z0-9]*) *(.*)/', $fact, $match) !== 1) {
-            return null;
-        }
-        if (($match[1] === 'EVEN' || $match[1] === 'FACT') && preg_match('/2 TYPE (\w+)/', $fact, $type) === 1 && KnownFacts::has($type[1])) {
-            return $type[1];
-        }
-
-        return $match[1];
-    }
-
-    private static function dateOf(string $fact): string
-    {
-        if (preg_match_all('/\n2 DATE (.+)/', $fact, $found) < 1) {
-            return '';
-        }
-        $date = $found[1][count($found[1]) - 1];
-
-        // What looks like a pointer to a record loses its "@".
-        return preg_match('/^@[A-Za-z0-9:_-]+@$/', $date) === 1 ? trim($date, '@') : $date;
+        return Facts::placeTexts($this->text, $kind);
     }
 }

@@ -712,25 +712,27 @@ class GedcomRecord {
 	// Multiple events can exist because of uncertainty in dates, dates in different
 	// calendars, place-names in both latin and hebrew character sets, etc.
 	// It also allows us to combine dates/places from different events in the summaries.
+	// YooperGEDView: the dates and places of a record's events of one kind are read from the record's text by
+	// YooperGEDView\Tree\Facts, which has the unit tests (decisions 258 and 261); the list of facts made for
+	// the record's page is not gone through for them any more.  Whether the viewer may see the record's details
+	// is still asked here, and a date is still a GedcomDate, kept when it can be read.
 	function getAllEventDates($event) {
 		$dates=array();
-		foreach ($this->getAllFactsByType($event) as $event) {
-			if ($event->getDate()->isOK()) {
-				$dates[]=$event->getDate();
+		if ($this->canDisplayDetails()) {
+			foreach (\YooperGEDView\Tree\Facts::dateTexts((string)$this->gedrec, (string)$event) as $text) {
+				$date=new GedcomDate($text);
+				if ($date->isOK()) {
+					$dates[]=$date;
+				}
 			}
 		}
 		return $dates;
 	}
 	function getAllEventPlaces($event) {
-		$places=array();
-		foreach ($this->getAllFactsByType($event) as $event) {
-			if (preg_match_all('/\n(?:2 PLAC|3 (?:ROMN|FONE|_HEB)) +(.+)/', $event->getGedcomRecord(), $ged_places)) {
-				foreach ($ged_places[1] as $ged_place) {
-					$places[]=$ged_place;
-				}
-			}
+		if (!$this->canDisplayDetails()) {
+			return array();
 		}
-		return $places;
+		return \YooperGEDView\Tree\Facts::placeTexts((string)$this->gedrec, (string)$event);
 	}
 
 	/**
