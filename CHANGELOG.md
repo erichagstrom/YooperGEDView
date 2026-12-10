@@ -5,6 +5,10 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- Changed: `bin/yooper reimport-record` also writes the rows of a media object again, and takes a record with a
+  picture written inside it from a file named with `--from`: the picture becomes the tree's media object with
+  the same file and title, or is given a record of its own, and the command says how many were made (decision
+  255).
 - Internal: saving a record and importing a tree read a picture's title and file, and give a new media object
   its ID, outside the inherited code. Nothing changes in what is stored, a title or file name with two `@`
   aside, which is no longer looked up as a record's ID (decision 254).

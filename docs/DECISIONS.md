@@ -2973,6 +2973,30 @@ why, and what the alternative was.
     Not done: `reimport-record` for a media object and for a record with a picture written inside
     it; the backslashes; the sixth piece.
 
+255. **`reimport-record` takes media objects and pictures written inside a record.** The rest of
+    the fifth piece of step 5 (248), which 253 refused until a picture could be read in `src/`
+    (254). `Tree\NoPictureReading` is gone.
+    - A media object is written again like any other record: its row among the media, from its
+      text, and the rows any record has. The rows that say which records show it are those
+      records' and stay.
+    - A picture written inside a record can only come from a file named with `--from`; the tree's
+      own text of a record never holds one. It is treated as a save treats it: it becomes the
+      media object of the tree with the same file and title, or is given a record of its own with
+      every row a media object has, and the record keeps a line that points at it. The command
+      says how many media objects were made, or would be.
+    - A new ID is the tree's prefix for media, from its stored settings, and the next number of
+      the count the tree keeps, passing over IDs that records have and IDs that wait to be
+      accepted (read from the pending changes of that tree). Without `--apply` the count is put
+      back with everything else.
+    - Whether lines that go on are joined with a space is the tree's stored setting too.
+    - The media object made this way is in the database only, as one made when an edit is
+      accepted is. The command does not touch the tree's GEDCOM file, for any record.
+    - The smoke test spoils a media object's title and name and has them written again, with
+      what shows it left alone; then hands the command a file with a picture inside a person,
+      without `--apply` (nothing made) and with it (one made, pointed at, named); `check-tree`
+      finds nothing after each, on SQLite and on MariaDB.
+    Not done: many records at once; the backslashes of 254; the sixth piece.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.

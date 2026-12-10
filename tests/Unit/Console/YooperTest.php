@@ -805,6 +805,41 @@ final class YooperTest extends TestCase
         self::assertSame("0 @I1@ INDI\n1 NAME Aino /Kivela/\n1 SEX F", $database->query('SELECT i_gedcom FROM pgv_individuals')->fetchColumn());
     }
 
+    public function testReimportRecordWritesAMediaObjectAgain(): void
+    {
+        $database = $this->treeToMend();
+        $database->exec("INSERT INTO pgv_media (m_media, m_gedfile, m_gedrec) VALUES ('M1', 1, '0 @M1@ OBJE' || char(10) || '1 FILE media/barn.jpg' || char(10) || '1 TITL The barn')");
+
+        self::assertSame(Yooper::OK, $this->yooper(['reimport-record', '1', 'M1', '--apply']), $this->errors);
+        self::assertStringContainsString("Tree 1, record M1 (OBJE): its rows were written again.\n  media: 1\n  name: 1 (was 0)\n", $this->output);
+        self::assertSame('The barn|media/barn.jpg', $database->query("SELECT m_titl || '|' || m_file FROM pgv_media")->fetchColumn());
+    }
+
+    public function testReimportRecordGivesAPictureFromAFileARecordOfItsOwn(): void
+    {
+        $database = $this->treeToMend();
+        $database->exec('CREATE TABLE pgv_pending_change (change_id INTEGER NOT NULL PRIMARY KEY, record_key TEXT NOT NULL, change_data TEXT NOT NULL)');
+        $database->exec("INSERT INTO pgv_pending_change VALUES (1, 'P1_kivela-family.ged', '{\"undo\":\"0 @P1@ OBJE\"}')");
+        $database->exec("INSERT INTO pgv_pending_change VALUES (2, 'P2_another.ged', '{\"undo\":\"0 @P2@ OBJE\"}')");
+        $database->exec("INSERT INTO pgv_tree_settings VALUES (1, '{\"MEDIA_ID_PREFIX\":\"P\"}')");
+        $file = $this->file . '.ged';
+        file_put_contents($file, "0 HEAD\n0 @I1@ INDI\n1 NAME Aino /Kivela/\n1 OBJE\n2 FILE media/well.jpg\n2 TITL The well\n0 TRLR\n");
+
+        try {
+            self::assertSame(Yooper::OK, $this->yooper(['reimport-record', '1', 'I1', '--from=' . $file]), $this->errors);
+            self::assertStringEndsWith("  media_mapping: 1 (was 0)\n  media objects that would be made for pictures written inside it: 1\n", $this->output);
+            self::assertSame(0, (int) $database->query('SELECT COUNT(*) FROM pgv_media')->fetchColumn());
+            self::assertSame(Yooper::OK, $this->yooper(['reimport-record', '1', 'I1', '--from=' . $file, '--apply']), $this->errors);
+            self::assertStringContainsString("  media objects made for pictures written inside it: 1\n", $this->output);
+        } finally {
+            unlink($file);
+        }
+
+        // P1 waits to be accepted in this tree; P2 waits in another.
+        self::assertSame('P2', $database->query('SELECT m_media FROM pgv_media')->fetchColumn());
+        self::assertSame("0 @I1@ INDI\n1 NAME Aino /Kivela/\n1 OBJE @P2@", $database->query('SELECT i_gedcom FROM pgv_individuals')->fetchColumn());
+    }
+
     public function testReimportRecordRefusesWhatItCannotDo(): void
     {
         $database = $this->treeToMend();
