@@ -2155,7 +2155,7 @@ well_note="2 NOTE It's a \"made-up\" well"
 well_shown=$(php "$here/sql.php" "$sweep_db" "SELECT mm_gid FROM pgv_media_mapping WHERE mm_media = ?" "$well")
 if [ -n "$well_shown" ] && php "$here/sql.php" "$sweep_db" "SELECT i_gedcom FROM pgv_individuals WHERE i_id = ?" "$well_shown" | grep -q -x -F "$well_note" \
   && php "$here/sql.php" "$sweep_db" "SELECT mm_gedrec FROM pgv_media_mapping WHERE mm_media = ?" "$well" | grep -q -x -F "$well_note" \
-  && [ "$(grep -c -x -F "$well_note" "$work/sweep/site/app/index/sample.ged")" = 1 ] && ! grep -q -F "It\\'s" "$work/sweep/site/app/index/sample.ged"; then
+  && [ "$(tr -d '\r' < "$work/sweep/site/app/index/sample.ged" | grep -c -x -F "$well_note")" = 1 ] && ! grep -q -F "It\\'s" "$work/sweep/site/app/index/sample.ged"; then
   result ok "the note of a picture written inside a record keeps its quotes as they were written"
 else result other "the note of a picture written inside a record keeps its quotes as they were written (shown by '$well_shown')"; fi
 # Importing a tree: a slice of the import is one transaction and a record one savepoint in it (decision 185).
