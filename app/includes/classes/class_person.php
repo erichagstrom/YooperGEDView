@@ -309,29 +309,6 @@ class Person extends GedcomRecord {
 		}
 		return $this->_getAllBirthDates;
 	}
-	// YooperGEDView: the dates of a person's events of one kind are read from the record's text by
-	// YooperGEDView\Tree\Person, which has the unit tests (decision 258); the list of facts made for the
-	// person's page is not gone through for them any more.  Whether the viewer may see the person's details is
-	// still asked here, and a date is still a GedcomDate, kept when it can be read.
-	function getAllEventDates($event) {
-		$dates=array();
-		if ($this->canDisplayDetails()) {
-			foreach ((new \YooperGEDView\Tree\Person((string)$this->gedrec))->dateTexts((string)$event) as $text) {
-				$date=new GedcomDate($text);
-				if ($date->isOK()) {
-					$dates[]=$date;
-				}
-			}
-		}
-		return $dates;
-	}
-	// YooperGEDView: and so are the places of those events.
-	function getAllEventPlaces($event) {
-		if (!$this->canDisplayDetails()) {
-			return array();
-		}
-		return (new \YooperGEDView\Tree\Person((string)$this->gedrec))->placeTexts((string)$event);
-	}
 	function getAllBirthPlaces() {
 		if (is_null($this->_getAllBirthPlaces)) {
 			if ($this->canDisplayDetails()) {

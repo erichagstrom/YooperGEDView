@@ -60,28 +60,26 @@ class Family extends GedcomRecord {
 			$this->numChildren=$data['f_numchil'];
 			// Check for divorce, etc. *before* we privatize the data so
 			// we can correctly label spouses/ex-spouses/partners
-			$this->_isDivorced=(bool)preg_match('/\n1 ('.PGV_EVENTS_DIV.')( Y|\n)/', $data['gedrec']);
-			$this->_isNotMarried=(bool)preg_match('/\n1 _NMR( Y|\n)/', $data['gedrec']);
+			// YooperGEDView: what the record's text says of the family is YooperGEDView\Tree\Family (decision 261).
+			$says=new \YooperGEDView\Tree\Family((string)$data['gedrec']);
+			$this->_isDivorced=$says->divorced();
+			$this->_isNotMarried=$says->notMarried();
 		} else {
 			// Construct from raw GEDCOM data
-			if (preg_match('/^1 HUSB @(.+)@/m', $data, $match)) {
-				$this->husb=Person::getInstance($match[1]);
+			// YooperGEDView: what the record's text says of the family is YooperGEDView\Tree\Family (decision 261).
+			$says=new \YooperGEDView\Tree\Family((string)$data);
+			if ($says->husbandId()!==null) {
+				$this->husb=Person::getInstance($says->husbandId());
 			}
-			if (preg_match('/^1 WIFE @(.+)@/m', $data, $match)) {
-				$this->wife=Person::getInstance($match[1]);
+			if ($says->wifeId()!==null) {
+				$this->wife=Person::getInstance($says->wifeId());
 			}
-			if (preg_match_all('/^1 CHIL @(.+)@/m', $data, $match)) {
-				$this->childrenIds=$match[1];
-			}
-			if (preg_match('/^1 NCHI (\d+)/m', $data, $match)) {
-				$this->numChildren=$match[1];
-			} else {
-				$this->numChildren=count($this->childrenIds);
-			}
+			$this->childrenIds=$says->childIds();
+			$this->numChildren=$says->numberOfChildren();
 			// Check for divorce, etc. *before* we privatize the data so
 			// we can correctly label spouses/ex-spouses/partners
-			$this->_isDivorced=(bool)preg_match('/\n1 ('.PGV_EVENTS_DIV.')( Y|\n)/', $data);
-			$this->_isNotMarried=(bool)preg_match('/\n1 _NMR( Y|\n)/', $data);
+			$this->_isDivorced=$says->divorced();
+			$this->_isNotMarried=$says->notMarried();
 		}
 
 		// Make sure husb/wife are the right way round.
@@ -180,13 +178,9 @@ class Family extends GedcomRecord {
 	 */
 	function loadChildren() {
 		if ($this->children_loaded) return;
-		$this->childrenIds = array();
-		$this->numChildren = preg_match_all('/1\s*CHIL\s*@(.*)@/', $this->gedrec, $smatch, PREG_SET_ORDER);
-		for($i=0; $i<$this->numChildren; $i++) {
-			//-- get the childs ids
-			$chil = trim($smatch[$i][1]);
-			$this->childrenIds[] = $chil;
-		}
+		// YooperGEDView: the children's IDs are read by YooperGEDView\Tree\Family (decision 261).
+		$this->childrenIds = (new \YooperGEDView\Tree\Family((string)$this->gedrec))->childIds();
+		$this->numChildren = count($this->childrenIds);
 		foreach($this->childrenIds as $t=>$chil) {
 			$child=Person::getInstance($chil);
 			if (!is_null($child)) $this->children[] = $child;
@@ -259,7 +253,7 @@ class Family extends GedcomRecord {
 	 * parse marriage record
 	 */
 	function _parseMarriageRecord() {
-		$this->marriage = new Event(trim(get_sub_record(1, '1 MARR', $this->gedrec)), -1);
+		$this->marriage = new Event((new \YooperGEDView\Tree\Family((string)$this->gedrec))->marriageText(), -1);
 		$this->marriage->setParentObject($this);
 	}
 

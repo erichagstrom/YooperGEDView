@@ -3095,6 +3095,25 @@ why, and what the alternative was.
     person with a change waiting to be accepted, the places of birth and death are those of the
     record as it is, as its dates have been since 258. Not done: pieces 2 to 5 of the brief.
 
+261. **What a family's record says is read in `src/`, and so are the dates and places of any
+    record's events.** The second piece of step 5b. `Tree\Family` answers the IDs of the two
+    partners and of the children, the number of children the record gives, whether it has a
+    divorce, an annulment or a separation, whether it says the two never married, and the first
+    marriage with its lines. The inherited `Family` asks it where it read the text itself: when
+    it is made, when it lists its children and when it looks up the marriage. Which of the two
+    partners is the husband, and whether the people are there and may be seen, is still worked
+    out in the inherited class. `Tree\Facts` now holds the reading of a record's facts of one
+    kind with their dates and places (it was inside `Tree\Person` since 258 and 260), and the
+    inherited `GedcomRecord` asks it in `getAllEventDates()` and `getAllEventPlaces()`, so a
+    family's marriage dates and places on the lists come the same way as a person's birth and
+    death; the two methods added to the inherited `Person` for that are gone again. Old and new
+    were run side by side on 300,000 made-up family records: none differ. PhpGedView's two
+    rules for a child's line are both kept as they were: the list of children takes any
+    `1 CHIL @...@` however spaced, the count takes only lines that start with it. One thing
+    differs: for an editor looking at a family with a change waiting to be accepted, the
+    marriage dates and places on a list are those of the record as it is. Not done: pieces 3
+    to 5 of the brief.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.

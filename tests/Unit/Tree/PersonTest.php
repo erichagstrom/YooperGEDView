@@ -9,6 +9,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use YooperGEDView\Text\IndexUpperCase;
+use YooperGEDView\Tree\Facts;
 use YooperGEDView\Tree\GedcomLines;
 use YooperGEDView\Tree\KnownFacts;
 use YooperGEDView\Tree\Person;
@@ -19,6 +20,7 @@ use YooperGEDView\Tree\PersonNames;
  * (decision 258).
  */
 #[CoversClass(Person::class)]
+#[CoversClass(Facts::class)]
 #[UsesClass(PersonNames::class)]
 #[UsesClass(KnownFacts::class)]
 #[UsesClass(IndexUpperCase::class)]

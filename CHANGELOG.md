@@ -5,6 +5,10 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- Internal: a family's partners, children, marriage and divorce are read from the record's text by a class
+  outside the inherited code, and the dates and places of a family's events come the same way as a person's.
+  Nothing changes in what is shown, but for an editor looking at a family with a change waiting to be accepted
+  the marriage dates and places on a list are now always the ones of the record as it is (decision 261).
 - Internal: a person's sex, families and the places of birth and death are read from the record's text by a
   class outside the inherited code, the first piece of finishing the domain classes. Nothing changes in what
   is shown, but for an editor looking at a person with a change waiting to be accepted those places are now
