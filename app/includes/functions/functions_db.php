@@ -813,133 +813,28 @@ function fetch_gedcom_record($xref, $ged_id) {
 	return record_repository()->rowOfAnyKind((string)$xref, (int)$ged_id);
 }
 
-/**
-* find the gedcom record for a family
-*
-* @link http://phpgedview.sourceforge.net/devdocs/arrays.php#family
-* @param string $famid the unique gedcom xref id of the family record to retrieve
-* @return string the raw gedcom record is returned
-*/
+// YooperGEDView: the text of a record comes from the same repository (decision 264).  These functions gave
+// null for a record that is not there, and still do.
 function find_family_record($xref, $ged_id) {
-	global $TBLPREFIX;
-	static $statement=null;
-
-	if (is_null($statement)) {
-		$statement=PGV_DB::prepare(
-			"SELECT f_gedcom FROM {$TBLPREFIX}families WHERE f_id=? AND f_file=?"
-		);
-	}
-	return $statement->execute(array($xref, $ged_id))->fetchOne();
+	return record_repository()->text('FAM', (string)$xref, (int)$ged_id);
 }
-
-/**
-* find the gedcom record for an individual
-*
-* @link http://phpgedview.sourceforge.net/devdocs/arrays.php#indi
-* @param string $pid the unique gedcom xref id of the individual record to retrieve
-* @return string the raw gedcom record is returned
-*/
 function find_person_record($xref, $ged_id) {
-	global $TBLPREFIX;
-	static $statement=null;
-
-	if (is_null($statement)) {
-		$statement=PGV_DB::prepare(
-			"SELECT i_gedcom FROM {$TBLPREFIX}individuals WHERE i_id=? AND i_file=?"
-		);
-	}
-	return $statement->execute(array($xref, $ged_id))->fetchOne();
+	return record_repository()->text('INDI', (string)$xref, (int)$ged_id);
 }
-
-/**
-* find the gedcom record for a source
-*
-* @link http://phpgedview.sourceforge.net/devdocs/arrays.php#source
-* @param string $sid the unique gedcom xref id of the source record to retrieve
-* @return string the raw gedcom record is returned
-*/
 function find_source_record($xref, $ged_id) {
-	global $TBLPREFIX;
-	static $statement=null;
-
-	if (is_null($statement)) {
-		$statement=PGV_DB::prepare(
-			"SELECT s_gedcom FROM {$TBLPREFIX}sources WHERE s_id=? AND s_file=?"
-		);
-	}
-	return $statement->execute(array($xref, $ged_id))->fetchOne();
+	return record_repository()->text('SOUR', (string)$xref, (int)$ged_id);
 }
-
-/**
-* Find a repository record by its ID
-* @param string $rid the record id
-* @param string $gedfile the gedcom file id
-*/
+// A repository, a shared note, a submitter: every kind that has no table of its own.
 function find_other_record($xref, $ged_id) {
-	global $TBLPREFIX;
-	static $statement=null;
-
-	if (is_null($statement)) {
-		$statement=PGV_DB::prepare(
-			"SELECT o_gedcom FROM {$TBLPREFIX}other WHERE o_id=? AND o_file=?"
-		);
-	}
-	return $statement->execute(array($xref, $ged_id))->fetchOne();
+	return record_repository()->text('other', (string)$xref, (int)$ged_id);
 }
-
-/**
-* Find a media record by its ID
-* @param string $rid the record id
-*/
 function find_media_record($xref, $ged_id) {
-	global $TBLPREFIX;
-	static $statement=null;
-
-	if (is_null($statement)) {
-		$statement=PGV_DB::prepare(
-			"SELECT m_gedrec FROM {$TBLPREFIX}media WHERE m_media=? AND m_gedfile=?"
-		);
-	}
-	return $statement->execute(array($xref, $ged_id))->fetchOne();
+	return record_repository()->text('OBJE', (string)$xref, (int)$ged_id);
 }
-
-/**
-* find the gedcom record
-*
-* @link http://phpgedview.sourceforge.net/devdocs/arrays.php#other
-* @param string $pid the unique gedcom xref id of the record to retrieve
-* @param string $gedfile [optional] the gedcomfile to search in
-* @return string the raw gedcom record is returned
-*/
+// A record of any kind.  Not found?  Maybe i123 instead of I123 on a database that tells IDs apart by case:
+// the repository tries again the way LIKE compares.
 function find_gedcom_record($xref, $ged_id) {
-	global $TBLPREFIX;
-	static $statement1=null, $statement2=null;
-
-	if (is_null($statement1)) {
-		$statement1=PGV_DB::prepare(
-			"SELECT i_gedcom FROM {$TBLPREFIX}individuals WHERE i_id   =? AND i_file   =? UNION ALL ".
-			"SELECT f_gedcom FROM {$TBLPREFIX}families    WHERE f_id   =? AND f_file   =? UNION ALL ".
-			"SELECT s_gedcom FROM {$TBLPREFIX}sources     WHERE s_id   =? AND s_file   =? UNION ALL ".
-			"SELECT m_gedrec FROM {$TBLPREFIX}media       WHERE m_media=? AND m_gedfile=? UNION ALL ".
-			"SELECT o_gedcom FROM {$TBLPREFIX}other       WHERE o_id   =? AND o_file   =?"
-		);
-		$statement2=PGV_DB::prepare(
-			"SELECT i_gedcom FROM {$TBLPREFIX}individuals WHERE i_id    ".PGV_DB::$LIKE." ? ESCAPE '@' AND i_file   =? UNION ALL ".
-			"SELECT f_gedcom FROM {$TBLPREFIX}families    WHERE f_id    ".PGV_DB::$LIKE." ? ESCAPE '@' AND f_file   =? UNION ALL ".
-			"SELECT s_gedcom FROM {$TBLPREFIX}sources     WHERE s_id    ".PGV_DB::$LIKE." ? ESCAPE '@' AND s_file   =? UNION ALL ".
-			"SELECT m_gedrec FROM {$TBLPREFIX}media       WHERE m_media ".PGV_DB::$LIKE." ? ESCAPE '@' AND m_gedfile=? UNION ALL ".
-			"SELECT o_gedcom FROM {$TBLPREFIX}other       WHERE o_id    ".PGV_DB::$LIKE." ? ESCAPE '@' AND o_file   =?"
-		);
-	}
-
-	// Exact match on xref?
-	$gedcom=$statement1->execute(array($xref, $ged_id, $xref, $ged_id, $xref, $ged_id, $xref, $ged_id, $xref, $ged_id))->fetchOne();
-	if (!$gedcom) {
-		// Not found.  Maybe i123 instead of I123 on a DB with a case-sensitive collation?
-		$gedcom=$statement2->execute(array($xref, $ged_id, $xref, $ged_id, $xref, $ged_id, $xref, $ged_id, $xref, $ged_id))->fetchOne();
-	}
-
-	return $gedcom;
+	return record_repository()->textOfAnyKind((string)$xref, (int)$ged_id);
 }
 
 /**
@@ -961,23 +856,13 @@ function record_id_as_stored($xref, $ged_id) {
 // Find the type of a gedcom record. Check the cache before querying the database.
 // Returns 'INDI', 'FAM', etc., or null if the record does not exist.
 function gedcom_record_type($xref, $ged_id) {
-	global $TBLPREFIX, $gedcom_record_cache;
-	static $statement=null;
-
-	if (is_null($statement)) {
-		$statement=PGV_DB::prepare(
-			"SELECT 'INDI' FROM {$TBLPREFIX}individuals WHERE i_id   =? AND i_file   =? UNION ALL ".
-			"SELECT 'FAM'  FROM {$TBLPREFIX}families    WHERE f_id   =? AND f_file   =? UNION ALL ".
-			"SELECT 'SOUR' FROM {$TBLPREFIX}sources     WHERE s_id   =? AND s_file   =? UNION ALL ".
-			"SELECT 'OBJE' FROM {$TBLPREFIX}media       WHERE m_media=? AND m_gedfile=? UNION ALL ".
-			"SELECT o_type FROM {$TBLPREFIX}other       WHERE o_id   =? AND o_file   =?"
-		);
-	}
+	global $gedcom_record_cache;
 
 	if (isset($gedcom_record_cache[$xref][$ged_id])) {
 		return $gedcom_record_cache[$xref][$ged_id]->getType();
 	} else {
-		return $statement->execute(array($xref, $ged_id, $xref, $ged_id, $xref, $ged_id, $xref, $ged_id, $xref, $ged_id))->fetchOne();
+		// YooperGEDView: asked of the repository (decision 264).
+		return record_repository()->kind((string)$xref, (int)$ged_id);
 	}
 }
 

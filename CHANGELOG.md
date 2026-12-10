@@ -5,6 +5,10 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- Internal: the rest of the domain classes (Phase 3, step 5b) is done. What a person, a family, a source, a
+  repository, a shared note and a media object say in their text is read by classes outside the inherited
+  code, and every query that fetches a record by its ID is in one class with tests. Nothing changes in what
+  is shown (decisions 260 to 264).
 - Internal: the database queries that fetch a record for a page are in one class outside the inherited code,
   with tests of its own. Nothing changes in what is shown (decision 263).
 - Internal: the titles of a source and a media object, the name of a repository, the first line of a shared
