@@ -3038,6 +3038,32 @@ why, and what the alternative was.
       yet; they come with the first thing that needs a person without the inherited class.
     Not done: the rest of the sixth piece.
 
+258. **The inherited `Person` asks `src/` for the dates of its events, and step 5 is closed there.**
+    `Tree\Person` is a person as the record says: handed the text, with no database, settings,
+    language or HTML. It gives the names (through `PersonNames`) and, for one kind of fact, the
+    date of each as written. `Person::getAllEventDates()`, behind the dates and years of birth and
+    death on every list, chart and page, asks it; the inherited class still asks whether the
+    viewer may see the person, and still makes a `GedcomDate` of each text and keeps those it can
+    read.
+    - The facts are read as `GedcomRecord::parseFacts()` and `Event` read them: a fact is a line
+      of level 1 and what is under it; `1 EVEN` or `1 FACT` with `2 TYPE BIRT` is a birth when
+      the kind is one of the 395 the program knows; of several `2 DATE` lines under one fact the
+      last counts; a date that looks like a pointer loses its `@`.
+    - Compared before the change: 400,000 made-up records, the dates of birth (`BIRT`, `CHR`,
+      `BAPM`, `_BRTM`, `ADOP`) and of death (`DEAT`, `BURI`, `CREM`) found both ways; none differ.
+      The unit tests' cases were asked of the old code as well.
+    - Changed: for an editor who looks at a person with a change that waits to be accepted, the
+      list of facts for the page has the new facts merged in, and a date of birth or death asked
+      after that could come from one of them. It now always comes from the record as it is. And a
+      fact kind a site added to its own language file no longer makes `1 EVEN` count as that kind
+      here, as in the index since 252.
+    - The owner closed the sixth piece here (path A): names (257) and dates. Not built, and left
+      for a later step with a brief of its own: sex and dead or alive, the families, the places,
+      the facts of the person's page, the same for `Family`, `Source` and `Media`, and the
+      repositories that own the SQL. Nothing asks for a repository yet.
+    - Of the brief's "done when", what is left is the owner's: `reimport-record` in a release's
+      changelog. It is under "Not yet released".
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.

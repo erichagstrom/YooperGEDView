@@ -41,8 +41,14 @@ line**: why, what is there already, what to do, when it is done, and the traps.
   are in `src/` with unit tests and a fixture of the rows that must not change. Decisions 230 to 242;
   `bin/yooper reimport-record` moved to step 5.
 
-1. [ ] **Phase 3, step 5: domain classes, starting with the person.** Its brief is in `docs/NEXT.md`:
-   names, sounds-like codes and dates read in `src/`, then `bin/yooper reimport-record`, then the classes.
+- [x] **Phase 3, step 5: domain classes, starting with the person.** Names, sounds-like codes and dates
+  are read in `src/`, saving and importing ask nothing of the inherited record classes, and
+  `bin/yooper reimport-record` is there. The inherited `Person` asks `src/` for its names and dates; the
+  owner closed the step at that. Decisions 248 to 258.
+
+1. [ ] **Phase 3, step 5b: the rest of the domain classes.** What decision 258 lists as left: sex, dead or
+   alive, families, places and facts of a person, then `Family`, `Source` and `Media`, and the
+   repositories. It has no brief yet and is not started without one.
 
 Then the further steps of Phase 3, in the order given below. Each gets a brief in `docs/NEXT.md` before it
 is started.
@@ -91,7 +97,8 @@ The largest piece of work. Cut into steps that each leave a working site, each w
    from outside stay as they are and must pass unchanged.
 4. [x] **Saving a record as one service**: delete and write a record's rows, in a transaction, with the
    checks of item 3 in "Next". The forms and the import call it (decisions 230 to 242).
-5. [ ] **Domain classes** (`Person`, `Family`, `Source`, `Media`) with no database or HTML inside, and
+5. [x] **Domain classes**, as far as the person's names and dates (decisions 248 to 258); the rest is
+   step 5b under "Next". (`Person`, `Family`, `Source`, `Media`) with no database or HTML inside, and
    repositories that own the SQL, one record type at a time, starting with the person.
    `bin/yooper reimport-record <tree> <record ID> [--from=<file>] [--apply]` comes first: it rebuilds one
    record's rows from its text, or from a file when the row is gone, and needs a person's names and dates

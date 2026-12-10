@@ -124,8 +124,8 @@ SQL. It does not change what a page shows or what a save writes.
    class, and how often. This sets the order of piece 6 and is written into the pull request that starts it.
 
 **Do.** One pull request each, in this order. Each leaves `tests/fixtures/rows.txt` as it is.
-Done so far: pieces 1 to 5 (decisions 249 to 255), and of piece 6 the names of a person (257), where the order
-of the rest is written down. Open: the rest of piece 6.
+Done: pieces 1 to 5 (decisions 249 to 255), and of piece 6 the names and the dates of a person (257, 258). The
+owner closed the step there; what piece 6 leaves is listed in decision 258 and waits for a brief of its own.
 1. *The names of a person, from the text.* A class in `src/` that is handed a person's record and gives the
    index forms of every name. `record_reading()` uses it for a person; `Person::_addName()` stays for the
    pages and is not edited. Unit tests from find-out 1; where the old code is plainly wrong, the new one does
