@@ -6,8 +6,9 @@ the brief here in the same pull request. The briefs for the eight steps that mad
 `5.0.0-alpha.3`) are done and gone; what they found is in `DECISIONS.md`, entries 174 to 190. So is the
 brief for Phase 3, step 2 (the checks in front of every page), entries 192 to 201, and the brief for
 Phase 3, step 3 (privacy as one service), entries 203 to 228; both are in release
-`5.0.0-alpha.4`. The brief for Phase 3, step 4 (saving a record as one service) is done too, entries 230
-to 242. One brief is open: Phase 3, step 5.
+`5.0.0-alpha.4`. The briefs for Phase 3, step 4 (saving a record as one service), entries 230 to 242, and
+step 5 (domain classes, as far as the person's names and dates), entries 248 to 258, are done too. One brief
+is open: Phase 3, step 5b.
 
 A brief says what is known. Where it says **find out first**, that is not known yet: look before building, and
 write what you found into the pull request.
@@ -72,107 +73,84 @@ say and has cost time before.
 
 ---
 
-## Phase 3, step 5. Domain classes, starting with the person
+## Phase 3, step 5b. The rest of the domain classes
 
-**Why.** What a record *is* (a person's names, the dates of its facts, whether the person is dead) is worked
-out by inherited classes that also ask the database, read the settings through `global`, decide privacy and
-print HTML. So nothing can read a record without loading the whole of `app/`, nothing about reading one has a
-unit test, and `bin/yooper reimport-record` (decisions 188, 240, 242) cannot be written: the rows of a record
-need its names and dates, and only `Person` and `GedcomDate` in `app/` know them. This step puts the reading
-of a record in `src/`, as classes that are handed text and answer questions, and repositories that own the
-SQL. It does not change what a page shows or what a save writes.
+**Why.** Step 5 put the reading of a record's names, sounds-like codes and dates in `src/`, and the inherited
+`Person` asks `Tree\Person` for its names and the dates of its events (decisions 248 to 258). Everything else
+a page wants to know of a record is still worked out inside the inherited classes, next to the database, the
+settings, privacy and HTML: a person's sex and families, a family's partners, children and marriage, the title
+of a source, the file of a picture. And the SQL that fetches a record is a dozen functions in
+`functions_db.php` with a cache in a global. This step finishes what step 5 began: what a record *says* is
+answered by classes in `src/` that are handed text, and fetching a record is a repository. It does not change
+what a page shows.
 
 **What is there.**
-- The inherited record classes, in `app/includes/classes/`: `class_gedcomrecord.php` (960 lines, 67 methods),
-  `class_person.php` (1,863 lines, 62 methods, 28 uses of `global`, HTML in two dozen lines),
-  `class_family.php` (433), `class_media.php` (310), `class_source.php` (55), `class_repository.php` (47),
-  `class_note.php` (60), `class_event.php` (536) and `class_date.php` (1,346 lines, ten classes: one per
-  calendar and `GedcomDate`). `Person::getInstance()` or `new Person()` is called 144 times in 41 files,
-  `new GedcomDate()` 58 times in 21 files.
-- A person's names are made in `Person::_addName()`. It gives ten forms of each name. Seven go to the index
-  (`fullNN`, `listNN`, `surname`, `surn`, `givn`, `sort`, `type`) and depend only on the record's text and on
-  upper-casing (`UTF8_strtoupper()`, a table in a global). Two are for display (`full`, `list`) and also depend
-  on settings and the language (`$UNDERLINE_NAME_QUOTES`, `$NAME_REVERSE`, `$unknownNN`, `$unknownPN`,
-  `whatLanguage()`). `GedcomRecord::_getAllNames()` asks privacy before it answers at all.
-- A family's names are made from the names of its two partners; a source's and a picture's from `TITL`.
-- The sounds-like codes are `soundex_std()` and `soundex_dm()` in `app/includes/functions/functions_name.php`,
-  with tables in `app/includes/dmsounds_UTF8.php` read through globals.
-- What saving needs of all this is written down as two interfaces in `src/Tree/`: `RecordReading` (names,
-  dates, known fact, the two sounds-like codes, sex, dead, other number) and `PictureReading`. Today they are
-  answered by `record_reading()` and `record_picture_reading()` in
-  `app/includes/functions/functions_import.php`, which call the inherited classes.
-- Already in `src/`: `Tree\RecordRows` and `Tree\RecordPictures` (the save), `Tree\DateText` (whether a date
-  is one GEDCOM 5.5.1 has), `Tree\IndexedDate` and `Tree\DateIndexRow` (a date as the index keeps it),
-  `Tree\IndexText` (what fits a column), `Privacy\AliveOrDead` (dead or alive from years).
-- `tests/fixtures/rows.txt` holds every row the sample tree gets on import: 22 lines of names, 30 of dates.
-  It is what the new reading is held against.
+- `Tree\Person` in `src/`: `names()` and `dateTexts(kind)`. `Tree\PersonNames`, `Tree\TextRecordReading`
+  (names by kind of record, sex, dead or alive from the record alone, the other number),
+  `Tree\TextPictureReading` (a media object's title and file), `Privacy\AliveOrDead`.
+- The inherited classes in `app/includes/classes/`: `class_person.php` (1,753 lines), `class_family.php`
+  (433, 30 methods), `class_media.php` (310), `class_source.php` (55), `class_repository.php` (47),
+  `class_note.php` (60), over `class_gedcomrecord.php` (960) and `class_event.php` (536).
+  `Person::getInstance()` is called 118 times in 38 files, `Family::getInstance()` 39 times in 14,
+  `GedcomRecord::getInstance()` 46 times in 26, the others 31 times together.
+- `Person::getSex()` and `getSpouseFamilyIds()` are one line of pattern each on the record's text;
+  `TextRecordReading::sex()` has the same pattern a second time. `Person::isDead()` asks `is_dead()` in
+  `functions_privacy.php`.
+- `GedcomRecord::getInstance()` looks in `$gedcom_record_cache`, then asks `fetch_person_record()` and its
+  five siblings in `functions_db.php` (21 calls), then looks among the pending changes and other sites. The
+  `find_*_record()` functions beside them return only the text: 200 calls in 49 files.
+- The order the calls from the pages give for a person is in decision 257: sex, dead or alive, the dates
+  (done), the families.
 
 **Find out first.**
-1. Which of a name's forms differ between `Person::_addName()` and a reading from the text alone, over the
-   sample tree and over made-up hard cases: no surname, only a surname, `SPFX`, `NPFX`, `NSFX`, `NICK`, two
-   surnames with a comma in `SURN`, `Mc`/`Mac`, `@N.N.` and `@P.N.`, `_MARNM`, `ROMN`, `_HEB`, a name that is
-   not Latin letters. Do it side by side on a trial site, as the picture lines were done (decision 241).
-2. What `UTF8_strtoupper()` does that PHP's `mb_strtoupper()` does not, letter by letter over its own table.
-   Where they differ, the index keeps what it has today.
-3. Which calendars `GedcomDate` reads and what it gives for each of the things the index takes (`d`, month
-   letters, `m`, `y`, `minJD`, `maxJD`, the calendar's escape), including dates before year 1, a French and a
-   Hebrew date, a date of two, and text it cannot read. The sample tree has one Hebrew date and no other
-   calendar; the cases are made up.
-4. Whether `soundex_dm()` gives the same codes with its tables loaded outside `app/`, and what its limits (51
-   and 36 codes) do to a long name.
-5. How the pages use `Person` beyond names and dates: which of the 62 methods are called from outside the
-   class, and how often. This sets the order of piece 6 and is written into the pull request that starts it.
+1. For every method of `Person`, `Family`, `Source`, `Media`, `Repository` and `Note`, and those of
+   `GedcomRecord` they inherit: does it answer from the record's text alone, or does it ask the database,
+   another record, a setting, privacy, or make HTML? Only the first kind moves. Write the table into the
+   pull request that starts the step.
+2. What `is_dead()` asks beyond the record (relatives, settings) and how much of it is `Privacy\AliveOrDead`
+   already.
+3. What the six `fetch_*_record()` functions return row by row, what `getInstance()` does with a record that
+   waits to be accepted or lives on another site, and who else reads `$gedcom_record_cache`.
+4. Which `find_*_record()` calls could be answered by the same repository, and whether their own caches
+   (static arrays in the functions) hold a record that an edit in the same request has changed.
 
-**Do.** One pull request each, in this order. Each leaves `tests/fixtures/rows.txt` as it is.
-Done: pieces 1 to 5 (decisions 249 to 255), and of piece 6 the names and the dates of a person (257, 258). The
-owner closed the step there; what piece 6 leaves is listed in decision 258 and waits for a brief of its own.
-1. *The names of a person, from the text.* A class in `src/` that is handed a person's record and gives the
-   index forms of every name. `record_reading()` uses it for a person; `Person::_addName()` stays for the
-   pages and is not edited. Unit tests from find-out 1; where the old code is plainly wrong, the new one does
-   the same and the fault is written down.
-2. *The sounds-like codes.* Both in `src/`, with their tables as constants. `record_reading()` uses them.
-3. *The dates the index needs.* A reading of a date's text into `IndexedDate` for every calendar `GedcomDate`
-   reads, day numbers included. `record_reading()` uses it. `GedcomDate` stays for the pages.
-4. *A reading that needs no `app/`.* A class in `src/` that answers `RecordReading` for every kind of record
-   (a family's names from its partners' records, a source's and a picture's from the title), and one that
-   answers `PictureReading`. The two functions in `functions_import.php` go; the import and the save are
-   handed the new classes.
-5. *`bin/yooper reimport-record <tree> <record ID> [--from=<file>] [--apply]`.* It writes one record's rows
-   again through `RecordRows`, from the record as the database has it or from a file. Without `--apply` it
-   says what it would write, by ID, table and count only, never a name or the record's text (decision 188).
-   The smoke test takes a person's rows away, as it does for `check-tree`, puts them back with the command,
-   and `check-tree` finds nothing.
-6. *The domain classes, one kind at a time, the person first.* `Person`, then `Family`, `Source`, `Media`: in
-   `src/`, with no database, no settings read through `global` and no HTML inside, and a repository for each
-   that owns its SQL. The inherited class of the same kind asks the new one, method by method, in the order
-   find-out 5 gives; a page changes only when a method it calls moves. How far this piece goes before the
-   step is called done is the owner's to say once piece 5 is in.
+**Do.** One pull request each. Each leaves `tests/fixtures/rows.txt` as it is, and each compares old and new
+side by side on made-up records before the old lines go, as 254, 257 and 258 did.
+1. *The person, what the text says.* `Tree\Person` gains the sex, the IDs of the families as a spouse and
+   as a child (with the pedigree of each), and the places of an event. The inherited `Person` asks it;
+   `TextRecordReading` asks it for the sex.
+2. *The family.* `Tree\Family`: the IDs of the two partners and of the children, the marriage's dates and
+   places, whether the record says divorced or not married. The inherited `Family` asks it.
+3. *Source, media object, repository, note.* A class each for what the text says: the titles, the file and
+   its title, the name, the note's text. The inherited classes ask them; `TextRecordReading` and
+   `TextPictureReading` ask the same classes, so that each rule is written once.
+4. *The repository.* `Tree\RecordRepository` owns the SQL that fetches a record's row by ID and kind, with
+   unit tests on SQLite. `fetch_*_record()` ask it. No cache in it.
+5. *The text of a record.* `find_*_record()` ask the repository too, as far as find-out 4 allows.
 
-**Done when.** `bin/yooper reimport-record` is in a release's changelog and in the smoke test; saving a record
-and importing a tree read names, dates and sounds-like codes from `src/` with nothing answered by the
-inherited record classes; `tests/fixtures/rows.txt` is as it was; and the person has a domain class and a
-repository that the inherited `Person` asks for at least its names and its dates.
+**Done when.** Every method found by find-out 1 to answer from the text alone asks a class in `src/`; no SQL
+that fetches a record by its ID is left in `functions_db.php`; `tests/fixtures/rows.txt` is as it was; and
+the changelog of a release says so.
+
+**Not part of this step.** The facts of a person's page (`parseFacts()`, the `add_*_facts()` methods,
+`diffMerge()`), labels, links and anything that makes HTML: Phase 4. The estimated dates of birth and
+death, which ask relatives. `getInstance()` itself, its cache and its handling of pending changes and other
+sites: they stay, and ask the repository for the row. `GedcomDate` and `Event` for the pages.
 
 **Traps.**
-- The rows fixture is not regenerated to make a pull request pass. A row that looks wrong and is what
-  PhpGedView writes is written down and changed on purpose, in a pull request of its own.
-- Privacy is not part of reading a record. `_getAllNames()` hides a name it may not show; the index must hold
-  the name whoever asks. The domain class answers what the record says, and `Privacy\` decides who sees it.
-- The display forms of a name (`full`, `list`) depend on the language of whoever is looking. They are not
-  index forms and do not belong in pieces 1 to 5.
-- A family's names need its partners' records, so a reading of a family asks for other records. That goes
-  through a repository handed in, not a static cache; and a change to a person's name does not rewrite the
-  rows of that person's families today, so it does not after this step either.
-- The inherited classes cache themselves by ID in a global. While both worlds live side by side, a record
-  edited in one request must not be read stale from the other: keep the new classes free of caches until
-  the inherited ones are gone.
-- `class_date.php` is also what prints and compares dates on 21 pages. Piece 3 reads dates for the index; it
-  does not replace `GedcomDate`.
-- A date the program cannot read stays in the record as typed and is left out of the index (decision 189).
-- The command's output goes to terminals and logs: IDs, tables and counts, nothing else (decision 188).
-- Media objects made by earlier versions from a picture inside a record have no name row until saved once
-  (decision 246). `reimport-record` is the repair for one of them; a rule in `check-tree` that finds them
-  all is not part of this step unless the owner asks.
+- Privacy is not part of reading a record. The inherited class holds a text that is already cut down to
+  what the viewer may see, and hands that to the class in `src/`. The class answers what it is handed.
+- No cache in `src/` while the inherited caches live (the brief of step 5 says why): a record edited in a
+  request must not be read stale.
+- `getSpouseFamilies()` and `getChildFamilies()` build `Family` objects, ask privacy and print a warning for
+  a family that is not there. Only the IDs move.
+- A method that looks like text alone may read `$this->gedrec` after `diffMerge()` or `parseFacts()` changed
+  the object; decision 258 found one such case. Look before moving.
+- The five tables compare IDs as the database does. `find_gedcom_record()` tries the ID letter for letter
+  and then without regard to case (`NewMediaIds` has that rule already); the repository keeps it where a
+  caller relies on it.
+- The inherited classes are asked hundreds of times on a chart page. A class built from the text on every
+  call must not make such a page slower; measure one before and after.
 
 ---
 

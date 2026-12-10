@@ -46,9 +46,9 @@ line**: why, what is there already, what to do, when it is done, and the traps.
   `bin/yooper reimport-record` is there. The inherited `Person` asks `src/` for its names and dates; the
   owner closed the step at that. Decisions 248 to 258.
 
-1. [ ] **Phase 3, step 5b: the rest of the domain classes.** What decision 258 lists as left: sex, dead or
-   alive, families, places and facts of a person, then `Family`, `Source` and `Media`, and the
-   repositories. It has no brief yet and is not started without one.
+1. [ ] **Phase 3, step 5b: the rest of the domain classes.** Its brief is in `docs/NEXT.md`: what a
+   person, a family, a source and a media object say in their text is answered in `src/`, and fetching a
+   record is a repository. The facts of a person's page and everything that makes HTML wait for Phase 4.
 
 Then the further steps of Phase 3, in the order given below. Each gets a brief in `docs/NEXT.md` before it
 is started.
