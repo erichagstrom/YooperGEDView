@@ -5,6 +5,9 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- Fixed: a note below a picture that is written inside a record (not a media object of its own) was stored
+  with a backslash before every apostrophe, quote and backslash, in the record and in the tree's file after an
+  import. It is now kept as written. Notes stored that way before are not changed (decision 256).
 - Changed: `bin/yooper reimport-record` also writes the rows of a media object again, and takes a record with a
   picture written inside it from a file named with `--from`: the picture becomes the tree's media object with
   the same file and title, or is given a record of its own, and the command says how many were made (decision

@@ -2141,7 +2141,7 @@ else result other "saving every record again as it is leaves every row as it was
 # An import gives a picture written inside a record an ID that no media object of the file has (decision 245).
 # The first person of the tree's file is given such a picture; the file's media objects come after the people.
 # PhpGedView counted from 1, the picture became M1, and the tree had two media objects with that ID.
-sed -i -e '0,/^0 @[^@]*@ INDI/s//&\n1 OBJE\n2 FILE media\/made-up-well.jpg\n2 TITL A well/' "$work/sweep/site/app/index/sample.ged"
+sed -i -e '0,/^0 @[^@]*@ INDI/s//&\n1 OBJE\n2 FILE media\/made-up-well.jpg\n2 TITL A well\n2 NOTE It'\''s a "made-up" well/' "$work/sweep/site/app/index/sample.ged"
 php "$here/import-tree.php" "$base" "$work/body"
 well=$(php "$here/sql.php" "$sweep_db" "SELECT m_media FROM pgv_media WHERE m_file = ?" media/made-up-well.jpg)
 twice=$(php "$here/sql.php" "$sweep_db" "SELECT COUNT(*) - COUNT(DISTINCT m_media) FROM pgv_media")
@@ -2149,6 +2149,15 @@ if grep -a -q "Import Statistics" "$work/body" && [ -n "$well" ] && [ "$twice" =
   && [ "$(php "$here/sql.php" "$sweep_db" "SELECT COUNT(*) FROM pgv_media WHERE m_media = ?" M1)" = 1 ]; then
   result ok "an import gives a picture written inside a record an ID no media object of the file has"
 else result other "an import gives a picture written inside a record an ID no media object of the file has (the picture: '$well', IDs held twice: $twice)"; fi
+# The note of such a picture stays with the record as it was written (decision 256). PhpGedView put a backslash
+# before each quote: in the person's text, in the row that says they show the picture, and in the tree's file.
+well_note="2 NOTE It's a \"made-up\" well"
+well_shown=$(php "$here/sql.php" "$sweep_db" "SELECT mm_gid FROM pgv_media_mapping WHERE mm_media = ?" "$well")
+if [ -n "$well_shown" ] && php "$here/sql.php" "$sweep_db" "SELECT i_gedcom FROM pgv_individuals WHERE i_id = ?" "$well_shown" | grep -q -x -F "$well_note" \
+  && php "$here/sql.php" "$sweep_db" "SELECT mm_gedrec FROM pgv_media_mapping WHERE mm_media = ?" "$well" | grep -q -x -F "$well_note" \
+  && [ "$(tr -d '\r' < "$work/sweep/site/app/index/sample.ged" | grep -c -x -F "$well_note")" = 1 ] && ! grep -q -F "It\\'s" "$work/sweep/site/app/index/sample.ged"; then
+  result ok "the note of a picture written inside a record keeps its quotes as they were written"
+else result other "the note of a picture written inside a record keeps its quotes as they were written (shown by '$well_shown')"; fi
 # Importing a tree: a slice of the import is one transaction and a record one savepoint in it (decision 185).
 # F6 is the last family of the sample; its own row is refused after its dates and links were written. None of
 # its rows is left, the others are all imported, and the tree's file, written again by the import, keeps F6.
