@@ -45,10 +45,9 @@ final readonly class TextRecordReading implements RecordReading
         return match ($this->type) {
             'INDI' => (new Person($this->text))->names(),
             'FAM' => [],
-            'SOUR' => $this->namesAt('TITL', 1),
-            'REPO' => $this->namesAt('NAME', 1),
-            // Older files have a media object's title at the first level, later ones under its file.
-            'OBJE' => $this->namesAt('TITL', (int) strpos($this->text, "\n1 TITL ") > 0 ? 1 : 2),
+            'SOUR' => $this->named((new Source($this->text))->titles()),
+            'REPO' => $this->named((new Repository($this->text))->names()),
+            'OBJE' => $this->named((new MediaObject($this->text))->titles()),
             default => [$this->name($this->type, $this->nameless())],
         };
     }
@@ -104,27 +103,19 @@ final readonly class TextRecordReading implements RecordReading
     }
 
     /**
-     * The names on the lines of one tag at one level, each followed by the other spellings under it.
+     * The names found on the record's naming lines; a record with none goes by what nameless() says.
+     *
+     * @param list<array{type: string, value: string, lines: string}> $found
      *
      * @return list<array{type: string, full: string, list: string, sort: string}>
      */
-    private function namesAt(string $tag, int $level): array
+    private function named(array $found): array
     {
-        $under = $level + 1;
-        $below = $level + 2;
-        if (preg_match_all("/^{$level} ({$tag}) (.+)((\n[{$under}-9].+)*)/m", $this->text, $found, PREG_SET_ORDER) < 1) {
+        if ($found === []) {
             return [$this->name($this->type, $this->nameless())];
         }
-        $names = [];
-        foreach ($found as $name) {
-            $names[] = $this->name($name[1], $name[2]);
-            preg_match_all("/^{$under} (ROMN|FONE|_\w+) (.+)((\n[{$below}-9].+)*)/m", $name[3], $spellings, PREG_SET_ORDER);
-            foreach ($spellings as $spelling) {
-                $names[] = $this->name($spelling[1], $spelling[2]);
-            }
-        }
 
-        return $names;
+        return array_map(fn(array $name): array => $this->name($name['type'], $name['value']), $found);
     }
 
     /** What a record with no name goes by: a media object by its file's name in upper case, any other by its ID. */

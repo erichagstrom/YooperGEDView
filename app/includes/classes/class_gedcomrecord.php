@@ -444,7 +444,9 @@ class GedcomRecord {
 	// ['full'] = the name as specified in the record, e.g. 'Vincent van Gogh' or 'John Unknown'
 	// ['list'] = a version of the name as might appear in lists, e.g. 'van Gogh, Vincent' or 'Unknown, John'
 	// ['sort'] = a sortable version of the name (not for display), e.g. 'Gogh, Vincent' or '@N.N., John'
-	protected function _getAllNames($fact='!', $level=1) {
+	// YooperGEDView: the lines that name a record are found by YooperGEDView\Tree\NameLines (decision 262).
+	// A class that has its own reading of the record's text in src/ hands what that found as $found.
+	protected function _getAllNames($fact='!', $level=1, $found=null) {
 		global $pgv_lang;
 
 		if (is_null($this->_getAllNames)) {
@@ -452,15 +454,12 @@ class GedcomRecord {
 			if ($this->canDisplayName()) {
 				if (is_numeric($level)) $sublevel = $level + 1;
 				else $sublevel = 1;		// treat pseudo-level "0 @[A-Za-z0-9:_-]+@" (passed by class_note.php line 57) as zero
-				$subsublevel=$sublevel+1;
-				if (preg_match_all("/^{$level} ({$fact}) (.+)((\n[{$sublevel}-9].+)*)/m", $this->gedrec, $matches, PREG_SET_ORDER)) {
-					foreach ($matches as $match) {
-						$this->_addName($match[1], $match[2] ? $match[2] : $this->getFallBackName(), $match[0]);
-						if ($match[3] && preg_match_all("/^{$sublevel} (ROMN|FONE|_\w+) (.+)((\n[{$subsublevel}-9].+)*)/m", $match[3], $submatches, PREG_SET_ORDER)) {
-							foreach ($submatches as $submatch) {
-								$this->_addName($submatch[1], $submatch[2] ? $submatch[2] : $this->getFallBackName(), $submatch[0]);
-							}
-						}
+				if ($found===null) {
+					$found=\YooperGEDView\Tree\NameLines::at((string)$this->gedrec, $fact, (string)$level, $sublevel);
+				}
+				if ($found) {
+					foreach ($found as $name) {
+						$this->_addName($name['type'], $name['value'] ? $name['value'] : $this->getFallBackName(), $name['lines']);
 					}
 				} else {
 					$this->_addName($this->getType(), $this->getFallBackName(), null);

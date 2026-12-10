@@ -128,6 +128,7 @@ side by side on made-up records before the old lines go, as 254, 257 and 258 did
 3. *Source, media object, repository, note.* A class each for what the text says: the titles, the file and
    its title, the name, the note's text. The inherited classes ask them; `TextRecordReading` and
    `TextPictureReading` ask the same classes, so that each rule is written once.
+   **Done** (decision 262).
 4. *The repository.* `Tree\RecordRepository` owns the SQL that fetches a record's row by ID and kind, with
    unit tests on SQLite. `fetch_*_record()` ask it. No cache in it.
 5. *The text of a record.* `find_*_record()` ask the repository too, as far as find-out 4 allows.

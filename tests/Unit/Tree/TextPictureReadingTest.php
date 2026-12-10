@@ -9,6 +9,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use YooperGEDView\Tree\MediaObject;
 use YooperGEDView\Tree\NewMediaIds;
 use YooperGEDView\Tree\TextPictureReading;
 
@@ -17,6 +18,7 @@ use YooperGEDView\Tree\TextPictureReading;
  * same texts, asked before they were let go (decision 254), but for the one case that says otherwise.
  */
 #[CoversClass(TextPictureReading::class)]
+#[UsesClass(MediaObject::class)]
 #[UsesClass(NewMediaIds::class)]
 final class TextPictureReadingTest extends TestCase
 {

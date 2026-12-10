@@ -26,16 +26,9 @@ final readonly class TextPictureReading implements PictureReading
      */
     public function describe(string $text): array
     {
-        $title = GedcomLines::value('TITL', 1, $text, $this->wordWrapped);
-        if (GedcomLines::none($title)) {
-            $title = GedcomLines::value('TITL', 2, $text, $this->wordWrapped);
-        }
-        $file = GedcomLines::value('FILE', 1, $text, $this->wordWrapped);
-        if (GedcomLines::none($title)) {
-            $title = $file;
-        }
+        $object = new MediaObject($text);
 
-        return ['title' => $title ?? '', 'file' => $file, 'ending' => ''];
+        return ['title' => $object->title($this->wordWrapped) ?? '', 'file' => $object->file($this->wordWrapped), 'ending' => ''];
     }
 
     public function newId(): string

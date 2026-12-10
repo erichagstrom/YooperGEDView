@@ -6,7 +6,12 @@ namespace YooperGEDView\Tests\Tree;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use YooperGEDView\Tree\MediaObject;
+use YooperGEDView\Tree\NameLines;
+use YooperGEDView\Tree\Repository;
+use YooperGEDView\Tree\Source;
 use YooperGEDView\Tree\TextRecordReading;
 
 /**
@@ -14,6 +19,10 @@ use YooperGEDView\Tree\TextRecordReading;
  * record was imported on a test site (decision 252).
  */
 #[CoversClass(TextRecordReading::class)]
+#[UsesClass(NameLines::class)]
+#[UsesClass(Repository::class)]
+#[UsesClass(Source::class)]
+#[UsesClass(MediaObject::class)]
 final class TextRecordReadingTest extends TestCase
 {
     /**

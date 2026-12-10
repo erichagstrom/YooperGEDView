@@ -39,7 +39,9 @@ class Source extends GedcomRecord {
 	 * @return string
 	 */
 	public function getAuth() {
-		return get_gedcom_value('AUTH', 1, $this->gedrec, '', false);
+		// YooperGEDView: what the record's text says of the source is YooperGEDView\Tree\Source (decision 262).
+		global $WORD_WRAPPED_NOTES;
+		return (new \YooperGEDView\Tree\Source((string)$this->gedrec))->author((bool)$WORD_WRAPPED_NOTES);
 	}
 
 	// Generate a URL that links to this record
@@ -49,7 +51,7 @@ class Source extends GedcomRecord {
 
 	// Get an array of structures containing all the names in the record
 	public function getAllNames() {
-		return parent::_getAllNames('TITL', 1);
+		return parent::_getAllNames('TITL', 1, (new \YooperGEDView\Tree\Source((string)$this->gedrec))->titles());
 	}
 }
 ?>
