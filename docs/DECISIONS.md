@@ -2939,6 +2939,40 @@ why, and what the alternative was.
     Not done: media objects; the picture reading in `src/` (the rest of the fourth piece); many
     records at once (a tree is imported again for that).
 
+254. **What a picture's text says, and the ID of a new media object, are read in `src/`.** The rest
+    of the fourth piece of step 5 (248). `Tree\TextPictureReading` answers `PictureReading` from
+    the text alone, and `Tree\NewMediaIds` gives out the IDs; `record_picture_reading()` and
+    `subrecord_createobjectref()` are gone from `functions_import.php`. Saving a record and
+    importing a tree no longer build a `Media` object or call `get_new_xref()`.
+    - The title is the one at level 1, else the one at level 2, else the file; the file is the one
+      at level 1. Kept as PhpGedView has them: `ABBR` stands in for a title that is not there; a
+      title that is `0` counts as none; a level 2 title is taken wherever it is, a source's among
+      them; `<br />` in a value becomes a line end; of a value with two `@` only what is between
+      the first and the last is kept, without its `CONC` and `CONT` lines.
+    - The file's ending in the media row stays empty. `Media` worked it out only when a page asked
+      for the file's size, never when a row was written, so the column has never held anything.
+    - The lines a record keeps for a picture are the pointer, then the picture's notes, `_PRIM`
+      and `_THUM` lines, with a backslash put before every quote and backslash (`addslashes()`),
+      as before. That is a fault from the days the text went into a query as it was: a note with
+      an apostrophe in a picture written inside a record is kept with a backslash in it. It is
+      not mended here, so that this change moves the reading and nothing else.
+    - A new ID is the tree's prefix for media and a number no record of the tree has, nor one
+      that waits to be accepted. An import counts on its own from where `uploadgedcom.php` starts
+      it (245), and the count goes on by one for each ID, whatever was passed over; anything else
+      takes the count the tree keeps in `nextid` and moves it on. `update_media()` hands in the
+      import's count and takes it back, and says which IDs wait to be accepted.
+    - Changed: a value with two `@` is no longer looked up as the ID of a record of the tree (it
+      was, and when there was such a record its continuation lines were read instead of the
+      picture's). And a tree that keeps no count for media starts one at 1 and passes over what
+      is taken; when the tree's file happened to be in memory, PhpGedView read the highest ID
+      from it each time and kept no count.
+    - Compared before the old code was let go: 2,400,000 made-up picture texts read both ways,
+      none differ; a made-up file with pictures written inside people, a family, a source and a
+      fact, imported with the old code and the new, gives the same 183 lines of rows, records
+      and file.
+    Not done: `reimport-record` for a media object and for a record with a picture written inside
+    it; the backslashes; the sixth piece.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.

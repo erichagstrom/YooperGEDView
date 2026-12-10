@@ -5,6 +5,9 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- Internal: saving a record and importing a tree read a picture's title and file, and give a new media object
+  its ID, outside the inherited code. Nothing changes in what is stored, a title or file name with two `@`
+  aside, which is no longer looked up as a record's ID (decision 254).
 - Added: `bin/yooper reimport-record <tree number> <record ID> [--from=<file>] [--apply]` writes the rows of
   one record again from its text, for a record that `bin/yooper check-tree` reports or whose lists and
   searches do not fit its page. Without `--apply` it changes nothing and says how many rows each table would
