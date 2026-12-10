@@ -697,13 +697,14 @@ function import_record($gedrec, $ged_id, $update) {
 * @return string an updated record
 */
 function update_media($gid, $ged_id, $gedrec, $update = false) {
-	global $TBLPREFIX, $media_count, $found_ids, $fpnewged, $MAX_IDS, $keepmedia;
+	global $TBLPREFIX, $media_count, $found_ids, $fpnewged, $MAX_IDS, $keepmedia, $MEDIA_ID_PREFIX, $WORD_WRAPPED_NOTES;
 
 	// YooperGEDView: finding the picture lines in a record, giving a picture written inside a record one of
 	// its own, leaving out a picture the tree has already and the rows themselves are
-	// YooperGEDView\Tree\RecordPictures, which has the unit tests (decision 241).  What is left here is what
-	// it is handed (record_picture_reading(), below), the count of IDs an import keeps, and writing a picture's
-	// new record to the file an import makes.  insert_media() is gone.
+	// YooperGEDView\Tree\RecordPictures, which has the unit tests (decision 241).  What a picture's text says
+	// and the ID of a new media object are YooperGEDView\Tree\TextPictureReading and NewMediaIds (decision
+	// 254).  What is left here is the count of IDs an import keeps, which changes wait to be accepted, and
+	// writing a picture's new record to the file an import makes.  insert_media() is gone.
 	if (!isset ($media_count)) {
 		$media_count = 0;
 	}
@@ -714,9 +715,16 @@ function update_media($gid, $ged_id, $gedrec, $update = false) {
 	// YooperGEDView: where an import starts counting media IDs is set by uploadgedcom.php before the first
 	// record, from the whole file (decision 245); it was set here, to 1 or the tree's own count.
 
-	$written=(new \YooperGEDView\Tree\RecordPictures(PGV_DB::getPDO(), $TBLPREFIX))->write(
-		(int)$ged_id, (string)$gid, (string)$gedrec, record_picture_reading($ged_id), (bool)$keepmedia
+	$ids=new \YooperGEDView\Tree\NewMediaIds(
+		PGV_DB::getPDO(), $TBLPREFIX, (int)$ged_id, (string)$MEDIA_ID_PREFIX, isset($MAX_IDS['OBJE']) ? (int)$MAX_IDS['OBJE'] : null,
+		static function (string $id) use ($ged_id): bool { return (bool)find_updated_record($id, $ged_id); }
 	);
+	$written=(new \YooperGEDView\Tree\RecordPictures(PGV_DB::getPDO(), $TBLPREFIX))->write(
+		(int)$ged_id, (string)$gid, (string)$gedrec, new \YooperGEDView\Tree\TextPictureReading($ids, (bool)$WORD_WRAPPED_NOTES), (bool)$keepmedia
+	);
+	if ($ids->running()!==null) {
+		$MAX_IDS['OBJE']=$ids->running();
+	}
 	if ($written->text!=='' && preg_match('/0 @(.*)@ OBJE/', (string)$gedrec)) {
 		$media_count++;
 	}
@@ -733,32 +741,6 @@ function update_media($gid, $ged_id, $gedrec, $update = false) {
 		}
 	}
 	return $written->text;
-}
-
-// YooperGEDView: what YooperGEDView\Tree\RecordPictures is told by the inherited code: what a media object's
-// text says of itself, an ID for a new one, and the lines a record keeps for a picture that was written inside
-// it (decision 241).
-function record_picture_reading($ged_id) {
-	return new class($ged_id) implements \YooperGEDView\Tree\PictureReading {
-		private $ged_id;
-
-		public function __construct($ged_id) {
-			$this->ged_id=$ged_id;
-		}
-
-		public function describe(string $text): array {
-			$media=new Media($text);
-			return array('title'=>(string)$media->title, 'file'=>$media->file===null ? null : (string)$media->file, 'ending'=>(string)$media->ext);
-		}
-
-		public function newId(): string {
-			return (string)get_new_xref("OBJE", $this->ged_id, true);
-		}
-
-		public function linkLines(string $lines, int $level, string $id): string {
-			return (string)subrecord_createobjectref($lines, $level, $id);
-		}
-	};
 }
 
 /**
@@ -1148,59 +1130,4 @@ function uuid() {
 		rand(0, 255),
 		rand(0, 255)
 	);
-}
-
-/**
-* parse out specific subrecords (NOTE, _PRIM, _THUM) from a given OBJE record
-*
-* @author Joseph King
-* @param string $objrec the OBJE record to retrieve the subrecords from
-* @param int $objlevel the level of the OBJE record
-* @param string $m_media that media id of the OBJE record
-* @return string containing NOTE, _PRIM, and _THUM subrecords parsed from the passed object record
-*/
-function subrecord_createobjectref($objrec, $objlevel, $m_media) {
-
-	//- level of subrecords is object record level + 1
-	$level = $objlevel + 1;
-
-	//- get and concatenate NOTE subrecords
-	$n = 1;
-	$nt = "";
-	$note = "";
-	do {
-		$nt = get_sub_record($level, $level . " NOTE", $objrec, $n);
-		if ($nt != "") {
-			$note = $note . trim($nt)."\n";
-		}
-		$n++;
-	} while ($nt != "");
-	//- get and concatenate PRIM subrecords
-	$n = 1;
-	$pm = "";
-	$prim = "";
-	do {
-		$pm = get_sub_record($level, $level . " _PRIM", $objrec, $n);
-		if ($pm != "") {
-			$prim = $prim . trim($pm)."\n";
-		}
-		$n++;
-	} while ($pm != "");
-	//- get and concatenate THUM subrecords
-	$n = 1;
-	$tm = "";
-	$thum = "";
-	do {
-		$tm = get_sub_record($level, $level . " _THUM", $objrec, $n);
-		if ($tm != "") {
-			//- call image cropping function ($tm contains thum data)
-			$thum = $thum . trim($tm)."\n";
-		}
-		$n++;
-	} while ($tm != "");
-	//- add object reference
-	$objmed = addslashes($objlevel . ' OBJE @' . $m_media . "@\n" . $note . $prim . $thum);
-
-	//- return the object media reference
-	return $objmed;
 }
