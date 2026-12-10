@@ -5,6 +5,10 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- Internal: a person's sex, families and the places of birth and death are read from the record's text by a
+  class outside the inherited code, the first piece of finishing the domain classes. Nothing changes in what
+  is shown, but for an editor looking at a person with a change waiting to be accepted those places are now
+  always the ones of the record as it is (decision 260).
 - Internal: the dates of a person's birth and death on lists, charts and pages are read from the record's text
   by a class outside the inherited code. For an editor looking at a person with a change waiting to be
   accepted, those dates are now always the ones of the record as it is (decision 258).

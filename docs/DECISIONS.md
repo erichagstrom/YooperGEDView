@@ -3074,6 +3074,27 @@ why, and what the alternative was.
     HTML; and `getInstance()` with its cache stays where it is. Nothing in the program changes
     with this entry.
 
+260. **What a person's record says of sex, families and places is read in `src/`.** The first piece
+    of step 5b. `Tree\Person` now also answers the sex, the IDs of the families the person is a
+    spouse in and a child of, which of the parents' families counts as the first (one marked
+    `_PRIMARY`, else one by birth, else one that says nothing, else the first), how the person
+    is a child of a family (`PEDI`), and the places of the events of one kind. The inherited
+    `Person` asks it in `getSex()`, `getSpouseFamilyIds()`, `getChildFamilyIds()`,
+    `getPrimaryChildFamily()`, `getChildFamilyPedigree()` and a new `getAllEventPlaces()`;
+    `TextRecordReading` asks it for the sex, so that rule is written once. The three helpers
+    that read lines of a record (`get_gedcom_value()`, `get_sub_record()`, `get_cont()` as
+    ported in 254) moved from `TextPictureReading` to `Tree\GedcomLines`, because two classes
+    use them now. Old and new were run side by side on 300,000 made-up records: none differ.
+    What the look at the classes found (find-out 1 of the brief; the whole table is in the pull
+    request): from the text alone answer, for a person, the things above and the names and
+    dates (257, 258); for a family, the IDs of partners and children, `NCHI`, divorced and not
+    married, and the marriage's dates, places and type; for a source the titles and the
+    author; for a repository the name; for a note its first line; for a media object the title
+    and the file's name. Everything else asks the database, another record, a setting, privacy,
+    the file system or makes HTML, and stays. One thing differs: for an editor looking at a
+    person with a change waiting to be accepted, the places of birth and death are those of the
+    record as it is, as its dates have been since 258. Not done: pieces 2 to 5 of the brief.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.

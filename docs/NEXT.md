@@ -119,6 +119,8 @@ side by side on made-up records before the old lines go, as 254, 257 and 258 did
 1. *The person, what the text says.* `Tree\Person` gains the sex, the IDs of the families as a spouse and
    as a child (with the pedigree of each), and the places of an event. The inherited `Person` asks it;
    `TextRecordReading` asks it for the sex.
+   **Done** (decision 260, which also holds what find-out 1 found). `Tree\GedcomLines` has the helpers
+   that read a tag's value and a part of a record; use them, do not port them again.
 2. *The family.* `Tree\Family`: the IDs of the two partners and of the children, the marriage's dates and
    places, whether the record says divorced or not married. The inherited `Family` asks it.
 3. *Source, media object, repository, note.* A class each for what the text says: the titles, the file and
