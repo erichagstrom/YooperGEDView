@@ -54,7 +54,8 @@ class Note extends GedcomRecord {
 	public function getAllNames() {
 		// Uniquely, the NOTE objects have data in their level 0 record.
 		// Hence the REGEX passed in the second parameter
-		return parent::_getAllNames('NOTE', '0 @'.PGV_REGEX_XREF.'@');
+		// YooperGEDView: what the record's text says is YooperGEDView\Tree\Note (decision 262).
+		return parent::_getAllNames('NOTE', '0 @'.PGV_REGEX_XREF.'@', (new \YooperGEDView\Tree\Note((string)$this->gedrec))->names());
 	}
 }
 ?>

@@ -41,7 +41,8 @@ class Repository extends GedcomRecord {
 
 	// Get an array of structures containing all the names in the record
 	public function getAllNames() {
-		return parent::_getAllNames('NAME', 1);
+		// YooperGEDView: what the record's text says is YooperGEDView\Tree\Repository (decision 262).
+		return parent::_getAllNames('NAME', 1, (new \YooperGEDView\Tree\Repository((string)$this->gedrec))->names());
 	}
 }
 ?>

@@ -3114,6 +3114,25 @@ why, and what the alternative was.
     marriage dates and places on a list are those of the record as it is. Not done: pieces 3
     to 5 of the brief.
 
+262. **What a source, a repository, a shared note and a media object say is read in `src/`.** The
+    third piece of step 5b. A class each: `Tree\Source` (titles, author), `Tree\Repository`
+    (names), `Tree\Note` (the text on the record's own line), `Tree\MediaObject` (titles, with
+    the rule for which level the title stands at; the one title and the file a row is written
+    with). `Tree\NameLines` finds the lines that name a record and the other spellings under
+    them; the inherited `GedcomRecord::_getAllNames()` asks it, and the inherited `Source`,
+    `Repository`, `Note` and `Media` hand it what their class in `src/` found. `Media` asks
+    `MediaObject` for its title and file when it is made from a text, and `Source::getAuth()`
+    asks `Source`. `TextRecordReading` and `TextPictureReading`, which write the rows when a
+    record is saved, ask the same classes, so each rule is written once. Old and new were run
+    side by side on 300,000 made-up records, with the tree's setting for lines that go on both
+    ways: none differ. Stays in the inherited classes: a note's name cut at 100 characters
+    (the ellipsis is the language's), a media object's own note and kind (they look up other
+    records), and everything about the file on the disk. Two things differ, both as 254
+    already has for saving: a title, file or author with two `@` in it is no longer looked up
+    as the ID of a record, and (260, not said there) how a person is a child of a family is
+    read without the space the tree's setting may put between the pieces of a line that goes
+    on, which no `PEDI` line has. Not done: pieces 4 and 5 of the brief.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.

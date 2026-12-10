@@ -54,11 +54,11 @@ class Media extends GedcomRecord {
 			$this->file =$data['m_file'];
 		} else {
 			// Construct from raw GEDCOM data
-			$this->title = get_gedcom_value('TITL', 1, $data);
-			if (empty($this->title)) {
-				$this->title = get_gedcom_value('TITL', 2, $data);
-			}
-			$this->file = get_gedcom_value('FILE', 1, $data);
+			// YooperGEDView: the title and the file are read by YooperGEDView\Tree\MediaObject (decision 262).
+			global $WORD_WRAPPED_NOTES;
+			$says = new \YooperGEDView\Tree\MediaObject((string)$data);
+			$this->title = $says->title((bool)$WORD_WRAPPED_NOTES);
+			$this->file = $says->file((bool)$WORD_WRAPPED_NOTES);
 		}
 		if (empty($this->title)) $this->title = $this->file;
 
@@ -289,13 +289,9 @@ class Media extends GedcomRecord {
 
 	// Get an array of structures containing all the names in the record
 	public function getAllNames() {
-		if (strpos($this->gedrec, "\n1 TITL ")) {
-			// Earlier gedcom versions had level 1 titles
-			return parent::_getAllNames('TITL', 1);
-		} else {
-			// Later gedcom versions had level 2 titles
-			return parent::_getAllNames('TITL', 2);
-		}
+		// YooperGEDView: what the record's text says of the media object, with the rule for which level its
+		// title stands at, is YooperGEDView\Tree\MediaObject (decision 262).
+		return parent::_getAllNames('TITL', 1, (new \YooperGEDView\Tree\MediaObject((string)$this->gedrec))->titles());
 	}
 
 	// Extra info to display when displaying this record in a list of
