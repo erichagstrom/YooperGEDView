@@ -2997,6 +2997,23 @@ why, and what the alternative was.
       finds nothing after each, on SQLite and on MariaDB.
     Not done: many records at once; the backslashes of 254; the sixth piece.
 
+256. **The note of a picture written inside a record keeps its quotes.** The fault 254 wrote down
+    and left. The lines a record keeps for such a picture (the pointer, and the picture's notes,
+    `_PRIM` and `_THUM` lines) went through `addslashes()`, from the days a text went into a query
+    as it was. With prepared statements the backslashes were simply stored: a note `It's ours`
+    became `It\'s ours` in the record's text, in the row that says the record shows the picture
+    and, on an import, in the tree's file. `Tree\TextPictureReading` now keeps the lines as they
+    are written.
+    - It changes what is stored from here on, for an import, an accepted edit and
+      `reimport-record --from`. The media object made for the picture was never affected: its own
+      note was always kept as written.
+    - What is stored already is not touched. A record saved with such backslashes keeps them
+      until it is edited; there is no telling a backslash the program added from one somebody
+      wrote, so nothing goes looking for them.
+    - `tests/fixtures/rows.txt` has no such note and is unchanged. The smoke test's import of a
+      picture inside a person now has a note with both kinds of quote, and looks for it, as
+      written, in the person's text, the row and the file.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.

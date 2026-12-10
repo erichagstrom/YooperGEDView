@@ -14,7 +14,7 @@ use YooperGEDView\Tree\TextPictureReading;
 
 /**
  * What is expected here is what PhpGedView 4.3.0's Media class and subrecord_createobjectref() gave for the
- * same texts, asked before they were let go (decision 254).
+ * same texts, asked before they were let go (decision 254), but for the one case that says otherwise.
  */
 #[CoversClass(TextPictureReading::class)]
 #[UsesClass(NewMediaIds::class)]
@@ -84,7 +84,8 @@ final class TextPictureReadingTest extends TestCase
             'only the pointer' => ["1 OBJE\n2 FILE a.png\n2 TITL Barn\n", 1, "1 OBJE @M7@\n"],
             'notes, first-picture and thumbnail lines, in that order' => ["1 OBJE\n2 _THUM Y\n2 FILE a.png\n2 _PRIM N\n2 NOTE One\n3 CONT more\n2 TITL Barn\n2 NOTE Two\n2 _PRIM Y\n", 1, "1 OBJE @M7@\n2 NOTE One\n3 CONT more\n2 NOTE Two\n2 _PRIM N\n2 _PRIM Y\n2 _THUM Y\n"],
             'a picture below a fact' => ["2 OBJE\n3 FILE a.png\n3 NOTE Deeper\n4 CONC  still\n3 _PRIM Y\n", 2, "2 OBJE @M7@\n3 NOTE Deeper\n4 CONC  still\n3 _PRIM Y\n"],
-            'quotes and a backslash' => ["1 OBJE\n2 FILE a.png\n2 NOTE It's \"ours\" \\ theirs\n", 1, "1 OBJE @M7@\n2 NOTE It\\'s \\\"ours\\\" \\\\ theirs\n"],
+            // PhpGedView gave "It\'s \"ours\" \\ theirs" here (decision 256).
+            'quotes and a backslash' => ["1 OBJE\n2 FILE a.png\n2 NOTE It's \"ours\" \\ theirs\n", 1, "1 OBJE @M7@\n2 NOTE It's \"ours\" \\ theirs\n"],
             'a note of the wrong level' => ["1 OBJE\n2 FILE a.png\n3 NOTE Of the file\n", 1, "1 OBJE @M7@\n"],
             'a note that points at a record' => ["1 OBJE\n2 FILE a.png\n2 NOTE @N1@\n", 1, "1 OBJE @M7@\n2 NOTE @N1@\n"],
             'a tag that only starts the same' => ["1 OBJE\n2 FILE a.png\n2 NOTES no\n2 _PRIMARY no\n", 1, "1 OBJE @M7@\n"],
