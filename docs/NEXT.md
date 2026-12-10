@@ -7,8 +7,8 @@ the brief here in the same pull request. The briefs for the eight steps that mad
 brief for Phase 3, step 2 (the checks in front of every page), entries 192 to 201, and the brief for
 Phase 3, step 3 (privacy as one service), entries 203 to 228; both are in release
 `5.0.0-alpha.4`. The briefs for Phase 3, step 4 (saving a record as one service), entries 230 to 242, and
-step 5 (domain classes, as far as the person's names and dates), entries 248 to 258, are done too. One brief
-is open: Phase 3, step 5b.
+step 5 (domain classes, as far as the person's names and dates), entries 248 to 258, and step 5b (the rest
+of the domain classes), entries 260 to 264, are done too. No brief is open.
 
 A brief says what is known. Where it says **find out first**, that is not known yet: look before building, and
 write what you found into the pull request.
@@ -70,94 +70,6 @@ say and has cost time before.
 - The sites are run from another repository by another session. This repository never holds their data or
   their host details. A change that a site must act on (a migration that takes long, a setting to add, a
   repair) is written into the changelog entry as an instruction to the keeper.
-
----
-
-## Phase 3, step 5b. The rest of the domain classes
-
-**Why.** Step 5 put the reading of a record's names, sounds-like codes and dates in `src/`, and the inherited
-`Person` asks `Tree\Person` for its names and the dates of its events (decisions 248 to 258). Everything else
-a page wants to know of a record is still worked out inside the inherited classes, next to the database, the
-settings, privacy and HTML: a person's sex and families, a family's partners, children and marriage, the title
-of a source, the file of a picture. And the SQL that fetches a record is a dozen functions in
-`functions_db.php` with a cache in a global. This step finishes what step 5 began: what a record *says* is
-answered by classes in `src/` that are handed text, and fetching a record is a repository. It does not change
-what a page shows.
-
-**What is there.**
-- `Tree\Person` in `src/`: `names()` and `dateTexts(kind)`. `Tree\PersonNames`, `Tree\TextRecordReading`
-  (names by kind of record, sex, dead or alive from the record alone, the other number),
-  `Tree\TextPictureReading` (a media object's title and file), `Privacy\AliveOrDead`.
-- The inherited classes in `app/includes/classes/`: `class_person.php` (1,753 lines), `class_family.php`
-  (433, 30 methods), `class_media.php` (310), `class_source.php` (55), `class_repository.php` (47),
-  `class_note.php` (60), over `class_gedcomrecord.php` (960) and `class_event.php` (536).
-  `Person::getInstance()` is called 118 times in 38 files, `Family::getInstance()` 39 times in 14,
-  `GedcomRecord::getInstance()` 46 times in 26, the others 31 times together.
-- `Person::getSex()` and `getSpouseFamilyIds()` are one line of pattern each on the record's text;
-  `TextRecordReading::sex()` has the same pattern a second time. `Person::isDead()` asks `is_dead()` in
-  `functions_privacy.php`.
-- `GedcomRecord::getInstance()` looks in `$gedcom_record_cache`, then asks `fetch_person_record()` and its
-  five siblings in `functions_db.php` (21 calls), then looks among the pending changes and other sites. The
-  `find_*_record()` functions beside them return only the text: 200 calls in 49 files.
-- The order the calls from the pages give for a person is in decision 257: sex, dead or alive, the dates
-  (done), the families.
-
-**Find out first.**
-1. For every method of `Person`, `Family`, `Source`, `Media`, `Repository` and `Note`, and those of
-   `GedcomRecord` they inherit: does it answer from the record's text alone, or does it ask the database,
-   another record, a setting, privacy, or make HTML? Only the first kind moves. Write the table into the
-   pull request that starts the step.
-2. What `is_dead()` asks beyond the record (relatives, settings) and how much of it is `Privacy\AliveOrDead`
-   already.
-3. What the six `fetch_*_record()` functions return row by row, what `getInstance()` does with a record that
-   waits to be accepted or lives on another site, and who else reads `$gedcom_record_cache`.
-4. Which `find_*_record()` calls could be answered by the same repository, and whether their own caches
-   (static arrays in the functions) hold a record that an edit in the same request has changed.
-
-**Do.** One pull request each. Each leaves `tests/fixtures/rows.txt` as it is, and each compares old and new
-side by side on made-up records before the old lines go, as 254, 257 and 258 did.
-1. *The person, what the text says.* `Tree\Person` gains the sex, the IDs of the families as a spouse and
-   as a child (with the pedigree of each), and the places of an event. The inherited `Person` asks it;
-   `TextRecordReading` asks it for the sex.
-   **Done** (decision 260, which also holds what find-out 1 found). `Tree\GedcomLines` has the helpers
-   that read a tag's value and a part of a record; use them, do not port them again.
-2. *The family.* `Tree\Family`: the IDs of the two partners and of the children, the marriage's dates and
-   places, whether the record says divorced or not married. The inherited `Family` asks it.
-   **Done** (decision 261). `Tree\Facts` reads the facts of one kind, their dates and places, for a record
-   of any kind; the inherited `GedcomRecord` asks it.
-3. *Source, media object, repository, note.* A class each for what the text says: the titles, the file and
-   its title, the name, the note's text. The inherited classes ask them; `TextRecordReading` and
-   `TextPictureReading` ask the same classes, so that each rule is written once.
-   **Done** (decision 262).
-4. *The repository.* `Tree\RecordRepository` owns the SQL that fetches a record's row by ID and kind, with
-   unit tests on SQLite. `fetch_*_record()` ask it. No cache in it.
-   **Done** (decision 263, which also holds what find-out 3 found). `record_repository()` in
-   `functions_db.php` gives the one object of a request.
-5. *The text of a record.* `find_*_record()` ask the repository too, as far as find-out 4 allows.
-
-**Done when.** Every method found by find-out 1 to answer from the text alone asks a class in `src/`; no SQL
-that fetches a record by its ID is left in `functions_db.php`; `tests/fixtures/rows.txt` is as it was; and
-the changelog of a release says so.
-
-**Not part of this step.** The facts of a person's page (`parseFacts()`, the `add_*_facts()` methods,
-`diffMerge()`), labels, links and anything that makes HTML: Phase 4. The estimated dates of birth and
-death, which ask relatives. `getInstance()` itself, its cache and its handling of pending changes and other
-sites: they stay, and ask the repository for the row. `GedcomDate` and `Event` for the pages.
-
-**Traps.**
-- Privacy is not part of reading a record. The inherited class holds a text that is already cut down to
-  what the viewer may see, and hands that to the class in `src/`. The class answers what it is handed.
-- No cache in `src/` while the inherited caches live (the brief of step 5 says why): a record edited in a
-  request must not be read stale.
-- `getSpouseFamilies()` and `getChildFamilies()` build `Family` objects, ask privacy and print a warning for
-  a family that is not there. Only the IDs move.
-- A method that looks like text alone may read `$this->gedrec` after `diffMerge()` or `parseFacts()` changed
-  the object; decision 258 found one such case. Look before moving.
-- The five tables compare IDs as the database does. `find_gedcom_record()` tries the ID letter for letter
-  and then without regard to case (`NewMediaIds` has that rule already); the repository keeps it where a
-  caller relies on it.
-- The inherited classes are asked hundreds of times on a chart page. A class built from the text on every
-  call must not make such a page slower; measure one before and after.
 
 ---
 

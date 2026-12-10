@@ -149,6 +149,83 @@ final class RecordRepositoryTest extends TestCase
         self::assertNull($records->row('SOUR', 'S1', 1));
     }
 
+    public function testTheTextOfARecordIsThatOfItsKindsTable(): void
+    {
+        $records = $this->records();
+
+        self::assertSame("0 @I1@ INDI\n1 NAME Toivo /Maki/", $records->text('INDI', 'I1', 2));
+        self::assertSame("0 @F1@ FAM\n1 WIFE @I1@", $records->text('FAM', 'F1', 1));
+        self::assertSame("0 @S1@ SOUR\n1 TITL Census 1900", $records->text('SOUR', 'S1', 1));
+        self::assertSame("0 @M1@ OBJE\n1 FILE pictures/farm.jpg", $records->text('OBJE', 'M1', 1));
+        self::assertSame("0 @R1@ REPO\n1 NAME County Archive", $records->text('REPO', 'R1', 1));
+        self::assertSame('0 @N1@ NOTE A note', $records->text('other', 'N1', 1));
+    }
+
+    public function testARecordThatIsNotThereHasNoText(): void
+    {
+        $records = $this->records();
+
+        self::assertNull($records->text('INDI', 'F1', 1));
+        self::assertNull($records->text('INDI', 'I1', 3));
+        self::assertNull($records->text('INDI', 'i1', 1));
+        self::assertNull($records->textOfAnyKind('Z9', 1));
+        self::assertNull($records->textOfAnyKind('I1', 3));
+    }
+
+    public function testTheTextOfARecordOfAnUnknownKindIsTheFirstATableHas(): void
+    {
+        $records = $this->records();
+
+        self::assertSame("0 @I1@ INDI\n1 NAME Aino /Kivela/\n1 SEX F", $records->textOfAnyKind('I1', 1));
+        self::assertSame("0 @F1@ FAM\n1 WIFE @I1@", $records->textOfAnyKind('F1', 1));
+        self::assertSame('0 @N1@ NOTE A note', $records->textOfAnyKind('N1', 1));
+        // Sources come before the others.
+        self::assertSame("0 @X1@ SOUR\n1 TITL Twice", $records->textOfAnyKind('X1', 1));
+    }
+
+    public function testAnIdInTheOtherCaseIsFoundTheSecondTime(): void
+    {
+        $records = $this->records();
+
+        self::assertSame("0 @F1@ FAM\n1 WIFE @I1@", $records->textOfAnyKind('f1', 1));
+        self::assertCount(2, $this->asked);
+        self::assertStringContainsString("LIKE ? ESCAPE '@'", $this->asked[1]);
+    }
+
+    public function testAnIdFoundAtOnceIsNotLookedForTwice(): void
+    {
+        $this->records()->textOfAnyKind('F1', 1);
+
+        self::assertCount(1, $this->asked);
+        self::assertStringContainsString('UNION ALL', $this->asked[0]);
+    }
+
+    public function testAsPhpGedViewTheSecondTryTakesAnUnderscoreForAnyCharacter(): void
+    {
+        self::assertSame("0 @S1@ SOUR\n1 TITL Census 1900", $this->records()->textOfAnyKind('S_', 1));
+    }
+
+    public function testAnEmptyRecordIsLookedForAgain(): void
+    {
+        $this->database->exec("INSERT INTO pgv_other VALUES ('E1', 1, 'NOTE', '')");
+        $records = $this->records();
+
+        self::assertSame('', $records->textOfAnyKind('E1', 1));
+        self::assertCount(2, $this->asked);
+        self::assertSame('', $records->text('other', 'E1', 1));
+    }
+
+    public function testTheKindOfARecord(): void
+    {
+        $records = $this->records();
+
+        self::assertSame(['INDI', 'FAM', 'SOUR', 'OBJE', 'REPO', 'NOTE', 'SOUR', null, null], array_map(
+            static fn(string $id): ?string => $records->kind($id, 1),
+            ['I1', 'F1', 'S1', 'M1', 'R1', 'N1', 'X1', 'Z9', 'i1'],
+        ));
+        self::assertNull($records->kind('F1', 2));
+    }
+
     public function testEveryQueryIsToldToWhoeverCounts(): void
     {
         $records = $this->records();

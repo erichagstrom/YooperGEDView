@@ -3153,6 +3153,27 @@ why, and what the alternative was.
     is within what two runs differ by, and a large tree was not measured. Not done: piece 5,
     the `find_*_record()` functions.
 
+264. **The text of a record comes from the same repository, and step 5b is done.** The fifth piece.
+    `Tree\RecordRepository` also gives the text of one record from the table of its kind, the
+    text of a record of any kind, and a record's kind. `find_person_record()`,
+    `find_family_record()`, `find_source_record()`, `find_media_record()`,
+    `find_other_record()`, `find_gedcom_record()` and `gedcom_record_type()` ask it; no SQL that
+    fetches a record by its ID is left in `functions_db.php`. What was found first (find-out 4
+    of the brief): none of these functions kept a record, only a prepared statement each, so
+    all 200 calls could be answered by the repository as they are, and none can give a text
+    that an edit in the same request has replaced. `find_gedcom_record()` keeps its second
+    try, the way LIKE compares, which finds I123 for i123 on a database that tells IDs apart
+    by case; as in PhpGedView that try takes `_` and `%` in an ID for any character and any
+    text; that is left as it was, not looked into here. Sixty-eight pages (charts, lists, the pages of each kind of
+    record, IDs in the other case, an ID that is not there; as an administrator and as a
+    visitor) were fetched from a trial site with the old and the new code: none differ. With
+    this the brief of step 5b is done and gone from `docs/NEXT.md` (entries 260 to 264): what a
+    record says in its text is answered by classes in `src/` that are handed text, and
+    fetching a record is one class with tests. Left where the brief left it, for Phase 4: the
+    facts of a person's page, labels, links and everything that makes HTML; and
+    `getInstance()` with its cache, the changes waiting to be accepted and records of other
+    sites. The changelog of the next release says so.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.

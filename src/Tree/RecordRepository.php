@@ -28,6 +28,9 @@ final class RecordRepository
         'other' => ['o_type AS type, o_id AS xref, o_file AS ged_id, o_gedcom AS gedrec', 'other', 'o_id', 'o_file'],
     ];
 
+    /** The column that holds the record's text, by table. */
+    private const array TEXT_COLUMNS = ['INDI' => 'i_gedcom', 'FAM' => 'f_gedcom', 'SOUR' => 's_gedcom', 'OBJE' => 'm_gedrec', 'other' => 'o_gedcom'];
+
     /** @var array<string, PDOStatement> */
     private array $statements = [];
 
@@ -58,20 +61,15 @@ final class RecordRepository
     public function row(string $kind, string $id, int $tree): ?array
     {
         $kind = isset(self::TABLES[$kind]) ? $kind : 'other';
-        if (!isset($this->statements[$kind])) {
-            [$columns, $table, $idColumn, $treeColumn] = self::TABLES[$kind];
-            $this->statements[$kind] = $this->database->prepare("SELECT {$columns} FROM {$this->tablePrefix}{$table} WHERE {$idColumn}=? AND {$treeColumn}=?");
-        }
-        $statement = $this->statements[$kind];
-        $start = microtime(true);
-        $statement->execute([$id, $tree]);
-        $row = $statement->fetch(PDO::FETCH_ASSOC);
-        $statement->closeCursor();
-        if ($this->asked !== null) {
-            ($this->asked)($statement->queryString, microtime(true) - $start);
+        [$columns, $table, $idColumn, $treeColumn] = self::TABLES[$kind];
+        $row = $this->first('row ' . $kind, "SELECT {$columns} FROM {$this->tablePrefix}{$table} WHERE {$idColumn}=? AND {$treeColumn}=?", [$id, $tree], PDO::FETCH_ASSOC);
+
+        $named = [];
+        foreach ($row as $column => $value) {
+            $named[(string) $column] = $value;
         }
 
-        return is_array($row) ? $row : null;
+        return $named === [] ? null : $named;
     }
 
     /**
@@ -90,5 +88,98 @@ final class RecordRepository
         }
 
         return null;
+    }
+
+    /**
+     * The text of one record, from the table of its kind; null when that table has no such record.
+     *
+     * @param string $kind INDI, FAM, SOUR or OBJE; anything else asks the table of the other kinds
+     */
+    public function text(string $kind, string $id, int $tree): ?string
+    {
+        $kind = isset(self::TABLES[$kind]) ? $kind : 'other';
+        [, $table, $idColumn, $treeColumn] = self::TABLES[$kind];
+        $column = self::TEXT_COLUMNS[$kind];
+
+        return self::asText($this->first('text ' . $kind, "SELECT {$column} FROM {$this->tablePrefix}{$table} WHERE {$idColumn}=? AND {$treeColumn}=?", [$id, $tree], PDO::FETCH_NUM));
+    }
+
+    /**
+     * The text of a record whose kind is not known: the first that any table has, people first.
+     *
+     * As PhpGedView: when no record has exactly this ID, or the one that has is empty, the ID is tried again
+     * the way the database compares with LIKE, which finds "I123" for "i123" where IDs are otherwise told
+     * apart by case, and takes "_" and "%" in the ID for any character and any text.
+     */
+    public function textOfAnyKind(string $id, int $tree): ?string
+    {
+        $text = null;
+        foreach (['=?', "LIKE ? ESCAPE '@'"] as $same) {
+            $text = self::asText($this->first('any text ' . $same, $this->everyTable(self::TEXT_COLUMNS, $same), [$id, $tree, $id, $tree, $id, $tree, $id, $tree, $id, $tree], PDO::FETCH_NUM));
+            if ($text !== null && $text !== '' && $text !== '0') {
+                return $text;
+            }
+        }
+
+        return $text;
+    }
+
+    /**
+     * The kind of a record: INDI, FAM, SOUR, OBJE, or what the record's own line says for the other kinds;
+     * null when no table has the record.
+     */
+    public function kind(string $id, int $tree): ?string
+    {
+        $kinds = ['INDI' => "'INDI'", 'FAM' => "'FAM'", 'SOUR' => "'SOUR'", 'OBJE' => "'OBJE'", 'other' => 'o_type'];
+
+        return self::asText($this->first('kind', $this->everyTable($kinds, '=?'), [$id, $tree, $id, $tree, $id, $tree, $id, $tree, $id, $tree], PDO::FETCH_NUM));
+    }
+
+    /**
+     * One query over the five tables, in their fixed order.
+     *
+     * @param array<string, string> $columns what to select from each table
+     * @param string                $same    how the ID is compared
+     */
+    private function everyTable(array $columns, string $same): string
+    {
+        $parts = [];
+        foreach (self::TABLES as $kind => [, $table, $idColumn, $treeColumn]) {
+            $parts[] = "SELECT {$columns[$kind]} FROM {$this->tablePrefix}{$table} WHERE {$idColumn} {$same} AND {$treeColumn}=?";
+        }
+
+        return implode(' UNION ALL ', $parts);
+    }
+
+    /**
+     * The first row a query gives, or an empty list when it gives none. The statement is prepared once.
+     *
+     * @param list<int|string> $values
+     *
+     * @return array<array-key, mixed>
+     */
+    private function first(string $name, string $query, array $values, int $how): array
+    {
+        $this->statements[$name] ??= $this->database->prepare($query);
+        $statement = $this->statements[$name];
+        $start = microtime(true);
+        $statement->execute($values);
+        $row = $statement->fetch($how);
+        $statement->closeCursor();
+        if ($this->asked !== null) {
+            ($this->asked)($query, microtime(true) - $start);
+        }
+
+        return is_array($row) ? $row : [];
+    }
+
+    /**
+     * @param array<array-key, mixed> $row
+     */
+    private static function asText(array $row): ?string
+    {
+        $value = $row[0] ?? null;
+
+        return is_scalar($value) ? (string) $value : null;
     }
 }
