@@ -3064,6 +3064,16 @@ why, and what the alternative was.
     - Of the brief's "done when", what is left is the owner's: `reimport-record` in a release's
       changelog. It is under "Not yet released".
 
+259. **Step 5 is finished as step 5b, and the step has its brief.** The owner asked to finish the
+    domain classes before the next release. `docs/NEXT.md` holds the brief, written from a look at
+    the code, and the brief of step 5 is gone from there (its findings are entries 248 to 258).
+    The step moves what a record says in its text (a person's sex, families and places; a
+    family's partners, children and marriage; the titles and files of the other kinds) to classes
+    in `src/` that the inherited classes ask, and the SQL that fetches a record to a repository.
+    Left out on purpose, for Phase 4: the facts of a person's page and everything that makes
+    HTML; and `getInstance()` with its cache stays where it is. Nothing in the program changes
+    with this entry.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.
