@@ -592,6 +592,37 @@ class PGVRPDF extends TCPDF {
 
 
 	/*******************************************
+	* Nothing is fetched from an address while a PDF is made (decision 265): the library takes an address
+	* wherever it takes a file name. Fonts go by their plain names, pictures and other files are on this machine.
+	*******************************************/
+
+	public function AddFont($family, $style='', $fontfile='', $subset='default') {
+		$family = \YooperGEDView\Report\PdfSources::fontFamily((string)$family, 'dejavusans');
+		if (!\YooperGEDView\Report\PdfSources::isLocalFile((string)$fontfile)) {
+			$fontfile = '';
+		}
+		return parent::AddFont($family, $style, $fontfile, $subset);
+	}
+
+	public function Image($file, $x=null, $y=null, $w=0, $h=0, $type='', $link='', $align='', $resize=false, $dpi=300, $palign='', $ismask=false, $imgmask=false, $border=0, $fitbox=false, $hidden=false, $fitonpage=false, $alt=false, $altimgs=array()) {
+		if (!\YooperGEDView\Report\PdfSources::isLocalFile((string)$file)) {
+			return false;
+		}
+		return parent::Image($file, $x, $y, $w, $h, $type, $link, $align, $resize, $dpi, $palign, $ismask, $imgmask, $border, $fitbox, $hidden, $fitonpage, $alt, $altimgs);
+	}
+
+	protected function getCachedFileContents($file) {
+		if (!\YooperGEDView\Report\PdfSources::isLocalFile((string)$file)) {
+			return false;
+		}
+		return parent::getCachedFileContents($file);
+	}
+
+	protected function fileExists($file) {
+		return \YooperGEDView\Report\PdfSources::isLocalFile((string)$file) && parent::fileExists($file);
+	}
+
+	/*******************************************
 	* TCPDF protected functions
 	*******************************************/
 

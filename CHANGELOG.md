@@ -8,12 +8,19 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 Saving a record and reading one are new code with tests of their own (Phase 3, steps 4, 5 and 5b): the rows
 a save writes, the names, dates and places read from a record's text, and every query that fetches a record
 by its ID. Nine faults with pictures and notes found on the way are mended, and `bin/yooper
-reimport-record` writes one record's rows again from its text. No change to the database or the settings;
+reimport-record` writes one record's rows again from its text. One security fix: a report made as a PDF file
+could be made to fetch an address of the asker's choosing (decision 265). No change to the database or the settings;
 nothing to do by hand after updating. Two things a user can notice: for an editor looking at a person or a
 family with a change waiting to be accepted, the dates and places of birth, death and marriage on lists and
 charts are those of the record as it is (decisions 258, 260 and 261); and notes below pictures stored with
 backslashes by earlier versions stay as they are (decision 256).
 
+- Security: a report made as a PDF file fetches nothing from an address. The PDF library fetches any address
+  it is handed in place of a file name, and a report took the name of its font from the request, so anyone
+  who may run a report could make the server ask an address of their choosing. Fonts now go by their plain
+  names, and pictures and style sheets are files on the server or are left out. The advisory against the
+  library itself (GHSA-w76r-cf73-c2vx) has no fix for the version in use and is listed as accepted in
+  `composer.json` until reports move to another library (decision 265).
 - Internal: the rest of the domain classes (Phase 3, step 5b) is done. What a person, a family, a source, a
   repository, a shared note and a media object say in their text is read by classes outside the inherited
   code, and every query that fetches a record by its ID is in one class with tests. Nothing changes in what

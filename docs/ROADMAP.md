@@ -50,7 +50,7 @@ line**: why, what is there already, what to do, when it is done, and the traps.
   repository, a shared note and a media object say in their text is answered in `src/`, and fetching a
   record is a repository. The facts of a person's page and everything that makes HTML wait for Phase 4.
   Decisions 260 to 264.
-- [x] **Release `5.0.0-alpha.5`**: Phase 3, steps 4, 5 and 5b. Decision 265.
+- [x] **Release `5.0.0-alpha.5`**: Phase 3, steps 4, 5 and 5b. Decision 266.
 
 Then the further steps of Phase 3, in the order given below. Each gets a brief in `docs/NEXT.md` before it
 is started.
@@ -118,6 +118,10 @@ The largest piece of work. Cut into steps that each leave a working site, each w
 - [ ] Tighten the Content-Security-Policy: no scripts or styles written into the HTML, no code run from text.
 - [ ] Translations in a standard format (gettext or equivalent), English only; adding a language is one file.
 - [ ] Passkeys, beside the one-time codes.
+- [ ] **Reports on a PDF library that is kept up.** TCPDF 6 gets no more fixes; version 7 is another program
+  behind the old name (fonts built in a step of their own, two methods the report class calls gone, the picture
+  for two-step sign-in drawn by another class). Until then nothing is fetched while a PDF is made and one
+  advisory is listed as accepted in `composer.json`; the entry goes with this line (decision 265).
 - [ ] The check for break-in attempts stops refusing addresses with `%`, `;` and the like once output is
   escaped by the templates.
 
