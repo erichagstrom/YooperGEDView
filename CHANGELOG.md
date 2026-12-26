@@ -5,6 +5,12 @@ a release is a tag `v<version>` on `main`. The reasons behind each change are in
 
 ## Not yet released
 
+- Security: a report made as a PDF file fetches nothing from an address. The PDF library fetches any address
+  it is handed in place of a file name, and a report took the name of its font from the request, so anyone
+  who may run a report could make the server ask an address of their choosing. Fonts now go by their plain
+  names, and pictures and style sheets are files on the server or are left out. The advisory against the
+  library itself (GHSA-w76r-cf73-c2vx) has no fix for the version in use and is listed as accepted in
+  `composer.json` until reports move to another library (decision 265).
 - Internal: the rest of the domain classes (Phase 3, step 5b) is done. What a person, a family, a source, a
   repository, a shared note and a media object say in their text is read by classes outside the inherited
   code, and every query that fetches a record by its ID is in one class with tests. Nothing changes in what

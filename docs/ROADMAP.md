@@ -117,6 +117,10 @@ The largest piece of work. Cut into steps that each leave a working site, each w
 - [ ] Tighten the Content-Security-Policy: no scripts or styles written into the HTML, no code run from text.
 - [ ] Translations in a standard format (gettext or equivalent), English only; adding a language is one file.
 - [ ] Passkeys, beside the one-time codes.
+- [ ] **Reports on a PDF library that is kept up.** TCPDF 6 gets no more fixes; version 7 is another program
+  behind the old name (fonts built in a step of their own, two methods the report class calls gone, the picture
+  for two-step sign-in drawn by another class). Until then nothing is fetched while a PDF is made and one
+  advisory is listed as accepted in `composer.json`; the entry goes with this line (decision 265).
 - [ ] The check for break-in attempts stops refusing addresses with `%`, `;` and the like once output is
   escaped by the templates.
 

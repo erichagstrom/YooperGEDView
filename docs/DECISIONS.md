@@ -3174,6 +3174,43 @@ why, and what the alternative was.
     `getInstance()` with its cache, the changes waiting to be accepted and records of other
     sites. The changelog of the next release says so.
 
+265. **Nothing is fetched from an address while a PDF is made, and one advisory against the PDF
+    library is listed as accepted.** On 2026-12-26 `composer audit` began to fail on every pull
+    request: an advisory (GHSA-w76r-cf73-c2vx, PKSA-2q83-1815-s24b) says TCPDF below 7.0.0 fetches
+    any address it is handed as a picture, a style sheet or a font, and follows where the answer
+    sends it. There is no fix for version 6, the one in use. Tried against a listener on this
+    machine, the report's PDF class fetched for a font named by an address, for a picture at
+    one, and for `<img>` and `<link>` in text it writes as HTML. The font was open to anyone who
+    may run a report: its name comes from the request (`vars[fonts]`). In the address of a
+    page the check for break-in attempts refuses it ("an address inside an address"); sent as
+    a form sends it, with the token a page gives its reader, nothing did. A picture's file is
+    looked for with `file_exists()` before it is handed on, which an `http` address does not
+    pass; other schemes, and whether a record's text can carry such tags into a report, were
+    not tried. The library is closed to all of them alike.
+    - **What is changed.** `YooperGEDView\Report\PdfSources` says what may be handed on: a font
+      by a plain name, a file that is an ordinary file on this machine and is named without a
+      scheme or one of the library's marks. `PGVRPDF` asks it in `AddFont()`, `Image()` and the
+      two methods every other read of the library goes through (`getCachedFileContents()`,
+      `fileExists()`). A font that is not a plain name becomes `dejavusans`; a picture that is
+      not a file here is left out, as one that is missing always was. The same listener is
+      asked nothing afterwards, by any of the five ways tried; a picture on the machine, with
+      and without see-through parts, is still drawn. The smoke test asks for a report with a
+      font at the test server's own address and looks in the server's log.
+    - **Why not version 7.** Tried first: it is another program behind the old name. It makes no
+      PDF until font files are built in a step of their own, two methods the report class
+      calls are gone and so is the class that draws the picture for two-step sign-in. That is
+      a piece of work with pages to compare, not a change of number; it is on the roadmap
+      (Phase 4).
+    - **The exception.** The owner chose this (26 December 2026) and allowed the one entry:
+      `config.audit.ignore` in `composer.json` names this advisory and no other, with the reason
+      beside it. Any other advisory, against this library too, fails the check as before. The
+      entry goes when the library does.
+    - **Not closed here.** `Annotation()` with a file to attach asks the library's own check
+      whether the file is there; no report calls it. The web page form of a report writes
+      `<img>` for the reader's browser and is not part of this. The report file's `<PGVRImage
+      file="...">` takes any picture file on the machine that the web server can read, as it
+      did; not looked into here.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.
