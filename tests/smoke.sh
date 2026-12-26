@@ -535,9 +535,10 @@ else fail=$((fail + 1)); report "FAIL  admin  individual report as PDF: $(head -
 # The library that writes the PDF takes an address wherever it takes a file name, and a report takes the name
 # of its font from the request. Asked for a font at an address (this server's own, so that its log shows any
 # fetch), the report is still made, in its usual font, and nothing is fetched. The font is sent as a form
-# would send it: the check for break-in attempts refuses an address inside an address.
-fetched_options=${pdf_options/&vars\[fonts\]=dejavusans/}
-curl -s -g -m 120 -A "$agent" -b "$work/admin" -c "$work/admin" -o "$work/report.pdf" --data-urlencode "csrf=$(token "$work/admin")" --data-urlencode "vars[fonts]=http://127.0.0.1:$port/fetched-for-a-font" "$base/reportengine.php?action=run&report=reports/individual.xml&$fetched_options"
+# would send it, all of the report's choices together: the check for break-in attempts refuses an address
+# inside an address.
+fetched_options=${pdf_options/fonts\]=dejavusans/fonts]=http://127.0.0.1:$port/fetched-for-a-font}
+curl -s -g -m 120 -A "$agent" -b "$work/admin" -c "$work/admin" -o "$work/report.pdf" --data-urlencode "csrf=$(token "$work/admin")" --data "$fetched_options" "$base/reportengine.php?action=run&report=reports/individual.xml&$pdf_options"
 sleep 1
 if [ "$fetched_options" != "$pdf_options" ] && [ "$(head -c 5 "$work/report.pdf")" = "%PDF-" ] && ! grep -q " /fetched-for-a-font" "$work/server.log"; then
   pass=$((pass + 1)); report "PASS  admin  a report asked for a font at an address fetches nothing"
