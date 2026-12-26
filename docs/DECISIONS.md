@@ -3183,7 +3183,7 @@ why, and what the alternative was.
     one, and for `<img>` and `<link>` in text it writes as HTML. The font was open to anyone who
     may run a report: its name comes from the request (`vars[fonts]`). In the address of a
     page the check for break-in attempts refuses it ("an address inside an address"); sent as
-    a form sends it, nothing did. A picture's file is
+    a form sends it, with the token a page gives its reader, nothing did. A picture's file is
     looked for with `file_exists()` before it is handed on, which an `http` address does not
     pass; other schemes, and whether a record's text can carry such tags into a report, were
     not tried. The library is closed to all of them alike.
