@@ -3,7 +3,17 @@
 Every release of YooperGEDView, newest first. Versions follow [Semantic Versioning](https://semver.org/);
 a release is a tag `v<version>` on `main`. The reasons behind each change are in `docs/DECISIONS.md`.
 
-## Not yet released
+## 5.0.0-alpha.5 (2026-12-26)
+
+Saving a record and reading one are new code with tests of their own (Phase 3, steps 4, 5 and 5b): the rows
+a save writes, the names, dates and places read from a record's text, and every query that fetches a record
+by its ID. Nine faults with pictures and notes found on the way are mended, and `bin/yooper
+reimport-record` writes one record's rows again from its text. One security fix: a report made as a PDF file
+could be made to fetch an address of the asker's choosing (decision 265). No change to the database or the settings;
+nothing to do by hand after updating. Two things a user can notice: for an editor looking at a person or a
+family with a change waiting to be accepted, the dates and places of birth, death and marriage on lists and
+charts are those of the record as it is (decisions 258, 260 and 261); and notes below pictures stored with
+backslashes by earlier versions stay as they are (decision 256).
 
 - Security: a report made as a PDF file fetches nothing from an address. The PDF library fetches any address
   it is handed in place of a file name, and a report took the name of its font from the request, so anyone

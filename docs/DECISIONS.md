@@ -3211,6 +3211,18 @@ why, and what the alternative was.
       file="...">` takes any picture file on the machine that the web server can read, as it
       did; not looked into here.
 
+266. **The fifth release, `5.0.0-alpha.5`, closes steps 4, 5 and 5b of Phase 3.** Saving a record as
+    one service (230 to 242), the faults with pictures found beside it (243 to 247), the domain
+    classes (248 to 258) and the rest of them with the record repository (260 to 264), and
+    reports that fetch nothing while a PDF is made (265). The tag `v5.0.0-alpha.5` goes on the
+    commit that carries this entry, and is the owner's to make; a tag of that name made on an
+    earlier commit, before 265 held the release up, is made again here. The database and the
+    settings are as in `5.0.0-alpha.4`: no schema file, no setting and nothing in the container
+    image's set-up has changed since that tag, nothing is converted on the first page after the
+    update and nothing has to be done by hand. `bin/yooper reimport-record` is new for a site's
+    keeper; it changes nothing without `--apply`. With this the last condition of the brief of
+    step 5b holds: a release's changelog says the step is done.
+
 ### Left for later (Phase 3)
 - The GEDCOM upload on the tree settings page takes its folder from the request. Only administrators reach it,
   and only by a form.
