@@ -8,7 +8,7 @@ brief for Phase 3, step 2 (the checks in front of every page), entries 192 to 20
 Phase 3, step 3 (privacy as one service), entries 203 to 228; both are in release
 `5.0.0-alpha.4`. The briefs for Phase 3, step 4 (saving a record as one service), entries 230 to 242, and
 step 5 (domain classes, as far as the person's names and dates), entries 248 to 258, and step 5b (the rest
-of the domain classes), entries 260 to 264, are done too. No brief is open.
+of the domain classes), entries 260 to 264, are done too; all three are in release `5.0.0-alpha.5`. No brief is open.
 
 A brief says what is known. Where it says **find out first**, that is not known yet: look before building, and
 write what you found into the pull request.

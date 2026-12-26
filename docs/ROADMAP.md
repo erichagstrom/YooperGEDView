@@ -50,6 +50,7 @@ line**: why, what is there already, what to do, when it is done, and the traps.
   repository, a shared note and a media object say in their text is answered in `src/`, and fetching a
   record is a repository. The facts of a person's page and everything that makes HTML wait for Phase 4.
   Decisions 260 to 264.
+- [x] **Release `5.0.0-alpha.5`**: Phase 3, steps 4, 5 and 5b. Decision 265.
 
 Then the further steps of Phase 3, in the order given below. Each gets a brief in `docs/NEXT.md` before it
 is started.

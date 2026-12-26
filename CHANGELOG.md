@@ -3,7 +3,16 @@
 Every release of YooperGEDView, newest first. Versions follow [Semantic Versioning](https://semver.org/);
 a release is a tag `v<version>` on `main`. The reasons behind each change are in `docs/DECISIONS.md`.
 
-## Not yet released
+## 5.0.0-alpha.5 (2026-12-26)
+
+Saving a record and reading one are new code with tests of their own (Phase 3, steps 4, 5 and 5b): the rows
+a save writes, the names, dates and places read from a record's text, and every query that fetches a record
+by its ID. Nine faults with pictures and notes found on the way are mended, and `bin/yooper
+reimport-record` writes one record's rows again from its text. No change to the database or the settings;
+nothing to do by hand after updating. Two things a user can notice: for an editor looking at a person or a
+family with a change waiting to be accepted, the dates and places of birth, death and marriage on lists and
+charts are those of the record as it is (decisions 258, 260 and 261); and notes below pictures stored with
+backslashes by earlier versions stay as they are (decision 256).
 
 - Internal: the rest of the domain classes (Phase 3, step 5b) is done. What a person, a family, a source, a
   repository, a shared note and a media object say in their text is read by classes outside the inherited
