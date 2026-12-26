@@ -532,6 +532,16 @@ curl -s -g -m 120 -A "$agent" -b "$work/admin" -c "$work/admin" -o "$work/report
 if [ "$(head -c 5 "$work/report.pdf")" = "%PDF-" ]; then pass=$((pass + 1)); report "PASS  admin  individual report as PDF"
 else fail=$((fail + 1)); report "FAIL  admin  individual report as PDF: $(head -c 300 "$work/report.pdf" | tr -d '\n')"; fi
 
+# The library that writes the PDF takes an address wherever it takes a file name, and a report takes the name
+# of its font from the request. Asked for a font at an address (this server's own, so that its log shows any
+# fetch), the report is still made, in its usual font, and nothing is fetched.
+fetched_options=${pdf_options/fonts\]=dejavusans/fonts]=http:%2F%2F127.0.0.1:$port%2Ffetched-for-a-font}
+curl -s -g -m 120 -A "$agent" -b "$work/admin" -c "$work/admin" -o "$work/report.pdf" "$base/reportengine.php?action=run&report=reports/individual.xml&$fetched_options"
+sleep 1
+if [ "$fetched_options" != "$pdf_options" ] && [ "$(head -c 5 "$work/report.pdf")" = "%PDF-" ] && ! grep -q " /fetched-for-a-font" "$work/server.log"; then
+  pass=$((pass + 1)); report "PASS  admin  a report asked for a font at an address fetches nothing"
+else fail=$((fail + 1)); report "FAIL  admin  a report asked for a font at an address fetches nothing: $(head -c 200 "$work/report.pdf" | tr -d '\n')"; fi
+
 # Exports: a full GEDCOM for the administrator, and living people's details left out of a "visitor" export.
 export="downloadgedcom.php?action=download&ged=sample.ged&filetype=gedcom"
 expect admin "$export&privatize_export=none" has "1 FEB 1975"

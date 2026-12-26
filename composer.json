@@ -48,6 +48,11 @@
         ]
     },
     "config": {
+        "audit": {
+            "ignore": {
+                "PKSA-2q83-1815-s24b": "TCPDF 6 fetches addresses handed to it; no fix below 7.0.0. Reports hand it none (docs/DECISIONS.md, 265)."
+            }
+        },
         "sort-packages": true
     }
 }
