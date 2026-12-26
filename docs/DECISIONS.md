@@ -3181,7 +3181,9 @@ why, and what the alternative was.
     sends it. There is no fix for version 6, the one in use. Tried against a listener on this
     machine, the report's PDF class fetched for a font named by an address, for a picture at
     one, and for `<img>` and `<link>` in text it writes as HTML. The font was open to anyone who
-    may run a report: its name comes from the request (`vars[fonts]`). A picture's file is
+    may run a report: its name comes from the request (`vars[fonts]`). In the address of a
+    page the check for break-in attempts refuses it ("an address inside an address"); sent as
+    a form sends it, nothing did. A picture's file is
     looked for with `file_exists()` before it is handed on, which an `http` address does not
     pass; other schemes, and whether a record's text can carry such tags into a report, were
     not tried. The library is closed to all of them alike.
