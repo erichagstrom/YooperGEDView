@@ -112,7 +112,7 @@ return [
         'why' => 'The other half of the same: this program\'s name and number, and a link to PhpGedView\'s list of changes that says whose list it is.'],
     ['side' => 'old', 'page' => '~^rss\.php~', 'line' => '~^FeedCreator 1\.8\.0-dev \(http://www\.phpgedview\.net\)$~',
         'why' => 'The news feed names the address of the program that made it.'],
-    ['side' => 'new', 'page' => '~^rss\.php~', 'line' => '~^FeedCreator 1\.8\.0-dev \(https://github\.com/erichagstrom/YooperGEDView\)$~',
+    ['side' => 'new', 'page' => '~^rss\.php~', 'line' => '~^FeedCreator 1\.8\.0-dev \(https://github\.com/franjian/YooperGEDView\)$~',
         'why' => 'The other half of the same: this program\'s address.'],
     ['side' => 'old', 'page' => '~^ical\.php~', 'line' => '~^(PRODID:-//PhpGedView//4\.3\.0//EN|X-WR-CALNAME:PhpGedView|CATEGORIES:PhpGedView Events)$~',
         'why' => 'A calendar entry names the program that made it, three times.'],
